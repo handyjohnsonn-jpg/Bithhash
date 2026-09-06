@@ -7128,16 +7128,26 @@
 </style>
 
 <style id="plans-fit-patch">
-/* Premium plans: values remain intact and horizontally contained on small screens */
-.plan-card-premium {
-    min-width: 0 !important;
-    overflow: hidden !important;
-}
+/* =========================================================
+   PLANS TEXT-FIT PATCH
+   - Numeric plan values stay on one line.
+   - No ellipsis/truncation/clipping of order ranges or estimates.
+   - Font scales down fluidly so values remain contained on phones.
+   - BTC values in the plans marketplace use exactly 5 decimals.
+   ========================================================= */
+.plan-card-premium,
 .plan-card-premium * {
     min-width: 0;
 }
+
+.plan-card-premium {
+    overflow: hidden;
+}
+
+/* Never split numeric ranges such as $50,000-$1,000,000. */
 .plan-order-value,
 .plan-order-value small,
+.plan-market-metric-value,
 .plan-estimate-value,
 .plan-estimate-value span {
     white-space: nowrap !important;
@@ -7145,67 +7155,170 @@
     word-break: normal !important;
     hyphens: none !important;
     text-overflow: clip !important;
-}
-.plan-order-value {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    overflow: hidden;
-    font-size: clamp(.58rem, .78vw, .90rem) !important;
-    line-height: 1.15;
-    letter-spacing: -.018em;
     font-variant-numeric: tabular-nums;
 }
-.plan-order-value small {
-    display: block;
-    max-width: 100%;
-    overflow: hidden;
-    font-size: clamp(.52rem, .66vw, .74rem) !important;
-    line-height: 1.15;
-    letter-spacing: -.012em;
-}
+
+.plan-order-value,
+.plan-order-value small,
+.plan-market-metric-value,
 .plan-estimate-value {
     max-width: 100%;
-    overflow: hidden;
-    font-size: clamp(.60rem, .80vw, .88rem) !important;
-    line-height: 1.15;
+    overflow: visible !important;
+    line-height: 1.2;
+}
+
+.plan-order-value {
+    font-size: clamp(.52rem, .72vw, .92rem) !important;
+    letter-spacing: -.02em;
+}
+
+.plan-order-value small {
+    display: inline;
+    font-size: clamp(.48rem, .62vw, .70rem) !important;
+    letter-spacing: -.02em;
+}
+
+.plan-market-metric-value {
+    font-size: clamp(.52rem, .70vw, .84rem) !important;
+    letter-spacing: -.015em;
+}
+
+.plan-estimate-value {
+    font-size: clamp(.52rem, .70vw, .82rem) !important;
     letter-spacing: -.018em;
-    font-variant-numeric: tabular-nums;
 }
+
 .plan-estimate-value span {
-    font-size: .72em;
+    font-size: .70em;
 }
-.plan-card-premium .plan-description,
-.plan-card-premium .plan-feature {
-    overflow-wrap: anywhere;
-    word-break: normal;
+
+/* Keep the plan's two-column value areas aligned on every viewport. */
+.plan-order-strip,
+.plan-market-metrics {
+    min-width: 0;
 }
-@media (max-width: 480px) {
+
+.plan-order-strip > div,
+.plan-market-metric {
+    min-width: 0;
+}
+
+/* Small screens: shrink values instead of wrapping or clipping them. */
+@media (max-width: 768px) {
     .plan-order-value {
-        font-size: clamp(.48rem, 2.48vw, .70rem) !important;
-        letter-spacing: -.026em;
+        font-size: clamp(.50rem, 2.65vw, .78rem) !important;
+        letter-spacing: -.025em;
     }
+
     .plan-order-value small {
-        font-size: clamp(.44rem, 2.25vw, .58rem) !important;
+        font-size: clamp(.46rem, 2.35vw, .66rem) !important;
+        letter-spacing: -.025em;
     }
+
+    .plan-market-metric-value {
+        font-size: clamp(.50rem, 2.55vw, .76rem) !important;
+        letter-spacing: -.02em;
+    }
+
     .plan-estimate-value {
-        font-size: clamp(.50rem, 2.52vw, .68rem) !important;
-        letter-spacing: -.026em;
+        font-size: clamp(.50rem, 2.55vw, .76rem) !important;
+        letter-spacing: -.025em;
     }
 }
-@media (max-width: 360px) {
+
+@media (max-width: 380px) {
+    .plan-market-header,
+    .plan-market-body {
+        padding-left: 11px;
+        padding-right: 11px;
+    }
+
+    .plan-order-strip {
+        gap: 5px;
+    }
+
     .plan-order-value {
-        font-size: clamp(.44rem, 2.35vw, .58rem) !important;
+        font-size: clamp(.46rem, 2.55vw, .66rem) !important;
     }
+
     .plan-order-value small {
-        font-size: clamp(.41rem, 2.12vw, .52rem) !important;
+        font-size: clamp(.42rem, 2.25vw, .58rem) !important;
     }
+
+    .plan-market-metric {
+        padding-left: 7px;
+        padding-right: 7px;
+    }
+
+    .plan-market-metric-value,
     .plan-estimate-value {
-        font-size: clamp(.46rem, 2.30vw, .56rem) !important;
+        font-size: clamp(.46rem, 2.45vw, .66rem) !important;
     }
 }
 </style>
 
+<style id="plans-final-fit">
+/* Final plans marketplace fit override. Numeric content is never allowed to wrap. */
+#plans .plan-order-value,
+#plans .plan-order-value small,
+#plans .plan-market-metric-value,
+#plans .plan-estimate-value,
+#plans .plan-estimate-value span {
+    white-space: nowrap !important;
+    overflow: visible !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    text-overflow: clip !important;
+    max-width: 100%;
+    font-variant-numeric: tabular-nums;
+}
+
+#plans .plan-order-value {
+    font-size: clamp(.50rem, .70vw, .92rem) !important;
+    letter-spacing: -.02em;
+}
+
+#plans .plan-order-value small {
+    display: inline !important;
+    font-size: clamp(.46rem, .60vw, .70rem) !important;
+}
+
+#plans .plan-market-metric-value {
+    font-size: clamp(.50rem, .68vw, .84rem) !important;
+    letter-spacing: -.015em;
+}
+
+#plans .plan-estimate-value {
+    font-size: clamp(.50rem, .68vw, .82rem) !important;
+    letter-spacing: -.018em;
+}
+
+@media (max-width: 768px) {
+    #plans .plan-order-value {
+        font-size: clamp(.49rem, 2.55vw, .78rem) !important;
+    }
+    #plans .plan-order-value small {
+        font-size: clamp(.45rem, 2.28vw, .66rem) !important;
+    }
+    #plans .plan-market-metric-value,
+    #plans .plan-estimate-value {
+        font-size: clamp(.49rem, 2.48vw, .76rem) !important;
+    }
+}
+
+@media (max-width: 380px) {
+    #plans .plan-order-value {
+        font-size: clamp(.45rem, 2.45vw, .66rem) !important;
+    }
+    #plans .plan-order-value small {
+        font-size: clamp(.41rem, 2.15vw, .58rem) !important;
+    }
+    #plans .plan-market-metric-value,
+    #plans .plan-estimate-value {
+        font-size: clamp(.45rem, 2.35vw, .66rem) !important;
+    }
+}
+</style>
 </head>
 <body>
 
@@ -9728,7 +9841,7 @@
 
         function formatPlanBTCValue(value) {
             const amount = Number(value) || 0;
-            if (!amount) return '—';
+            if (!Number.isFinite(amount)) return '0.00000';
             return amount.toFixed(5);
         }
 
@@ -9799,11 +9912,11 @@
             const status = getPlanStatusMeta(plan);
 
             const orderRange = maxUSD > 0 && maxUSD !== minUSD
-                ? `(${formatPlanUSD(minUSD)}-${formatPlanUSD(maxUSD)})`
-                : `(${formatPlanUSD(minUSD)})`;
+                ? `${formatPlanUSD(minUSD)}-${formatPlanUSD(maxUSD)}`
+                : formatPlanUSD(minUSD);
 
             const btcRange = maxBTC > 0 && maxBTC !== minBTC
-                ? `${formatPlanBTCValue(minBTC)} – ${formatPlanBTCValue(maxBTC)} BTC`
+                ? `${formatPlanBTCValue(minBTC)}-${formatPlanBTCValue(maxBTC)} BTC`
                 : formatPlanBTC(minBTC);
 
             const dailyRange = dailyMax > 0 && dailyMax !== dailyMin
