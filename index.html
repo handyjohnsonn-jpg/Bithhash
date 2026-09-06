@@ -3404,6 +3404,134 @@
             text-align: center;
         }
 
+        /* Plan text fitting patch: preserve all content without clipping or horizontal overflow. */
+        .plan-card-premium,
+        .plan-market-header,
+        .plan-market-body,
+        .plan-order-strip,
+        .plan-market-metrics,
+        .plan-market-metric,
+        .plan-market-footer,
+        .plan-market-footer > div {
+            min-width: 0;
+        }
+
+        .plan-market-name,
+        .plan-market-description,
+        .plan-order-label,
+        .plan-order-value,
+        .plan-order-value small,
+        .plan-market-metric-label,
+        .plan-market-metric-value,
+        .plan-capacity-head strong,
+        .plan-feature,
+        .plan-estimate-label,
+        .plan-estimate-value,
+        .plan-estimate-value span,
+        .plan-button-premium {
+            max-width: 100%;
+            white-space: normal;
+            overflow: visible;
+            text-overflow: clip;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .plan-order-strip {
+            gap: clamp(8px, 1.2vw, 14px);
+        }
+
+        .plan-order-value {
+            font-size: clamp(.70rem, .82vw, .92rem);
+            letter-spacing: 0;
+        }
+
+        .plan-order-value small {
+            font-size: clamp(.60rem, .68vw, .68rem);
+            line-height: 1.45;
+        }
+
+        .plan-market-metric-value {
+            font-size: clamp(.70rem, .78vw, .86rem);
+        }
+
+        .plan-estimate-value {
+            font-size: clamp(.68rem, .74vw, .82rem);
+        }
+
+        @media (max-width: 480px) {
+            .plan-market-meta {
+                align-items: flex-start;
+                flex-wrap: wrap;
+            }
+
+            .plan-market-symbol,
+            .plan-market-status {
+                max-width: 100%;
+            }
+
+            .plan-order-strip {
+                gap: 8px;
+            }
+
+            .plan-order-label {
+                font-size: .56rem;
+                letter-spacing: .045em;
+            }
+
+            .plan-order-value {
+                font-size: clamp(.66rem, 3.35vw, .78rem);
+                line-height: 1.42;
+            }
+
+            .plan-order-value small {
+                font-size: clamp(.58rem, 2.9vw, .66rem);
+            }
+
+            .plan-market-metric {
+                padding: 9px 8px;
+            }
+
+            .plan-market-metric-label {
+                font-size: .54rem;
+                letter-spacing: .035em;
+            }
+
+            .plan-market-metric-value {
+                font-size: clamp(.67rem, 3.2vw, .78rem);
+            }
+
+            .plan-capacity-head {
+                align-items: flex-start;
+                flex-wrap: wrap;
+            }
+
+            .plan-capacity-head strong {
+                font-size: .72rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .plan-market-header,
+            .plan-market-body {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .plan-order-strip {
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                gap: 6px;
+            }
+
+            .plan-order-value {
+                font-size: .64rem;
+            }
+
+            .plan-order-value small {
+                font-size: .56rem;
+            }
+        }
+
         @media (max-width: 1100px) {
             .plans-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -7450,11 +7578,6 @@
                     <h2>Rent Bitcoin Mining Capacity</h2>
                     <p>Browse live SHA-256 mining contracts by capacity, order range and term. Select a contract to allocate hashrate to your mining account.</p>
                 </div>
-                <div class="marketplace-market" id="plans-market-context">
-                    <span class="market-live-dot"></span>
-                    <span>BTC Market</span>
-                    <strong id="plans-btc-price">--</strong>
-                </div>
             </div>
 
             <div class="marketplace-toolbar" data-aos="fade-up" data-aos-delay="80">
@@ -9523,13 +9646,19 @@
             });
         }
 
-        function formatPlanBTC(value) {
+        function formatPlanBTCValue(value) {
             const amount = Number(value) || 0;
-            if (!amount) return '— BTC';
+            if (!amount) return '—';
             return amount.toLocaleString(undefined, {
                 minimumFractionDigits: 5,
-                maximumFractionDigits: 5
-            }) + ' BTC';
+                maximumFractionDigits: 5,
+                useGrouping: false
+            });
+        }
+
+        function formatPlanBTC(value) {
+            const formatted = formatPlanBTCValue(value);
+            return formatted === '—' ? '— BTC' : formatted + ' BTC';
         }
 
         function formatPlanHashrate(value) {
@@ -9598,7 +9727,7 @@
                 : formatPlanUSD(minUSD);
 
             const btcRange = maxBTC > 0 && maxBTC !== minBTC
-                ? `${formatPlanBTC(minBTC)} – ${formatPlanBTC(maxBTC)}`
+                ? `${formatPlanBTCValue(minBTC)} – ${formatPlanBTCValue(maxBTC)} BTC`
                 : formatPlanBTC(minBTC);
 
             const dailyRange = dailyMax > 0 && dailyMax !== dailyMin
