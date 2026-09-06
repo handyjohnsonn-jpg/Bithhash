@@ -7127,6 +7127,89 @@
 }
 </style>
 
+
+
+<style id="plans-btc-equivalent-layout-patch">
+/* =========================================================
+   PLANS VISUAL PATCH
+   - BTC equivalent figure sits directly below its label.
+   - Every plan uses the exact primary page background.
+   - Plan surfaces use borders only; no alternate fills/shadows.
+   ========================================================= */
+
+.plan-card-premium {
+    background: var(--bg-base) !important;
+    box-shadow: none !important;
+}
+
+.plan-card-premium:hover {
+    background: var(--bg-base) !important;
+    box-shadow: none !important;
+}
+
+.plan-market-header,
+.plan-market-body,
+.plan-order-strip,
+.plan-market-metrics,
+.plan-market-metric,
+.plan-capacity,
+.plan-feature,
+.plan-market-footer,
+.plan-button-premium,
+.plans-page-btn {
+    /* Keep all plan surfaces visually merged with the primary background. */
+    background-color: var(--bg-base) !important;
+}
+
+/* Remove decorative fills from plan internals; retain borders. */
+.plan-market-symbol,
+.plan-market-status,
+.plan-market-metric,
+.plan-capacity,
+.plan-feature,
+.plans-page-btn {
+    background-image: none !important;
+}
+
+/* BTC equivalent: label first, numeric figure immediately underneath. */
+.plan-btc-equivalent {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-start;
+}
+
+.plan-btc-equivalent .plan-order-label {
+    display: block;
+    width: 100%;
+    text-align: right;
+    margin: 0 0 2px;
+}
+
+.plan-btc-equivalent .plan-order-value {
+    display: block;
+    width: 100%;
+    margin: 0;
+    text-align: right;
+}
+
+.plan-btc-equivalent .plan-order-value small {
+    display: block;
+    margin: 0;
+    line-height: 1.2;
+    white-space: nowrap !important;
+}
+
+/* Keep the marketplace container itself on the same page background. */
+.plans-section,
+.plans-grid,
+.plans-mobile-view,
+.plans-mobile-card-stage {
+    background: var(--bg-base) !important;
+}
+</style>
+
 <style id="plans-fit-patch">
 /* =========================================================
    PLANS TEXT-FIT PATCH
@@ -9973,7 +10056,7 @@
                                 <div class="plan-order-label">Order range</div>
                                 <div class="plan-order-value">${orderRange}</div>
                             </div>
-                            <div>
+                            <div class="plan-btc-equivalent">
                                 <div class="plan-order-label">BTC equivalent</div>
                                 <div class="plan-order-value"><small>${btcRange}</small></div>
                             </div>
