@@ -3404,7 +3404,11 @@
             text-align: center;
         }
 
-        /* Plan text fitting patch: preserve all content without clipping or horizontal overflow. */
+        /* Plan text fitting patch:
+           - no truncation/clipping
+           - USD order ranges stay on ONE horizontal line
+           - BTC values remain compact and readable
+        */
         .plan-card-premium,
         .plan-market-header,
         .plan-market-body,
@@ -3419,8 +3423,6 @@
         .plan-market-name,
         .plan-market-description,
         .plan-order-label,
-        .plan-order-value,
-        .plan-order-value small,
         .plan-market-metric-label,
         .plan-market-metric-value,
         .plan-capacity-head strong,
@@ -3437,18 +3439,41 @@
             word-break: break-word;
         }
 
-        .plan-order-strip {
-            gap: clamp(8px, 1.2vw, 14px);
+        /* Monetary plan range is intentionally never allowed to break. */
+        .plan-order-value {
+            display: block;
+            min-width: 0;
+            max-width: 100%;
+            font-size: clamp(.62rem, .82vw, .92rem);
+            line-height: 1.2;
+            letter-spacing: -.015em;
+            white-space: nowrap;
+            overflow: visible;
+            text-overflow: clip;
+            overflow-wrap: normal;
+            word-break: normal;
+            font-variant-numeric: tabular-nums;
         }
 
-        .plan-order-value {
-            font-size: clamp(.70rem, .82vw, .92rem);
-            letter-spacing: 0;
+        .plan-order-strip > div:first-child {
+            min-width: 0;
+        }
+
+        .plan-order-strip > div:first-child .plan-order-value {
+            text-align: left;
         }
 
         .plan-order-value small {
-            font-size: clamp(.60rem, .68vw, .68rem);
-            line-height: 1.45;
+            display: inline;
+            max-width: 100%;
+            font-size: clamp(.58rem, .68vw, .68rem);
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: visible;
+            text-overflow: clip;
+            overflow-wrap: normal;
+            word-break: normal;
+            font-variant-numeric: tabular-nums;
         }
 
         .plan-market-metric-value {
@@ -3480,12 +3505,22 @@
             }
 
             .plan-order-value {
-                font-size: clamp(.66rem, 3.35vw, .78rem);
-                line-height: 1.42;
+                font-size: clamp(.56rem, 2.75vw, .76rem);
+                line-height: 1.15;
+                letter-spacing: -.02em;
+                white-space: nowrap;
+                overflow: visible;
+                overflow-wrap: normal;
+                word-break: normal;
             }
 
             .plan-order-value small {
-                font-size: clamp(.58rem, 2.9vw, .66rem);
+                font-size: clamp(.54rem, 2.55vw, .64rem);
+                line-height: 1.15;
+                white-space: nowrap;
+                overflow: visible;
+                overflow-wrap: normal;
+                word-break: normal;
             }
 
             .plan-market-metric {
@@ -3524,11 +3559,14 @@
             }
 
             .plan-order-value {
-                font-size: .64rem;
+                font-size: clamp(.52rem, 2.65vw, .62rem);
+                letter-spacing: -.025em;
+                white-space: nowrap;
             }
 
             .plan-order-value small {
-                font-size: .56rem;
+                font-size: clamp(.50rem, 2.45vw, .56rem);
+                white-space: nowrap;
             }
         }
 
@@ -9649,11 +9687,7 @@
         function formatPlanBTCValue(value) {
             const amount = Number(value) || 0;
             if (!amount) return '—';
-            return amount.toLocaleString(undefined, {
-                minimumFractionDigits: 5,
-                maximumFractionDigits: 5,
-                useGrouping: false
-            });
+            return amount.toFixed(5);
         }
 
         function formatPlanBTC(value) {
@@ -9723,8 +9757,8 @@
             const status = getPlanStatusMeta(plan);
 
             const orderRange = maxUSD > 0 && maxUSD !== minUSD
-                ? `${formatPlanUSD(minUSD)} – ${formatPlanUSD(maxUSD)}`
-                : formatPlanUSD(minUSD);
+                ? `(${formatPlanUSD(minUSD)}-${formatPlanUSD(maxUSD)})`
+                : `(${formatPlanUSD(minUSD)})`;
 
             const btcRange = maxBTC > 0 && maxBTC !== minBTC
                 ? `${formatPlanBTCValue(minBTC)} – ${formatPlanBTCValue(maxBTC)} BTC`
