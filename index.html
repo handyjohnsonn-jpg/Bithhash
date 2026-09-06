@@ -2840,19 +2840,16 @@
         }
 
         /* ============================================= */
-
-        /* ============================================================
-           HASHPOWER MARKETPLACE
-           Data-driven marketplace presentation for /api/plans.
-           Cards represent rentable mining capacity, not subscription tiers.
-           ============================================================ */
+        /* ============================================= */
+        /* HASHPOWER MARKETPLACE - PREMIUM CONTRACT UI */
+        /* ============================================= */
         .plans-section {
-            position: relative;
-            padding: 76px 0 86px;
+            padding: 76px 0 84px;
             background:
-                radial-gradient(circle at 12% 8%, rgba(247,166,0,.075), transparent 32%),
-                radial-gradient(circle at 88% 78%, rgba(74,144,217,.055), transparent 30%),
+                radial-gradient(circle at 8% 18%, rgba(247,166,0,.08), transparent 34%),
+                radial-gradient(circle at 92% 72%, rgba(72,96,140,.08), transparent 32%),
                 var(--bg-base);
+            position: relative;
             overflow: hidden;
         }
 
@@ -2860,550 +2857,537 @@
             content: '';
             position: absolute;
             inset: 0;
-            pointer-events: none;
             background-image:
                 linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
             background-size: 44px 44px;
-            mask-image: linear-gradient(to bottom, rgba(0,0,0,.55), transparent 78%);
+            mask-image: linear-gradient(to bottom, black, transparent 92%);
+            pointer-events: none;
         }
 
-        .plans-market-head {
+        .plans-market-header,
+        .plans-market-toolbar,
+        .plans-grid,
+        .plans-pagination,
+        .plans-market-note {
             position: relative;
             z-index: 1;
+        }
+
+        .plans-market-header {
             display: flex;
             align-items: flex-end;
             justify-content: space-between;
             gap: 28px;
-            margin-bottom: 30px;
+            margin-bottom: 26px;
         }
 
-        .plans-market-copy {
-            max-width: 760px;
+        .plans-market-heading {
+            max-width: 820px;
         }
 
-        .plans-eyebrow {
+        .plans-kicker {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            margin-bottom: 12px;
-            padding: 6px 10px;
-            border: 1px solid rgba(247,166,0,.18);
-            border-radius: 999px;
-            background: rgba(247,166,0,.055);
+            margin-bottom: 10px;
             color: var(--accent);
             font-size: .68rem;
             font-weight: 800;
-            letter-spacing: .11em;
-            text-transform: uppercase;
+            letter-spacing: .14em;
         }
 
-        .plans-market-copy h2 {
-            margin: 0;
-            font-size: clamp(2rem, 3.4vw, 3rem);
-            line-height: 1.08;
-            letter-spacing: -.045em;
+        .plans-kicker-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 0 5px rgba(247,166,0,.09), 0 0 16px rgba(247,166,0,.35);
+        }
+
+        .plans-market-heading h2 {
+            margin: 0 0 10px;
             color: var(--text-primary);
+            font-size: clamp(2rem, 3.2vw, 3rem);
+            line-height: 1.05;
+            letter-spacing: -.045em;
         }
 
-        .plans-market-copy p {
-            margin: 13px 0 0;
-            max-width: 720px;
+        .plans-market-heading p {
+            margin: 0;
+            max-width: 760px;
             color: var(--text-secondary);
-            font-size: .96rem;
+            font-size: .98rem;
+            line-height: 1.75;
         }
 
         .plans-market-status {
-            flex: 0 0 auto;
-            min-width: 215px;
-            padding: 14px 16px;
+            min-width: 210px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 13px 15px;
             border: 1px solid var(--border);
-            border-radius: 14px;
+            border-radius: 13px;
             background: rgba(255,255,255,.025);
             backdrop-filter: blur(14px);
         }
 
-        .plans-market-status-label {
-            display: block;
-            margin-bottom: 4px;
-            color: var(--text-muted);
-            font-size: .63rem;
-            font-weight: 800;
-            letter-spacing: .1em;
-            text-transform: uppercase;
+        .plans-status-dot {
+            width: 9px;
+            height: 9px;
+            flex: 0 0 9px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 0 5px rgba(34,197,94,.09), 0 0 14px rgba(34,197,94,.35);
         }
 
-        .plans-market-status-value {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        .plans-market-status strong {
+            display: block;
             color: var(--text-primary);
-            font-size: .92rem;
+            font-size: .78rem;
             font-weight: 700;
         }
 
-        .plans-market-status-value i {
-            color: #42c77a;
-            font-size: .62rem;
+        .plans-market-status small {
+            display: block;
+            margin-top: 2px;
+            color: var(--text-muted);
+            font-size: .68rem;
         }
 
-        .plans-market-bar {
-            position: relative;
-            z-index: 1;
+        .plans-market-toolbar {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 14px;
-            margin-bottom: 18px;
-            padding: 11px 14px;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            background: rgba(255,255,255,.018);
+            gap: 15px;
+            padding: 10px 0 14px;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
         }
 
-        .plans-market-bar-left,
-        .plans-market-bar-right {
+        .plans-market-context {
             display: flex;
             align-items: center;
-            gap: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
         }
 
-        .plans-market-bar-left {
-            min-width: 0;
+        .plans-market-context span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: rgba(255,255,255,.018);
             color: var(--text-secondary);
-            font-size: .78rem;
+            font-size: .7rem;
+            font-weight: 700;
+        }
+
+        .plans-market-context i {
+            color: var(--accent);
         }
 
         .plans-market-count {
-            color: var(--text-primary);
-            font-weight: 800;
-        }
-
-        .plans-market-btc {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding-left: 12px;
-            border-left: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: .72rem;
+            font-weight: 600;
             white-space: nowrap;
         }
 
-        .plans-market-btc strong {
-            color: var(--accent);
-            font-variant-numeric: tabular-nums;
-        }
-
         .plans-grid {
-            position: relative;
-            z-index: 1;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-            gap: 18px;
-            margin-top: 0;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 20px;
         }
 
-        .plans-scroll-container {
-            display: none;
-        }
-
-        .plan-market-card {
-            --plan-accent: #F7A600;
+        .plan-card-premium {
+            --plan-accent: var(--accent);
             position: relative;
             display: flex;
             flex-direction: column;
             min-width: 0;
-            min-height: 520px;
+            min-height: 475px;
             overflow: hidden;
             border: 1px solid var(--border);
-            border-radius: 18px;
+            border-radius: 16px;
             background:
-                linear-gradient(180deg, rgba(255,255,255,.035), transparent 28%),
-                rgba(8,11,15,.82);
-            box-shadow: 0 16px 44px rgba(0,0,0,.16);
-            transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease;
+                linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012) 46%, rgba(255,255,255,.018)),
+                var(--bg-card);
+            box-shadow: 0 12px 36px rgba(0,0,0,.16);
+            transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
         }
 
-        .plan-market-card:hover {
-            transform: translateY(-5px);
-            border-color: color-mix(in srgb, var(--plan-accent) 48%, var(--border));
-            box-shadow: 0 22px 54px rgba(0,0,0,.28), 0 0 0 1px color-mix(in srgb, var(--plan-accent) 10%, transparent);
+        .plan-card-premium:hover {
+            transform: translateY(-4px);
+            border-color: rgba(247,166,0,.34);
+            box-shadow: 0 18px 48px rgba(0,0,0,.28);
         }
 
-        .plan-market-card.is-featured {
-            border-color: color-mix(in srgb, var(--plan-accent) 42%, var(--border));
-        }
-
-        .plan-market-topline {
+        .plan-card-premium::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto;
             height: 2px;
             background: linear-gradient(90deg, transparent, var(--plan-accent), transparent);
             opacity: .8;
         }
 
-        .plan-market-header {
-            position: relative;
-            padding: 22px 22px 18px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .plan-market-kicker {
+        .plan-card-premium .plan-market-top {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
             gap: 10px;
-            min-height: 22px;
+            padding: 18px 18px 12px;
         }
 
-        .plan-market-badge,
-        .plan-market-live {
+        .plan-availability {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            min-height: 22px;
-            padding: 4px 8px;
-            border-radius: 7px;
-            font-size: .61rem;
+            color: #22c55e;
+            font-size: .62rem;
             font-weight: 800;
             letter-spacing: .08em;
             text-transform: uppercase;
         }
 
-        .plan-market-badge {
-            color: var(--plan-accent);
-            border: 1px solid color-mix(in srgb, var(--plan-accent) 24%, transparent);
-            background: color-mix(in srgb, var(--plan-accent) 7%, transparent);
+        .plan-availability::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            box-shadow: 0 0 9px currentColor;
         }
 
-        .plan-market-live {
-            color: #75d7a0;
-            border: 1px solid rgba(66,199,122,.15);
-            background: rgba(66,199,122,.055);
+        .plan-contract-type {
+            padding: 5px 8px;
+            border: 1px solid rgba(247,166,0,.18);
+            border-radius: 7px;
+            background: rgba(247,166,0,.055);
+            color: var(--accent);
+            font-size: .58rem;
+            font-weight: 800;
+            letter-spacing: .06em;
+            text-transform: uppercase;
         }
 
-        .plan-market-live i {
-            font-size: .48rem;
+        .plan-header-premium {
+            padding: 4px 18px 18px;
+            min-height: 104px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            border-bottom: 1px solid var(--border);
         }
 
-        .plan-market-name {
-            margin: 17px 0 5px;
+        .plan-header-premium .plan-name {
+            margin: 0;
             color: var(--text-primary);
-            font-size: 1.25rem;
+            font-size: 1.28rem;
+            line-height: 1.15;
             font-weight: 800;
             letter-spacing: -.025em;
         }
 
-        .plan-market-description {
-            min-height: 38px;
+        .plan-header-premium .plan-subtitle {
+            margin-top: 7px;
             color: var(--text-secondary);
-            font-size: .75rem;
-            line-height: 1.55;
+            font-size: .74rem;
+            line-height: 1.5;
         }
 
-        .plan-capacity-strip {
+        .plan-market-rail {
             display: grid;
-            grid-template-columns: 1.15fr .85fr;
-            gap: 1px;
-            margin-top: 18px;
-            overflow: hidden;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            background: var(--border);
+            grid-template-columns: 1.25fr .95fr;
+            gap: 8px;
+            padding: 13px 18px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(0,0,0,.10);
         }
 
-        .plan-capacity-cell {
-            padding: 12px;
-            background: rgba(255,255,255,.022);
-        }
-
-        .plan-capacity-label {
+        .plan-rail-item small,
+        .plan-metric-label {
             display: block;
-            margin-bottom: 4px;
             color: var(--text-muted);
-            font-size: .59rem;
-            font-weight: 800;
-            letter-spacing: .08em;
-            text-transform: uppercase;
-        }
-
-        .plan-capacity-value {
-            color: var(--text-primary);
-            font-size: 1.05rem;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .plan-capacity-value .unit {
-            color: var(--text-muted);
-            font-size: .66rem;
+            font-size: .58rem;
             font-weight: 700;
-        }
-
-        .plan-market-body {
-            display: flex;
-            flex: 1;
-            flex-direction: column;
-            gap: 17px;
-            padding: 18px 22px 22px;
-        }
-
-        .plan-market-section-label {
-            margin-bottom: 8px;
-            color: var(--text-muted);
-            font-size: .61rem;
-            font-weight: 800;
-            letter-spacing: .09em;
+            letter-spacing: .06em;
             text-transform: uppercase;
         }
 
-        .plan-market-specs {
+        .plan-rail-item strong {
+            display: block;
+            margin-top: 4px;
+            color: var(--text-primary);
+            font-size: .9rem;
+            font-weight: 750;
+        }
+
+        .plan-rail-item strong.accent {
+            color: var(--accent);
+        }
+
+        .plan-body-premium {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            padding: 15px 18px 18px;
+        }
+
+        .plan-metrics {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 9px;
+            gap: 7px;
         }
 
-        .plan-market-spec {
-            padding: 11px 12px;
+        .plan-metric {
+            padding: 9px 10px;
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 9px;
             background: rgba(255,255,255,.018);
         }
 
-        .plan-market-spec-label {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            color: var(--text-muted);
-            font-size: .61rem;
-            font-weight: 700;
-        }
-
-        .plan-market-spec-label i {
-            color: var(--plan-accent);
-            font-size: .68rem;
-        }
-
-        .plan-market-spec-value {
-            margin-top: 5px;
-            overflow-wrap: anywhere;
+        .plan-metric-value {
+            margin-top: 4px;
             color: var(--text-primary);
             font-size: .82rem;
-            font-weight: 750;
-            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            line-height: 1.25;
         }
 
-        .plan-market-spec-value.positive {
-            color: #55cf8a;
-        }
-
-        .plan-market-estimate {
-            padding: 13px 14px;
-            border: 1px solid color-mix(in srgb, var(--plan-accent) 17%, var(--border));
-            border-radius: 11px;
-            background: linear-gradient(135deg, color-mix(in srgb, var(--plan-accent) 7%, transparent), rgba(255,255,255,.012));
-        }
-
-        .plan-market-estimate-row {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .plan-market-estimate-label {
+        .plan-metric-value .unit {
             color: var(--text-muted);
-            font-size: .61rem;
-            font-weight: 800;
-            letter-spacing: .08em;
-            text-transform: uppercase;
-        }
-
-        .plan-market-estimate-value {
-            margin-top: 3px;
-            color: #63d997;
-            font-size: 1.08rem;
-            font-weight: 850;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .plan-market-estimate-unit {
-            color: var(--text-secondary);
-            font-size: .66rem;
+            font-size: .62rem;
             font-weight: 600;
         }
 
-        .plan-market-features {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
+        .plan-metric-value.highlight-positive {
+            color: #22c55e;
         }
 
-        .plan-market-feature {
+        .plan-features {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 2px 0;
+        }
+
+        .plan-feature {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: .68rem;
+            line-height: 1.4;
+        }
+
+        .plan-feature .feature-dot {
+            width: 5px;
+            height: 5px;
+            margin-top: 5px;
+            flex: 0 0 5px;
+            border-radius: 50%;
+            background: var(--plan-accent);
+            box-shadow: 0 0 8px rgba(247,166,0,.25);
+        }
+
+        .plan-returns {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 11px;
+            border: 1px solid rgba(34,197,94,.16);
+            border-radius: 9px;
+            background: rgba(34,197,94,.045);
+        }
+
+        .plan-returns-label {
+            color: var(--text-muted);
+            font-size: .57rem;
+            font-weight: 700;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+        .plan-returns-value {
+            color: #22c55e;
+            font-size: .78rem;
+            font-weight: 800;
+            text-align: right;
+        }
+
+        .plan-returns-value .returns-sub {
+            display: block;
+            color: var(--text-muted);
+            font-size: .56rem;
+            font-weight: 600;
+        }
+
+        .plan-contract-id {
+            color: var(--text-muted);
+            font-size: .57rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .plan-button-premium {
+            width: 100%;
+            min-height: 44px;
+            margin-top: auto;
+            padding: 11px 14px;
+            border-radius: 9px;
+            border: 1px solid transparent;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            max-width: 100%;
-            padding: 5px 8px;
-            border: 1px solid var(--border);
-            border-radius: 7px;
-            color: var(--text-secondary);
-            background: rgba(255,255,255,.015);
-            font-size: .64rem;
-        }
-
-        .plan-market-feature i {
-            color: var(--plan-accent);
-            font-size: .58rem;
-        }
-
-        .plan-market-action {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            margin-top: auto;
-            padding-top: 2px;
-        }
-
-        .plan-market-button {
-            flex: 1;
-            min-height: 46px;
-            padding: 11px 14px;
-            border: 1px solid transparent;
-            border-radius: 11px;
-            background: var(--plan-accent);
-            color: #080b0f;
-            font-size: .78rem;
-            font-weight: 850;
-            cursor: pointer;
-            transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
-        }
-
-        .plan-market-button:not(:disabled):hover {
-            transform: translateY(-1px);
-            filter: brightness(1.07);
-            box-shadow: 0 9px 24px color-mix(in srgb, var(--plan-accent) 22%, transparent);
-        }
-
-        .plan-market-button.state-login,
-        .plan-market-button.state-kyc_required,
-        .plan-market-button.state-transaction_required {
-            background: rgba(255,255,255,.035);
-            border-color: var(--border-strong);
-            color: var(--text-primary);
-        }
-
-        .plan-market-button.state-insufficient {
-            background: rgba(255,92,92,.07);
-            border-color: rgba(255,92,92,.18);
-            color: #ff9b9b;
-        }
-
-        .plan-market-button:disabled {
-            cursor: not-allowed;
-            opacity: .72;
-        }
-
-        .plan-market-meta {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            justify-content: center;
             gap: 8px;
-            color: var(--text-muted);
-            font-size: .59rem;
+            color: #000;
+            background: var(--accent);
+            font-size: .76rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform .2s ease, filter .2s ease, background .2s ease, border-color .2s ease;
         }
 
-        .plan-market-meta strong {
-            color: var(--text-secondary);
-            font-weight: 700;
+        .plan-button-premium:hover:not(:disabled) {
+            transform: translateY(-1px);
+            filter: brightness(1.08);
+        }
+
+        .plan-button-premium.state-login,
+        .plan-button-premium.state-kyc_required,
+        .plan-button-premium.state-transaction_required {
+            color: var(--text-primary);
+            background: rgba(255,255,255,.045);
+            border-color: var(--border-strong);
+        }
+
+        .plan-button-premium.state-insufficient {
+            color: #fca5a5;
+            background: rgba(239,68,68,.07);
+            border-color: rgba(239,68,68,.18);
+        }
+
+        .plan-button-premium:disabled {
+            opacity: .78;
+            cursor: not-allowed;
         }
 
         .plans-pagination {
-            display: none;
-            position: relative;
-            z-index: 2;
+            display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
-            margin-top: 18px;
+            gap: 7px;
+            margin-top: 24px;
         }
 
-        .plans-page-button {
-            width: 38px;
-            height: 38px;
+        .plans-pagination-btn,
+        .plans-page-btn {
+            width: 34px;
+            height: 34px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 9px;
             background: rgba(255,255,255,.025);
             color: var(--text-secondary);
             cursor: pointer;
             transition: .2s ease;
         }
 
-        .plans-page-button:hover:not(:disabled) {
-            border-color: rgba(247,166,0,.35);
+        .plans-pagination-btn:hover:not(:disabled),
+        .plans-page-btn:hover,
+        .plans-page-btn.active {
+            border-color: rgba(247,166,0,.38);
+            background: rgba(247,166,0,.10);
             color: var(--accent);
-            background: rgba(247,166,0,.06);
         }
 
-        .plans-page-button:disabled {
-            cursor: not-allowed;
+        .plans-pagination-btn:disabled {
             opacity: .35;
+            cursor: not-allowed;
         }
 
-        .plans-page-indicator {
-            min-width: 74px;
-            text-align: center;
-            color: var(--text-secondary);
-            font-size: .72rem;
-            font-weight: 750;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .plans-page-dots {
+        .plans-pagination-pages {
             display: flex;
             align-items: center;
             gap: 5px;
-            margin-left: 2px;
         }
 
-        .plans-page-dot {
-            width: 5px;
-            height: 5px;
-            padding: 0;
-            border: 0;
-            border-radius: 50%;
-            background: var(--text-muted);
-            opacity: .55;
-            cursor: pointer;
+        .plans-page-btn {
+            font-size: .68rem;
+            font-weight: 800;
         }
 
-        .plans-page-dot.active {
-            width: 17px;
-            border-radius: 999px;
-            background: var(--accent);
-            opacity: 1;
+        .plans-pagination-info {
+            margin-left: 7px;
+            color: var(--text-muted);
+            font-size: .68rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .plans-market-note {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 7px;
+            margin-top: 17px;
+            color: var(--text-muted);
+            font-size: .64rem;
+            text-align: center;
+        }
+
+        .plans-market-note i {
+            margin-top: 2px;
+            color: var(--accent);
         }
 
         .plans-empty-state {
             grid-column: 1 / -1;
-            padding: 64px 20px;
-            text-align: center;
+            padding: 58px 20px;
             border: 1px dashed var(--border-strong);
-            border-radius: 18px;
-            color: var(--text-secondary);
+            border-radius: 16px;
             background: rgba(255,255,255,.018);
+            text-align: center;
         }
 
         .plans-empty-state i {
             margin-bottom: 14px;
-            color: var(--accent);
-            font-size: 2.3rem;
-            opacity: .65;
+            color: var(--text-muted);
+            font-size: 2.2rem;
         }
 
-        @media (max-width: 1024px) {
-            .plans-market-head {
-                align-items: flex-start;
+        .plans-empty-state h3 {
+            margin-bottom: 5px;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .plans-empty-state p {
+            color: var(--text-secondary);
+            font-size: .78rem;
+        }
+
+        @media (max-width: 1180px) {
+            .plans-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 900px) {
+            .plans-market-header {
+                align-items: stretch;
                 flex-direction: column;
             }
 
@@ -3416,127 +3400,76 @@
             }
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 640px) {
             .plans-section {
-                padding: 52px 0 58px;
+                padding: 46px 0 56px;
             }
 
-            .plans-market-head {
-                margin-bottom: 22px;
+            .plans-market-heading h2 {
+                font-size: 1.9rem;
             }
 
-            .plans-market-copy h2 {
-                font-size: clamp(1.75rem, 8vw, 2.35rem);
+            .plans-market-heading p {
+                font-size: .86rem;
             }
 
-            .plans-market-copy p {
-                font-size: .82rem;
-            }
-
-            .plans-market-status {
-                min-width: 0;
-            }
-
-            .plans-market-bar {
+            .plans-market-toolbar {
                 align-items: flex-start;
                 flex-direction: column;
+                gap: 10px;
             }
 
-            .plans-market-bar-right {
-                width: 100%;
-            }
-
-            .plans-market-btc {
-                padding-left: 0;
-                border-left: 0;
+            .plans-market-context span {
+                font-size: .62rem;
+                padding: 6px 8px;
             }
 
             .plans-grid {
-                display: block;
-                margin: 0;
+                grid-template-columns: 1fr;
+                margin-top: 16px;
             }
 
-            .plans-grid .plan-market-card {
-                display: none;
-                width: 100%;
+            .plans-grid .plan-card-premium {
                 min-height: 0;
-                margin: 0;
-            }
-
-            .plans-grid .plan-market-card.is-page-visible {
-                display: flex;
-                animation: planPageIn .25s ease both;
-            }
-
-            @keyframes planPageIn {
-                from { opacity: 0; transform: translateY(6px); }
-                to { opacity: 1; transform: translateY(0); }
             }
 
             .plans-pagination {
-                display: flex;
+                margin-top: 18px;
             }
 
-            .plan-market-header {
-                padding: 19px 18px 16px;
+            .plans-pagination-info {
+                font-size: .62rem;
             }
 
-            .plan-market-body {
-                padding: 16px 18px 18px;
-                gap: 14px;
+            .plans-page-btn {
+                display: none;
             }
 
-            .plan-market-description {
-                min-height: 0;
-            }
-
-            .plan-market-spec-value {
-                font-size: .78rem;
+            .plans-market-note {
+                font-size: .58rem;
+                padding: 0 8px;
             }
         }
 
-        @media (max-width: 430px) {
-            .plans-section {
-                padding-left: 0;
-                padding-right: 0;
+        @media (max-width: 380px) {
+            .plans-market-heading h2 {
+                font-size: 1.7rem;
             }
 
-            .plans-market-copy h2 {
-                font-size: 1.72rem;
-            }
-
-            .plans-market-bar-left {
-                width: 100%;
-                justify-content: space-between;
-            }
-
-            .plan-capacity-strip {
-                grid-template-columns: 1fr 1fr;
-            }
-
-            .plan-market-spec {
-                padding: 10px;
-            }
-
-            .plan-market-spec-value {
-                font-size: .74rem;
+            .plan-card-premium .plan-market-top,
+            .plan-header-premium,
+            .plan-market-rail,
+            .plan-body-premium {
+                padding-left: 14px;
+                padding-right: 14px;
             }
         }
 
-        @media (prefers-reduced-motion: reduce) {
-            .plan-market-card,
-            .plan-market-button,
-            .plans-page-button {
-                transition: none;
+        @media (hover: none) {
+            .plan-card-premium:hover {
+                transform: none;
+                box-shadow: 0 12px 36px rgba(0,0,0,.16);
             }
-
-            .plans-grid .plan-market-card.is-page-visible {
-                animation: none;
-            }
-        }
-
-        .security-features-grid {
-            display: none;
         }
 
         .about-section {
@@ -7409,29 +7342,56 @@
             </button>
 
             <div class="promo-carousel-dots" id="promoCarouselDots">
-                <span class="promo-dot active" data-index="0" data-analytics-event="promo_dot_0"></span>
-                <span class="promo-dot" data-index="1" data-analytics-event="promo_dot_1"></span>
-                <span class="promo-dot" data-index="2" data-analytics-event="promo_dot_2"></span>
-                <span class="promo-dot" data-index="3" data-analytics-event="promo_dot_3"></span>
+                <span class="promo-dot active" data-index="0" data-analytics-even<section class="plans-section" id="plans" data-analytics-section="plans">
+        <div class="container">
+            <div class="plans-market-header" data-aos="fade-up">
+                <div class="plans-market-heading">
+                    <div class="plans-kicker">
+                        <span class="plans-kicker-dot"></span>
+                        LIVE HASHPOWER MARKET
+                    </div>
+                    <h2>Rent Bitcoin Hashpower</h2>
+                    <p>Browse active SHA-256 mining capacity and select a live contract. Compare capacity, contract window, pricing range and estimated mining output before you rent.</p>
+                </div>
+                <div class="plans-market-status">
+                    <span class="plans-status-dot"></span>
+                    <div>
+                        <strong id="plans-market-status-text">Market online</strong>
+                        <small id="plans-market-btc-price">BTC market data loading...</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="plans-market-toolbar">
+                <div class="plans-market-context">
+                    <span><i class="fab fa-bitcoin"></i> BTC</span>
+                    <span><i class="fas fa-microchip"></i> SHA-256</span>
+                    <span><i class="fas fa-bolt"></i> Hashrate rental</span>
+                </div>
+                <div class="plans-market-count" id="plans-market-count">Loading contracts...</div>
+            </div>
+
+            <div class="plans-grid" id="plans-container" aria-live="polite">
+                <!-- Active mining contracts are rendered from /api/plans -->
+            </div>
+
+            <div class="plans-pagination" id="plans-pagination" aria-label="Hashpower marketplace pagination">
+                <button class="plans-pagination-btn" id="plans-prev" type="button" aria-label="Previous hashpower contracts">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <div class="plans-pagination-pages" id="plans-pagination-pages"></div>
+                <button class="plans-pagination-btn" id="plans-next" type="button" aria-label="Next hashpower contracts">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <span class="plans-pagination-info" id="plans-page-info">Page 1 of 1</span>
+            </div>
+
+            <div class="plans-market-note">
+                <i class="fas fa-circle-info"></i>
+                <span>Contract terms, limits, hashrate and estimated mining figures are supplied by the active mining-contract endpoint.</span>
             </div>
         </div>
-    </div>
-
-    <!-- Hero Section - UPDATED padding -->
-    <section class="hero-section" id="home" data-analytics-section="hero">
-        <div class="container">
-            <div class="hero-container">
-                <div class="hero-content" data-aos="fade-up">
-                    <h1>The only Bitcoin Mining and Crypto platform you need</h1>
-                    <p>Seamlessly rent hashrate, access Bitcoin financing, and grow your crypto portfolio</p>
-
-                    <div class="total-cloud-miners-display">
-                        <div class="cloud-miners-text" id="total-cloud-miners">0</div>
-                        <div class="cloud-miners-trust"> Cloud <b>Miners</b></div>
-                    </div>
-
-                    <div class="hero-buttons">
-                        <button class="btn btn-primary" onclick="window.location.href='signup'" data-analytics-event="hero_start_cloud_mining_click">Start Mining</button>
+    </section>lytics-event="hero_start_cloud_mining_click">Start Mining</button>
                         <button class="btn btn-outline" onclick="window.location.href='#plans'" data-analytics-event="hero_view_contracts_click">View Mining Contracts</button>
                     </div>
                 </div>
@@ -7471,60 +7431,34 @@
         </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- HASHPOWER MARKETPLACE -->
-    <!-- Cards are rendered directly from the /api/plans contract schema. -->
-    <!-- ========================================================= -->
+    <!-- ============================================= -->
+    <!-- REDESIGNED PREMIUM PLANS SECTION - REFINED -->
+    <!-- ============================================= -->
     <section class="plans-section" id="plans" data-analytics-section="plans">
         <div class="container">
-            <div class="plans-market-head">
-                <div class="plans-market-copy">
-                    <div class="plans-eyebrow">
-                        <i class="fas fa-microchip" aria-hidden="true"></i>
-                        <span>Live Hashpower Marketplace</span>
-                    </div>
-                    <h2>Rent Mining Capacity</h2>
-                    <p>Browse active SHA-256 mining contracts, compare live capacity and contract terms, then rent the hashrate that fits your mining operation.</p>
-                </div>
-
-                <div class="plans-market-status" aria-live="polite">
-                    <span class="plans-market-status-label">Marketplace status</span>
-                    <span class="plans-market-status-value">
-                        <i class="fas fa-circle" aria-hidden="true"></i>
-                        <span id="plans-market-status-text">Loading live contracts</span>
-                    </span>
+            <div class="section-title" data-aos="fade-up">
+                <h2>Bitcoin Cloud Mining Contracts</h2>
+                <p>Each cloud mining contract operates under a distinct contract hash, tied to live ASIC miner deployments.</p>
+                <div class="cloud-mining-icon">
+                    <i class="fas fa-cloud"></i>
+                    <span>Cloud Mining Contracts</span>
                 </div>
             </div>
 
-            <div class="plans-market-bar">
-                <div class="plans-market-bar-left">
-                    <span><span class="plans-market-count" id="plans-count">--</span> contracts</span>
-                    <span class="plans-market-btc">
-                        <i class="fab fa-bitcoin" aria-hidden="true"></i>
-                        BTC <strong id="plans-btc-price">--</strong>
-                    </span>
-                </div>
-                <div class="plans-market-bar-right">
-                    <span class="cloud-mining-icon">
-                        <i class="fas fa-bolt" aria-hidden="true"></i>
-                        <span>SHA-256 infrastructure</span>
-                    </span>
+            <!-- Desktop Grid -->
+            <div class="plans-grid" id="plans-container">
+                <!-- Plans will be dynamically loaded here -->
+            </div>
+
+            <!-- Mobile Scrollable Container -->
+            <div class="plans-scroll-container" id="plans-scroll-container">
+                <div class="plans-grid" id="plans-scroll-inner">
+                    <!-- Plans will be dynamically loaded here for mobile scrolling -->
                 </div>
             </div>
 
-            <div class="plans-grid" id="plans-container" aria-live="polite">
-                <!-- Contracts are rendered from /api/plans -->
-            </div>
-
-            <div class="plans-pagination" id="plans-pagination" aria-label="Hashpower contract pagination">
-                <button class="plans-page-button" id="plans-prev" type="button" aria-label="Previous contract" disabled>
-                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
-                </button>
-                <div class="plans-page-indicator" id="plans-page-indicator">1 / 1</div>
-                <div class="plans-page-dots" id="plans-page-dots" aria-hidden="true"></div>
-                <button class="plans-page-button" id="plans-next" type="button" aria-label="Next contract" disabled>
-                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
-                </button>
+            <div class="security-features-grid">
+                <!-- This div is intentionally left empty as per user request -->
             </div>
         </div>
     </section>
@@ -9500,350 +9434,401 @@
         }
 
         // =============================================
-        // =============================================================
-        // HASHPOWER MARKETPLACE
-        // The UI consumes the /api/plans response without inventing
-        // subscription tiers, plan characteristics, colors or returns.
-        // =============================================================
-        let marketplacePlans = [];
-        let marketplacePage = 1;
-
-        const MARKETPLACE_MOBILE_BREAKPOINT = 768;
+        // HASHPOWER MARKETPLACE DATA + RENDERING
+        // Consumes the /api/plans contract schema directly.
+        // =============================================
+        const plansMarketplaceState = {
+            plans: [],
+            marketContext: null,
+            userContext: null,
+            page: 1,
+            perPage: 4
+        };
 
         function escapePlanHtml(value) {
-            const text = value === null || value === undefined ? '' : String(value);
-            return text.replace(/[&<>"']/g, char => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            }[char]));
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
         }
 
-        function formatPlanMoney(value) {
-            const amount = Number(value);
-            if (!Number.isFinite(amount)) return '--';
-            return `$${amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+        function getPlansPerPage() {
+            if (window.innerWidth <= 640) return 1;
+            if (window.innerWidth <= 900) return 2;
+            if (window.innerWidth <= 1180) return 3;
+            return 4;
         }
 
-        function formatPlanNumber(value, maximumFractionDigits = 4) {
-            const number = Number(value);
-            if (!Number.isFinite(number)) return '--';
-            return number.toLocaleString(undefined, { maximumFractionDigits });
+        function formatContractAmount(amount) {
+            const value = Number(amount) || 0;
+            return '$' + value.toLocaleString('en-US', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            });
         }
 
-        function formatPlanDuration(duration) {
-            const hours = Number(duration?.hours);
-            const days = Number(duration?.days);
+        function formatContractBtc(amount) {
+            const value = Number(amount) || 0;
+            if (!value) return '0 BTC';
+            return value.toLocaleString('en-US', {
+                minimumFractionDigits: 8,
+                maximumFractionDigits: 8
+            }) + ' BTC';
+        }
 
-            if (Number.isFinite(days) && days > 0) {
-                const dayText = `${formatPlanNumber(days, 2)} ${days === 1 ? 'day' : 'days'}`;
-                if (Number.isFinite(hours) && hours > 0) {
-                    return `${dayText} · ${formatPlanNumber(hours, 0)}h`;
-                }
-                return dayText;
+        function formatContractDuration(hours, days) {
+            const h = Number(hours) || 0;
+            const d = Number(days) || 0;
+            if (d >= 1) {
+                return `${d.toLocaleString('en-US', { maximumFractionDigits: 2 })}d`;
+            }
+            return `${h.toLocaleString('en-US', { maximumFractionDigits: 2 })}h`;
+        }
+
+        function getDailyEstimateText(plan) {
+            const daily = plan.estimatedMining?.daily;
+            if (!daily) return 'Not available';
+
+            const min = Number(daily.min) || 0;
+            const max = Number(daily.max) || 0;
+
+            if (max > 0 && Math.abs(max - min) > 0.00000001) {
+                return `${formatUSD(min)} – ${formatUSD(max)}`;
+            }
+            return formatUSD(min);
+        }
+
+        function getDailyBtcText(plan) {
+            const value = Number(plan.estimatedMining?.daily?.minBTC) || 0;
+            return value > 0 ? formatContractBtc(value) : 'BTC estimate unavailable';
+        }
+
+        function getContractButtonState(plan, userContext) {
+            // Prefer the server's authoritative eligibility/action state.
+            const state = plan.buttonState || (userContext?.canRent ? 'rent' : 'login');
+
+            let text = plan.buttonText || 'Rent Hashrate';
+            let tooltip = plan.buttonTooltip || '';
+            let disabled = state !== 'rent';
+
+            if (state === 'rent') {
+                text = plan.buttonText || 'Rent Hashrate';
+            } else if (state === 'login') {
+                text = plan.buttonText || 'Login to Rent Hashrate';
+            } else if (state === 'kyc_required') {
+                text = plan.buttonText || 'Complete KYC';
+            } else if (state === 'transaction_required') {
+                text = plan.buttonText || 'Make a Deposit';
+            } else if (state === 'insufficient') {
+                text = plan.buttonText || 'Insufficient Balance';
             }
 
-            return Number.isFinite(hours) && hours > 0
-                ? `${formatPlanNumber(hours, 0)}h`
-                : '--';
+            return { state, text, tooltip, disabled };
         }
 
-        function getPlanAccent(plan) {
-            const candidate = String(plan?.color || '').trim();
-            return /^#[0-9a-f]{3,8}$/i.test(candidate) ? candidate : '#F7A600';
-        }
+        function buildPlanCard(plan, index, marketContext, userContext) {
+            const button = getContractButtonState(plan, userContext);
+            const contractId = escapePlanHtml(plan.id);
+            const planName = escapePlanHtml(plan.name || 'Mining Contract');
+            const description = escapePlanHtml(
+                plan.description ||
+                'Active Bitcoin cloud mining capacity'
+            );
+            const infrastructure = escapePlanHtml(
+                plan.contractPresentation?.infrastructure || 'SHA-256'
+            );
+            const asset = escapePlanHtml(
+                plan.contractPresentation?.asset || 'BTC'
+            );
+            const category = escapePlanHtml(
+                plan.contractPresentation?.category || 'mining_contract'
+            );
 
-        function getPlanBadge(plan) {
-            const badge = String(plan?.badge || '').trim();
-            return badge || 'Available capacity';
-        }
+            const minUsd = Number(plan.minAmount?.usd) || 0;
+            const maxUsd = Number(plan.maxAmount?.usd) || 0;
+            const minBtc = Number(plan.minAmount?.btc) || 0;
+            const maxBtc = Number(plan.maxAmount?.btc) || 0;
+            const percentage = Number(plan.percentage) || 0;
+            const hashrate = Number(plan.hashrate) || 0;
+            const durationHours = Number(plan.duration?.hours) || 0;
+            const durationDays = Number(plan.duration?.days) || 0;
+            const btcPrice = Number(marketContext?.btcPrice) || 0;
 
-        function buildPlanFeatures(plan) {
-            if (!Array.isArray(plan?.features) || plan.features.length === 0) {
-                return '';
-            }
+            const investmentRange = maxUsd > minUsd
+                ? `${formatContractAmount(minUsd)} – ${formatContractAmount(maxUsd)}`
+                : formatContractAmount(minUsd);
+
+            const btcRange = maxBtc > minBtc
+                ? `${formatContractBtc(minBtc)} – ${formatContractBtc(maxBtc)}`
+                : formatContractBtc(minBtc);
+
+            const hashrateText = hashrate > 0
+                ? `${hashrate.toLocaleString('en-US', { maximumFractionDigits: 2 })} TH/s`
+                : 'Capacity on request';
+
+            const percentageText = percentage > 0
+                ? `+${percentage.toLocaleString('en-US', { maximumFractionDigits: 4 })}%`
+                : '—';
+
+            const buttonClass = `plan-button-premium state-${escapePlanHtml(button.state)}`;
+            const tooltip = escapePlanHtml(button.tooltip);
 
             return `
-                <div>
-                    <div class="plan-market-section-label">Contract inclusions</div>
-                    <div class="plan-market-features">
-                        ${plan.features.slice(0, 6).map(feature => `
-                            <span class="plan-market-feature">
-                                <i class="fas fa-check" aria-hidden="true"></i>
-                                ${escapePlanHtml(feature)}
-                            </span>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
-        }
-
-        function buildPlanCard(plan, index) {
-            const accent = getPlanAccent(plan);
-            const presentation = plan.contractPresentation || {};
-            const estimatedMining = plan.estimatedMining || {};
-            const dailyMining = estimatedMining.daily || {};
-            const isFeatured = Boolean(plan.isPopular || plan.isBestValue);
-
-            const minUsd = plan.minAmount?.usd;
-            const maxUsd = plan.maxAmount?.usd;
-            const minBtc = plan.minAmount?.btc;
-            const maxBtc = plan.maxAmount?.btc;
-
-            const hashrate = Number(plan.hashrate);
-            const hashrateText = Number.isFinite(hashrate) && hashrate > 0
-                ? `${formatPlanNumber(hashrate, 2)}`
-                : '--';
-
-            const percentage = Number(plan.percentage);
-            const percentageText = Number.isFinite(percentage)
-                ? `${percentage > 0 ? '+' : ''}${formatPlanNumber(percentage, 2)}%`
-                : '--';
-
-            const dailyMin = dailyMining.min;
-            const dailyMax = dailyMining.max;
-            let dailyEstimate = '--';
-
-            if (Number.isFinite(Number(dailyMin)) && Number.isFinite(Number(dailyMax))) {
-                dailyEstimate = `${formatPlanMoney(dailyMin)} – ${formatPlanMoney(dailyMax)}`;
-            } else if (Number.isFinite(Number(dailyMin))) {
-                dailyEstimate = formatPlanMoney(dailyMin);
-            }
-
-            const buttonState = escapePlanHtml(plan.buttonState || 'login');
-            const buttonText = escapePlanHtml(plan.buttonText || 'Login to Rent Hashrate');
-            const buttonTooltip = escapePlanHtml(plan.buttonTooltip || 'Open this mining contract');
-            const buttonDisabled = plan.canRent !== true;
-
-            return `
-                <article class="plan-market-card ${isFeatured ? 'is-featured' : ''}"
-                         style="--plan-accent:${accent};"
-                         data-plan-id="${escapePlanHtml(plan.id)}"
+                <article class="plan-card-premium"
+                         data-plan-id="${contractId}"
+                         data-plan-name="${planName}"
                          data-plan-index="${index}"
-                         data-analytics-section="plan-${escapePlanHtml(plan.id)}">
-                    <div class="plan-market-topline"></div>
+                         data-analytics-section="plan-${contractId}">
+                    <div class="plan-market-top">
+                        <span class="plan-availability">Available</span>
+                        <span class="plan-contract-type">${category.replace(/_/g, ' ')}</span>
+                    </div>
 
-                    <header class="plan-market-header">
-                        <div class="plan-market-kicker">
-                            <span class="plan-market-badge">${escapePlanHtml(getPlanBadge(plan))}</span>
-                            <span class="plan-market-live">
-                                <i class="fas fa-circle" aria-hidden="true"></i>
-                                Active
-                            </span>
+                    <div class="plan-header-premium">
+                        <h3 class="plan-name">${planName}</h3>
+                        <p class="plan-subtitle">${description}</p>
+                    </div>
+
+                    <div class="plan-market-rail">
+                        <div class="plan-rail-item">
+                            <small>Hashrate capacity</small>
+                            <strong class="accent">${hashrateText}</strong>
                         </div>
-
-                        <h3 class="plan-market-name">${escapePlanHtml(plan.name || 'Mining Contract')}</h3>
-                        <p class="plan-market-description">${escapePlanHtml(
-                            plan.description || 'SHA-256 mining capacity available for rental.'
-                        )}</p>
-
-                        <div class="plan-capacity-strip">
-                            <div class="plan-capacity-cell">
-                                <span class="plan-capacity-label">Hashrate capacity</span>
-                                <span class="plan-capacity-value">
-                                    ${hashrateText} <span class="unit">TH/s</span>
-                                </span>
-                            </div>
-                            <div class="plan-capacity-cell">
-                                <span class="plan-capacity-label">Contract term</span>
-                                <span class="plan-capacity-value">${escapePlanHtml(formatPlanDuration(plan.duration))}</span>
-                            </div>
+                        <div class="plan-rail-item">
+                            <small>Contract window</small>
+                            <strong>${formatContractDuration(durationHours, durationDays)}</strong>
                         </div>
-                    </header>
+                    </div>
 
-                    <div class="plan-market-body">
-                        <div>
-                            <div class="plan-market-section-label">Market terms</div>
-                            <div class="plan-market-specs">
-                                <div class="plan-market-spec">
-                                    <div class="plan-market-spec-label">
-                                        <i class="fas fa-wallet" aria-hidden="true"></i>
-                                        Rental range
-                                    </div>
-                                    <div class="plan-market-spec-value">
-                                        ${escapePlanHtml(formatPlanMoney(minUsd))} – ${escapePlanHtml(formatPlanMoney(maxUsd))}
-                                    </div>
-                                </div>
-
-                                <div class="plan-market-spec">
-                                    <div class="plan-market-spec-label">
-                                        <i class="fab fa-bitcoin" aria-hidden="true"></i>
-                                        BTC range
-                                    </div>
-                                    <div class="plan-market-spec-value">
-                                        ${escapePlanHtml(formatPlanNumber(minBtc, 8))} – ${escapePlanHtml(formatPlanNumber(maxBtc, 8))}
-                                    </div>
-                                </div>
-
-                                <div class="plan-market-spec">
-                                    <div class="plan-market-spec-label">
-                                        <i class="fas fa-chart-line" aria-hidden="true"></i>
-                                        Contract output
-                                    </div>
-                                    <div class="plan-market-spec-value positive">
-                                        ${escapePlanHtml(percentageText)}
-                                    </div>
-                                </div>
-
-                                <div class="plan-market-spec">
-                                    <div class="plan-market-spec-label">
-                                        <i class="fas fa-server" aria-hidden="true"></i>
-                                        Infrastructure
-                                    </div>
-                                    <div class="plan-market-spec-value">
-                                        ${escapePlanHtml(presentation.infrastructure || 'SHA-256')}
-                                    </div>
-                                </div>
+                    <div class="plan-body-premium">
+                        <div class="plan-metrics">
+                            <div class="plan-metric">
+                                <div class="plan-metric-label"><i class="fas fa-wallet"></i> USD range</div>
+                                <div class="plan-metric-value">${investmentRange}</div>
+                            </div>
+                            <div class="plan-metric">
+                                <div class="plan-metric-label"><i class="fab fa-bitcoin"></i> BTC range</div>
+                                <div class="plan-metric-value">${btcRange}</div>
+                            </div>
+                            <div class="plan-metric">
+                                <div class="plan-metric-label"><i class="fas fa-chart-line"></i> Contract return</div>
+                                <div class="plan-metric-value highlight-positive">${percentageText}</div>
+                            </div>
+                            <div class="plan-metric">
+                                <div class="plan-metric-label"><i class="fas fa-server"></i> Infrastructure</div>
+                                <div class="plan-metric-value">${infrastructure}</div>
                             </div>
                         </div>
 
-                        <div class="plan-market-estimate">
-                            <div class="plan-market-estimate-row">
-                                <div>
-                                    <div class="plan-market-estimate-label">Estimated daily mining</div>
-                                    <div class="plan-market-estimate-value">${escapePlanHtml(dailyEstimate)}</div>
-                                </div>
-                                <span class="plan-market-estimate-unit">USD equivalent</span>
+                        ${Array.isArray(plan.features) && plan.features.length ? `
+                            <div class="plan-features">
+                                ${plan.features.slice(0, 4).map(feature => `
+                                    <div class="plan-feature">
+                                        <span class="feature-dot"></span>
+                                        <span>${escapePlanHtml(feature)}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+
+                        <div class="plan-returns">
+                            <div>
+                                <div class="plan-returns-label">Estimated daily mining</div>
+                                <div class="plan-metric-value">${getDailyEstimateText(plan)}</div>
+                            </div>
+                            <div class="plan-returns-value">
+                                ${getDailyBtcText(plan)}
+                                <span class="returns-sub">BTC estimate</span>
                             </div>
                         </div>
 
-                        ${buildPlanFeatures(plan)}
-
-                        <div class="plan-market-action">
-                            <button class="plan-market-button state-${buttonState}"
-                                    type="button"
-                                    data-plan-id="${escapePlanHtml(plan.id)}"
-                                    data-plan-name="${escapePlanHtml(plan.name || 'Mining Contract')}"
-                                    data-button-state="${buttonState}"
-                                    ${buttonDisabled ? 'disabled' : ''}
-                                    title="${buttonTooltip}"
-                                    data-analytics-event="plan_${escapePlanHtml(plan.id)}_rent">
-                                <i class="fas ${buttonDisabled ? 'fa-lock' : 'fa-bolt'}" aria-hidden="true"></i>
-                                ${buttonText}
-                            </button>
+                        <div class="plan-contract-id" title="${contractId}">
+                            Contract ${contractId} · ${asset}${btcPrice > 0 ? ` · BTC ${formatUSD(btcPrice)}` : ''}
                         </div>
 
-                        <div class="plan-market-meta">
-                            <span>Asset <strong>${escapePlanHtml(presentation.asset || 'BTC')}</strong></span>
-                            <span>${escapePlanHtml(presentation.category || 'mining_contract')}</span>
-                        </div>
+                        <button class="${buttonClass}"
+                                type="button"
+                                data-plan-id="${contractId}"
+                                data-plan-name="${planName}"
+                                data-button-state="${escapePlanHtml(button.state)}"
+                                data-analytics-event="plan_${contractId}_rent"
+                                ${button.disabled ? 'disabled' : ''}
+                                title="${tooltip}">
+                            <i class="fas ${button.state === 'rent' ? 'fa-bolt' : button.state === 'login' ? 'fa-lock' : 'fa-circle-info'}"></i>
+                            <span>${escapePlanHtml(button.text)}</span>
+                        </button>
                     </div>
                 </article>
             `;
         }
 
-        function updateMarketplacePagination() {
-            const container = document.getElementById('plans-container');
-            const cards = Array.from(container?.querySelectorAll('.plan-market-card') || []);
+        function renderPlansPagination(totalPages) {
             const pagination = document.getElementById('plans-pagination');
+            const pages = document.getElementById('plans-pagination-pages');
             const prev = document.getElementById('plans-prev');
             const next = document.getElementById('plans-next');
-            const indicator = document.getElementById('plans-page-indicator');
-            const dots = document.getElementById('plans-page-dots');
+            const info = document.getElementById('plans-page-info');
 
-            if (!container || !pagination) return;
-
-            const isMobile = window.innerWidth <= MARKETPLACE_MOBILE_BREAKPOINT;
-            const totalPages = isMobile ? cards.length : 1;
-
-            if (!isMobile) {
-                cards.forEach(card => card.classList.add('is-page-visible'));
-                pagination.style.display = 'none';
-                return;
-            }
-
-            if (cards.length === 0) {
-                pagination.style.display = 'none';
-                return;
-            }
-
-            marketplacePage = Math.min(Math.max(marketplacePage, 1), totalPages);
-
-            cards.forEach((card, index) => {
-                card.classList.toggle('is-page-visible', index === marketplacePage - 1);
-            });
+            if (!pagination || !pages || !prev || !next || !info) return;
 
             pagination.style.display = totalPages > 1 ? 'flex' : 'none';
 
-            if (prev) prev.disabled = marketplacePage <= 1;
-            if (next) next.disabled = marketplacePage >= totalPages;
-            if (indicator) indicator.textContent = `${marketplacePage} / ${totalPages}`;
+            prev.disabled = plansMarketplaceState.page <= 1;
+            next.disabled = plansMarketplaceState.page >= totalPages;
+            info.textContent = `Page ${plansMarketplaceState.page} of ${Math.max(totalPages, 1)}`;
 
-            if (dots) {
-                dots.innerHTML = Array.from({ length: totalPages }, (_, index) => `
-                    <button class="plans-page-dot ${index + 1 === marketplacePage ? 'active' : ''}"
+            const maxButtons = window.innerWidth <= 640 ? 0 : 7;
+            if (!maxButtons) {
+                pages.innerHTML = '';
+                return;
+            }
+
+            let start = Math.max(1, plansMarketplaceState.page - 3);
+            let end = Math.min(totalPages, start + maxButtons - 1);
+            start = Math.max(1, end - maxButtons + 1);
+
+            pages.innerHTML = Array.from({ length: end - start + 1 }, (_, i) => {
+                const page = start + i;
+                return `
+                    <button class="plans-page-btn ${page === plansMarketplaceState.page ? 'active' : ''}"
                             type="button"
-                            tabindex="-1"
-                            aria-label="Go to contract ${index + 1}"
-                            data-page="${index + 1}"></button>
-                `).join('');
-            }
-        }
+                            data-plans-page="${page}"
+                            aria-label="Go to contracts page ${page}"
+                            aria-current="${page === plansMarketplaceState.page ? 'page' : 'false'}">
+                        ${page}
+                    </button>
+                `;
+            }).join('');
 
-        function changeMarketplacePage(direction) {
-            const totalPages = marketplacePlans.length;
-            if (window.innerWidth > MARKETPLACE_MOBILE_BREAKPOINT || totalPages <= 1) return;
-
-            marketplacePage = Math.min(Math.max(marketplacePage + direction, 1), totalPages);
-            updateMarketplacePagination();
-
-            const section = document.getElementById('plans');
-            if (section) {
-                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        }
-
-        function setMarketplacePage(page) {
-            const totalPages = marketplacePlans.length;
-            if (window.innerWidth > MARKETPLACE_MOBILE_BREAKPOINT || totalPages <= 1) return;
-
-            marketplacePage = Math.min(Math.max(Number(page) || 1, 1), totalPages);
-            updateMarketplacePagination();
-        }
-
-        function bindMarketplacePagination() {
-            const prev = document.getElementById('plans-prev');
-            const next = document.getElementById('plans-next');
-            const dots = document.getElementById('plans-page-dots');
-
-            if (prev && !prev.dataset.bound) {
-                prev.dataset.bound = 'true';
-                prev.addEventListener('click', () => changeMarketplacePage(-1));
-            }
-
-            if (next && !next.dataset.bound) {
-                next.dataset.bound = 'true';
-                next.addEventListener('click', () => changeMarketplacePage(1));
-            }
-
-            if (dots && !dots.dataset.bound) {
-                dots.dataset.bound = 'true';
-                dots.addEventListener('click', event => {
-                    const dot = event.target.closest('[data-page]');
-                    if (dot) setMarketplacePage(dot.dataset.page);
+            pages.querySelectorAll('[data-plans-page]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetPage = Number(btn.dataset.plansPage);
+                    if (!Number.isFinite(targetPage)) return;
+                    plansMarketplaceState.page = targetPage;
+                    renderPremiumPlans({
+                        plans: plansMarketplaceState.plans,
+                        marketContext: plansMarketplaceState.marketContext,
+                        userContext: plansMarketplaceState.userContext
+                    });
                 });
+            });
+        }
+
+        function renderPremiumPlans(plansData) {
+            const plans = Array.isArray(plansData?.plans) ? plansData.plans : [];
+            const marketContext = plansData?.marketContext || null;
+            const userContext = plansData?.userContext || null;
+
+            plansMarketplaceState.plans = plans;
+            plansMarketplaceState.marketContext = marketContext;
+            plansMarketplaceState.userContext = userContext;
+            plansMarketplaceState.perPage = getPlansPerPage();
+
+            const container = document.getElementById('plans-container');
+            const countEl = document.getElementById('plans-market-count');
+            const btcPriceEl = document.getElementById('plans-market-btc-price');
+            const statusEl = document.getElementById('plans-market-status-text');
+
+            if (!container) return;
+
+            if (countEl) {
+                countEl.textContent = `${plans.length} active ${plans.length === 1 ? 'contract' : 'contracts'}`;
             }
 
-            if (!window.__marketplaceResizeBound) {
-                window.__marketplaceResizeBound = true;
-                window.addEventListener('resize', updateMarketplacePagination, { passive: true });
+            if (btcPriceEl) {
+                const btcPrice = Number(marketContext?.btcPrice) || 0;
+                btcPriceEl.textContent = btcPrice > 0
+                    ? `BTC ${formatUSD(btcPrice)} · live market context`
+                    : 'BTC market context unavailable';
             }
+
+            if (statusEl) {
+                statusEl.textContent = plans.length
+                    ? 'Market online'
+                    : 'No active contracts';
+            }
+
+            if (!plans.length) {
+                container.innerHTML = `
+                    <div class="plans-empty-state">
+                        <i class="fas fa-server"></i>
+                        <h3>No active hashpower contracts</h3>
+                        <p>There are currently no active mining contracts available from the marketplace.</p>
+                    </div>
+                `;
+                renderPlansPagination(0);
+                return;
+            }
+
+            const totalPages = Math.ceil(plans.length / plansMarketplaceState.perPage);
+            if (plansMarketplaceState.page > totalPages) {
+                plansMarketplaceState.page = totalPages;
+            }
+
+            const start = (plansMarketplaceState.page - 1) * plansMarketplaceState.perPage;
+            const visiblePlans = plans.slice(start, start + plansMarketplaceState.perPage);
+
+            container.innerHTML = visiblePlans
+                .map((plan, index) => buildPlanCard(plan, start + index, marketContext, userContext))
+                .join('');
+
+            container.querySelectorAll('.plan-button-premium').forEach(btn => {
+                btn.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    const planId = this.dataset.planId;
+                    const planName = this.dataset.planName;
+                    const state = this.dataset.buttonState;
+
+                    if (state === 'rent') {
+                        redirectToCloudMining(planId, planName);
+                        return;
+                    }
+
+                    if (state === 'login') {
+                        showNotification('warning', 'Login Required', 'Please login to rent hashrate.');
+                        window.location.href = 'login';
+                        return;
+                    }
+
+                    if (state === 'transaction_required' || state === 'insufficient') {
+                        showNotification('warning', 'Deposit Required', 'A qualifying account balance or recent transaction is required before renting hashrate.');
+                        window.location.href = 'deposit';
+                        return;
+                    }
+
+                    if (state === 'kyc_required') {
+                        showNotification('warning', 'KYC Required', 'Complete the required account verification before renting hashrate.');
+                    }
+                });
+            });
+
+            renderPlansPagination(totalPages);
+            if (typeof AOS !== 'undefined' && AOS.refresh) AOS.refresh();
         }
 
         async function loadPlansData() {
-            const statusText = document.getElementById('plans-market-status-text');
-            const countEl = document.getElementById('plans-count');
-            const btcEl = document.getElementById('plans-btc-price');
+            const plansContainer = document.getElementById('plans-container');
 
             try {
-                if (statusText) statusText.textContent = 'Loading live contracts';
+                if (plansContainer) {
+                    plansContainer.innerHTML = `
+                        <div class="plans-empty-state">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <h3>Loading hashpower market</h3>
+                            <p>Fetching active mining contracts and current BTC market context...</p>
+                        </div>
+                    `;
+                }
 
                 const token = localStorage.getItem('jwtToken');
                 const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
 
                 const response = await fetch('https://bithash-backend-hz1a.onrender.com/api/plans', {
+                    method: 'GET',
                     headers,
                     cache: 'no-store'
                 });
@@ -9855,126 +9840,89 @@
                 const data = await response.json();
 
                 if (data.status !== 'success' || !data.data || !Array.isArray(data.data.plans)) {
-                    throw new Error('Invalid plans response received');
+                    throw new Error('Invalid plans response schema');
                 }
 
-                marketplacePlans = data.data.plans;
-                marketplacePage = 1;
-
-                if (countEl) countEl.textContent = data.data.totalPlans ?? marketplacePlans.length;
-
-                const btcPrice = Number(data.data.marketContext?.btcPrice);
-                if (btcEl) {
-                    btcEl.textContent = Number.isFinite(btcPrice) && btcPrice > 0
-                        ? `$${btcPrice.toLocaleString(undefined, { maximumFractionDigits: 2 })}`
-                        : '--';
-                }
-
-                renderMarketplacePlans(data.data);
-
-                if (statusText) {
-                    statusText.textContent = marketplacePlans.length
-                        ? `${marketplacePlans.length} active contract${marketplacePlans.length === 1 ? '' : 's'}`
-                        : 'No active contracts';
-                }
+                renderPremiumPlans(data.data);
             } catch (error) {
-                console.error('Hashpower marketplace load error:', error);
+                console.error('Failed to load hashpower marketplace:', error);
+                showNotification('error', 'Connection Error', 'Failed to load cloud mining contracts. Please try again later.');
 
-                marketplacePlans = [];
-                marketplacePage = 1;
-
-                if (statusText) statusText.textContent = 'Unable to load contracts';
-                if (countEl) countEl.textContent = '0';
-                if (btcEl) btcEl.textContent = '--';
-
-                const plansContainer = document.getElementById('plans-container');
                 if (plansContainer) {
                     plansContainer.innerHTML = `
                         <div class="plans-empty-state">
-                            <i class="fas fa-cloud-bolt" aria-hidden="true"></i>
-                            <p>Unable to load the active hashpower marketplace.</p>
-                            <button class="btn btn-primary"
-                                    type="button"
-                                    onclick="loadPlansData()"
-                                    style="margin-top:16px;"
-                                    data-analytics-event="retry_load_plans">
-                                <i class="fas fa-redo" aria-hidden="true"></i>
-                                Retry
+                            <i class="fas fa-triangle-exclamation"></i>
+                            <h3>Hashpower market unavailable</h3>
+                            <p>We could not load the active mining contracts. Please check your connection and try again.</p>
+                            <button class="btn btn-primary" onclick="loadPlansData()" style="margin-top:15px;" data-analytics-event="retry_load_plans">
+                                <i class="fas fa-rotate-right"></i> Retry
                             </button>
                         </div>
                     `;
                 }
 
-                updateMarketplacePagination();
+                renderPlansPagination(0);
             }
         }
 
-        function renderMarketplacePlans(plansData) {
-            const plans = Array.isArray(plansData?.plans) ? plansData.plans : [];
-            const container = document.getElementById('plans-container');
-
-            if (!container) return;
-
-            if (plans.length === 0) {
-                container.innerHTML = `
-                    <div class="plans-empty-state">
-                        <i class="fas fa-microchip" aria-hidden="true"></i>
-                        <p>No active hashpower contracts are available right now.</p>
-                        <p style="margin-top:6px;font-size:.78rem;color:var(--text-muted);">
-                            Check back when new mining capacity is listed.
-                        </p>
-                    </div>
-                `;
-                updateMarketplacePagination();
-                return;
-            }
-
-            container.innerHTML = plans.map(buildPlanCard).join('');
-            bindMarketplacePagination();
-            updateMarketplacePagination();
-
-            container.querySelectorAll('.plan-market-button').forEach(button => {
-                button.addEventListener('click', function(event) {
-                    event.preventDefault();
-                    event.stopPropagation();
-
-                    const planId = this.dataset.planId;
-                    const planName = this.dataset.planName;
-                    const state = this.dataset.buttonState;
-
-                    if (this.disabled) {
-                        if (state === 'insufficient') {
-                            showNotification('warning', 'Insufficient Balance', 'Please deposit funds to rent hashrate.');
-                            window.location.href = 'deposit';
-                        } else if (state === 'login') {
-                            showNotification('warning', 'Login Required', 'Please login to rent hashrate.');
-                            window.location.href = 'login';
-                        } else if (state === 'kyc_required') {
-                            showNotification('warning', 'KYC Required', 'Complete KYC verification before renting hashrate.');
-                            window.location.href = 'kyc';
-                        } else if (state === 'transaction_required') {
-                            showNotification('warning', 'Account Activity Required', 'A recent completed deposit or withdrawal is required before renting hashrate.');
-                            window.location.href = 'deposit';
-                        }
-                        return;
-                    }
-
-                    if (state === 'rent') {
-                        redirectToCloudMining(planId, planName);
-                    }
+        document.getElementById('plans-prev')?.addEventListener('click', () => {
+            if (plansMarketplaceState.page > 1) {
+                plansMarketplaceState.page--;
+                renderPremiumPlans({
+                    plans: plansMarketplaceState.plans,
+                    marketContext: plansMarketplaceState.marketContext,
+                    userContext: plansMarketplaceState.userContext
                 });
-            });
-
-            if (typeof AOS !== 'undefined' && AOS.refresh) {
-                AOS.refresh();
             }
-        }
+        });
+
+        document.getElementById('plans-next')?.addEventListener('click', () => {
+            const totalPages = Math.ceil(
+                plansMarketplaceState.plans.length / getPlansPerPage()
+            );
+
+            if (plansMarketplaceState.page < totalPages) {
+                plansMarketplaceState.page++;
+                renderPremiumPlans({
+                    plans: plansMarketplaceState.plans,
+                    marketContext: plansMarketplaceState.marketContext,
+                    userContext: plansMarketplaceState.userContext
+                });
+            }
+        });
+
+        let plansResizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(plansResizeTimer);
+            plansResizeTimer = setTimeout(() => {
+                const newPerPage = getPlansPerPage();
+
+                if (newPerPage !== plansMarketplaceState.perPage) {
+                    plansMarketplaceState.perPage = newPerPage;
+                    const totalPages = Math.ceil(
+                        plansMarketplaceState.plans.length / newPerPage
+                    );
+
+                    if (totalPages > 0 && plansMarketplaceState.page > totalPages) {
+                        plansMarketplaceState.page = totalPages;
+                    }
+
+                    renderPremiumPlans({
+                        plans: plansMarketplaceState.plans,
+                        marketContext: plansMarketplaceState.marketContext,
+                        userContext: plansMarketplaceState.userContext
+                    });
+                } else if (window.innerWidth <= 640) {
+                    renderPlansPagination(Math.ceil(
+                        plansMarketplaceState.plans.length / Math.max(newPerPage, 1)
+                    ));
+                }
+            }, 150);
+        });
 
         function redirectToCloudMining(planId, planName) {
-            const sessionToken = Math.random().toString(36).substring(2, 15) +
-                Math.random().toString(36).substring(2, 15);
-
-            const url = `cloudmining.html?plan=${encodeURIComponent(planId)}&name=${encodeURIComponent(planName)}&session=${sessionToken}&t=${Date.now()}`;
+            const sessionToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+            const url = `cloudmining.html?plan=${planId}&name=${encodeURIComponent(planName)}&session=${sessionToken}&t=${Date.now()}`;
             window.location.href = url;
         }
 
