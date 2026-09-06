@@ -3404,11 +3404,7 @@
             text-align: center;
         }
 
-        /* Plan text fitting patch:
-           - no truncation/clipping
-           - USD order ranges stay on ONE horizontal line
-           - BTC values remain compact and readable
-        */
+        /* Plan text fitting patch: preserve all content without clipping or horizontal overflow. */
         .plan-card-premium,
         .plan-market-header,
         .plan-market-body,
@@ -3423,6 +3419,8 @@
         .plan-market-name,
         .plan-market-description,
         .plan-order-label,
+        .plan-order-value,
+        .plan-order-value small,
         .plan-market-metric-label,
         .plan-market-metric-value,
         .plan-capacity-head strong,
@@ -3439,41 +3437,18 @@
             word-break: break-word;
         }
 
-        /* Monetary plan range is intentionally never allowed to break. */
+        .plan-order-strip {
+            gap: clamp(8px, 1.2vw, 14px);
+        }
+
         .plan-order-value {
-            display: block;
-            min-width: 0;
-            max-width: 100%;
-            font-size: clamp(.62rem, .82vw, .92rem);
-            line-height: 1.2;
-            letter-spacing: -.015em;
-            white-space: nowrap;
-            overflow: visible;
-            text-overflow: clip;
-            overflow-wrap: normal;
-            word-break: normal;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .plan-order-strip > div:first-child {
-            min-width: 0;
-        }
-
-        .plan-order-strip > div:first-child .plan-order-value {
-            text-align: left;
+            font-size: clamp(.70rem, .82vw, .92rem);
+            letter-spacing: 0;
         }
 
         .plan-order-value small {
-            display: inline;
-            max-width: 100%;
-            font-size: clamp(.58rem, .68vw, .68rem);
-            line-height: 1.2;
-            white-space: nowrap;
-            overflow: visible;
-            text-overflow: clip;
-            overflow-wrap: normal;
-            word-break: normal;
-            font-variant-numeric: tabular-nums;
+            font-size: clamp(.60rem, .68vw, .68rem);
+            line-height: 1.45;
         }
 
         .plan-market-metric-value {
@@ -3505,22 +3480,12 @@
             }
 
             .plan-order-value {
-                font-size: clamp(.56rem, 2.75vw, .76rem);
-                line-height: 1.15;
-                letter-spacing: -.02em;
-                white-space: nowrap;
-                overflow: visible;
-                overflow-wrap: normal;
-                word-break: normal;
+                font-size: clamp(.66rem, 3.35vw, .78rem);
+                line-height: 1.42;
             }
 
             .plan-order-value small {
-                font-size: clamp(.54rem, 2.55vw, .64rem);
-                line-height: 1.15;
-                white-space: nowrap;
-                overflow: visible;
-                overflow-wrap: normal;
-                word-break: normal;
+                font-size: clamp(.58rem, 2.9vw, .66rem);
             }
 
             .plan-market-metric {
@@ -3559,14 +3524,11 @@
             }
 
             .plan-order-value {
-                font-size: clamp(.52rem, 2.65vw, .62rem);
-                letter-spacing: -.025em;
-                white-space: nowrap;
+                font-size: .64rem;
             }
 
             .plan-order-value small {
-                font-size: clamp(.50rem, 2.45vw, .56rem);
-                white-space: nowrap;
+                font-size: .56rem;
             }
         }
 
@@ -7164,6 +7126,86 @@
     }
 }
 </style>
+
+<style id="plans-fit-patch">
+/* Premium plans: values remain intact and horizontally contained on small screens */
+.plan-card-premium {
+    min-width: 0 !important;
+    overflow: hidden !important;
+}
+.plan-card-premium * {
+    min-width: 0;
+}
+.plan-order-value,
+.plan-order-value small,
+.plan-estimate-value,
+.plan-estimate-value span {
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    hyphens: none !important;
+    text-overflow: clip !important;
+}
+.plan-order-value {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: clamp(.58rem, .78vw, .90rem) !important;
+    line-height: 1.15;
+    letter-spacing: -.018em;
+    font-variant-numeric: tabular-nums;
+}
+.plan-order-value small {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: clamp(.52rem, .66vw, .74rem) !important;
+    line-height: 1.15;
+    letter-spacing: -.012em;
+}
+.plan-estimate-value {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: clamp(.60rem, .80vw, .88rem) !important;
+    line-height: 1.15;
+    letter-spacing: -.018em;
+    font-variant-numeric: tabular-nums;
+}
+.plan-estimate-value span {
+    font-size: .72em;
+}
+.plan-card-premium .plan-description,
+.plan-card-premium .plan-feature {
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+@media (max-width: 480px) {
+    .plan-order-value {
+        font-size: clamp(.48rem, 2.48vw, .70rem) !important;
+        letter-spacing: -.026em;
+    }
+    .plan-order-value small {
+        font-size: clamp(.44rem, 2.25vw, .58rem) !important;
+    }
+    .plan-estimate-value {
+        font-size: clamp(.50rem, 2.52vw, .68rem) !important;
+        letter-spacing: -.026em;
+    }
+}
+@media (max-width: 360px) {
+    .plan-order-value {
+        font-size: clamp(.44rem, 2.35vw, .58rem) !important;
+    }
+    .plan-order-value small {
+        font-size: clamp(.41rem, 2.12vw, .52rem) !important;
+    }
+    .plan-estimate-value {
+        font-size: clamp(.46rem, 2.30vw, .56rem) !important;
+    }
+}
+</style>
+
 </head>
 <body>
 
@@ -9765,7 +9807,7 @@
                 : formatPlanBTC(minBTC);
 
             const dailyRange = dailyMax > 0 && dailyMax !== dailyMin
-                ? `${formatPlanUSD(dailyMin)} – ${formatPlanUSD(dailyMax)}`
+                ? `${formatPlanUSD(dailyMin)}-${formatPlanUSD(dailyMax)}`
                 : formatPlanUSD(dailyMin);
 
             const featureList = Array.isArray(plan.features)
