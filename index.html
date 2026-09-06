@@ -7402,6 +7402,683 @@
     }
 }
 </style>
+
+<style id="plans-premium-final-redesign">
+/* =========================================================
+   FINAL PLANS MARKETPLACE REDESIGN
+   Visual-only patch: preserves the existing /api/plans data,
+   IDs, pagination and rent/login button behavior.
+   ========================================================= */
+
+.plans-section {
+    position: relative;
+    padding: 86px 0 96px !important;
+    background:
+        radial-gradient(circle at 50% 0%, rgba(247,166,0,.055), transparent 32%),
+        var(--bg-base) !important;
+}
+
+.plans-section .container {
+    position: relative;
+    z-index: 1;
+}
+
+/* ---------- Section heading ---------- */
+.plans-marketplace-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 30px;
+    margin-bottom: 28px !important;
+}
+
+.plans-marketplace-head > div {
+    max-width: 820px;
+}
+
+.marketplace-kicker {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 13px;
+    padding: 7px 11px;
+    border: 1px solid rgba(247,166,0,.24);
+    border-radius: 999px;
+    background: rgba(247,166,0,.075);
+    color: #ffc44d !important;
+    font-size: .68rem !important;
+    font-weight: 800 !important;
+    letter-spacing: .11em !important;
+    text-transform: uppercase;
+}
+
+.marketplace-kicker i {
+    color: var(--accent);
+}
+
+.plans-marketplace-head h2 {
+    margin: 0 0 10px !important;
+    color: #fff !important;
+    font-size: clamp(2rem, 3.2vw, 3rem) !important;
+    line-height: 1.08 !important;
+    letter-spacing: -.045em !important;
+    font-weight: 800 !important;
+}
+
+.plans-marketplace-head p {
+    margin: 0 !important;
+    max-width: 720px;
+    color: #aeb7c4 !important;
+    font-size: .98rem !important;
+    line-height: 1.7 !important;
+}
+
+/* ---------- Toolbar ---------- */
+.marketplace-toolbar {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 18px !important;
+    padding: 13px 16px !important;
+    border: 1px solid rgba(255,255,255,.09) !important;
+    border-radius: 12px !important;
+    background: #0e1319 !important;
+}
+
+.marketplace-toolbar-title {
+    display: flex !important;
+    align-items: center;
+    gap: 9px;
+    color: #f5f7fa !important;
+    font-size: .8rem !important;
+    font-weight: 750 !important;
+    letter-spacing: .02em;
+}
+
+.marketplace-toolbar-title > i {
+    color: var(--accent) !important;
+}
+
+.market-count {
+    display: inline-flex !important;
+    align-items: center;
+    min-height: 22px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(247,166,0,.10) !important;
+    border: 1px solid rgba(247,166,0,.18) !important;
+    color: #ffc44d !important;
+    font-size: .64rem !important;
+    font-weight: 800 !important;
+}
+
+.marketplace-toolbar-note {
+    display: flex !important;
+    align-items: center;
+    gap: 7px;
+    color: #7f8a99 !important;
+    font-size: .68rem !important;
+}
+
+.marketplace-toolbar-note i {
+    color: #79a7d8 !important;
+}
+
+/* ---------- Desktop plan grid ---------- */
+.plans-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+    margin-top: 0 !important;
+    align-items: stretch;
+}
+
+/* ---------- Card ---------- */
+.plan-card-premium {
+    position: relative;
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    border: 1px solid #252d37 !important;
+    border-radius: 18px !important;
+    background: #11161d !important;
+    box-shadow: 0 14px 40px rgba(0,0,0,.22) !important;
+    transform: translateY(0);
+    transition:
+        transform .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease,
+        background-color .25s ease !important;
+}
+
+.plan-card-premium:hover {
+    transform: translateY(-6px) !important;
+    border-color: rgba(247,166,0,.45) !important;
+    background: #141a22 !important;
+    box-shadow: 0 24px 60px rgba(0,0,0,.34) !important;
+}
+
+.plan-card-premium.popular-plan {
+    border-color: rgba(247,166,0,.52) !important;
+    box-shadow: 0 18px 50px rgba(247,166,0,.09) !important;
+}
+
+.plan-card-premium.best-value {
+    border-color: rgba(74,222,128,.30) !important;
+}
+
+.plan-card-topline {
+    height: 4px !important;
+    flex: 0 0 4px;
+    background: linear-gradient(90deg, #f7a600 0%, #ffcf66 45%, rgba(247,166,0,0) 100%) !important;
+}
+
+.plan-card-premium.best-value .plan-card-topline {
+    background: linear-gradient(90deg, #35c96b 0%, #7bea9e 45%, rgba(53,201,107,0) 100%) !important;
+}
+
+/* ---------- Header ---------- */
+.plan-market-header {
+    padding: 19px 20px 18px !important;
+    border-bottom: 1px solid #252d37 !important;
+    background: linear-gradient(180deg, #151b23 0%, #11161d 100%) !important;
+}
+
+.plan-market-meta {
+    margin-bottom: 14px !important;
+}
+
+.plan-market-symbol,
+.plan-market-status {
+    min-height: 26px !important;
+    padding: 5px 9px !important;
+    border-radius: 8px !important;
+    font-size: .61rem !important;
+    letter-spacing: .075em !important;
+}
+
+.plan-market-symbol {
+    color: #c6ced8 !important;
+    background: #1a2028 !important;
+    border-color: #303945 !important;
+}
+
+.plan-market-symbol i {
+    color: #f7931a !important;
+}
+
+.plan-market-status {
+    color: #7ee2a0 !important;
+    background: rgba(34,197,94,.09) !important;
+    border-color: rgba(34,197,94,.20) !important;
+}
+
+.plan-market-name {
+    color: #ffffff !important;
+    font-size: clamp(1.18rem, 1.5vw, 1.38rem) !important;
+    line-height: 1.18 !important;
+    font-weight: 800 !important;
+    letter-spacing: -.03em !important;
+}
+
+.plan-market-description {
+    margin-top: 7px !important;
+    min-height: 44px !important;
+    color: #929daa !important;
+    font-size: .74rem !important;
+    line-height: 1.55 !important;
+}
+
+/* ---------- Main body ---------- */
+.plan-market-body {
+    display: flex !important;
+    flex: 1 !important;
+    flex-direction: column !important;
+    gap: 15px !important;
+    padding: 18px 20px 20px !important;
+    background: #11161d !important;
+}
+
+/* ---------- Investment / BTC row ---------- */
+.plan-order-strip {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 12px !important;
+    padding: 0 0 15px !important;
+    border-bottom: 1px solid #2a323d !important;
+}
+
+.plan-order-strip > div {
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid #28313c;
+    border-radius: 10px;
+    background: #171d25 !important;
+}
+
+.plan-order-label {
+    display: block;
+    margin-bottom: 5px !important;
+    color: #778392 !important;
+    font-size: .59rem !important;
+    font-weight: 800 !important;
+    letter-spacing: .08em !important;
+    text-transform: uppercase;
+}
+
+.plan-order-value {
+    color: #ffffff !important;
+    font-size: clamp(.82rem, .95vw, 1rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+}
+
+.plan-btc-equivalent .plan-order-label,
+.plan-btc-equivalent .plan-order-value {
+    text-align: left !important;
+}
+
+.plan-order-value small {
+    color: #c5cdd7 !important;
+    font-size: clamp(.64rem, .72vw, .74rem) !important;
+    font-weight: 750 !important;
+    white-space: nowrap !important;
+}
+
+/* ---------- Metric tiles ---------- */
+.plan-market-metrics {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+}
+
+.plan-market-metric {
+    min-height: 70px;
+    padding: 12px 13px !important;
+    border: 1px solid #28313c !important;
+    border-radius: 11px !important;
+    background: #171d25 !important;
+    transition: border-color .2s ease, background-color .2s ease;
+}
+
+.plan-market-metric:hover {
+    border-color: #394553 !important;
+    background: #1a212a !important;
+}
+
+.plan-market-metric-label {
+    color: #7e8997 !important;
+    font-size: .58rem !important;
+    font-weight: 800 !important;
+    letter-spacing: .065em !important;
+    text-transform: uppercase;
+}
+
+.plan-market-metric-value {
+    margin-top: 5px !important;
+    color: #f6f8fb !important;
+    font-size: clamp(.76rem, .86vw, .9rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.35 !important;
+}
+
+.plan-market-metric-value.accent {
+    color: #ffc04a !important;
+}
+
+.plan-market-metric-value.positive {
+    color: #62df8c !important;
+}
+
+/* ---------- Capacity ---------- */
+.plan-capacity {
+    padding: 13px 14px !important;
+    border: 1px solid rgba(247,166,0,.18) !important;
+    border-radius: 11px !important;
+    background: #181a1d !important;
+}
+
+.plan-capacity-head {
+    margin-bottom: 9px !important;
+}
+
+.plan-capacity-head span {
+    color: #a8b1bc !important;
+    font-size: .67rem !important;
+    font-weight: 750 !important;
+}
+
+.plan-capacity-head span i {
+    color: var(--accent) !important;
+    margin-right: 5px;
+}
+
+.plan-capacity-head strong {
+    color: #ffffff !important;
+    font-size: .76rem !important;
+}
+
+.plan-capacity-bar {
+    height: 5px !important;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #2a3037 !important;
+}
+
+.plan-capacity-bar span {
+    display: block;
+    width: 72%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #d88d00, #ffc44d) !important;
+}
+
+/* ---------- Features ---------- */
+.plan-features {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 10px !important;
+    padding-top: 1px;
+}
+
+.plan-feature {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 7px;
+    color: #aeb7c2 !important;
+    font-size: .68rem !important;
+    line-height: 1.45 !important;
+}
+
+.feature-dot {
+    flex: 0 0 6px;
+    width: 6px;
+    height: 6px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: #4ade80 !important;
+    box-shadow: 0 0 0 3px rgba(74,222,128,.08);
+}
+
+/* ---------- Footer / CTA ---------- */
+.plan-market-footer {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, .82fr) !important;
+    gap: 14px !important;
+    align-items: end;
+    margin-top: auto;
+    padding-top: 15px !important;
+    border-top: 1px solid #2a323d !important;
+    background: transparent !important;
+}
+
+.plan-estimate-label {
+    margin-bottom: 4px !important;
+    color: #7d8997 !important;
+    font-size: .58rem !important;
+    font-weight: 800 !important;
+    letter-spacing: .07em !important;
+    text-transform: uppercase;
+}
+
+.plan-estimate-value {
+    color: #ffffff !important;
+    font-size: clamp(.72rem, .78vw, .84rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+}
+
+.plan-estimate-value span {
+    display: block;
+    margin-top: 2px;
+    color: #687482 !important;
+    font-size: .57rem !important;
+    font-weight: 600 !important;
+}
+
+.plan-button-premium {
+    position: relative;
+    width: 100%;
+    min-height: 43px;
+    padding: 11px 13px !important;
+    border-radius: 10px !important;
+    border: 1px solid transparent !important;
+    font-size: .72rem !important;
+    font-weight: 850 !important;
+    letter-spacing: .01em;
+    overflow: hidden;
+    transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease !important;
+}
+
+.plan-button-premium.state-rent {
+    background: linear-gradient(135deg, #f7a600 0%, #ffbf3f 100%) !important;
+    color: #090b0e !important;
+    border-color: #f7a600 !important;
+    box-shadow: 0 7px 18px rgba(247,166,0,.16) !important;
+}
+
+.plan-button-premium.state-rent:hover {
+    background: linear-gradient(135deg, #ffb11a 0%, #ffd16d 100%) !important;
+    color: #050608 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 11px 25px rgba(247,166,0,.24) !important;
+}
+
+.plan-button-premium.state-login {
+    background: #202832 !important;
+    color: #e7ebef !important;
+    border-color: #394553 !important;
+}
+
+.plan-button-premium.state-login:hover {
+    background: #29323d !important;
+    border-color: #687584 !important;
+    color: #ffffff !important;
+}
+
+.plan-button-premium.state-insufficient {
+    background: rgba(255,77,77,.10) !important;
+    color: #ff8585 !important;
+    border-color: rgba(255,77,77,.24) !important;
+}
+
+/* ---------- Badges ---------- */
+.best-value-badge {
+    top: 15px !important;
+    left: 15px !important;
+    padding: 4px 9px !important;
+    border-radius: 999px !important;
+    background: #183a27 !important;
+    border: 1px solid rgba(74,222,128,.25);
+    color: #7ee2a0 !important;
+    font-size: .56rem !important;
+    font-weight: 850 !important;
+    letter-spacing: .07em !important;
+}
+
+.plan-card-premium .plan-tier-badge {
+    top: 15px !important;
+    right: 15px !important;
+}
+
+.plan-tier-badge.popular {
+    background: #f7a600 !important;
+    border-color: #f7a600 !important;
+    color: #090b0e !important;
+    font-weight: 850 !important;
+}
+
+/* ---------- Mobile marketplace ---------- */
+.plans-mobile-view {
+    display: none;
+}
+
+@media (max-width: 1100px) {
+    .plans-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    .plans-marketplace-head h2 {
+        font-size: 2.2rem !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .plans-section {
+        padding: 62px 0 70px !important;
+    }
+
+    .plans-marketplace-head {
+        display: block !important;
+        margin-bottom: 20px !important;
+    }
+
+    .plans-marketplace-head h2 {
+        font-size: clamp(1.75rem, 8vw, 2.25rem) !important;
+    }
+
+    .plans-marketplace-head p {
+        font-size: .84rem !important;
+    }
+
+    .marketplace-toolbar {
+        align-items: flex-start !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        padding: 12px 13px !important;
+    }
+
+    .marketplace-toolbar-note {
+        font-size: .62rem !important;
+    }
+
+    .plans-grid {
+        display: none !important;
+    }
+
+    .plans-mobile-view {
+        display: block !important;
+    }
+
+    .plans-mobile-card-stage {
+        width: 100%;
+        margin-top: 13px;
+    }
+
+    .plans-mobile-card-stage .plan-card-premium {
+        width: 100%;
+        min-height: 0 !important;
+    }
+
+    .plan-market-header {
+        padding: 18px 17px 16px !important;
+    }
+
+    .plan-market-body {
+        padding: 16px 17px 18px !important;
+    }
+
+    .plan-order-strip {
+        grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
+    }
+
+    .plan-market-footer {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    .plan-button-premium {
+        width: 100% !important;
+        min-height: 46px;
+    }
+
+    .plans-pagination {
+        margin-top: 15px !important;
+        padding: 10px 0 0 !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .plans-section {
+        padding: 52px 0 62px !important;
+    }
+
+    .plans-section .container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .plan-market-meta {
+        align-items: flex-start !important;
+        flex-wrap: wrap !important;
+    }
+
+    .plan-market-name {
+        font-size: 1.16rem !important;
+    }
+
+    .plan-market-description {
+        min-height: auto !important;
+        font-size: .70rem !important;
+    }
+
+    .plan-order-strip {
+        gap: 8px !important;
+    }
+
+    .plan-order-strip > div {
+        padding: 10px !important;
+    }
+
+    .plan-order-value {
+        font-size: .76rem !important;
+    }
+
+    .plan-order-value small {
+        font-size: .59rem !important;
+    }
+
+    .plan-market-metric {
+        min-height: 65px;
+        padding: 10px !important;
+    }
+
+    .plan-market-metric-label {
+        font-size: .54rem !important;
+    }
+
+    .plan-market-metric-value {
+        font-size: .72rem !important;
+    }
+
+    .plan-features {
+        grid-template-columns: 1fr !important;
+    }
+
+    .plan-feature {
+        font-size: .65rem !important;
+    }
+
+    .plans-page-btn {
+        width: 36px !important;
+        height: 36px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plan-card-premium,
+    .plan-button-premium {
+        transition: none !important;
+    }
+}
+</style>
+
 </head>
 <body>
 
