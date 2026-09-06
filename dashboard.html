@@ -6260,6 +6260,20 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
             .sidebar.mobile-open {
                 transform: translateX(0);
+                /* Keep the complete drawer above the fixed mobile bottom navigation. */
+                z-index: 2300;
+            }
+
+            /* Mobile-only: the bottom bar already provides Home, so do not duplicate it
+               inside the drawer. Keep the remaining sidebar actions, including Logout,
+               fully reachable by giving the open drawer priority over the bottom bar. */
+            .sidebar.mobile-open .sidebar-bottom {
+                padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+            }
+
+            body.mobile-sidebar-open .mobile-bottom-nav {
+                transform: translateY(100%);
+                pointer-events: none;
             }
 
             .sidebar .sidebar-nav {
@@ -6298,6 +6312,12 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             .assets-grid {
                 grid-template-columns: repeat(3, minmax(0, 1fr));
                 gap: 12px;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1199px) {
+            .sidebar .sidebar-bottom .nav-item[href="index.html"] {
+                display: flex;
             }
         }
 
@@ -8993,6 +9013,12 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         }
 
         @media (max-width: 768px) {
+            /* Home is already present in the fixed bottom navigation; remove only the
+               duplicate Home item from the sidebar on phones. */
+            .sidebar .sidebar-bottom .nav-item[href="index.html"] {
+                display: none;
+            }
+
             .mobile-bottom-nav {
                 position: fixed;
                 left: 0;
@@ -12143,6 +12169,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             function openMobileSidebar() {
                 isMobileSidebarOpen = true;
                 sidebar.classList.add('mobile-open');
+                document.body.classList.add('mobile-sidebar-open');
                 backdrop.classList.add('active');
                 mobileMenuToggle.classList.add('active');
                 mobileMenuToggle.setAttribute('aria-expanded', 'true');
@@ -12152,6 +12179,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             function closeMobileSidebar() {
                 isMobileSidebarOpen = false;
                 sidebar.classList.remove('mobile-open');
+                document.body.classList.remove('mobile-sidebar-open');
                 backdrop.classList.remove('active');
                 mobileMenuToggle.classList.remove('active');
                 mobileMenuToggle.setAttribute('aria-expanded', 'false');
@@ -15796,7 +15824,6 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 setupChartPeriodSelector();
                 await prefetchDepositPrices();
                 updateDepositInputPlaceholder();
-                const mobileLogout = document.querySelector('.mobile-logout'); if (mobileLogout) mobileLogout.style.display = 'block';
                 filteredAssets = [...topAssets];
                 renderAssetSelectorList();
                 if (!currentAsset) {
@@ -15829,7 +15856,6 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                     if (e.key === 'Enter') { e.preventDefault(); redeemPromoCode(); }
                 });
                 window.addEventListener('resize', function() {
-                    const mobileLogout = document.querySelector('.mobile-logout'); if (mobileLogout) mobileLogout.style.display = 'block';
                     if (currentAssetsView === 'card') renderAssetsWithBalanceEnhanced();
                     updateMobileDepositButtonVisibility();
                 });
