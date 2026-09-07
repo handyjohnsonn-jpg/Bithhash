@@ -3047,10 +3047,47 @@
         }
 
         .plan-metric-value {
-            font-size: 1rem;
+            font-size: clamp(0.78rem, 1.2vw, 1rem);
             font-weight: 600;
             color: var(--text-primary);
             margin-top: 2px;
+            min-width: 0;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .plan-hashpower-graphic {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 20px;
+            margin-top: 6px;
+            padding: 2px 0;
+        }
+
+        .plan-hashpower-bar {
+            flex: 1;
+            min-width: 3px;
+            max-width: 9px;
+            border-radius: 3px 3px 1px 1px;
+            background: linear-gradient(to top, var(--accent), var(--gold-light));
+            opacity: 0.85;
+            transform-origin: bottom;
+            animation: hashpowerPulse 2.2s ease-in-out infinite;
+        }
+
+        .plan-hashpower-bar:nth-child(1) { height: 28%; animation-delay: 0s; }
+        .plan-hashpower-bar:nth-child(2) { height: 46%; animation-delay: .08s; }
+        .plan-hashpower-bar:nth-child(3) { height: 68%; animation-delay: .16s; }
+        .plan-hashpower-bar:nth-child(4) { height: 40%; animation-delay: .24s; }
+        .plan-hashpower-bar:nth-child(5) { height: 82%; animation-delay: .32s; }
+        .plan-hashpower-bar:nth-child(6) { height: 58%; animation-delay: .40s; }
+        .plan-hashpower-bar:nth-child(7) { height: 94%; animation-delay: .48s; }
+        .plan-hashpower-bar:nth-child(8) { height: 72%; animation-delay: .56s; }
+
+        @keyframes hashpowerPulse {
+            0%, 100% { transform: scaleY(.88); opacity: .65; }
+            50% { transform: scaleY(1); opacity: 1; }
         }
 
         /* Green color for return percentages - CHANGED */
@@ -3247,423 +3284,183 @@
 
             .plans-scroll-container {
                 display: block;
+                overflow: hidden;
+                width: 100%;
+                padding: 10px 0 12px;
+                margin: 0;
             }
 
             .plans-scroll-container .plans-grid {
                 display: flex;
+                gap: 0;
+                flex-wrap: nowrap;
+                min-width: 0;
+                width: 100%;
+                padding: 0;
+                margin: 0;
+                transition: transform 0.35s ease;
             }
 
-            .plan-card-premium {
-                min-width: 300px;
-                max-width: 320px;
-                min-height: 420px;
+            .plans-scroll-container .plan-card-premium {
+                width: 100%;
+                min-width: 100%;
+                max-width: 100%;
+                flex: 0 0 100%;
+                margin: 0;
+                min-height: 0;
+                height: auto;
+                overflow: visible;
             }
 
             .plan-header-premium {
-                padding: 20px 20px 16px 20px;
-                min-height: 100px;
+                padding: 20px 18px 16px;
+                min-height: 108px;
             }
 
             .plan-header-premium .plan-name {
-                font-size: 1.2rem;
+                font-size: clamp(1.05rem, 4.5vw, 1.2rem);
+            }
+
+            .plan-header-premium .plan-subtitle {
+                font-size: clamp(0.68rem, 2.8vw, 0.8rem);
             }
 
             .plan-body-premium {
-                padding: 16px 20px 20px 20px;
-                gap: 12px;
+                padding: 15px 16px 18px;
+                gap: 11px;
             }
 
+            /* One metric per row on narrow screens keeps every value complete. */
             .plan-metrics {
+                grid-template-columns: 1fr;
                 gap: 8px;
             }
 
             .plan-metric {
-                padding: 10px 12px;
+                min-width: 0;
+                padding: 9px 11px;
+            }
+
+            .plan-metric-label {
+                font-size: clamp(0.58rem, 2.2vw, 0.65rem);
             }
 
             .plan-metric-value {
-                font-size: 0.9rem;
+                min-width: 0;
+                white-space: nowrap;
+                overflow: visible;
+                text-overflow: clip;
+                font-size: clamp(0.72rem, 3.1vw, 0.92rem);
+                line-height: 1.25;
+                letter-spacing: -0.01em;
+            }
+
+            .plan-btc-value {
+                white-space: nowrap !important;
+                display: inline-block;
+                font-variant-numeric: tabular-nums;
             }
 
             .plan-returns-value {
-                font-size: 1rem;
+                white-space: nowrap;
+                font-size: clamp(0.82rem, 3.5vw, 1rem);
+            }
+
+            .plan-feature {
+                font-size: clamp(0.68rem, 2.7vw, 0.78rem);
             }
 
             .plan-button-premium {
-                padding: 12px 16px;
-                font-size: 0.85rem;
+                padding: 11px 14px;
+                font-size: clamp(0.76rem, 3vw, 0.85rem);
             }
 
             .plan-tier-badge {
-                font-size: 0.6rem;
-                padding: 3px 12px;
-                top: 12px;
-                right: 12px;
+                font-size: clamp(0.5rem, 2vw, 0.6rem);
+                padding: 3px 9px;
+                top: 11px;
+                right: 11px;
             }
 
             .best-value-badge {
-                font-size: 0.55rem;
-                padding: 2px 10px;
-                top: 12px;
-                left: 12px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .plans-scroll-container .plan-card-premium {
-                min-width: 280px;
-                max-width: 300px;
-                min-height: 400px;
-            }
-
-            .plan-header-premium .plan-name {
-                font-size: 1.1rem;
-            }
-
-            .plan-metric-value {
-                font-size: 0.8rem;
-            }
-
-            .plan-feature {
-                font-size: 0.7rem;
-            }
-
-            .plan-returns-value {
-                font-size: 0.9rem;
-            }
-        }
-
-        /* =========================================================
-           PLAN RESPONSIVE/PAGINATION PATCH
-           - Desktop structure remains unchanged.
-           - Mobile shows one complete card per page.
-           - Numeric ranges never wrap.
-           - BTC display is normalized to exactly 5 decimals.
-           ========================================================= */
-
-        .plans-pagination {
-            display: none;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            margin: 14px auto 0;
-            width: 100%;
-            max-width: 360px;
-        }
-
-        .plans-pagination-btn {
-            width: 38px;
-            height: 38px;
-            flex: 0 0 38px;
-            border: 1px solid var(--border);
-            border-radius: 50%;
-            background: var(--bg-card);
-            color: var(--text-primary);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .plans-pagination-btn:hover:not(:disabled) {
-            background: var(--accent);
-            color: #000;
-            border-color: var(--accent);
-        }
-
-        .plans-pagination-btn:disabled {
-            opacity: .35;
-            cursor: not-allowed;
-        }
-
-        .plans-pagination-dots {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            min-width: 24px;
-        }
-
-        .plans-pagination-dot {
-            width: 6px;
-            height: 6px;
-            padding: 0;
-            border: 0;
-            border-radius: 50%;
-            background: var(--text-muted);
-            opacity: .6;
-            transition: var(--transition);
-        }
-
-        .plans-pagination-dot.active {
-            width: 18px;
-            border-radius: 999px;
-            background: var(--accent);
-            opacity: 1;
-        }
-
-        .plans-pagination-info {
-            min-width: 42px;
-            text-align: center;
-            color: var(--text-secondary);
-            font-size: clamp(.68rem, 2.4vw, .78rem);
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        /* Numeric values are atomic UI units: they must stay on one line. */
-        .plan-range-value,
-        .plan-btc-range,
-        .plan-usd-range {
-            display: block;
-            width: 100%;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: clip;
-            font-variant-numeric: tabular-nums;
-            letter-spacing: -0.02em;
-        }
-
-        .plan-btc-range {
-            color: var(--text-primary);
-        }
-
-        .plan-usd-range {
-            color: var(--text-secondary);
-            margin-top: 3px;
-        }
-
-        .plan-range-separator {
-            opacity: .55;
-            padding: 0 .12em;
-        }
-
-        /* Compact two-line range block, while each actual range remains horizontal. */
-        .plan-investment-metric {
-            min-width: 0;
-        }
-
-        .plan-investment-metric .plan-metric-value {
-            min-width: 0;
-            font-size: clamp(.68rem, 2.35vw, .94rem);
-            line-height: 1.3;
-        }
-
-        /* Hashpower graphic */
-        .hashpower-visual {
-            position: relative;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-height: 58px;
-            padding: 10px 12px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            background:
-                linear-gradient(90deg, rgba(247,166,0,.08), transparent 55%),
-                var(--bg-hover);
-            overflow: hidden;
-        }
-
-        .hashpower-visual::after {
-            content: "";
-            position: absolute;
-            left: 70px;
-            right: 12px;
-            top: 50%;
-            height: 1px;
-            background: repeating-linear-gradient(
-                90deg,
-                rgba(247,166,0,.35) 0 6px,
-                transparent 6px 12px
-            );
-            opacity: .55;
-        }
-
-        .hashpower-chip {
-            position: relative;
-            z-index: 1;
-            width: 36px;
-            height: 36px;
-            flex: 0 0 36px;
-            border-radius: 9px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--accent);
-            border: 1px solid rgba(247,166,0,.3);
-            background: rgba(247,166,0,.1);
-            box-shadow: 0 0 18px rgba(247,166,0,.08);
-        }
-
-        .hashpower-bars {
-            position: relative;
-            z-index: 1;
-            display: flex;
-            align-items: flex-end;
-            gap: 3px;
-            height: 28px;
-            margin-left: auto;
-        }
-
-        .hashpower-bars span {
-            width: 4px;
-            border-radius: 3px 3px 0 0;
-            background: var(--accent);
-            opacity: .72;
-            animation: hashpowerPulse 1.8s ease-in-out infinite;
-        }
-
-        .hashpower-bars span:nth-child(1) { height: 9px; animation-delay: -.2s; }
-        .hashpower-bars span:nth-child(2) { height: 15px; animation-delay: -.4s; }
-        .hashpower-bars span:nth-child(3) { height: 23px; animation-delay: -.6s; }
-        .hashpower-bars span:nth-child(4) { height: 13px; animation-delay: -.8s; }
-        .hashpower-bars span:nth-child(5) { height: 27px; animation-delay: -1s; }
-        .hashpower-bars span:nth-child(6) { height: 18px; animation-delay: -1.2s; }
-        .hashpower-bars span:nth-child(7) { height: 24px; animation-delay: -1.4s; }
-
-        @keyframes hashpowerPulse {
-            0%, 100% { transform: scaleY(.72); opacity: .45; }
-            50% { transform: scaleY(1); opacity: 1; }
-        }
-
-        .hashpower-copy {
-            position: relative;
-            z-index: 1;
-            min-width: 0;
-        }
-
-        .hashpower-copy-label {
-            display: block;
-            color: var(--text-muted);
-            font-size: clamp(.58rem, 2vw, .68rem);
-            text-transform: uppercase;
-            letter-spacing: .04em;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .hashpower-copy-value {
-            display: block;
-            margin-top: 2px;
-            color: var(--text-primary);
-            font-size: clamp(.78rem, 2.8vw, .92rem);
-            font-weight: 700;
-            white-space: nowrap;
-            font-variant-numeric: tabular-nums;
-        }
-
-        @media (max-width: 768px) {
-            .plans-scroll-container {
-                overflow: hidden;
-                padding: 10px 0 4px;
-                margin: 0;
-            }
-
-            .plans-scroll-container .plans-grid {
-                width: 100%;
-                min-width: 0;
-                gap: 0;
-                padding: 0;
-                display: block;
-            }
-
-            .plans-scroll-container .plan-card-premium {
-                display: none;
-                width: 100%;
-                min-width: 0;
-                max-width: none;
-                margin: 0;
-            }
-
-            .plans-scroll-container .plan-card-premium.mobile-plan-active {
-                display: flex;
+                font-size: clamp(0.48rem, 1.9vw, 0.55rem);
+                padding: 2px 8px;
+                top: 11px;
+                left: 11px;
             }
 
             .plans-pagination {
                 display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                margin: 4px auto 0;
+                padding: 0 8px;
             }
 
-            .plan-card-premium {
-                min-height: 0;
-                height: auto;
+            .plans-pagination button {
+                width: 34px;
+                height: 34px;
+                border-radius: 50%;
+                border: 1px solid var(--border);
+                background: var(--bg-hover);
+                color: var(--text-primary);
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
             }
 
+            .plans-pagination button:disabled {
+                opacity: 0.35;
+                cursor: not-allowed;
+            }
+
+            .plans-pagination-dots {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+            }
+
+            .plans-pagination-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--text-muted);
+                transition: transform 0.2s ease, background 0.2s ease;
+            }
+
+            .plans-pagination-dot.active {
+                background: var(--accent);
+                transform: scale(1.45);
+            }
+        }
+
+        @media (min-width: 769px) {
+            .plans-pagination {
+                display: none;
+            }
+        }
+
+        @media (max-width: 380px) {
             .plan-body-premium {
-                gap: clamp(9px, 2.5vw, 13px);
-            }
-
-            .plan-metrics {
-                gap: 7px;
+                padding-left: 12px;
+                padding-right: 12px;
             }
 
             .plan-metric {
-                min-width: 0;
-                padding: clamp(8px, 2.4vw, 11px) clamp(9px, 2.7vw, 12px);
+                padding-left: 9px;
+                padding-right: 9px;
             }
 
             .plan-metric-value {
-                font-size: clamp(.72rem, 2.8vw, .88rem);
-            }
-
-            .plan-feature {
-                font-size: clamp(.68rem, 2.45vw, .78rem);
-            }
-
-            .plan-button-premium {
-                font-size: clamp(.76rem, 2.7vw, .85rem);
-            }
-        }
-
-        @media (max-width: 360px) {
-            .plans-pagination {
-                gap: 7px;
-            }
-
-            .plans-pagination-btn {
-                width: 34px;
-                height: 34px;
-                flex-basis: 34px;
+                font-size: clamp(0.66rem, 3vw, 0.82rem);
             }
 
             .plan-header-premium {
-                padding-left: 15px;
-                padding-right: 15px;
-            }
-
-            .plan-body-premium {
-                padding-left: 15px;
-                padding-right: 15px;
-            }
-
-            .plan-investment-metric .plan-metric-value {
-                font-size: clamp(.60rem, 2.75vw, .72rem);
-            }
-
-            .hashpower-visual {
-                gap: 8px;
-                padding: 8px 9px;
-            }
-
-            .hashpower-chip {
-                width: 32px;
-                height: 32px;
-                flex-basis: 32px;
-            }
-
-            .hashpower-bars {
-                gap: 2px;
-            }
-
-            .hashpower-bars span {
-                width: 3px;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .hashpower-bars span {
-                animation: none;
+                padding-left: 14px;
+                padding-right: 14px;
             }
         }
 
@@ -7177,6 +6974,50 @@
     }
 }
 </style>
+
+    <style id="plan-responsive-final-patch">
+        /* Final plan-card containment rules */
+        .plans-scroll-container {
+            max-width: 100%;
+        }
+
+        .plans-scroll-container .plans-grid {
+            box-sizing: border-box;
+        }
+
+        .plan-card-premium,
+        .plan-card-premium * {
+            box-sizing: border-box;
+        }
+
+        .plan-metric-value,
+        .plan-btc-value,
+        .plan-returns-value {
+            overflow-wrap: normal;
+            word-break: normal;
+        }
+
+        @media (max-width: 768px) {
+            .plans-scroll-container {
+                touch-action: pan-y;
+            }
+
+            .plans-scroll-container .plan-card-premium {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .plan-metric-value {
+                white-space: nowrap !important;
+            }
+
+            .plan-hashpower-graphic {
+                width: 100%;
+                max-width: 170px;
+            }
+        }
+    </style>
+
 </head>
 <body>
 
@@ -7644,14 +7485,12 @@
                 </div>
             </div>
 
-            <!-- Mobile plan pagination: one complete plan per page -->
-            <div class="plans-pagination" id="plans-pagination" aria-label="Cloud mining plan pagination">
-                <button type="button" class="plans-pagination-btn" id="plans-prev" aria-label="Previous plan" disabled>
+            <div class="plans-pagination" id="plans-pagination" aria-label="Mining plan pagination">
+                <button type="button" id="plans-prev" aria-label="Previous plan" disabled>
                     <i class="fas fa-chevron-left"></i>
                 </button>
-                <div class="plans-pagination-dots" id="plans-pagination-dots" aria-hidden="true"></div>
-                <span class="plans-pagination-info" id="plans-page-info">1 / 1</span>
-                <button type="button" class="plans-pagination-btn" id="plans-next" aria-label="Next plan">
+                <div class="plans-pagination-dots" id="plans-pagination-dots"></div>
+                <button type="button" id="plans-next" aria-label="Next plan" disabled>
                     <i class="fas fa-chevron-right"></i>
                 </button>
             </div>
@@ -8214,7 +8053,6 @@
         // Global state
         let currentPrices = {};
         let currentBTCPrice = 43000;
-        window.currentBTCPrice = currentBTCPrice;
         let apiRetryCount = 0;
         const MAX_RETRIES = 5;
         const RETRY_DELAY = 30000;
@@ -8265,10 +8103,7 @@
 
                         allMarketAssets.forEach(asset => {
                             currentPrices[asset.id] = { usd: asset.current_price };
-                            if (asset.symbol === 'btc') {
-                                currentBTCPrice = asset.current_price || 43000;
-                                window.currentBTCPrice = currentBTCPrice;
-                            }
+                            if (asset.symbol === 'btc') currentBTCPrice = asset.current_price || 43000;
                         });
 
                         applyMarketSearch();
@@ -9681,6 +9516,44 @@
         // =============================================
         // buildPlanCard - FIXED: users can rent hashrate if they have balance and meet KYC (removed KYC check)
         // =============================================
+        // ============================================================
+        // RESPONSIVE PLAN FORMATTERS
+        // BTC values in plan cards are always rendered to exactly 5 decimals.
+        // This intentionally only targets BTC-number strings and does not
+        // change USD, percentage, duration, or TH/s formatting.
+        // ============================================================
+        function formatBTC5(value) {
+            const n = Number(value);
+            return Number.isFinite(n) ? n.toFixed(5) : '--';
+        }
+
+        function formatBTCText5(value) {
+            if (value === undefined || value === null) return '--';
+
+            const text = String(value);
+            return text.replace(
+                /(\d+(?:\.\d+)?)(?=\s*(?:BTC|bitcoin)\b)/gi,
+                (match) => formatBTC5(match)
+            );
+        }
+
+        function buildHashpowerGraphic() {
+            return `
+                <div class="plan-hashpower-graphic"
+                     aria-label="Hashpower capacity graphic"
+                     title="Hashpower capacity">
+                    <span class="plan-hashpower-bar"></span>
+                    <span class="plan-hashpower-bar"></span>
+                    <span class="plan-hashpower-bar"></span>
+                    <span class="plan-hashpower-bar"></span>
+                    <span class="plan-hashpower-bar"></span>
+                    <span class="plan-hashpower-bar"></span>
+                    <span class="plan-hashpower-bar"></span>
+                    <span class="plan-hashpower-bar"></span>
+                </div>
+            `;
+        }
+
         function buildPlanCard(plan, index, marketContext, userContext) {
             const isPopular = plan.isPopular || plan.tier === 'gold';
             const isBestValue = plan.isBestValue || plan.tier === 'standard';
@@ -9689,53 +9562,30 @@
             const popularClass = isPopular ? 'popular-plan' : '';
             const bestValueBadge = isBestValue ? '<span class="best-value-badge">Best Value</span>' : '';
 
-            // Normalize plan values for a stable mobile UI.
-            // Backend-provided BTC values are preferred; otherwise convert USD
-            // using the live backend market price already maintained by this page.
-            const minUsd = Number(plan?.minAmount?.usd ?? 0);
-            const maxUsd = Number(plan?.maxAmount?.usd ?? 0);
+            // Build metrics HTML with icons
+            const investmentRange = `$${Number(plan.minAmount?.usd || 0).toLocaleString()} - $${Number(plan.maxAmount?.usd || 0).toLocaleString()}`;
+            const btcRange = plan.btcRange
+                || plan.investmentBTC
+                || plan.investmentBtc
+                || plan.amountBTC
+                || plan.amountBtc
+                || '';
 
-            const readBtc = (amount, usdFallback) => {
-                const candidates = [
-                    amount?.btc,
-                    amount?.BTC,
-                    amount?.bitcoin,
-                    amount?.Bitcoin
-                ];
-                const direct = candidates.find(v => Number.isFinite(Number(v)));
-                if (direct !== undefined) return Number(direct);
+            const btcRangeHtml = btcRange ? `
+                        <div class="plan-metric">
+                            <div class="plan-metric-label">
+                                <i class="fab fa-bitcoin" style="color:#F7931A;"></i> Bitcoin
+                            </div>
+                            <div class="plan-metric-value plan-btc-value">${formatBTCText5(btcRange)}</div>
+                        </div>
+                    ` : '';
 
-                const btcPrice = Number(window.currentBTCPrice || currentBTCPrice || 0);
-                return btcPrice > 0 ? Number(usdFallback) / btcPrice : 0;
-            };
-
-            const minBtc = readBtc(plan?.minAmount, minUsd);
-            const maxBtc = readBtc(plan?.maxAmount, maxUsd);
-
-            const formatBtc5 = value => Number.isFinite(Number(value))
-                ? Number(value).toFixed(5)
-                : '0.00000';
-
-            const formatUsd = value => Number(value || 0).toLocaleString('en-US', {
-                maximumFractionDigits: 0
-            });
-
-            const minBtcDisplay = formatBtc5(minBtc);
-            const maxBtcDisplay = formatBtc5(maxBtc);
-
-            const safeHashrate = plan?.hashrate ?? '0';
-            const safeDuration = plan?.duration?.hours ?? '0';
-            const hashpowerLabel = `${safeHashrate} TH/s`;
-
-            // Build metrics HTML with icons.
             const metricsHtml = `
                     <div class="plan-metrics">
-                        <div class="plan-metric plan-investment-metric">
-                            <div class="plan-metric-label"><i class="fab fa-bitcoin"></i> Investment</div>
-                            <div class="plan-metric-value plan-range-value">
-                                <span class="plan-btc-range">${minBtcDisplay}<span class="plan-range-separator"> – </span>${maxBtcDisplay} BTC</span>
-                                <span class="plan-usd-range">$${formatUsd(minUsd)}<span class="plan-range-separator"> - </span>$${formatUsd(maxUsd)}</span>
-                            </div>
+                        ${btcRangeHtml}
+                        <div class="plan-metric">
+                            <div class="plan-metric-label"><i class="fas fa-coins" style="color: #F7A600;"></i> Investment</div>
+                            <div class="plan-metric-value">${investmentRange}</div>
                         </div>
                         <div class="plan-metric">
                             <div class="plan-metric-label"><i class="fas fa-arrow-up" style="color: #228B22;"></i> Return</div>
@@ -9743,22 +9593,12 @@
                         </div>
                         <div class="plan-metric">
                             <div class="plan-metric-label"><i class="fas fa-clock" style="color: #4A90D9;"></i> Duration</div>
-                            <div class="plan-metric-value">${safeDuration}h</div>
+                            <div class="plan-metric-value">${plan.duration.hours}h</div>
                         </div>
                         <div class="plan-metric">
                             <div class="plan-metric-label"><i class="fas fa-microchip" style="color: #9B59B6;"></i> Hashpower</div>
-                            <div class="plan-metric-value">${hashpowerLabel}</div>
-                        </div>
-                    </div>
-
-                    <div class="hashpower-visual" aria-label="Hashpower capacity ${hashpowerLabel}">
-                        <div class="hashpower-chip"><i class="fas fa-microchip"></i></div>
-                        <div class="hashpower-copy">
-                            <span class="hashpower-copy-label">Mining capacity</span>
-                            <span class="hashpower-copy-value">${hashpowerLabel}</span>
-                        </div>
-                        <div class="hashpower-bars" aria-hidden="true">
-                            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                            <div class="plan-metric-value">${formatNumberWithCommas(plan.hashrate)} <span style="font-size:0.7rem;color:var(--text-muted);">TH/s</span></div>
+                            ${buildHashpowerGraphic()}
                         </div>
                     </div>
                 `;
@@ -9780,7 +9620,7 @@
                     <div class="plan-returns">
                         <div class="plan-returns-label">Estimated Daily Return</div>
                         <div class="plan-returns-value">
-                            ${plan.estimatedReturns.daily.display}
+                            ${formatBTCText5(plan.estimatedReturns.daily.display)}
                             <span class="returns-sub"> daily</span>
                         </div>
                     </div>
@@ -9882,66 +9722,6 @@
         // =============================================
         // renderPremiumPlans - FIXED: handles button clicks properly
         // =============================================
-        // Mobile pagination state
-        let currentPlanPage = 0;
-        let mobilePlanCount = 0;
-
-        function updateMobilePlanPagination() {
-            const cards = Array.from(document.querySelectorAll('#plans-scroll-inner .plan-card-premium'));
-            const pagination = document.getElementById('plans-pagination');
-            const prev = document.getElementById('plans-prev');
-            const next = document.getElementById('plans-next');
-            const info = document.getElementById('plans-page-info');
-            const dots = document.getElementById('plans-pagination-dots');
-
-            mobilePlanCount = cards.length;
-
-            if (!cards.length) {
-                if (pagination) pagination.style.display = 'none';
-                return;
-            }
-
-            currentPlanPage = Math.max(0, Math.min(currentPlanPage, cards.length - 1));
-
-            cards.forEach((card, index) => {
-                card.classList.toggle('mobile-plan-active', index === currentPlanPage);
-            });
-
-            if (prev) prev.disabled = currentPlanPage === 0;
-            if (next) next.disabled = currentPlanPage === cards.length - 1;
-            if (info) info.textContent = `${currentPlanPage + 1} / ${cards.length}`;
-
-            if (dots) {
-                dots.innerHTML = cards.map((_, index) => `
-                    <button type="button"
-                            class="plans-pagination-dot${index === currentPlanPage ? ' active' : ''}"
-                            aria-label="Go to plan ${index + 1}"
-                            aria-current="${index === currentPlanPage ? 'true' : 'false'}"
-                            data-plan-page="${index}"></button>
-                `).join('');
-
-                dots.querySelectorAll('.plans-pagination-dot').forEach(dot => {
-                    dot.addEventListener('click', () => {
-                        currentPlanPage = Number(dot.dataset.planPage);
-                        updateMobilePlanPagination();
-                    });
-                });
-            }
-
-            if (pagination) {
-                pagination.style.display = cards.length > 1 ? 'flex' : 'none';
-            }
-        }
-
-        function goToPlanPage(direction) {
-            if (!mobilePlanCount) return;
-            currentPlanPage = Math.max(
-                0,
-                Math.min(mobilePlanCount - 1, currentPlanPage + direction)
-            );
-            updateMobilePlanPagination();
-        }
-
         function renderPremiumPlans(plansData) {
             const { plans, marketContext, userContext, estimatedReturns } = plansData;
 
@@ -9955,14 +9735,10 @@
                     `;
                 document.getElementById('plans-container').innerHTML = emptyHtml;
                 document.getElementById('plans-scroll-inner').innerHTML = emptyHtml;
-                currentPlanPage = 0;
-                mobilePlanCount = 0;
-                const pagination = document.getElementById('plans-pagination');
-                if (pagination) pagination.style.display = 'none';
                 return;
             }
 
-            // Build plan cards once for each existing desktop/mobile structure.
+            // Build plan cards HTML
             let desktopHtml = '';
             let mobileHtml = '';
 
@@ -9975,10 +9751,7 @@
             document.getElementById('plans-container').innerHTML = desktopHtml;
             document.getElementById('plans-scroll-inner').innerHTML = mobileHtml;
 
-            currentPlanPage = 0;
-            updateMobilePlanPagination();
-
-            // Add mouse tracking for glow effect.
+            // Add mouse tracking for glow effect
             document.querySelectorAll('.plan-card-premium').forEach(card => {
                 card.addEventListener('mousemove', (e) => {
                     const rect = card.getBoundingClientRect();
@@ -9989,14 +9762,16 @@
                 });
             });
 
-            // Add click handlers for rent buttons - FIXED to handle all button states.
+            // Add click handlers for rent buttons - FIXED to handle all button states
             document.querySelectorAll('.plan-button-premium').forEach(btn => {
                 btn.addEventListener('click', function(e) {
                     e.stopPropagation();
                     const planId = this.dataset.planId;
                     const planName = this.dataset.planName;
 
+                    // Check if button is disabled
                     if (this.disabled) {
+                        // Show appropriate message based on button state
                         if (this.classList.contains('state-insufficient')) {
                             showNotification('warning', 'Insufficient Balance', 'Please deposit funds to rent hashrate.');
                             window.location.href = 'deposit';
@@ -10007,33 +9782,93 @@
                         return;
                     }
 
+                    // If button is not disabled, user can rent hashrate
                     if (this.classList.contains('state-rent')) {
                         redirectToCloudMining(planId, planName);
                     }
                 });
             });
 
+            // ------------------------------------------------------------
+            // Mobile pagination: one complete plan per viewport.
+            // Desktop rendering remains unchanged.
+            // ------------------------------------------------------------
+            initMobilePlanPagination();
+
             AOS.refresh();
         }
 
-        // Initialize mobile plan pagination controls once.
-        document.addEventListener('DOMContentLoaded', function() {
-            document.getElementById('plans-prev')?.addEventListener('click', () => goToPlanPage(-1));
-            document.getElementById('plans-next')?.addEventListener('click', () => goToPlanPage(1));
-        });
+        let mobilePlanPage = 0;
+
+        function initMobilePlanPagination() {
+            const viewport = document.getElementById('plans-scroll-container');
+            const track = document.getElementById('plans-scroll-inner');
+            const prev = document.getElementById('plans-prev');
+            const next = document.getElementById('plans-next');
+            const dots = document.getElementById('plans-pagination-dots');
+
+            if (!viewport || !track || !prev || !next || !dots) return;
+
+            const cards = Array.from(track.querySelectorAll('.plan-card-premium'));
+            if (!cards.length) {
+                dots.innerHTML = '';
+                prev.disabled = true;
+                next.disabled = true;
+                return;
+            }
+
+            mobilePlanPage = Math.max(0, Math.min(mobilePlanPage, cards.length - 1));
+
+            dots.innerHTML = cards.map((_, i) =>
+                `<span class="plans-pagination-dot${i === mobilePlanPage ? ' active' : ''}" aria-hidden="true"></span>`
+            ).join('');
+
+            const renderPage = () => {
+                const pageWidth = viewport.clientWidth;
+                track.style.transform = `translate3d(-${mobilePlanPage * pageWidth}px, 0, 0)`;
+
+                prev.disabled = mobilePlanPage === 0;
+                next.disabled = mobilePlanPage === cards.length - 1;
+
+                dots.querySelectorAll('.plans-pagination-dot').forEach((dot, i) => {
+                    dot.classList.toggle('active', i === mobilePlanPage);
+                });
+            };
+
+            prev.onclick = () => {
+                if (mobilePlanPage > 0) {
+                    mobilePlanPage--;
+                    renderPage();
+                }
+            };
+
+            next.onclick = () => {
+                if (mobilePlanPage < cards.length - 1) {
+                    mobilePlanPage++;
+                    renderPage();
+                }
+            };
+
+            // Keep the active card aligned after device rotation/resizing.
+            if (!window.__planPaginationResizeBound) {
+                window.addEventListener('resize', () => {
+                    const v = document.getElementById('plans-scroll-container');
+                    const t = document.getElementById('plans-scroll-inner');
+                    if (v && t && window.innerWidth <= 768) {
+                        t.style.transform = `translate3d(-${mobilePlanPage * v.clientWidth}px, 0, 0)`;
+                    }
+                }, { passive: true });
+                window.__planPaginationResizeBound = true;
+            }
+
+            renderPage();
+        }
 
         function redirectToCloudMining(planId, planName) {
             const sessionToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
             const url = `cloudmining.html?plan=${planId}&name=${encodeURIComponent(planName)}&session=${sessionToken}&t=${Date.now()}`;
             window.location.href = url;
         }
-
-        // Keep the active mobile page stable when the viewport changes.
-        window.addEventListener('resize', () => {
-            if (window.innerWidth <= 768 && mobilePlanCount) {
-                updateMobilePlanPagination();
-            }
-        });
 
         // =============================================
         // INITIALIZATION
