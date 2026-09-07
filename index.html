@@ -7018,6 +7018,72 @@
         }
     </style>
 
+
+    <style id="plan-card-overflow-fix">
+        /* Prevent CSS Grid's automatic min-content width from pushing metric cards outside the plan card. */
+        .plan-metrics {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            width: 100%;
+            min-width: 0;
+        }
+
+        .plan-metric {
+            min-width: 0 !important;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .plan-metric-label {
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .plan-metric-value {
+            min-width: 0 !important;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: clip;
+        }
+
+        /* Long monetary/BTC ranges get the full card width instead of overflowing a half-width grid cell. */
+        .plan-metric-wide {
+            grid-column: 1 / -1;
+        }
+
+        @media (min-width: 769px) {
+            .plans-grid .plan-card-premium {
+                min-width: 0;
+                width: 100%;
+                max-width: 360px;
+            }
+
+            .plans-grid .plan-metric-value {
+                font-size: clamp(0.68rem, 0.85vw, 0.92rem);
+                letter-spacing: -0.02em;
+            }
+
+            .plans-grid .plan-btc-value {
+                font-size: clamp(0.78rem, 0.95vw, 0.98rem);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .plans-scroll-container .plan-metrics {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .plans-scroll-container .plan-metric-wide {
+                grid-column: auto;
+            }
+
+            .plans-scroll-container .plan-metric {
+                overflow: hidden;
+            }
+        }
+    </style>
+
 </head>
 <body>
 
@@ -9572,7 +9638,7 @@
                 || '';
 
             const btcRangeHtml = btcRange ? `
-                        <div class="plan-metric">
+                        <div class="plan-metric plan-metric-wide">
                             <div class="plan-metric-label">
                                 <i class="fab fa-bitcoin" style="color:#F7931A;"></i> Bitcoin
                             </div>
@@ -9583,7 +9649,7 @@
             const metricsHtml = `
                     <div class="plan-metrics">
                         ${btcRangeHtml}
-                        <div class="plan-metric">
+                        <div class="plan-metric plan-metric-wide">
                             <div class="plan-metric-label"><i class="fas fa-coins" style="color: #F7A600;"></i> Investment</div>
                             <div class="plan-metric-value">${investmentRange}</div>
                         </div>
