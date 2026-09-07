@@ -2875,8 +2875,11 @@
             min-width: 0;
             min-height: 100%;
             overflow: hidden;
-            background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.015));
-            border: 1px solid var(--border-strong);
+            background:
+                linear-gradient(180deg,
+                    color-mix(in srgb, var(--plan-bg, rgba(255,255,255,0.035)) 85%, transparent),
+                    rgba(255,255,255,0.015));
+            border: 1px solid var(--plan-border, var(--border-strong));
             border-radius: 18px;
             box-shadow: 0 14px 40px rgba(0,0,0,0.20);
             transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
@@ -2884,8 +2887,18 @@
 
         .plan-card-premium:hover {
             transform: translateY(-5px);
-            border-color: rgba(247,166,0,0.42);
-            box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+            border-color: var(--plan-color, var(--border-strong));
+            box-shadow: 0 20px 50px color-mix(in srgb, var(--plan-color, #F7A600) 18%, rgba(0,0,0,0.28));
+        }
+
+        .plan-card-premium::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--plan-light, var(--plan-color, var(--accent))), transparent);
+            opacity: .9;
+            pointer-events: none;
         }
 
         .plan-header-premium {
@@ -2968,17 +2981,25 @@
             color: var(--text-primary);
             font-size: .92rem;
             font-weight: 800;
-            word-break: break-word;
+            word-break: normal;
+            overflow-wrap: normal;
+            white-space: nowrap;
+            display: block;
+            min-width: max-content;
         }
 
-        .highlight-positive { color: var(--positive); }
+        .highlight-positive { color: var(--plan-color, var(--positive)); }
 
         .plan-period-return {
             margin-top: 14px;
             padding: 16px;
-            border: 1px solid rgba(247,166,0,.22);
+            border: 1px solid color-mix(in srgb, var(--plan-color, var(--accent)) 28%, transparent);
             border-radius: 14px;
-            background: linear-gradient(135deg, rgba(247,166,0,.08), rgba(247,166,0,.025));
+            background: linear-gradient(
+                135deg,
+                color-mix(in srgb, var(--plan-color, var(--accent)) 10%, transparent),
+                color-mix(in srgb, var(--plan-color, var(--accent)) 3%, transparent)
+            );
         }
 
         .plan-period-return-label {
@@ -2991,9 +3012,12 @@
 
         .plan-period-return-value {
             margin-top: 5px;
-            color: var(--positive);
+            color: var(--plan-color, var(--positive));
             font-size: 1.15rem;
             font-weight: 900;
+            white-space: nowrap;
+            overflow-wrap: normal;
+            word-break: normal;
         }
 
         .plan-period-return-sub {
@@ -3023,8 +3047,8 @@
             flex: 0 0 7px;
             margin-top: 6px;
             border-radius: 50%;
-            background: var(--accent);
-            box-shadow: 0 0 10px rgba(247,166,0,.35);
+            background: var(--plan-color, var(--accent));
+            box-shadow: 0 0 10px color-mix(in srgb, var(--plan-color, var(--accent)) 35%, transparent);
         }
 
         .plan-button-premium {
@@ -3103,6 +3127,13 @@
 
         @media (max-width: 1100px) {
             .plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        .plan-btc-range,
+        .plan-metric-value {
+            white-space: nowrap !important;
+            word-break: normal !important;
+            overflow-wrap: normal !important;
         }
 
         @media (max-width: 700px) {
@@ -8891,8 +8922,12 @@
 
         function formatPlanBtc(value) {
             const n = Number(value);
-            if (!Number.isFinite(n)) return '0 BTC';
-            return `${n.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 8 })} BTC`;
+            if (!Number.isFinite(n)) return '0.00000 BTC';
+            return `${n.toLocaleString(undefined, {
+                minimumFractionDigits: 5,
+                maximumFractionDigits: 5,
+                useGrouping: false
+            })} BTC`;
         }
 
         function getPlanDurationLabel(plan) {
@@ -8964,13 +8999,19 @@
             const percentage = Number(plan?.percentage ?? 0);
             const hashrate = Number(plan?.hashrate ?? 0);
 
+            const planColor = escapePlanHtml(plan?.color || '#F7A600');
+            const planLightColor = escapePlanHtml(plan?.lightColor || plan?.color || '#F7A600');
+            const planBgColor = escapePlanHtml(plan?.bgColor || 'rgba(247,166,0,.08)');
+            const planBorderColor = escapePlanHtml(plan?.borderColor || 'rgba(247,166,0,.22)');
+            const planStyle = `--plan-color:${planColor};--plan-light:${planLightColor};--plan-bg:${planBgColor};--plan-border:${planBorderColor};`;
+
             let badgeHtml = '';
             if (isPopular) {
-                badgeHtml = '<span class="plan-tier-badge popular"><i class="fas fa-fire"></i> Most Popular</span>';
+                badgeHtml = `<span class="plan-tier-badge popular" style="background:${planColor};color:#080B0F;border:1px solid ${planColor};"><i class="fas fa-fire"></i> Most Popular</span>`;
             } else if (isBestValue) {
-                badgeHtml = '<span class="plan-tier-badge best-value"><i class="fas fa-star"></i> Best Value</span>';
+                badgeHtml = `<span class="plan-tier-badge best-value" style="background:${planColor};color:#080B0F;border:1px solid ${planColor};"><i class="fas fa-star"></i> Best Value</span>`;
             } else if (plan.badge) {
-                badgeHtml = `<span class="plan-tier-badge" style="background:${escapePlanHtml(plan.bgColor || 'rgba(247,166,0,.08)')};color:${escapePlanHtml(plan.color || 'var(--accent)')};border:1px solid ${escapePlanHtml(plan.borderColor || 'rgba(247,166,0,.22)')};">${escapePlanHtml(plan.badge)}</span>`;
+                badgeHtml = `<span class="plan-tier-badge" style="background:${planBgColor};color:${planColor};border:1px solid ${planBorderColor};">${escapePlanHtml(plan.badge)}</span>`;
             }
 
             const features = Array.isArray(plan.features) ? plan.features : [];
@@ -9013,7 +9054,7 @@
             const safeName = escapePlanHtml(plan.name || 'Mining Contract');
 
             return `
-                <article class="plan-card-premium" data-aos="fade-up" data-aos-delay="${delay}">
+                <article class="plan-card-premium" style="${planStyle}" data-aos="fade-up" data-aos-delay="${delay}">
                     <div class="plan-header-premium">
                         ${badgeHtml}
                         <div class="plan-name">${safeName}</div>
@@ -9028,7 +9069,7 @@
                             </div>
                             <div class="plan-metric">
                                 <div class="plan-metric-label"><i class="fas fa-bitcoin-sign"></i> BTC Value</div>
-                                <div class="plan-metric-value">${minBtc} – ${maxBtc}</div>
+                                <div class="plan-metric-value plan-btc-range" aria-label="BTC value range">${minBtc}&nbsp;–&nbsp;${maxBtc}</div>
                             </div>
                             <div class="plan-metric">
                                 <div class="plan-metric-label"><i class="fas fa-chart-line"></i> Return</div>
