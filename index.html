@@ -3333,89 +3333,6 @@
             }
         }
 
-
-
-        /* ============================================= */
-        /* SMALL-SCREEN PLAN PAGINATION & NO-WRAP METRICS */
-        /* ============================================= */
-        .plans-pagination-container { display: none; }
-
-        .plan-metric-value,
-        .plan-range-value {
-            white-space: nowrap !important;
-            overflow: visible !important;
-            word-break: normal !important;
-            overflow-wrap: normal !important;
-            letter-spacing: -0.02em;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .hashpower-visual {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 4px;
-            min-width: 0;
-        }
-        .hashpower-bars {
-            display: flex;
-            align-items: flex-end;
-            gap: 3px;
-            height: 18px;
-            flex: 1;
-            min-width: 42px;
-        }
-        .hashpower-bars span {
-            display: block;
-            flex: 1;
-            border-radius: 3px 3px 1px 1px;
-            background: linear-gradient(180deg, var(--plan-accent, var(--accent)), rgba(247,166,0,.18));
-        }
-        .hashpower-bars span:nth-child(1){height:30%}.hashpower-bars span:nth-child(2){height:48%}.hashpower-bars span:nth-child(3){height:65%}.hashpower-bars span:nth-child(4){height:82%}.hashpower-bars span:nth-child(5){height:100%}
-        .hashpower-value { white-space: nowrap; font-weight: 700; }
-
-        @media (max-width: 768px) {
-            #plans-container { display: none !important; }
-            .plans-scroll-container { display: none !important; }
-            .plans-pagination-container { display: block; margin-top: 20px; }
-            .plans-pagination-stage { width: 100%; display: flex; justify-content: center; }
-            .plans-pagination-stage .plan-card-premium {
-                width: 100%;
-                max-width: 560px;
-                min-width: 0 !important;
-                margin: 0 auto;
-            }
-            .plans-pagination-controls {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 12px;
-                margin-top: 16px;
-            }
-            .plan-page-arrow {
-                width: 40px; height: 40px; border-radius: 50%;
-                border: 1px solid var(--border); background: var(--bg-hover);
-                color: var(--text-primary); cursor: pointer;
-            }
-            .plan-page-arrow:disabled { opacity: .35; cursor: not-allowed; }
-            .plan-page-dots { display: flex; gap: 7px; }
-            .plan-page-dot { width: 8px; height: 8px; border: 0; border-radius: 50%; background: var(--text-muted); padding: 0; cursor: pointer; }
-            .plan-page-dot.active { width: 22px; border-radius: 99px; background: var(--accent); }
-            .plan-page-counter { color: var(--text-secondary); font-size: .75rem; min-width: 36px; text-align: center; }
-            .plan-metric-value { font-size: clamp(.72rem, 2.8vw, .95rem) !important; }
-            .plan-metric { min-width: 0; padding: 10px 9px; }
-            .plan-metrics { gap: 8px; }
-            .plan-page-enter { animation: planPageEnter .24s ease-out; }
-        }
-        @media (max-width: 360px) {
-            .plan-body-premium { padding: 14px 12px 18px; }
-            .plan-metric-value { font-size: clamp(.64rem, 3.15vw, .78rem) !important; }
-            .plan-metric-label { font-size: .56rem; gap: 4px; }
-            .plan-metrics { gap: 6px; }
-            .plan-metric { padding: 9px 7px; }
-        }
-        @keyframes planPageEnter { from { opacity:0; transform:translateX(10px); } to { opacity:1; transform:translateX(0); } }
-
         /* Touch device optimizations */
         @media (hover: none) {
             .plan-card-premium:hover {
@@ -6926,6 +6843,37 @@
     }
 }
 </style>
+
+    <!-- Plans mobile pagination and endpoint-safe formatting patch -->
+    <style id="plans-mobile-pagination-patch">
+      .plans-mobile-pagination{display:none}
+      .plan-metric-value{white-space:nowrap;overflow:visible;font-size:clamp(.78rem,1.2vw,1rem);font-variant-numeric:tabular-nums}
+      .plan-range-inline{display:inline-flex;align-items:center;gap:.32em;white-space:nowrap;max-width:100%}
+      .plan-range-inline .range-dash{flex:0 0 auto}
+      .hashpower-graphic{margin:12px 0 4px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-hover)}
+      .hashpower-graphic-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);font-weight:700}
+      .hashpower-graphic-value{color:var(--text-primary);font-size:.88rem;white-space:nowrap}
+      .hashpower-bars{display:flex;align-items:flex-end;gap:4px;height:30px}
+      .hashpower-bars span{flex:1;min-width:4px;border-radius:4px 4px 1px 1px;background:linear-gradient(180deg,var(--plan-color,var(--accent)),rgba(247,166,0,.16));opacity:.55}
+      @media(max-width:768px){
+        .plans-scroll-container{overflow:hidden;padding:10px 0 4px;margin:0}
+        .plans-scroll-container .plans-grid{width:100%;min-width:0;gap:0;padding:0;transform:translateX(calc(var(--plans-page,0) * -100%));transition:transform .35s ease}
+        .plans-scroll-container .plan-card-premium{min-width:100%;max-width:100%;width:100%;flex:0 0 100%;min-height:0}
+        .plans-mobile-pagination{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:16px}
+        .plans-page-dot{width:8px;height:8px;border:0;border-radius:999px;background:var(--text-muted);opacity:.45;padding:0;cursor:pointer;transition:all .2s ease}
+        .plans-page-dot.active{width:24px;background:var(--accent);opacity:1}
+        .plan-metrics{gap:8px}
+        .plan-metric{min-width:0;padding:10px}
+        .plan-metric-value{font-size:clamp(.72rem,3vw,.92rem);letter-spacing:-.015em;white-space:nowrap}
+        .plan-range-inline{gap:.24em;letter-spacing:-.025em}
+      }
+      @media(max-width:380px){
+        .plan-metrics{grid-template-columns:1fr 1fr;gap:6px}
+        .plan-metric{padding:8px}
+        .plan-metric-label{font-size:.58rem}
+        .plan-metric-value{font-size:clamp(.66rem,3.35vw,.82rem)}
+      }
+    </style>
 </head>
 <body>
 
@@ -7386,13 +7334,15 @@
                 <!-- Plans will be dynamically loaded here -->
             </div>
 
-            <!-- Mobile / small-screen paginated plans -->
-            <div class="plans-pagination-container" id="plans-pagination-container">
-                <div class="plans-pagination-stage" id="plans-pagination-stage">
-                    <!-- One plan is rendered at a time on small screens -->
+            <!-- Mobile Scrollable Container -->
+            <div class="plans-scroll-container" id="plans-scroll-container">
+                <div class="plans-grid" id="plans-scroll-inner">
+                    <!-- Plans will be dynamically loaded here for mobile scrolling -->
                 </div>
-                <div class="plans-pagination-controls" id="plans-pagination-controls" aria-label="Cloud mining plan pagination"></div>
             </div>
+
+            <!-- Mobile pagination controls; original endpoint containers remain unchanged -->
+            <div class="plans-mobile-pagination" id="plans-mobile-pagination" aria-label="Cloud mining contract pagination"></div>
 
             <div class="security-features-grid">
                 <!-- This div is intentionally left empty as per user request -->
@@ -9415,16 +9365,6 @@
         // =============================================
         // buildPlanCard - FIXED: users can rent hashrate if they have balance and meet KYC (removed KYC check)
         // =============================================
-        function formatBtcPlanValue(value) {
-            if (value === null || value === undefined) return '--';
-            const text = String(value);
-            const match = text.match(/([0-9]+(?:\.[0-9]+)?)/);
-            if (!match || !/BTC/i.test(text)) return text;
-            const number = Number(match[1]);
-            if (!Number.isFinite(number)) return text;
-            return text.replace(match[1], number.toFixed(5));
-        }
-
         function buildPlanCard(plan, index, marketContext, userContext) {
             const isPopular = plan.isPopular || plan.tier === 'gold';
             const isBestValue = plan.isBestValue || plan.tier === 'standard';
@@ -9438,7 +9378,7 @@
                     <div class="plan-metrics">
                         <div class="plan-metric">
                             <div class="plan-metric-label"><i class="fas fa-coins" style="color: #F7A600;"></i> Investment</div>
-                            <div class="plan-metric-value plan-range-value">$${plan.minAmount.usd.toLocaleString()} - $${plan.maxAmount.usd.toLocaleString()}</div>
+                            <div class="plan-metric-value"><span class="plan-range-inline"><span>$${plan.minAmount.usd.toLocaleString()}</span><span class="range-dash">–</span><span>$${plan.maxAmount.usd.toLocaleString()}</span></span></div>
                         </div>
                         <div class="plan-metric">
                             <div class="plan-metric-label"><i class="fas fa-arrow-up" style="color: #228B22;"></i> Return</div>
@@ -9450,10 +9390,26 @@
                         </div>
                         <div class="plan-metric">
                             <div class="plan-metric-label"><i class="fas fa-microchip" style="color: #9B59B6;"></i> Hashrate</div>
-                            <div class="plan-metric-value hashpower-visual" style="--plan-accent:${plan.color || '#F7A600'};">
-                                <div class="hashpower-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-                                <span class="hashpower-value">${plan.hashrate} <span style="font-size:0.7rem;color:var(--text-muted);">TH/s</span></span>
-                            </div>
+                            <div class="plan-metric-value">${plan.hashrate} <span style="font-size:0.7rem;color:var(--text-muted);">TH/s</span></div>
+                        </div>
+                    </div>
+                `;
+
+            // Endpoint-safe hashpower graphic (derived only from plan.hashrate)
+            const hashRateNumber = Number(plan.hashrate) || 0;
+            const hashLevel = Math.max(1, Math.min(100, Math.round(Math.log10(hashRateNumber + 1) * 25)));
+            const hashpowerGraphicHtml = `
+                    <div class="hashpower-graphic" style="--plan-color:${plan.color || 'var(--accent)'};">
+                        <div class="hashpower-graphic-head">
+                            <span><i class="fas fa-microchip"></i> Hashpower</span>
+                            <span class="hashpower-graphic-value">${plan.hashrate} TH/s</span>
+                        </div>
+                        <div class="hashpower-bars" aria-label="Hashpower level">
+                            ${Array.from({length: 12}, (_, i) => {
+                                const active = ((i + 1) / 12) * 100 <= hashLevel;
+                                const h = 35 + ((i % 5) * 14);
+                                return `<span style="height:${h}%;opacity:${active ? 1 : .22}"></span>`;
+                            }).join('')}
                         </div>
                     </div>
                 `;
@@ -9475,7 +9431,7 @@
                     <div class="plan-returns">
                         <div class="plan-returns-label">Estimated Daily Return</div>
                         <div class="plan-returns-value">
-                            ${formatBtcPlanValue(plan.estimatedReturns.daily.display)}
+                            ${plan.estimatedReturns.daily.display}
                             <span class="returns-sub"> daily</span>
                         </div>
                     </div>
@@ -9558,6 +9514,7 @@
 
                         <div class="plan-body-premium">
                             ${metricsHtml}
+                            ${hashpowerGraphicHtml}
                             ${featuresHtml}
                             ${returnsHtml}
 
@@ -9589,18 +9546,47 @@
                         </div>
                     `;
                 document.getElementById('plans-container').innerHTML = emptyHtml;
-                const mobileStage = document.getElementById('plans-pagination-stage'); if (mobileStage) mobileStage.innerHTML = emptyHtml;
+                document.getElementById('plans-scroll-inner').innerHTML = emptyHtml;
                 return;
             }
 
-            // Build desktop cards and small-screen pagination
+            // Build plan cards HTML
             let desktopHtml = '';
+            let mobileHtml = '';
+
             plans.forEach((plan, index) => {
-                desktopHtml += buildPlanCard(plan, index, marketContext, userContext);
+                const cardHtml = buildPlanCard(plan, index, marketContext, userContext);
+                desktopHtml += cardHtml;
+                mobileHtml += cardHtml;
             });
 
             document.getElementById('plans-container').innerHTML = desktopHtml;
-            setupPlansPagination(plans, marketContext, userContext);
+            document.getElementById('plans-scroll-inner').innerHTML = mobileHtml;
+
+            // Mobile pagination without changing the endpoint's original plan-card structure.
+            const mobileInner = document.getElementById('plans-scroll-inner');
+            const pagination = document.getElementById('plans-mobile-pagination');
+            let activePlanPage = 0;
+            const setPlanPage = (page) => {
+                activePlanPage = Math.max(0, Math.min(page, plans.length - 1));
+                mobileInner.style.setProperty('--plans-page', activePlanPage);
+                pagination?.querySelectorAll('.plans-page-dot').forEach((dot, i) => {
+                    dot.classList.toggle('active', i === activePlanPage);
+                    dot.setAttribute('aria-current', i === activePlanPage ? 'true' : 'false');
+                });
+            };
+            if (pagination) {
+                pagination.innerHTML = plans.map((plan, i) => `<button type="button" class="plans-page-dot ${i === 0 ? 'active' : ''}" data-page="${i}" aria-label="Show ${plan.name}" aria-current="${i === 0 ? 'true' : 'false'}"></button>`).join('');
+                pagination.querySelectorAll('.plans-page-dot').forEach(dot => dot.addEventListener('click', () => setPlanPage(Number(dot.dataset.page))));
+            }
+            let touchStartX = null;
+            mobileInner.onpointerdown = (e) => { touchStartX = e.clientX; };
+            mobileInner.onpointerup = (e) => {
+                if (touchStartX === null || window.innerWidth > 768) return;
+                const delta = e.clientX - touchStartX;
+                if (Math.abs(delta) > 45) setPlanPage(activePlanPage + (delta < 0 ? 1 : -1));
+                touchStartX = null;
+            };
 
             // Add mouse tracking for glow effect
             document.querySelectorAll('.plan-card-premium').forEach(card => {
