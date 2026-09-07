@@ -2876,9 +2876,10 @@
             min-height: 100%;
             overflow: hidden;
             background:
-                linear-gradient(180deg,
-                    color-mix(in srgb, var(--plan-bg, rgba(255,255,255,0.035)) 85%, transparent),
-                    rgba(255,255,255,0.015));
+                linear-gradient(145deg,
+                    color-mix(in srgb, var(--plan-color, #F7A600) 7%, var(--bg-card)),
+                    rgba(255,255,255,0.012) 38%,
+                    var(--bg-card) 100%);
             border: 1px solid var(--plan-border, var(--border-strong));
             border-radius: 18px;
             box-shadow: 0 14px 40px rgba(0,0,0,0.20);
@@ -2979,8 +2980,9 @@
         .plan-metric-value {
             margin-top: 5px;
             color: var(--text-primary);
-            font-size: .92rem;
+            font-size: clamp(.72rem, 1.25vw, .92rem);
             font-weight: 800;
+            letter-spacing: -.015em;
             word-break: normal;
             overflow-wrap: normal;
             white-space: nowrap;
@@ -3139,6 +3141,12 @@
         @media (max-width: 700px) {
             .plans-section { padding: 54px 0; }
             .plans-grid { grid-template-columns: 1fr; gap: 16px; margin-top: 26px; }
+            .plan-metrics { gap: 8px; }
+            .plan-metric { padding: 11px 9px; }
+            .plan-metric-label { font-size: .62rem; letter-spacing: .2px; }
+            .plan-metric-value,
+            .plan-btc-range { font-size: clamp(.68rem, 3vw, .82rem); letter-spacing: -.02em; }
+            .plan-period-return-value { font-size: clamp(.84rem, 3.7vw, 1rem); }
             .plan-card-premium { border-radius: 16px; }
             .plan-header-premium { padding: 23px 19px 19px; }
             .plan-body-premium { padding: 18px 19px 20px; }
@@ -9065,7 +9073,7 @@
                         <div class="plan-metrics">
                             <div class="plan-metric">
                                 <div class="plan-metric-label"><i class="fas fa-coins"></i> Investment</div>
-                                <div class="plan-metric-value">${minUsd} – ${maxUsd}</div>
+                                <div class="plan-metric-value plan-usd-range" aria-label="Investment range">${minUsd}&nbsp;–&nbsp;${maxUsd}</div>
                             </div>
                             <div class="plan-metric">
                                 <div class="plan-metric-label"><i class="fas fa-bitcoin-sign"></i> BTC Value</div>
