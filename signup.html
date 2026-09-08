@@ -1414,7 +1414,35 @@
       color: var(--text-muted);
       margin-top: 4px;
     }
-.signup-button {
+
+    .terms-checkbox {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-bottom: 20px;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .terms-checkbox > i {
+      color: var(--accent);
+      font-size: 0.9rem;
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    .terms-checkbox a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .terms-checkbox a:hover {
+      text-decoration: underline;
+    }
+
+    .signup-button {
       width: 100%;
       padding: 14px;
       font-size: 1rem;
@@ -2473,15 +2501,35 @@
     }
 
     #signup-form.progressive-signup .form-group.signup-step,
-
+    #signup-form.progressive-signup .terms-checkbox.signup-step {
+      display: none;
+      margin: 0;
+      animation: signupStepIn .34s cubic-bezier(.2,.8,.2,1) both;
+    }
 
     #signup-form.progressive-signup .form-group.signup-step.is-active,
+    #signup-form.progressive-signup .terms-checkbox.signup-step.is-active {
+      display: block;
+    }
+
+    #signup-form.progressive-signup .terms-checkbox.signup-step.is-active {
+      display: flex;
+      align-items: flex-start;
+      padding: 18px;
+      border: 1px solid var(--border-default);
+      border-radius: 14px;
+      background: rgba(255,255,255,.018);
+    }
 
     @keyframes signupStepIn {
       from { opacity: 0; transform: translateX(18px); }
       to { opacity: 1; transform: translateX(0); }
     }
 
+    #signup-form.progressive-signup.step-back .form-group.signup-step,
+    #signup-form.progressive-signup.step-back .terms-checkbox.signup-step {
+      animation-name: signupStepBackIn;
+    }
 
     @keyframes signupStepBackIn {
       from { opacity: 0; transform: translateX(-18px); }
@@ -2787,6 +2835,12 @@
       width: 44px;
     }
 
+    #signup-form.progressive-signup .terms-checkbox.signup-step.is-active {
+      padding: 12px;
+      border-radius: 10px;
+      font-size: .78rem;
+    }
+
     #signup-form.progressive-signup .signup-status {
       margin-top: 10px;
     }
@@ -3074,12 +3128,46 @@
     .signup-stepper-back:active:not(:disabled) {
       transform: translateY(0) scale(.985);
     }
-.google-auth-shell {
+
+    /* Universal legal notice for Google + Web3. */
+    .auth-terms-gate {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 12px 0 10px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255,255,255,.075);
+      border-radius: 12px;
+      background: rgba(255,255,255,.018);
+      color: var(--text-secondary);
+      font-size: .76rem;
+      line-height: 1.45;
+    }
+
+    .auth-terms-gate > i {
+      color: var(--accent);
+      font-size: .85rem;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .auth-terms-gate a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .auth-terms-gate a:hover {
+      text-decoration: underline;
+    }
+
+    .google-auth-shell {
       position: relative;
       border-radius: 12px;
       transition: opacity .2s ease, filter .2s ease;
     }
-.web3-section {
+
+    .web3-section {
       margin: 10px 0 0;
       padding: 13px 0 0;
     }
@@ -3150,6 +3238,9 @@
         width: 48px;
       }
 
+      .auth-terms-gate {
+        margin: 10px 0 8px;
+      }
     }
 </style>
 </head>
@@ -3494,6 +3585,12 @@
                 <div class="form-error" id="confirm-org-password-error">Passwords do not match</div>
               </div>
             </div>
+
+            <div class="terms-checkbox" role="note" aria-label="Registration terms notice">
+              <i class="fas fa-shield-alt" aria-hidden="true"></i>
+              <span>By continuing with registration, you acknowledge that you have read and agree to the <a href="terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+            </div>
+
             <button type="submit" class="btn btn-primary signup-button" id="signup-submit-btn">
               <span id="signup-button-text">Create Account</span>
               <span id="signup-spinner" style="display: none;"><i class="fas fa-spinner fa-spin"></i></span>
@@ -3511,8 +3608,11 @@
 
             <div class="divider">OR</div>
 
-            <!-- Registration terms notice: acceptance is implicit when continuing. -->
-            <div class="signup-legal-notice">By continuing with registration, you agree to the <a href="terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="privacy" target="_blank" rel="noopener">Privacy Policy</a>.</div>
+            <!-- Universal legal notice for Google/Web3 registration -->
+            <div class="auth-terms-gate" role="note" aria-label="Registration terms notice">
+              <i class="fas fa-shield-alt" aria-hidden="true"></i>
+              <span>By continuing with registration through Google or a Web3 wallet, you acknowledge that you have read and agree to the <a href="terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+            </div>
 
             <!-- Google Sign-In -->
             <div class="google-auth-shell" id="google-auth-shell">
@@ -5427,8 +5527,9 @@
 
       const individualFields = document.getElementById('individual-fields');
       const organizationFields = document.getElementById('organization-form');
+      const terms = form.querySelector('.terms-checkbox');
       const originalSubmit = document.getElementById('signup-submit-btn');
-      if (!individualFields || !organizationFields || !originalSubmit) return;
+      if (!individualFields || !organizationFields || !terms || !originalSubmit) return;
 
       form.dataset.progressiveReady = 'true';
       form.classList.add('progressive-signup');
@@ -5460,6 +5561,7 @@
       form.insertBefore(card, individualFields);
       stage.appendChild(individualFields);
       stage.appendChild(organizationFields);
+      stage.appendChild(terms);
 
       const backBtn = document.getElementById('signup-step-back');
       const nextBtn = document.getElementById('signup-step-next');
@@ -5488,7 +5590,7 @@
         'org-email': 'Secure the account email',
         'org-city': 'Nearest operating city',
         'org-password': 'Create your access key',
-        'confirm-org-password': 'Confirm your access key'
+        'confirm-org-password': 'Confirm your access key',
       };
 
       function activeAccountType() {
@@ -5555,7 +5657,7 @@
         clearStepError(step);
         let valid = true;
         let message = '';
-        const value = input.value.trim();
+        const value = input.type === 'checkbox' ? input.checked : input.value.trim();
 
         if (!value) {
           valid = false;
