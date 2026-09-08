@@ -7624,7 +7624,7 @@
                         </button>
                     </div>
 
-                    <!-- Banner 3: Start Cloud Mining from $30 - COMPLIANT -->
+                    <!-- Banner 3: Start Cloud Mining from $50 - COMPLIANT -->
                     <div class="promo-slide background-media" data-index="2" data-analytics-section="promo-slide-2">
                         <div class="promo-slide-media">
                             <video autoplay loop muted playsinline disablePictureInPicture>
@@ -7635,7 +7635,7 @@
                         <div class="promo-slide-content">
                             <span class="promo-slide-badge"><i class="fas fa-cloud"></i> CLOUD MINING</span>
                             <div class="promo-slide-title">
-                                Start Renting hashpower from as low as <span class="highlight">$30</span>
+                                Start Renting hashpower from as low as <span class="highlight">$50</span>
                             </div>
                             <div class="promo-slide-subtitle">
                                  Rent hashpower and start mining Bitcoin Remotely.
@@ -8110,7 +8110,7 @@
         <div class="container">
             <div class="cta-container" data-aos="fade-up">
                 <h2>Ready to Start Mining Bitcoin?</h2>
-                <p>Start with a minimum Capital of $30 and begin earning from mining today.</p>
+                <p>Start with a minimum Capital of $50 and begin earning from mining today.</p>
                 <button class="btn btn-gold" onclick="window.location.href='signup'" data-analytics-event="cta_start_cloud_mining">Start Mining Now</button>
             </div>
         </div>
@@ -9799,7 +9799,7 @@
         }
 
         // =============================================
-        // buildPlanCard - FIXED: users can rent hashrate if they have balance and meet KYC (removed KYC check)
+        // buildPlanCard - users can rent hashrate when authenticated and the selected plan is fully covered by balance
         // =============================================
         // ============================================================
         // RESPONSIVE PLAN FORMATTERS
@@ -9958,34 +9958,23 @@
             let buttonTooltip = 'Please login to rent hashrate';
             let disabled = true;
 
-            // If user is logged in
+            // Mining-plan access rule:
+            // The only plan-specific gate is sufficient available balance.
+            // Authentication is still required because the balance belongs to the account.
             if (userContext && userContext.isLoggedIn) {
-                // Get user's total balance (main + matured)
-                const mainBalance = userContext.mainBalance?.usd || 0;
-                const maturedBalance = userContext.maturedBalance?.usd || 0;
+                const mainBalance = Number(userContext.mainBalance?.usd) || 0;
+                const maturedBalance = Number(userContext.maturedBalance?.usd) || 0;
                 const totalBalance = mainBalance + maturedBalance;
+                const minimumRequired = Number(plan.minAmount?.usd) || 0;
+                const hasSufficientBalance = totalBalance >= minimumRequired;
 
-                // Check if user has enough balance for the minimum investment
-                const hasSufficientBalance = totalBalance >= plan.minAmount.usd;
-
-                // Check if user has any balance at all
-                const hasAnyBalance = totalBalance > 0;
-
-                // Determine button state
-                if (!hasAnyBalance) {
-                    // User has no balance at all - they need to deposit first
+                if (!hasSufficientBalance) {
                     buttonState = 'insufficient';
-                    buttonText = 'Insufficient Balance';
-                    buttonTooltip = 'Please deposit funds to rent hashrate';
-                    disabled = true;
-                } else if (!hasSufficientBalance) {
-                    // User has balance but not enough for THIS plan
-                    buttonState = 'insufficient';
-                    buttonText = `Need $${plan.minAmount.usd.toLocaleString()}`;
-                    buttonTooltip = `Minimum investment is $${plan.minAmount.usd.toLocaleString()}`;
+                    buttonText = `Need $${minimumRequired.toLocaleString()}`;
+                    buttonTooltip = `Required balance for this plan: $${minimumRequired.toLocaleString()}`;
                     disabled = true;
                 } else {
-                    // ✅ ALL CHECKS PASSED - User has sufficient balance!
+                    // Sufficient balance is the only plan-specific restriction.
                     buttonState = 'rent';
                     buttonText = 'Rent Hashrate';
                     buttonTooltip = `Rent ${plan.hashrate} TH/s mining capacity`;
