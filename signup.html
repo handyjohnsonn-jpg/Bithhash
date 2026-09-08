@@ -2397,36 +2397,147 @@
       .otp-paste-btn { margin: 2px auto 6px; }
     }
 
-    /* ===== PREMIUM SIGNUP WIZARD PATCH ===== */
-    #signup-form.signup-wizard { max-width: 680px; margin: 0 auto; }
-    .signup-wizard-progress { display:flex; gap:6px; margin:0 0 18px; }
-    .signup-wizard-progress span { height:4px; flex:1; border-radius:999px; background:var(--border-default); transition:var(--transition); }
-    .signup-wizard-progress span.active { background:var(--accent); box-shadow:0 0 12px rgba(247,166,0,.35); }
-    .signup-wizard-step { display:none; min-height:235px; }
-    .signup-wizard-step.active { display:block; animation:wizardIn .35s ease both; }
-    @keyframes wizardIn { from { opacity:0; transform:translateX(18px); } to { opacity:1; transform:translateX(0); } }
-    .signup-wizard-card { padding:28px; border:1px solid var(--border-default); border-radius:20px; background:linear-gradient(145deg,rgba(255,255,255,.025),rgba(255,255,255,.005)); box-shadow:0 18px 50px rgba(0,0,0,.18); }
-    .signup-wizard-kicker { color:var(--accent); font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; margin-bottom:8px; }
-    .signup-wizard-heading { font-size:1.45rem; margin:0 0 6px; color:var(--text-primary); }
-    .signup-wizard-copy { color:var(--text-secondary); font-size:.9rem; margin:0 0 22px; }
-    .signup-wizard-card .form-group { margin-bottom:0; }
-    .signup-wizard-card .form-control { height:54px; font-size:1rem; }
-    .signup-wizard-nav { display:flex; gap:12px; margin-top:24px; }
-    .signup-wizard-nav button { min-height:50px; border-radius:12px; font-weight:700; }
-    .signup-wizard-back { flex:0 0 120px; background:transparent; color:var(--text-secondary); border:1px solid var(--border-default); }
-    .signup-wizard-next { flex:1; border:0; background:var(--gradient); color:#080B0F; cursor:pointer; }
-    .signup-wizard-next:hover { transform:translateY(-1px); box-shadow:0 10px 24px rgba(247,166,0,.18); }
-    .signup-wizard-next i { margin-left:8px; }
-    .signup-wizard-final .terms-checkbox { margin:4px 0 20px; padding:16px; border:1px solid var(--border-default); border-radius:12px; background:rgba(255,255,255,.018); }
-    .signup-wizard-final .signup-button { border-radius:12px; min-height:52px; }
-    #signup-form .signup-wizard-step .organization-form { display:block; background:transparent; padding:0; margin:0; border:none; }
-    #signup-form .signup-wizard-step .organization-form-title { display:none; }
-    @media (max-width:600px) {
-      .signup-wizard-card { padding:22px 18px; border-radius:16px; }
-      .signup-wizard-step { min-height:220px; }
-      .signup-wizard-heading { font-size:1.25rem; }
-      .signup-wizard-nav { gap:8px; }
-      .signup-wizard-back { flex-basis:94px; }
+    /* ============================================= */
+    /* PREMIUM PROGRESSIVE SIGNUP EXPERIENCE */
+    /* ============================================= */
+    #signup-form.progressive-signup {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .progressive-signup-shell {
+      position: relative;
+      background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.008));
+      border: 1px solid var(--border-default);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.28);
+      overflow: hidden;
+    }
+    .progressive-signup-shell::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: .9;
+    }
+    .signup-progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 24px;
+    }
+    .signup-progress-bar {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      overflow: hidden;
+    }
+    .signup-progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: var(--gradient);
+      transition: width .35s cubic-bezier(.4,0,.2,1);
+    }
+    .signup-progress-label {
+      min-width: 66px;
+      color: var(--text-muted);
+      font-size: .78rem;
+      font-weight: 700;
+      text-align: right;
+      letter-spacing: .03em;
+    }
+    .signup-step {
+      display: none;
+      animation: signupStepIn .32s cubic-bezier(.22,1,.36,1);
+    }
+    .signup-step.active { display: block; }
+    @keyframes signupStepIn {
+      from { opacity: 0; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .signup-step .form-group {
+      margin: 0;
+    }
+    .signup-step-heading {
+      margin-bottom: 20px;
+    }
+    .signup-step-kicker {
+      color: var(--accent);
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+    .signup-step-title {
+      font-size: clamp(1.35rem, 4vw, 1.8rem);
+      line-height: 1.2;
+      color: var(--text-primary);
+      margin: 0 0 8px;
+    }
+    .signup-step-copy {
+      color: var(--text-secondary);
+      font-size: .9rem;
+      margin: 0;
+    }
+    .signup-step .form-label {
+      font-size: .9rem;
+      margin-bottom: 9px;
+    }
+    .signup-step .form-control {
+      height: 58px;
+      border-radius: 14px;
+      padding: 0 17px;
+      font-size: 1rem;
+      background: rgba(255,255,255,.018);
+    }
+    .signup-step .form-control:focus {
+      box-shadow: 0 0 0 4px rgba(247,166,0,.1);
+    }
+    .signup-step-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .signup-step-actions .step-back {
+      min-width: 48px;
+      height: 50px;
+      padding: 0 16px;
+      border: 1px solid var(--border-default);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+    }
+    .signup-step-actions .step-next {
+      flex: 1;
+      min-height: 50px;
+      border-radius: 999px;
+      font-size: .95rem;
+    }
+    .signup-step-actions .step-next i { transition: transform .2s ease; }
+    .signup-step-actions .step-next:hover i { transform: translateX(3px); }
+    .signup-step .terms-checkbox {
+      margin: 0;
+      padding: 15px;
+      border: 1px solid var(--border-default);
+      border-radius: 14px;
+      background: rgba(255,255,255,.018);
+    }
+    .signup-step .password-strength { margin-top: 10px; }
+    .signup-step .form-error.show { display: block; }
+    .progressive-extras { margin-top: 24px; }
+    @media (max-width: 480px) {
+      .progressive-signup-shell { padding: 20px 16px; border-radius: 20px; }
+      .signup-progress { margin-bottom: 20px; }
+      .signup-step-actions { margin-top: 20px; }
+      .signup-step-actions .step-back { min-width: 44px; padding: 0 12px; }
     }
 </style>
 </head>
@@ -5104,134 +5215,228 @@
         }, 2000);
       }
     });
-  </script>
+  
+    /* ============================================= */
+    /* PROGRESSIVE SIGNUP FLOW */
+    /* ============================================= */
+    (function initProgressiveSignup() {
+      const form = document.getElementById('signup-form');
+      if (!form || form.dataset.progressiveReady === 'true') return;
 
-<script>
-/* Premium one-field-at-a-time signup wizard */
-document.addEventListener('DOMContentLoaded', function () {
-  const form = document.getElementById('signup-form');
-  if (!form || form.dataset.wizardReady) return;
-  form.dataset.wizardReady = 'true';
-  form.classList.add('signup-wizard');
+      form.dataset.progressiveReady = 'true';
+      form.classList.add('progressive-signup');
 
-  const individual = document.getElementById('individual-fields');
-  const organization = document.getElementById('organization-form');
-  const terms = form.querySelector('.terms-checkbox');
-  const submit = document.getElementById('signup-submit-btn');
-  const statusNodes = ['signup-success','signup-error','signup-warning']
-    .map(id => document.getElementById(id)).filter(Boolean);
+      const individualFields = document.getElementById('individual-fields');
+      const organizationForm = document.getElementById('organization-form');
+      const terms = form.querySelector('.terms-checkbox');
+      const submitButton = document.getElementById('signup-submit-btn');
+      const statuses = [
+        document.getElementById('signup-success'),
+        document.getElementById('signup-error'),
+        document.getElementById('signup-warning')
+      ].filter(Boolean);
+      const extras = Array.from(form.children).filter(el =>
+        !el.matches('#individual-fields, #organization-form, .terms-checkbox, #signup-submit-btn, .signup-status')
+      );
 
-  function activeMode() {
-    return (organization && getComputedStyle(organization).display !== 'none') ? 'business' : 'individual';
-  }
-  function fieldsForMode() {
-    const root = activeMode() === 'business' ? organization : individual;
-    return root ? Array.from(root.querySelectorAll('.form-group')) : [];
-  }
+      const shell = document.createElement('div');
+      shell.className = 'progressive-signup-shell';
+      const progress = document.createElement('div');
+      progress.className = 'signup-progress';
+      progress.innerHTML = '<div class="signup-progress-bar"><div class="signup-progress-fill"></div></div><div class="signup-progress-label"></div>';
+      const stepsHost = document.createElement('div');
+      stepsHost.className = 'signup-steps-host';
+      shell.append(progress, stepsHost);
 
-  const progress = document.createElement('div');
-  progress.className = 'signup-wizard-progress';
-  form.insertBefore(progress, individual || form.firstChild);
+      const anchor = individualFields || organizationForm;
+      form.insertBefore(shell, anchor);
+      if (individualFields) individualFields.remove();
+      if (organizationForm) organizationForm.remove();
+      if (terms) terms.remove();
+      if (submitButton) submitButton.remove();
+      statuses.forEach(el => el.remove());
+      extras.forEach(el => el.remove());
 
-  let steps = [], index = 0;
-  function build() {
-    steps.forEach(s => s.remove());
-    progress.innerHTML = '';
-    const groups = fieldsForMode();
+      const extrasWrap = document.createElement('div');
+      extrasWrap.className = 'progressive-extras';
+      extras.forEach(el => extrasWrap.appendChild(el));
 
-    groups.forEach((group, i) => {
-      const input = group.querySelector('input, select, textarea');
-      if (!input) return;
-      const label = group.querySelector('.form-label');
-      const step = document.createElement('section');
-      step.className = 'signup-wizard-step';
-      step.dataset.step = i;
-      const card = document.createElement('div');
-      card.className = 'signup-wizard-card';
-      const labelText = label ? label.textContent.replace(/\s+/g,' ').trim() : 'Account details';
-      const placeholder = input.getAttribute('placeholder') || '';
-      card.innerHTML =
-        '<div class="signup-wizard-kicker">Account setup</div>' +
-        '<h3 class="signup-wizard-heading">' + labelText + '</h3>' +
-        '<p class="signup-wizard-copy">' + (placeholder || 'Enter your details to continue.') + '</p>';
-      card.appendChild(group);
-      step.appendChild(card);
-      form.insertBefore(step, terms || submit);
-      steps.push(step);
-    });
+      let currentType = 'individual';
+      let steps = [];
+      let currentStep = 0;
 
-    const final = document.createElement('section');
-    final.className = 'signup-wizard-step signup-wizard-final';
-    const finalCard = document.createElement('div');
-    finalCard.className = 'signup-wizard-card';
-    finalCard.innerHTML = '<div class="signup-wizard-kicker">Final step</div><h3 class="signup-wizard-heading">Review & finish</h3><p class="signup-wizard-copy">Confirm your agreement and complete your account setup.</p>';
-    if (terms) finalCard.appendChild(terms);
-    if (submit) finalCard.appendChild(submit);
-    statusNodes.forEach(n => finalCard.appendChild(n));
-    final.appendChild(finalCard);
-    form.insertBefore(final, form.querySelector('.divider'));
-    steps.push(final);
+      const copyMap = {
+        'first-name': ['Your details', 'Let’s start with your first name.', 'Enter your first name'],
+        'last-name': ['Your details', 'Now add your last name.', 'Enter your last name'],
+        'email': ['Contact details', 'Use an email you can access.', 'Enter your email address'],
+        'city': ['Location', 'Where is your nearest city?', 'Start typing your city'],
+        'password': ['Secure your account', 'Create a strong password for your account.', 'Create a secure password'],
+        'confirm-password': ['Almost done', 'Confirm your password to continue.', 'Confirm your password'],
+        'org-first-name': ['Your details', 'Let’s start with your first name.', 'Enter your first name'],
+        'org-last-name': ['Your details', 'Now add your last name.', 'Enter your last name'],
+        'organization-name': ['Business details', 'Tell us the name of your organization.', 'Enter your organization name'],
+        'role': ['Business details', 'What is your role in the organization?', 'Enter your role'],
+        'country': ['Location', 'Where is your organization based?', 'Enter your country'],
+        'work-email': ['Business contact', 'Add your work email address.', 'Enter your work email address'],
+        'org-email': ['Account contact', 'Use an email you can access.', 'Enter your email address'],
+        'org-city': ['Location', 'Where is your nearest city?', 'Start typing your city'],
+        'org-password': ['Secure your account', 'Create a strong password for your account.', 'Create a secure password'],
+        'confirm-org-password': ['Almost done', 'Confirm your password to continue.', 'Confirm your password']
+      };
 
-    const nav = document.createElement('div');
-    nav.className = 'signup-wizard-nav';
-    const back = document.createElement('button');
-    back.type = 'button'; back.className = 'signup-wizard-back'; back.innerHTML = '<i class="fas fa-arrow-left"></i> Back';
-    const next = document.createElement('button');
-    next.type = 'button'; next.className = 'signup-wizard-next'; next.innerHTML = 'Continue <i class="fas fa-arrow-right"></i>';
-    nav.append(back, next);
-    form.insertBefore(nav, form.querySelector('.divider'));
+      function clearSteps() {
+        stepsHost.innerHTML = '';
+        steps = [];
+      }
 
-    function show(n) {
-      index = Math.max(0, Math.min(n, steps.length - 1));
-      steps.forEach((s,i) => s.classList.toggle('active', i === index));
-      progress.querySelectorAll('span').forEach((p,i) => p.classList.toggle('active', i <= index));
-      back.style.visibility = index === 0 ? 'hidden' : 'visible';
-      nav.style.display = index === steps.length - 1 ? 'none' : 'flex';
-      const current = steps[index].querySelector('input:not([type="checkbox"]), select, textarea');
-      if (current) setTimeout(() => current.focus(), 120);
-    }
-    progress.innerHTML = steps.map(() => '<span></span>').join('');
-    next.addEventListener('click', function () {
-      const input = steps[index].querySelector('input, select, textarea');
-      if (input) {
+      function makeStep(content, input) {
+        const step = document.createElement('section');
+        step.className = 'signup-step';
+        const meta = copyMap[input?.id] || ['Account setup', 'Complete this detail to continue.', input?.placeholder || 'Enter your details'];
+        step.innerHTML = `
+          <div class="signup-step-heading">
+            <div class="signup-step-kicker">Account setup</div>
+            <h3 class="signup-step-title">${meta[0]}</h3>
+            <p class="signup-step-copy">${meta[1]}</p>
+          </div>`;
+        step.appendChild(content);
+        const actions = document.createElement('div');
+        actions.className = 'signup-step-actions';
+        const back = document.createElement('button');
+        back.type = 'button';
+        back.className = 'step-back';
+        back.innerHTML = '<i class="fas fa-arrow-left"></i><span class="sr-only">Back</span>';
+        back.addEventListener('click', () => showStep(currentStep - 1));
+        const next = document.createElement('button');
+        next.type = 'button';
+        next.className = 'btn btn-primary step-next';
+        next.innerHTML = '<span>Continue</span><i class="fas fa-arrow-right"></i>';
+        next.addEventListener('click', () => advance());
+        actions.append(back, next);
+        step.appendChild(actions);
+        stepsHost.appendChild(step);
+        steps.push({ el: step, input, back, next });
+      }
+
+      function build(type) {
+        clearSteps();
+        const source = type === 'business' ? organizationForm : individualFields;
+        const groups = Array.from(source.querySelectorAll(':scope > .form-group'));
+        groups.forEach(group => makeStep(group, group.querySelector('input, select, textarea')));
+
+        const finalContent = document.createElement('div');
+        finalContent.className = 'signup-final-content';
+        finalContent.innerHTML = `
+          <div class="signup-step-heading">
+            <div class="signup-step-kicker">Final step</div>
+            <h3 class="signup-step-title">Review and create your account</h3>
+            <p class="signup-step-copy">Confirm the agreement below to finish setting up your account.</p>
+          </div>`;
+        if (terms) finalContent.appendChild(terms);
+        if (submitButton) finalContent.appendChild(submitButton);
+        statuses.forEach(el => finalContent.appendChild(el));
+        makeStep(finalContent, terms?.querySelector('input'));
+        steps[steps.length - 1].next.style.display = 'none';
+        if (extrasWrap.children.length) form.appendChild(extrasWrap);
+        currentStep = 0;
+        showStep(0, true);
+      }
+
+      function updateProgress() {
+        const total = Math.max(steps.length, 1);
+        progress.querySelector('.signup-progress-fill').style.width = `${((currentStep + 1) / total) * 100}%`;
+        progress.querySelector('.signup-progress-label').textContent = `${currentStep + 1} / ${total}`;
+      }
+
+      function showStep(index, immediate = false) {
+        if (index < 0 || index >= steps.length) return;
+        currentStep = index;
+        steps.forEach((step, i) => {
+          step.el.classList.toggle('active', i === currentStep);
+          step.back.style.visibility = i === 0 ? 'hidden' : 'visible';
+        });
+        updateProgress();
+        const input = steps[currentStep].input;
+        if (!immediate && input) setTimeout(() => input.focus({ preventScroll: true }), 60);
+        shell.scrollIntoView({ behavior: immediate ? 'auto' : 'smooth', block: 'center' });
+      }
+
+      function setFieldError(input, message) {
+        if (!input) return false;
+        input.classList.add('error');
+        input.classList.remove('success');
+        const error = input.closest('.form-group')?.querySelector('.form-error');
+        if (error) {
+          error.textContent = message || error.textContent;
+          error.style.display = 'block';
+          error.classList.add('show');
+        }
+        return false;
+      }
+
+      function clearFieldError(input) {
+        if (!input) return;
         input.classList.remove('error');
-        const error = input.parentElement.querySelector('.form-error');
-        if (!input.checkValidity()) {
-          input.classList.add('error');
-          if (error) error.style.display = 'block';
-          input.reportValidity();
+        input.classList.add('success');
+        const error = input.closest('.form-group')?.querySelector('.form-error');
+        if (error) { error.style.display = 'none'; error.classList.remove('show'); }
+      }
+
+      function validateStep() {
+        const step = steps[currentStep];
+        const input = step.input;
+        if (currentStep === steps.length - 1) {
+          const checkbox = terms?.querySelector('input[type="checkbox"]');
+          if (checkbox && !checkbox.checked) return setFieldError(checkbox, 'Please accept the terms to continue');
+          return true;
+        }
+        if (!input) return true;
+        const value = input.value.trim();
+        if (input.required && !value) return setFieldError(input);
+        if (input.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return setFieldError(input);
+        if (input.id.includes('confirm')) {
+          const otherId = input.id === 'confirm-password' ? 'password' : 'org-password';
+          if (input.value !== document.getElementById(otherId).value) return setFieldError(input, 'Passwords do not match');
+        }
+        if (input.id === 'password' || input.id === 'org-password') {
+          if (input.value.length < 8 || !/[a-z]/.test(input.value) || !/[A-Z]/.test(input.value) || !/[0-9]/.test(input.value) || !/[^a-zA-Z0-9]/.test(input.value)) {
+            return setFieldError(input, 'Use at least 8 characters with uppercase, lowercase, number and special character');
+          }
+        }
+        clearFieldError(input);
+        return true;
+      }
+
+      function advance() {
+        if (!validateStep()) {
+          const input = steps[currentStep].input;
+          input?.focus({ preventScroll: true });
           return;
         }
-        if (error) error.style.display = 'none';
+        showStep(currentStep + 1);
       }
-      show(index + 1);
-    });
-    back.addEventListener('click', () => show(index - 1));
-    steps.forEach(step => {
-      const input = step.querySelector('input:not([type="checkbox"]), select, textarea');
-      if (input) input.addEventListener('keydown', e => {
-        if (e.key === 'Enter' && index < steps.length - 1) { e.preventDefault(); next.click(); }
+
+      function resetForType(type) {
+        currentType = type;
+        build(type);
+      }
+
+      form.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && currentStep < steps.length - 1 && e.target.matches('input:not([type="checkbox"])')) {
+          e.preventDefault();
+          advance();
+        }
       });
-    });
-    show(0);
-  }
 
-  build();
+      document.querySelectorAll('.account-type-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const type = card.getAttribute('data-account-type');
+          if (type !== currentType) setTimeout(() => resetForType(type), 0);
+        });
+      });
 
-  /* Rebuild when the existing account-type selector switches modes. */
-  const selector = document.querySelector('.account-type-options');
-  if (selector) {
-    const observer = new MutationObserver(() => {
-      const mode = activeMode();
-      if (form.dataset.mode !== mode) {
-        form.dataset.mode = mode;
-        index = 0;
-        build();
-      }
-    });
-    observer.observe(organization, {attributes:true, attributeFilter:['style','class']});
-  }
-});
+      build('individual');
+    })();
 </script>
 </body>
 </html>
