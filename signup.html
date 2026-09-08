@@ -3653,8 +3653,8 @@
             </div>
 
             <div class="terms-checkbox">
-              <input type="checkbox" id="terms" name="terms" required>
-              <label for="terms" class="required-field">I agree to the <a href="terms" target="_blank">Terms of Service</a> and <a href="privacy" target="_blank">Privacy Policy</a></label>
+              <input type="checkbox" id="terms" name="terms">
+              <label for="terms">By continuing with registration, you agree to the <a href="terms" target="_blank">Terms of Service</a> and <a href="privacy" target="_blank">Privacy Policy</a>.</label>
             </div>
 
             <button type="submit" class="btn btn-primary signup-button" id="signup-submit-btn">
@@ -3674,14 +3674,14 @@
 
             <div class="divider">OR</div>
 
-            <!-- Universal Terms Gate for Google/Web3 registration -->
+            <!-- Legal notice for Google/Web3 registration. Checking the box is optional; continuing constitutes acceptance. -->
             <div class="auth-terms-gate" id="auth-terms-gate">
               <label class="auth-terms-label" for="auth-terms">
                 <input type="checkbox" id="auth-terms" name="auth-terms">
                 <span class="auth-terms-checkmark" aria-hidden="true"><i class="fas fa-check"></i></span>
-                <span>I agree to the <a href="terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+                <span>By continuing, you agree to the <a href="terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span>
               </label>
-              <div class="auth-terms-hint" id="auth-terms-hint">Required before continuing with Google or a Web3 wallet.</div>
+              <div class="auth-terms-hint" id="auth-terms-hint">Checking this box is optional. Continuing with registration means you accept these terms.</div>
             </div>
 
             <!-- Google Sign-In -->
@@ -3928,8 +3928,7 @@
     // 1. WALLET ROUTER
     // =============================================
     function connectWallet(walletType) {
-      // Every non-password registration path must explicitly accept the legal terms.
-      if (!ensureAlternativeAuthTerms()) return;
+      // Continuing with Web3 registration constitutes acceptance of the legal terms.
       if (isConnecting) return;
       isConnecting = true;
       resetWalletUI(walletType);
@@ -5104,7 +5103,8 @@
           tempToken: tempToken,
           walletAddress: connectionManager.address,
           walletType: connectionManager.walletType || 'metamask',
-          chainId: connectionManager.chainId || 1
+          chainId: connectionManager.chainId || 1,
+          termsAccepted: true
         };
 
         let isValid = true;
@@ -5662,8 +5662,7 @@
         'org-email': 'Secure the account email',
         'org-city': 'Nearest operating city',
         'org-password': 'Create your access key',
-        'confirm-org-password': 'Confirm your access key',
-        'terms': 'Review and confirm'
+        'confirm-org-password': 'Confirm your access key'
       };
 
       function activeAccountType() {
@@ -5678,9 +5677,8 @@
       function buildSteps(resetPosition = false) {
         const isBusiness = activeAccountType() === 'business';
         steps = groupsFor(isBusiness ? organizationFields : individualFields);
-        steps.push(terms);
 
-        [...groupsFor(individualFields), ...groupsFor(organizationFields), terms].forEach(el => {
+        [...groupsFor(individualFields), ...groupsFor(organizationFields)].forEach(el => {
           el.classList.add('signup-step');
           el.classList.remove('is-active');
         });
@@ -5734,8 +5732,9 @@
         const value = input.type === 'checkbox' ? input.checked : input.value.trim();
 
         if (input.type === 'checkbox') {
-          valid = input.checked;
-          message = 'Please accept the Terms of Service and Privacy Policy to continue.';
+          // Terms acknowledgement is informational only. Registration acceptance
+          // is established by continuing with the registration flow.
+          valid = true;
         } else if (!value) {
           valid = false;
         } else if (input.type === 'email' && !validEmail(value)) {
@@ -5973,7 +5972,8 @@
           email: document.getElementById('email').value.trim(),
           city: document.getElementById('city').value.trim(),
           password: document.getElementById('password').value,
-          timezoneOffset: timezoneOffset
+          timezoneOffset: timezoneOffset,
+          termsAccepted: true
         };
       } else {
         formData = {
@@ -5987,7 +5987,8 @@
           email: document.getElementById('org-email').value.trim(),
           city: document.getElementById('org-city').value.trim(),
           password: document.getElementById('org-password').value,
-          timezoneOffset: timezoneOffset
+          timezoneOffset: timezoneOffset,
+          termsAccepted: true
         };
       }
       if (referralCode) formData.referralCode = referralCode;
@@ -6063,8 +6064,7 @@
     const GOOGLE_SIGNIN_COOLDOWN = 5000;
 
     function handleGoogleSignIn(response) {
-      // Google OAuth must use the same terms gate as Web3 registration.
-      if (!ensureAlternativeAuthTerms()) return;
+      // Continuing with Google registration constitutes acceptance of the legal terms.
       const now = Date.now();
       if (now - lastGoogleSignIn < GOOGLE_SIGNIN_COOLDOWN) {
         const warningDiv = document.getElementById('signup-warning');
@@ -6103,7 +6103,8 @@
             credential: response.credential,
             accountType: accountType,
             isSignup: isSignup,
-            timezoneOffset: timezoneOffset
+            timezoneOffset: timezoneOffset,
+            termsAccepted: true
           })
         })
         .then(async response => {
@@ -6278,67 +6279,31 @@
 (function () {
   'use strict';
 
-  function getAuthTerms() {
-    return document.getElementById('auth-terms');
-  }
-
-  function showAuthTermsRequired() {
-    const gate = document.getElementById('auth-terms-gate');
-    const terms = getAuthTerms();
-    const hint = document.getElementById('auth-terms-hint');
-    if (!gate || !terms) return;
-    gate.classList.add('is-required');
-    if (hint) hint.textContent = 'Please accept the Terms of Service and Privacy Policy before continuing.';
-    terms.focus({ preventScroll: true });
-    setTimeout(() => gate.classList.remove('is-required'), 1200);
-  }
-
-  window.ensureAlternativeAuthTerms = function () {
-    const terms = getAuthTerms();
-    if (!terms || !terms.checked) {
-      showAuthTermsRequired();
-      return false;
-    }
-    return true;
-  };
-
-  function refreshGoogleLock() {
-    const terms = getAuthTerms();
-    const shell = document.getElementById('google-auth-shell');
-    if (!terms || !shell) return;
-    shell.classList.toggle('auth-locked', !terms.checked);
-  }
-
+  // The legal checkbox is optional. Acceptance is recorded when the user
+  // continues with any of the three registration methods.
   document.addEventListener('DOMContentLoaded', function () {
-    const terms = getAuthTerms();
-    const shell = document.getElementById('google-auth-shell');
+    const terms = document.getElementById('auth-terms');
+    const gate = document.getElementById('auth-terms-gate');
+    const hint = document.getElementById('auth-terms-hint');
+
     if (!terms) return;
 
     terms.addEventListener('change', function () {
-      refreshGoogleLock();
-      const gate = document.getElementById('auth-terms-gate');
-      const hint = document.getElementById('auth-terms-hint');
-      if (terms.checked) {
-        if (gate) gate.classList.remove('is-required');
-        if (hint) hint.textContent = 'You can now continue with Google or a Web3 wallet.';
-      } else if (hint) {
-        hint.textContent = 'Required before continuing with Google or a Web3 wallet.';
+      if (gate) gate.classList.remove('is-required');
+      if (hint) {
+        hint.textContent = terms.checked
+          ? 'Terms acknowledged. You can continue with registration.'
+          : 'Checking this box is optional. Continuing with registration means you accept these terms.';
       }
     });
 
-    if (shell) {
-      shell.addEventListener('click', function (event) {
-        if (!terms.checked) {
-          event.preventDefault();
-          event.stopPropagation();
-          showAuthTermsRequired();
-        }
-      }, true);
-    }
-
-    refreshGoogleLock();
+    // Kept for compatibility with any external code that calls this helper.
+    // It no longer blocks registration.
+    window.ensureAlternativeAuthTerms = function () {
+      return true;
+    };
   });
 })();
-</script>
+
 </body>
 </html>
