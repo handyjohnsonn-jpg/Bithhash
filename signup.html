@@ -2429,7 +2429,43 @@
       .otp-input { width: min(12vw, 42px); height: 44px; }
       .otp-paste-btn { margin-bottom: 7px; }
     }
-</style>
+
+    /* OTP MOBILE KEYBOARD + CENTERED PREMIUM MODAL PATCH */
+    @media (max-width: 768px) {
+      .two-step-modal {
+        height: 100dvh;
+        min-height: 100dvh;
+        padding: 12px;
+        align-items: center;
+        justify-content: center;
+      }
+      .two-step-container {
+        width: min(94vw, 430px);
+        max-height: min(82dvh, 560px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        padding: 24px 18px 20px;
+        border-radius: 22px;
+      }
+      .two-step-icon { width: 52px; height: 52px; font-size: 2rem; margin-bottom: 10px; }
+      .two-step-title { font-size: 1.3rem; margin-bottom: 7px; }
+      .two-step-description { font-size: .82rem; margin-bottom: 14px; line-height: 1.4; }
+      .otp-input-container { gap: 7px; margin: 14px 0; }
+      .otp-input { width: min(12vw, 48px); height: min(14vw, 54px); font-size: 1.25rem; }
+      .otp-paste-btn { margin: 4px auto 10px; min-height: 36px; padding: 7px 14px; }
+      .otp-timer { margin: 7px 0; font-size: .78rem; }
+      .resend-otp { margin: 7px 0 4px; font-size: .78rem; }
+      .two-step-status { margin-top: 10px; padding: 9px 12px; font-size: .78rem; border-radius: 14px; }
+      .modal-close-x { top: 10px; right: 10px; width: 30px; height: 30px; }
+    }
+
+    /* Keep the modal centered when the visual viewport shrinks under the mobile keyboard. */
+    @supports (height: 100dvh) {
+      .two-step-modal { height: 100dvh; }
+    }
+
+  </style>
 </head>
 <body>
   <!-- Loading Overlay -->
@@ -5105,5 +5141,19 @@
       }
     });
   </script>
+
+    // Keep OTP modal centered in the visible viewport when the mobile keyboard opens.
+    (function() {
+      const modal = document.getElementById('two-step-modal');
+      if (!modal || !window.visualViewport) return;
+      const syncOtpViewport = () => {
+        if (!modal.classList.contains('active')) return;
+        modal.style.height = `${window.visualViewport.height}px`;
+        modal.style.top = `${window.visualViewport.offsetTop}px`;
+      };
+      window.visualViewport.addEventListener('resize', syncOtpViewport);
+      window.visualViewport.addEventListener('scroll', syncOtpViewport);
+    })();
+
 </body>
 </html>
