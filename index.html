@@ -3056,38 +3056,20 @@
             font-variant-numeric: tabular-nums;
         }
 
-        /* ==========================================================
-           REALISTIC ASIC HASHPOWER VISUAL
-           Premium mining-hardware treatment for the plan cards.
-           Visual-only: no plan/API/business logic is changed.
-           ========================================================== */
         .plan-hashpower-graphic {
             width: 100%;
             height: 92px;
-            margin-top: 9px;
+            margin-top: 10px;
             position: relative;
             overflow: hidden;
             border-radius: 12px;
-            border: 1px solid rgba(212,175,55,.24);
+            border: 1px solid rgba(247, 166, 0, 0.14);
             background:
-                radial-gradient(circle at 26% 50%, rgba(255,215,0,.14), transparent 24%),
-                radial-gradient(circle at 86% 35%, rgba(247,166,0,.10), transparent 32%),
-                linear-gradient(135deg, #111318 0%, #0a0d11 52%, #13100a 100%);
+                radial-gradient(circle at 72% 34%, rgba(247, 166, 0, calc(0.16 * var(--hashpower-intensity))) 0, transparent 38%),
+                linear-gradient(135deg, rgba(255,255,255,0.035), rgba(255,255,255,0.012));
             box-shadow:
-                inset 0 1px 0 rgba(255,255,255,.08),
-                inset 0 -18px 35px rgba(0,0,0,.32),
-                0 10px 26px rgba(0,0,0,.20);
-        }
-
-        .plan-hashpower-graphic::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            background:
-                linear-gradient(115deg, transparent 0 42%, rgba(255,215,0,.07) 50%, transparent 58%),
-                repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 1px, transparent 1px 9px);
-            opacity: .55;
+                inset 0 1px 0 rgba(255,255,255,0.055),
+                inset 0 -18px 30px rgba(0,0,0,0.16);
         }
 
         .hashpower-visual {
@@ -3100,21 +3082,21 @@
         .hashpower-grid {
             position: absolute;
             inset: 0;
-            opacity: .28;
+            opacity: .38;
             background-image:
-                linear-gradient(rgba(212,175,55,.055) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(212,175,55,.055) 1px, transparent 1px);
-            background-size: 16px 16px;
-            mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+                linear-gradient(rgba(247,166,0,.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(247,166,0,.06) 1px, transparent 1px);
+            background-size: 18px 18px;
+            mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
         }
 
         .hashpower-grid::after {
             content: "";
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, transparent, rgba(255,215,0,.18), transparent);
-            transform: translateX(-110%);
-            animation: hashpowerScan 3.8s ease-in-out infinite;
+            background: linear-gradient(90deg, transparent, rgba(247,166,0,.16), transparent);
+            transform: translateX(-100%);
+            animation: hashpowerScan 3.4s ease-in-out infinite;
         }
 
         .hashpower-circuit {
@@ -3123,146 +3105,161 @@
             width: 100%;
             height: 100%;
             z-index: 1;
-            opacity: .95;
         }
 
         .circuit-track {
             fill: none;
-            stroke: rgba(247,166,0,.40);
-            stroke-width: 1.25;
+            stroke: rgba(247,166,0,.34);
+            stroke-width: 1.4;
             stroke-linecap: round;
             stroke-linejoin: round;
-            stroke-dasharray: 7 7;
-            animation: circuitFlow 3s linear infinite;
+            stroke-dasharray: 8 7;
+            animation: circuitFlow 3.2s linear infinite;
         }
 
         .circuit-track-soft {
-            stroke: rgba(255,255,255,.075);
+            stroke: rgba(255,255,255,.09);
             stroke-width: 1;
-            stroke-dasharray: 3 10;
-            animation-duration: 5s;
+            stroke-dasharray: 4 10;
+            animation-duration: 4.5s;
         }
 
         .circuit-node {
-            fill: #ffe28a;
-            filter: drop-shadow(0 0 5px rgba(247,166,0,.85));
+            fill: #FFD166;
+            filter: drop-shadow(0 0 5px rgba(247,166,0,.8));
             animation: nodePulse 1.8s ease-in-out infinite;
         }
 
-        /* Metallic gold ASIC package — deliberately hardware-like rather than a generic icon. */
         .hashpower-chip {
             position: absolute;
-            left: 9%;
+            left: 11%;
             top: 50%;
-            width: 70px;
-            height: 70px;
-            transform: translateY(-50%);
+            width: 54px;
+            height: 54px;
+            transform: translateY(-50%) perspective(360px) rotateX(7deg) rotateY(-10deg);
             z-index: 3;
-            border-radius: 10px;
-            background:
-                linear-gradient(145deg, #fff1a8 0%, #d9ad32 16%, #7f5a0b 44%, #e4bd4d 68%, #8b650e 100%);
-            border: 1px solid rgba(255,232,151,.82);
-            box-shadow:
-                0 0 0 2px rgba(212,175,55,.12),
-                0 0 0 5px rgba(247,166,0,.045),
-                0 12px 24px rgba(0,0,0,.40),
-                0 0 25px rgba(247,166,0,.22),
-                inset 1px 1px 0 rgba(255,255,255,.52),
-                inset -3px -4px 8px rgba(52,31,0,.45);
+            filter: drop-shadow(0 10px 16px rgba(0,0,0,.38));
         }
 
+        /* Realistic ASIC package silhouette: metallic lid, exposed die, gull-wing pins. */
         .hashpower-chip::before {
-            content: "";
+            content: '';
             position: absolute;
             inset: 5px;
-            border-radius: 6px;
-            border: 1px solid rgba(58,38,0,.55);
+            border-radius: 7px;
             background:
-                linear-gradient(135deg, rgba(255,255,255,.17), transparent 28%),
-                repeating-linear-gradient(0deg, rgba(0,0,0,.06) 0 1px, transparent 1px 4px),
-                linear-gradient(145deg, #bd8d1b, #f2cf67 48%, #8b610b);
-            box-shadow: inset 0 1px 2px rgba(255,255,255,.24), inset 0 -3px 6px rgba(52,31,0,.25);
+                linear-gradient(145deg, rgba(255,245,196,.95) 0%, rgba(218,166,47,.98) 23%, rgba(128,82,8,.98) 72%, rgba(57,38,7,.98) 100%);
+            border: 1px solid rgba(255,226,126,.82);
+            box-shadow:
+                inset 1px 1px 0 rgba(255,255,255,.52),
+                inset -2px -3px 5px rgba(55,33,0,.58),
+                0 0 0 1px rgba(247,166,0,.18),
+                0 0 26px rgba(247,166,0,.20);
         }
 
         .hashpower-chip::after {
-            content: "ASIC";
+            content: '';
             position: absolute;
-            right: 7px;
-            bottom: 6px;
-            font: 700 5px/1 Arial, sans-serif;
-            letter-spacing: .12em;
-            color: rgba(48,31,0,.72);
-            transform: rotate(-90deg);
-            transform-origin: bottom right;
+            inset: 11px;
+            border-radius: 4px;
+            background:
+                radial-gradient(circle at 30% 24%, rgba(255,255,255,.18), transparent 17%),
+                repeating-linear-gradient(90deg, rgba(255,204,77,.10) 0 1px, transparent 1px 5px),
+                linear-gradient(145deg, #16191d 0%, #050608 72%, #1b1305 100%);
+            border: 1px solid rgba(255,214,99,.62);
+            box-shadow:
+                inset 0 0 0 1px rgba(0,0,0,.8),
+                inset 0 0 12px rgba(247,166,0,.18),
+                0 0 10px rgba(247,166,0,.26);
         }
 
         .chip-core {
             position: absolute;
-            left: 16px;
-            top: 16px;
-            width: 38px;
-            height: 38px;
-            border-radius: 5px;
+            left: 20px;
+            top: 20px;
+            width: 14px;
+            height: 14px;
+            border-radius: 2px;
             z-index: 2;
-            display: grid;
-            place-items: center;
             background:
-                radial-gradient(circle at 35% 25%, #fff5bd 0 5%, transparent 6%),
-                linear-gradient(145deg, #fff0a0, #f5bd22 38%, #8a5b00 100%);
-            border: 1px solid rgba(255,245,188,.82);
+                linear-gradient(135deg, #ffe9a3 0%, #f7a600 45%, #8a5700 100%);
+            border: 1px solid rgba(255,237,168,.82);
             box-shadow:
-                inset 0 1px 1px rgba(255,255,255,.65),
-                inset 0 -5px 8px rgba(85,53,0,.38),
-                0 0 16px rgba(247,166,0,.48);
-            animation: chipPulse 1.9s ease-in-out infinite;
-        }
-
-        .chip-core::before {
-            content: "₿";
-            font: 700 21px/1 Georgia, serif;
-            color: #4d3100;
-            text-shadow: 0 1px 0 rgba(255,235,137,.55);
+                inset 0 1px 2px rgba(255,255,255,.5),
+                0 0 9px rgba(247,166,0,.55);
+            animation: chipPulse 2.1s ease-in-out infinite;
         }
 
         .chip-core::after {
-            content: "";
+            content: 'ASIC';
             position: absolute;
-            inset: 5px;
-            border: 1px solid rgba(76,48,0,.32);
-            border-radius: 3px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(38,23,0,.78);
+            font: 800 3.5px/1 Arial, sans-serif;
+            letter-spacing: .04em;
+        }
+
+        .chip-marking {
+            position: absolute;
+            left: 15px;
+            top: 14px;
+            z-index: 4;
+            color: rgba(255,239,177,.76);
+            font: 700 4px/1 Arial, sans-serif;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            text-shadow: 0 1px 1px rgba(0,0,0,.75);
+            pointer-events: none;
         }
 
         .chip-pin {
             position: absolute;
-            width: 3px;
-            height: 10px;
-            z-index: 4;
+            z-index: 1;
+            width: 5px;
+            height: 2px;
             border-radius: 1px;
-            background: linear-gradient(90deg, #8e6816, #ffe68a, #a87a17);
-            box-shadow: 0 0 3px rgba(255,215,100,.22);
+            background: linear-gradient(90deg, #805b16, #ffe28a 48%, #b88625);
+            box-shadow: 0 1px 2px rgba(0,0,0,.65);
         }
 
-        .pin-1 { left: 12px; top: -7px; }
-        .pin-2 { left: 23px; top: -7px; }
-        .pin-3 { left: 34px; top: -7px; }
-        .pin-4 { left: 45px; top: -7px; }
-        .pin-5 { right: -7px; top: 12px; transform: rotate(90deg); }
-        .pin-6 { right: -7px; top: 28px; transform: rotate(90deg); }
-        .pin-7 { right: -7px; top: 44px; transform: rotate(90deg); }
-        .pin-8 { left: 12px; bottom: -7px; }
-        .pin-9 { left: 24px; bottom: -7px; }
-        .pin-10 { left: 36px; bottom: -7px; }
-        .pin-11 { left: 48px; bottom: -7px; }
-        .pin-12 { left: -7px; top: 15px; transform: rotate(90deg); }
-        .pin-13 { left: -7px; top: 31px; transform: rotate(90deg); }
-        .pin-14 { left: -7px; top: 47px; transform: rotate(90deg); }
+        .pin-1 { left: 0; top: 10px; }
+        .pin-2 { left: 0; top: 17px; }
+        .pin-3 { left: 0; top: 24px; }
+        .pin-4 { left: 0; top: 31px; }
+        .pin-5 { left: 0; top: 38px; }
+        .pin-6 { left: 49px; top: 10px; transform: scaleX(-1); }
+        .pin-7 { left: 49px; top: 17px; transform: scaleX(-1); }
+        .pin-8 { left: 49px; top: 24px; transform: scaleX(-1); }
+        .pin-9 { left: 49px; top: 31px; transform: scaleX(-1); }
+        .pin-10 { left: 49px; top: 38px; transform: scaleX(-1); }
+        .pin-11 { left: 10px; top: 0; width: 2px; height: 5px; }
+        .pin-12 { left: 17px; top: 0; width: 2px; height: 5px; }
+        .pin-13 { left: 24px; top: 0; width: 2px; height: 5px; }
+        .pin-14 { left: 31px; top: 0; width: 2px; height: 5px; }
+        .pin-15 { left: 38px; top: 0; width: 2px; height: 5px; }
+        .pin-16 { left: 10px; top: 49px; width: 2px; height: 5px; transform: scaleY(-1); }
+
+        .chip-tech-label {
+            position: absolute;
+            left: 11%;
+            top: calc(50% + 32px);
+            z-index: 4;
+            color: rgba(255,226,137,.78);
+            font: 700 6px/1 Inter, Arial, sans-serif;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            text-shadow: 0 1px 3px #000;
+        }
 
         .hashpower-bars {
             position: absolute;
-            right: 8%;
-            bottom: 14px;
-            width: 42%;
-            height: 45px;
+            right: 10%;
+            bottom: 10px;
+            width: 38%;
+            height: 46px;
             display: flex;
             align-items: flex-end;
             gap: 4px;
@@ -3273,24 +3270,13 @@
             flex: 1;
             height: var(--bar-h);
             min-width: 3px;
-            border-radius: 2px 2px 1px 1px;
-            background:
-                linear-gradient(to top, #6f4700 0%, #d39b19 38%, #ffd75d 72%, #fff0b0 100%);
-            box-shadow: 0 0 9px rgba(247,166,0,.15);
+            border-radius: 3px 3px 1px 1px;
+            background: linear-gradient(to top, #9b5c00, #f7a600 62%, #ffe7a0);
+            box-shadow: 0 0 8px rgba(247,166,0,.13);
             transform-origin: bottom;
-            animation: hashpowerBar 1.85s ease-in-out infinite;
+            animation: hashpowerBar 1.9s ease-in-out infinite;
             animation-delay: calc(var(--bar-h) * -0.012s);
-            opacity: calc(.66 + .34 * var(--hashpower-intensity));
-        }
-
-        .hashpower-bars span::after {
-            content: "";
-            display: block;
-            width: 100%;
-            height: 1px;
-            margin-top: 2px;
-            background: rgba(255,255,255,.55);
-            opacity: .35;
+            opacity: calc(.62 + .38 * var(--hashpower-intensity));
         }
 
         .hashpower-bars span:nth-child(2n) { animation-delay: -.45s; }
@@ -3299,20 +3285,20 @@
         .hashpower-live {
             position: absolute;
             top: 8px;
-            right: 9px;
+            right: 10px;
             display: inline-flex;
             align-items: center;
             gap: 5px;
             padding: 3px 7px;
             border-radius: 999px;
-            border: 1px solid rgba(247,166,0,.22);
-            background: rgba(0,0,0,.42);
+            border: 1px solid rgba(247,166,0,.18);
+            background: rgba(0,0,0,.32);
             color: #d7dbe2;
             font-size: 8px;
             font-weight: 700;
             letter-spacing: .09em;
             z-index: 4;
-            backdrop-filter: blur(6px);
+            backdrop-filter: blur(5px);
         }
 
         .hashpower-live-dot {
@@ -3320,26 +3306,28 @@
             height: 5px;
             border-radius: 50%;
             background: #f7a600;
-            box-shadow: 0 0 8px rgba(247,166,0,.95);
+            box-shadow: 0 0 7px rgba(247,166,0,.9);
             animation: liveBlink 1.4s ease-in-out infinite;
         }
 
         @keyframes hashpowerScan {
-            0%, 25% { transform: translateX(-110%); opacity: 0; }
+            0%, 25% { transform: translateX(-100%); opacity: 0; }
             45% { opacity: 1; }
-            70%, 100% { transform: translateX(110%); opacity: 0; }
+            70%, 100% { transform: translateX(100%); opacity: 0; }
         }
 
-        @keyframes circuitFlow { to { stroke-dashoffset: -60; } }
+        @keyframes circuitFlow {
+            to { stroke-dashoffset: -60; }
+        }
 
         @keyframes nodePulse {
-            0%, 100% { opacity: .48; transform: scale(.82); }
-            50% { opacity: 1; transform: scale(1.16); }
+            0%, 100% { opacity: .55; transform: scale(.85); }
+            50% { opacity: 1; transform: scale(1.15); }
         }
 
         @keyframes chipPulse {
-            0%, 100% { filter: brightness(.90) saturate(.95); }
-            50% { filter: brightness(1.12) saturate(1.12); }
+            0%, 100% { filter: brightness(.82); }
+            50% { filter: brightness(1.22); }
         }
 
         @keyframes hashpowerBar {
@@ -7376,22 +7364,19 @@
 
         @media (max-width: 768px) {
             .plan-hashpower-graphic {
-                height: 72px;
+                height: 82px;
                 max-width: none;
             }
             .hashpower-chip {
-                left: 7%;
-                width: 58px;
-                height: 58px;
+                left: 9%;
+                width: 46px;
+                height: 46px;
+                transform: translateY(-50%) perspective(320px) rotateX(7deg) rotateY(-9deg) scale(.96);
             }
-            .chip-core {
-                left: 13px;
-                top: 13px;
-                width: 32px;
-                height: 32px;
-            }
-            .chip-core::before {
-                font-size: 17px;
+            .chip-tech-label {
+                left: 9%;
+                top: calc(50% + 29px);
+                font-size: 5px;
             }
             .hashpower-bars {
                 right: 8%;
@@ -9945,21 +9930,22 @@
                 <div class="plan-hashpower-graphic"
                      style="--hashpower-intensity:${intensity.toFixed(2)}"
                      role="img"
-                     aria-label="${hashrateLabel} SHA-256 ASIC hashpower capacity"
-                     title="${hashrateLabel} SHA-256 ASIC hashpower">
+                     aria-label="${hashrateLabel} hashpower capacity"
+                     title="${hashrateLabel}">
                     <div class="hashpower-visual">
                         <div class="hashpower-grid" aria-hidden="true"></div>
 
                         <svg class="hashpower-circuit" viewBox="0 0 320 92" preserveAspectRatio="none" aria-hidden="true">
-                            <path class="circuit-track" d="M4 69 H55 V57 H93 V69 H127 V42 H160 V31 H205 V45 H240 V28 H315"/>
-                            <path class="circuit-track circuit-track-soft" d="M3 78 H76 V70 H118 V78 H172 V59 H213 V67 H267 V45 H315"/>
-                            <circle class="circuit-node" cx="55" cy="57" r="2.6"/>
-                            <circle class="circuit-node" cx="127" cy="42" r="2.6"/>
-                            <circle class="circuit-node" cx="240" cy="28" r="2.6"/>
-                            <circle class="circuit-node" cx="315" cy="28" r="2.6"/>
+                            <path class="circuit-track" d="M4 67 H54 V52 H102 V61 H148 V30 H194 V43 H240 V22 H316"/>
+                            <path class="circuit-track circuit-track-soft" d="M4 76 H72 V68 H124 V73 H174 V55 H224 V62 H270 V40 H316"/>
+                            <circle class="circuit-node" cx="54" cy="52" r="3"/>
+                            <circle class="circuit-node" cx="148" cy="30" r="3"/>
+                            <circle class="circuit-node" cx="240" cy="22" r="3"/>
+                            <circle class="circuit-node" cx="316" cy="22" r="3"/>
                         </svg>
 
                         <div class="hashpower-chip" aria-hidden="true">
+                            <span class="chip-marking">SHA-256</span>
                             <span class="chip-core"></span>
                             <span class="chip-pin pin-1"></span><span class="chip-pin pin-2"></span>
                             <span class="chip-pin pin-3"></span><span class="chip-pin pin-4"></span>
@@ -9968,23 +9954,24 @@
                             <span class="chip-pin pin-9"></span><span class="chip-pin pin-10"></span>
                             <span class="chip-pin pin-11"></span><span class="chip-pin pin-12"></span>
                             <span class="chip-pin pin-13"></span><span class="chip-pin pin-14"></span>
+                            <span class="chip-pin pin-15"></span><span class="chip-pin pin-16"></span>
                         </div>
+                        <span class="chip-tech-label" aria-hidden="true">SHA-256 ASIC</span>
 
                         <div class="hashpower-bars" aria-hidden="true">
                             <span style="--bar-h:34%"></span>
-                            <span style="--bar-h:48%"></span>
-                            <span style="--bar-h:42%"></span>
-                            <span style="--bar-h:65%"></span>
-                            <span style="--bar-h:56%"></span>
-                            <span style="--bar-h:78%"></span>
-                            <span style="--bar-h:68%"></span>
-                            <span style="--bar-h:94%"></span>
-                            <span style="--bar-h:82%"></span>
+                            <span style="--bar-h:52%"></span>
+                            <span style="--bar-h:43%"></span>
+                            <span style="--bar-h:71%"></span>
+                            <span style="--bar-h:58%"></span>
+                            <span style="--bar-h:86%"></span>
+                            <span style="--bar-h:67%"></span>
+                            <span style="--bar-h:96%"></span>
                         </div>
 
                         <div class="hashpower-live">
                             <span class="hashpower-live-dot"></span>
-                            LIVE ASIC
+                            LIVE
                         </div>
                     </div>
                 </div>
@@ -10033,7 +10020,7 @@
                             <div class="plan-metric-value">${plan.duration.hours}h</div>
                         </div>
                         <div class="plan-metric">
-                            <div class="plan-metric-label"><i class="fas fa-microchip" style="color: #9B59B6;"></i> Hashpower</div>
+                            <div class="plan-metric-label"><i class="fas fa-microchip" style="color: #D4AF37;"></i> Hashpower</div>
                             <div class="plan-metric-value">${formatNumberWithCommas(plan.hashrate)} <span style="font-size:0.7rem;color:var(--text-muted);">TH/s</span></div>
                             ${buildHashpowerGraphic(plan)}
                         </div>
