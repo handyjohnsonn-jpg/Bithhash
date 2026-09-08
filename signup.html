@@ -2397,149 +2397,329 @@
       .otp-paste-btn { margin: 2px auto 6px; }
     }
 
+
     /* ============================================= */
-    /* PREMIUM PROGRESSIVE SIGNUP EXPERIENCE */
+    /* PREMIUM PROGRESSIVE SIGNUP — SINGLE FOCUS FLOW */
     /* ============================================= */
     #signup-form.progressive-signup {
+      position: relative;
       max-width: 640px;
       margin: 0 auto;
+      padding: 0;
     }
-    .progressive-signup-shell {
+
+    .signup-stepper-card {
       position: relative;
-      background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.008));
+      min-height: 410px;
+      padding: 30px;
+      overflow: hidden;
       border: 1px solid var(--border-default);
       border-radius: 24px;
-      padding: 28px;
-      box-shadow: 0 24px 70px rgba(0,0,0,.28);
-      overflow: hidden;
+      background:
+        radial-gradient(circle at 90% 0%, rgba(247, 166, 0, 0.08), transparent 30%),
+        linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.008));
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+      isolation: isolate;
     }
-    .progressive-signup-shell::before {
+
+    .signup-stepper-card::before {
       content: '';
       position: absolute;
-      inset: 0 0 auto;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--accent), transparent);
-      opacity: .9;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(247,166,0,.55), transparent);
+      pointer-events: none;
     }
-    .signup-progress {
+
+    .signup-stepper-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 16px;
+      margin-bottom: 34px;
+    }
+
+    .signup-stepper-kicker {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin: 0 0 24px;
+      margin-bottom: 7px;
+      color: var(--accent);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
     }
-    .signup-progress-bar {
-      flex: 1;
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(255,255,255,.08);
-      overflow: hidden;
+
+    .signup-stepper-kicker::before {
+      content: '';
+      width: 18px;
+      height: 1px;
+      background: currentColor;
     }
-    .signup-progress-fill {
-      height: 100%;
-      width: 0;
-      border-radius: inherit;
-      background: var(--gradient);
-      transition: width .35s cubic-bezier(.4,0,.2,1);
+
+    .signup-stepper-heading {
+      color: var(--text-primary);
+      font-family: 'Manrope', sans-serif;
+      font-size: clamp(1.35rem, 3vw, 1.75rem);
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -.025em;
     }
-    .signup-progress-label {
-      min-width: 66px;
+
+    .signup-stepper-counter {
       color: var(--text-muted);
       font-size: .78rem;
-      font-weight: 700;
-      text-align: right;
-      letter-spacing: .03em;
+      font-weight: 600;
+      white-space: nowrap;
     }
-    .signup-step {
+
+    .signup-stepper-counter strong {
+      color: var(--text-primary);
+      font-size: 1rem;
+    }
+
+    .signup-stepper-progress {
+      grid-column: 1 / -1;
+      position: relative;
+      height: 4px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      margin-top: 3px;
+    }
+
+    .signup-stepper-progress-bar {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #E69500, #FFB11A);
+      box-shadow: 0 0 18px rgba(247,166,0,.32);
+      transition: width .38s cubic-bezier(.2,.8,.2,1);
+    }
+
+    #signup-form.progressive-signup #individual-fields,
+    #signup-form.progressive-signup #organization-form {
+      min-height: 185px;
+    }
+
+    #signup-form.progressive-signup #organization-form.active {
+      display: block;
+    }
+
+    #signup-form.progressive-signup .form-group.signup-step,
+    #signup-form.progressive-signup .terms-checkbox.signup-step {
       display: none;
-      animation: signupStepIn .32s cubic-bezier(.22,1,.36,1);
+      margin: 0;
+      animation: signupStepIn .34s cubic-bezier(.2,.8,.2,1) both;
     }
-    .signup-step.active { display: block; }
+
+    #signup-form.progressive-signup .form-group.signup-step.is-active,
+    #signup-form.progressive-signup .terms-checkbox.signup-step.is-active {
+      display: block;
+    }
+
+    #signup-form.progressive-signup .terms-checkbox.signup-step.is-active {
+      display: flex;
+      align-items: flex-start;
+      padding: 18px;
+      border: 1px solid var(--border-default);
+      border-radius: 14px;
+      background: rgba(255,255,255,.018);
+    }
+
     @keyframes signupStepIn {
       from { opacity: 0; transform: translateX(18px); }
       to { opacity: 1; transform: translateX(0); }
     }
-    .signup-step .form-group {
-      margin: 0;
+
+    #signup-form.progressive-signup.step-back .form-group.signup-step,
+    #signup-form.progressive-signup.step-back .terms-checkbox.signup-step {
+      animation-name: signupStepBackIn;
     }
-    .signup-step-heading {
-      margin-bottom: 20px;
+
+    @keyframes signupStepBackIn {
+      from { opacity: 0; transform: translateX(-18px); }
+      to { opacity: 1; transform: translateX(0); }
     }
-    .signup-step-kicker {
-      color: var(--accent);
-      font-size: .72rem;
-      font-weight: 800;
-      letter-spacing: .12em;
+
+    #signup-form.progressive-signup .form-label {
+      margin-bottom: 12px;
+      font-family: 'Manrope', sans-serif;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .04em;
       text-transform: uppercase;
-      margin-bottom: 7px;
-    }
-    .signup-step-title {
-      font-size: clamp(1.35rem, 4vw, 1.8rem);
-      line-height: 1.2;
-      color: var(--text-primary);
-      margin: 0 0 8px;
-    }
-    .signup-step-copy {
       color: var(--text-secondary);
-      font-size: .9rem;
-      margin: 0;
     }
-    .signup-step .form-label {
-      font-size: .9rem;
-      margin-bottom: 9px;
-    }
-    .signup-step .form-control {
+
+    #signup-form.progressive-signup .form-control {
       height: 58px;
-      border-radius: 14px;
       padding: 0 17px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.11);
+      background: rgba(0,0,0,.18);
       font-size: 1rem;
-      background: rgba(255,255,255,.018);
+      font-weight: 500;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.02);
     }
-    .signup-step .form-control:focus {
-      box-shadow: 0 0 0 4px rgba(247,166,0,.1);
+
+    #signup-form.progressive-signup .form-control:hover {
+      border-color: rgba(255,255,255,.18);
     }
-    .signup-step-actions {
-      display: flex;
-      align-items: center;
+
+    #signup-form.progressive-signup .form-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(247,166,0,.09), inset 0 1px 0 rgba(255,255,255,.03);
+    }
+
+    #signup-form.progressive-signup .form-control.step-invalid {
+      border-color: var(--error);
+      box-shadow: 0 0 0 4px rgba(239,68,68,.08);
+      animation: signupFieldShake .28s ease;
+    }
+
+    @keyframes signupFieldShake {
+      0%,100% { transform: translateX(0); }
+      30% { transform: translateX(-5px); }
+      70% { transform: translateX(5px); }
+    }
+
+    #signup-form.progressive-signup .form-error.step-error-visible {
+      display: block;
+      margin-top: 9px;
+      font-size: .76rem;
+    }
+
+    #signup-form.progressive-signup .password-toggle-icon {
+      top: 46px;
+      right: 18px;
+    }
+
+    #signup-form.progressive-signup .password-strength {
+      margin-top: 11px;
+    }
+
+    .signup-stepper-actions {
+      display: grid;
+      grid-template-columns: auto 1fr;
       gap: 12px;
-      margin-top: 24px;
+      align-items: center;
+      margin-top: 34px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255,255,255,.06);
     }
-    .signup-step-actions .step-back {
-      min-width: 48px;
-      height: 50px;
-      padding: 0 16px;
-      border: 1px solid var(--border-default);
-      border-radius: 999px;
-      background: transparent;
-      color: var(--text-secondary);
-      cursor: pointer;
-      font: inherit;
-      font-weight: 600;
-    }
-    .signup-step-actions .step-next {
-      flex: 1;
+
+    .signup-stepper-back,
+    .signup-stepper-next {
       min-height: 50px;
       border-radius: 999px;
-      font-size: .95rem;
-    }
-    .signup-step-actions .step-next i { transition: transform .2s ease; }
-    .signup-step-actions .step-next:hover i { transform: translateX(3px); }
-    .signup-step .terms-checkbox {
-      margin: 0;
-      padding: 15px;
       border: 1px solid var(--border-default);
-      border-radius: 14px;
-      background: rgba(255,255,255,.018);
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease, color .2s ease, opacity .2s ease;
     }
-    .signup-step .password-strength { margin-top: 10px; }
-    .signup-step .form-error.show { display: block; }
-    .progressive-extras { margin-top: 24px; }
-    @media (max-width: 480px) {
-      .progressive-signup-shell { padding: 20px 16px; border-radius: 20px; }
-      .signup-progress { margin-bottom: 20px; }
-      .signup-step-actions { margin-top: 20px; }
-      .signup-step-actions .step-back { min-width: 44px; padding: 0 12px; }
+
+    .signup-stepper-back {
+      width: 50px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      background: rgba(255,255,255,.02);
     }
-</style>
+
+    .signup-stepper-back:hover:not(:disabled) {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      transform: translateX(-2px);
+    }
+
+    .signup-stepper-back:disabled {
+      opacity: .28;
+      cursor: default;
+    }
+
+    .signup-stepper-next {
+      width: 100%;
+      padding: 0 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-color: rgba(247,166,0,.65);
+      background: var(--accent);
+      color: #090B0E;
+      box-shadow: 0 10px 28px rgba(247,166,0,.14);
+    }
+
+    .signup-stepper-next:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 13px 32px rgba(247,166,0,.2);
+    }
+
+    #signup-form.progressive-signup > #signup-submit-btn {
+      display: none;
+    }
+
+    #signup-form.progressive-signup .signup-status {
+      margin-top: 16px;
+    }
+
+    .signup-stepper-trust {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 17px;
+      color: var(--text-muted);
+      font-size: .73rem;
+    }
+
+    .signup-stepper-trust i {
+      color: var(--success);
+      font-size: .72rem;
+    }
+
+    @media (max-width: 640px) {
+      .signup-stepper-card {
+        min-height: 390px;
+        padding: 24px 18px;
+        border-radius: 20px;
+      }
+
+      .signup-stepper-head {
+        gap: 10px;
+        margin-bottom: 28px;
+      }
+
+      .signup-stepper-heading {
+        font-size: 1.35rem;
+      }
+
+      #signup-form.progressive-signup .form-control {
+        height: 54px;
+      }
+
+      .signup-stepper-actions {
+        margin-top: 28px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #signup-form.progressive-signup .signup-step,
+      .signup-stepper-progress-bar,
+      .signup-stepper-back,
+      .signup-stepper-next {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+  </style>
 </head>
 <body>
   <!-- Loading Overlay -->
@@ -4800,10 +4980,279 @@
       checkAuthState();
       initNewsletter();
       initializeAccountTypeSelection();
+      initializeProgressiveSignup();
       checkReferral();
     });
 
     document.getElementById('current-year').textContent = new Date().getFullYear();
+
+
+    // =============================================
+    // PREMIUM PROGRESSIVE SIGNUP CONTROLLER
+    // =============================================
+    function initializeProgressiveSignup() {
+      const form = document.getElementById('signup-form');
+      if (!form || form.dataset.progressiveReady === 'true') return;
+
+      const individualFields = document.getElementById('individual-fields');
+      const organizationFields = document.getElementById('organization-form');
+      const terms = form.querySelector('.terms-checkbox');
+      const originalSubmit = document.getElementById('signup-submit-btn');
+      if (!individualFields || !organizationFields || !terms || !originalSubmit) return;
+
+      form.dataset.progressiveReady = 'true';
+      form.classList.add('progressive-signup');
+
+      const card = document.createElement('div');
+      card.className = 'signup-stepper-card';
+      card.innerHTML = `
+        <div class="signup-stepper-head" aria-live="polite">
+          <div>
+            <div class="signup-stepper-kicker">Secure registration</div>
+            <div class="signup-stepper-heading" id="signup-stepper-heading">Set up your mining profile</div>
+          </div>
+          <div class="signup-stepper-counter"><strong id="signup-step-current">1</strong> / <span id="signup-step-total">1</span></div>
+          <div class="signup-stepper-progress" aria-hidden="true">
+            <div class="signup-stepper-progress-bar" id="signup-step-progress"></div>
+          </div>
+        </div>
+        <div class="signup-stepper-stage"></div>
+        <div class="signup-stepper-actions">
+          <button type="button" class="signup-stepper-back" id="signup-step-back" aria-label="Previous field">
+            <i class="fas fa-arrow-left"></i>
+          </button>
+          <button type="button" class="signup-stepper-next" id="signup-step-next">
+            <span>Continue</span><i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+        <div class="signup-stepper-trust"><i class="fas fa-lock"></i><span>Protected account setup</span></div>`;
+
+      const stage = card.querySelector('.signup-stepper-stage');
+      form.insertBefore(card, individualFields);
+      stage.appendChild(individualFields);
+      stage.appendChild(organizationFields);
+      stage.appendChild(terms);
+
+      const backBtn = document.getElementById('signup-step-back');
+      const nextBtn = document.getElementById('signup-step-next');
+      const nextLabel = nextBtn.querySelector('span');
+      const heading = document.getElementById('signup-stepper-heading');
+      const currentLabel = document.getElementById('signup-step-current');
+      const totalLabel = document.getElementById('signup-step-total');
+      const progressBar = document.getElementById('signup-step-progress');
+
+      let activeIndex = 0;
+      let steps = [];
+
+      const stepHeadings = {
+        'first-name': 'What should we call you?',
+        'last-name': 'Complete your name',
+        'email': 'Secure your account email',
+        'city': 'Where are you based?',
+        'password': 'Create your access key',
+        'confirm-password': 'Confirm your access key',
+        'org-first-name': 'Who is opening this account?',
+        'org-last-name': 'Complete the account holder name',
+        'organization-name': 'Identify your organization',
+        'role': 'Your role in the organization',
+        'country': 'Where is the organization based?',
+        'work-email': 'Add your work email',
+        'org-email': 'Secure the account email',
+        'org-city': 'Nearest operating city',
+        'org-password': 'Create your access key',
+        'confirm-org-password': 'Confirm your access key',
+        'terms': 'Review and confirm'
+      };
+
+      function activeAccountType() {
+        const selected = document.querySelector('.account-type-card.selected');
+        return selected ? selected.getAttribute('data-account-type') : 'individual';
+      }
+
+      function groupsFor(container) {
+        return Array.from(container.querySelectorAll(':scope > .form-group'));
+      }
+
+      function buildSteps(resetPosition = false) {
+        const isBusiness = activeAccountType() === 'business';
+        steps = groupsFor(isBusiness ? organizationFields : individualFields);
+        steps.push(terms);
+
+        [...groupsFor(individualFields), ...groupsFor(organizationFields), terms].forEach(el => {
+          el.classList.add('signup-step');
+          el.classList.remove('is-active');
+        });
+
+        if (resetPosition) activeIndex = 0;
+        if (activeIndex >= steps.length) activeIndex = Math.max(0, steps.length - 1);
+        renderStep();
+      }
+
+      function getStepInput(step) {
+        return step ? step.querySelector('input, select, textarea') : null;
+      }
+
+      function clearStepError(step) {
+        if (!step) return;
+        const input = getStepInput(step);
+        const error = step.querySelector('.form-error');
+        if (input) input.classList.remove('step-invalid');
+        if (error) error.classList.remove('step-error-visible');
+      }
+
+      function showStepError(step, customMessage) {
+        if (!step) return;
+        const input = getStepInput(step);
+        let error = step.querySelector('.form-error');
+        if (input) input.classList.add('step-invalid');
+        if (!error && customMessage) {
+          error = document.createElement('div');
+          error.className = 'form-error';
+          step.appendChild(error);
+        }
+        if (error) {
+          if (customMessage) error.textContent = customMessage;
+          error.classList.add('step-error-visible');
+        }
+      }
+
+      function validEmail(value) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+      }
+
+      function validateStep(index = activeIndex, showErrors = true) {
+        const step = steps[index];
+        if (!step) return false;
+        const input = getStepInput(step);
+        if (!input) return true;
+
+        clearStepError(step);
+        let valid = true;
+        let message = '';
+        const value = input.type === 'checkbox' ? input.checked : input.value.trim();
+
+        if (input.type === 'checkbox') {
+          valid = input.checked;
+          message = 'Please accept the Terms of Service and Privacy Policy to continue.';
+        } else if (!value) {
+          valid = false;
+        } else if (input.type === 'email' && !validEmail(value)) {
+          valid = false;
+        } else if (input.id === 'password' || input.id === 'org-password') {
+          valid = input.value.length >= 8 && /[a-z]/.test(input.value) && /[A-Z]/.test(input.value) && /[0-9]/.test(input.value) && /[^a-zA-Z0-9]/.test(input.value);
+        } else if (input.id === 'confirm-password') {
+          valid = input.value === document.getElementById('password').value && input.value.length > 0;
+        } else if (input.id === 'confirm-org-password') {
+          valid = input.value === document.getElementById('org-password').value && input.value.length > 0;
+        }
+
+        if (!valid && showErrors) {
+          showStepError(step, message || null);
+          input.focus({ preventScroll: true });
+        }
+        return valid;
+      }
+
+      function renderStep(direction = 'forward') {
+        form.classList.toggle('step-back', direction === 'back');
+        steps.forEach((step, index) => step.classList.toggle('is-active', index === activeIndex));
+
+        const step = steps[activeIndex];
+        const input = getStepInput(step);
+        const id = input ? input.id : '';
+        const total = steps.length;
+        const progress = total ? ((activeIndex + 1) / total) * 100 : 0;
+
+        currentLabel.textContent = String(activeIndex + 1);
+        totalLabel.textContent = String(total);
+        progressBar.style.width = `${progress}%`;
+        backBtn.disabled = activeIndex === 0;
+        heading.textContent = stepHeadings[id] || 'Complete your account details';
+
+        const isLast = activeIndex === total - 1;
+        nextLabel.textContent = isLast ? 'Create Account' : 'Continue';
+        nextBtn.querySelector('i').className = isLast ? 'fas fa-lock' : 'fas fa-arrow-right';
+
+        requestAnimationFrame(() => {
+          if (input && input.type !== 'checkbox') input.focus({ preventScroll: true });
+        });
+      }
+
+      function next() {
+        if (!validateStep()) return;
+        if (activeIndex < steps.length - 1) {
+          activeIndex += 1;
+          renderStep('forward');
+          return;
+        }
+        originalSubmit.click();
+      }
+
+      function back() {
+        if (activeIndex <= 0) return;
+        clearStepError(steps[activeIndex]);
+        activeIndex -= 1;
+        renderStep('back');
+      }
+
+      nextBtn.addEventListener('click', next);
+      backBtn.addEventListener('click', back);
+
+      const submitStateObserver = new MutationObserver(() => {
+        const submitting = originalSubmit.disabled;
+        nextBtn.disabled = submitting;
+        if (submitting) {
+          nextLabel.textContent = 'Creating account';
+          nextBtn.querySelector('i').className = 'fas fa-spinner fa-spin';
+        } else {
+          renderStep();
+        }
+      });
+      submitStateObserver.observe(originalSubmit, { attributes: true, attributeFilter: ['disabled'] });
+
+      form.addEventListener('keydown', function(event) {
+        if (event.key !== 'Enter' || event.shiftKey) return;
+        const tag = event.target.tagName;
+        if (tag === 'TEXTAREA' || event.target.type === 'submit') return;
+        event.preventDefault();
+        next();
+      });
+
+      form.addEventListener('input', function(event) {
+        const step = event.target.closest('.signup-step');
+        if (step) clearStepError(step);
+      });
+
+      form.addEventListener('change', function(event) {
+        const step = event.target.closest('.signup-step');
+        if (step) clearStepError(step);
+      });
+
+      document.querySelectorAll('.account-type-card').forEach(cardEl => {
+        cardEl.addEventListener('click', function() {
+          buildSteps(true);
+        });
+      });
+
+      window.signupStepper = {
+        canSubmit() {
+          return activeIndex === steps.length - 1 && validateStep(activeIndex, true);
+        },
+        handleSubmitAttempt() {
+          if (!validateStep(activeIndex, true)) return;
+          if (activeIndex < steps.length - 1) {
+            activeIndex += 1;
+            renderStep('forward');
+          }
+        },
+        rebuild() {
+          buildSteps(true);
+        }
+      };
+
+      buildSteps(true);
+    }
+
 
     function initializeAccountTypeSelection() {
       const cards = document.querySelectorAll('.account-type-card');
@@ -4889,6 +5338,10 @@
 
     document.getElementById('signup-form').addEventListener('submit', async function(e) {
       e.preventDefault();
+      if (window.signupStepper && !window.signupStepper.canSubmit()) {
+        window.signupStepper.handleSubmitAttempt();
+        return;
+      }
       const now = Date.now();
       if (now - lastSignupAttempt < SIGNUP_COOLDOWN) {
         document.getElementById('signup-warning').style.display = 'block';
@@ -5215,228 +5668,6 @@
         }, 2000);
       }
     });
-  
-    /* ============================================= */
-    /* PROGRESSIVE SIGNUP FLOW */
-    /* ============================================= */
-    (function initProgressiveSignup() {
-      const form = document.getElementById('signup-form');
-      if (!form || form.dataset.progressiveReady === 'true') return;
-
-      form.dataset.progressiveReady = 'true';
-      form.classList.add('progressive-signup');
-
-      const individualFields = document.getElementById('individual-fields');
-      const organizationForm = document.getElementById('organization-form');
-      const terms = form.querySelector('.terms-checkbox');
-      const submitButton = document.getElementById('signup-submit-btn');
-      const statuses = [
-        document.getElementById('signup-success'),
-        document.getElementById('signup-error'),
-        document.getElementById('signup-warning')
-      ].filter(Boolean);
-      const extras = Array.from(form.children).filter(el =>
-        !el.matches('#individual-fields, #organization-form, .terms-checkbox, #signup-submit-btn, .signup-status')
-      );
-
-      const shell = document.createElement('div');
-      shell.className = 'progressive-signup-shell';
-      const progress = document.createElement('div');
-      progress.className = 'signup-progress';
-      progress.innerHTML = '<div class="signup-progress-bar"><div class="signup-progress-fill"></div></div><div class="signup-progress-label"></div>';
-      const stepsHost = document.createElement('div');
-      stepsHost.className = 'signup-steps-host';
-      shell.append(progress, stepsHost);
-
-      const anchor = individualFields || organizationForm;
-      form.insertBefore(shell, anchor);
-      if (individualFields) individualFields.remove();
-      if (organizationForm) organizationForm.remove();
-      if (terms) terms.remove();
-      if (submitButton) submitButton.remove();
-      statuses.forEach(el => el.remove());
-      extras.forEach(el => el.remove());
-
-      const extrasWrap = document.createElement('div');
-      extrasWrap.className = 'progressive-extras';
-      extras.forEach(el => extrasWrap.appendChild(el));
-
-      let currentType = 'individual';
-      let steps = [];
-      let currentStep = 0;
-
-      const copyMap = {
-        'first-name': ['Your details', 'Let’s start with your first name.', 'Enter your first name'],
-        'last-name': ['Your details', 'Now add your last name.', 'Enter your last name'],
-        'email': ['Contact details', 'Use an email you can access.', 'Enter your email address'],
-        'city': ['Location', 'Where is your nearest city?', 'Start typing your city'],
-        'password': ['Secure your account', 'Create a strong password for your account.', 'Create a secure password'],
-        'confirm-password': ['Almost done', 'Confirm your password to continue.', 'Confirm your password'],
-        'org-first-name': ['Your details', 'Let’s start with your first name.', 'Enter your first name'],
-        'org-last-name': ['Your details', 'Now add your last name.', 'Enter your last name'],
-        'organization-name': ['Business details', 'Tell us the name of your organization.', 'Enter your organization name'],
-        'role': ['Business details', 'What is your role in the organization?', 'Enter your role'],
-        'country': ['Location', 'Where is your organization based?', 'Enter your country'],
-        'work-email': ['Business contact', 'Add your work email address.', 'Enter your work email address'],
-        'org-email': ['Account contact', 'Use an email you can access.', 'Enter your email address'],
-        'org-city': ['Location', 'Where is your nearest city?', 'Start typing your city'],
-        'org-password': ['Secure your account', 'Create a strong password for your account.', 'Create a secure password'],
-        'confirm-org-password': ['Almost done', 'Confirm your password to continue.', 'Confirm your password']
-      };
-
-      function clearSteps() {
-        stepsHost.innerHTML = '';
-        steps = [];
-      }
-
-      function makeStep(content, input) {
-        const step = document.createElement('section');
-        step.className = 'signup-step';
-        const meta = copyMap[input?.id] || ['Account setup', 'Complete this detail to continue.', input?.placeholder || 'Enter your details'];
-        step.innerHTML = `
-          <div class="signup-step-heading">
-            <div class="signup-step-kicker">Account setup</div>
-            <h3 class="signup-step-title">${meta[0]}</h3>
-            <p class="signup-step-copy">${meta[1]}</p>
-          </div>`;
-        step.appendChild(content);
-        const actions = document.createElement('div');
-        actions.className = 'signup-step-actions';
-        const back = document.createElement('button');
-        back.type = 'button';
-        back.className = 'step-back';
-        back.innerHTML = '<i class="fas fa-arrow-left"></i><span class="sr-only">Back</span>';
-        back.addEventListener('click', () => showStep(currentStep - 1));
-        const next = document.createElement('button');
-        next.type = 'button';
-        next.className = 'btn btn-primary step-next';
-        next.innerHTML = '<span>Continue</span><i class="fas fa-arrow-right"></i>';
-        next.addEventListener('click', () => advance());
-        actions.append(back, next);
-        step.appendChild(actions);
-        stepsHost.appendChild(step);
-        steps.push({ el: step, input, back, next });
-      }
-
-      function build(type) {
-        clearSteps();
-        const source = type === 'business' ? organizationForm : individualFields;
-        const groups = Array.from(source.querySelectorAll(':scope > .form-group'));
-        groups.forEach(group => makeStep(group, group.querySelector('input, select, textarea')));
-
-        const finalContent = document.createElement('div');
-        finalContent.className = 'signup-final-content';
-        finalContent.innerHTML = `
-          <div class="signup-step-heading">
-            <div class="signup-step-kicker">Final step</div>
-            <h3 class="signup-step-title">Review and create your account</h3>
-            <p class="signup-step-copy">Confirm the agreement below to finish setting up your account.</p>
-          </div>`;
-        if (terms) finalContent.appendChild(terms);
-        if (submitButton) finalContent.appendChild(submitButton);
-        statuses.forEach(el => finalContent.appendChild(el));
-        makeStep(finalContent, terms?.querySelector('input'));
-        steps[steps.length - 1].next.style.display = 'none';
-        if (extrasWrap.children.length) form.appendChild(extrasWrap);
-        currentStep = 0;
-        showStep(0, true);
-      }
-
-      function updateProgress() {
-        const total = Math.max(steps.length, 1);
-        progress.querySelector('.signup-progress-fill').style.width = `${((currentStep + 1) / total) * 100}%`;
-        progress.querySelector('.signup-progress-label').textContent = `${currentStep + 1} / ${total}`;
-      }
-
-      function showStep(index, immediate = false) {
-        if (index < 0 || index >= steps.length) return;
-        currentStep = index;
-        steps.forEach((step, i) => {
-          step.el.classList.toggle('active', i === currentStep);
-          step.back.style.visibility = i === 0 ? 'hidden' : 'visible';
-        });
-        updateProgress();
-        const input = steps[currentStep].input;
-        if (!immediate && input) setTimeout(() => input.focus({ preventScroll: true }), 60);
-        shell.scrollIntoView({ behavior: immediate ? 'auto' : 'smooth', block: 'center' });
-      }
-
-      function setFieldError(input, message) {
-        if (!input) return false;
-        input.classList.add('error');
-        input.classList.remove('success');
-        const error = input.closest('.form-group')?.querySelector('.form-error');
-        if (error) {
-          error.textContent = message || error.textContent;
-          error.style.display = 'block';
-          error.classList.add('show');
-        }
-        return false;
-      }
-
-      function clearFieldError(input) {
-        if (!input) return;
-        input.classList.remove('error');
-        input.classList.add('success');
-        const error = input.closest('.form-group')?.querySelector('.form-error');
-        if (error) { error.style.display = 'none'; error.classList.remove('show'); }
-      }
-
-      function validateStep() {
-        const step = steps[currentStep];
-        const input = step.input;
-        if (currentStep === steps.length - 1) {
-          const checkbox = terms?.querySelector('input[type="checkbox"]');
-          if (checkbox && !checkbox.checked) return setFieldError(checkbox, 'Please accept the terms to continue');
-          return true;
-        }
-        if (!input) return true;
-        const value = input.value.trim();
-        if (input.required && !value) return setFieldError(input);
-        if (input.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return setFieldError(input);
-        if (input.id.includes('confirm')) {
-          const otherId = input.id === 'confirm-password' ? 'password' : 'org-password';
-          if (input.value !== document.getElementById(otherId).value) return setFieldError(input, 'Passwords do not match');
-        }
-        if (input.id === 'password' || input.id === 'org-password') {
-          if (input.value.length < 8 || !/[a-z]/.test(input.value) || !/[A-Z]/.test(input.value) || !/[0-9]/.test(input.value) || !/[^a-zA-Z0-9]/.test(input.value)) {
-            return setFieldError(input, 'Use at least 8 characters with uppercase, lowercase, number and special character');
-          }
-        }
-        clearFieldError(input);
-        return true;
-      }
-
-      function advance() {
-        if (!validateStep()) {
-          const input = steps[currentStep].input;
-          input?.focus({ preventScroll: true });
-          return;
-        }
-        showStep(currentStep + 1);
-      }
-
-      function resetForType(type) {
-        currentType = type;
-        build(type);
-      }
-
-      form.addEventListener('keydown', e => {
-        if (e.key === 'Enter' && currentStep < steps.length - 1 && e.target.matches('input:not([type="checkbox"])')) {
-          e.preventDefault();
-          advance();
-        }
-      });
-
-      document.querySelectorAll('.account-type-card').forEach(card => {
-        card.addEventListener('click', () => {
-          const type = card.getAttribute('data-account-type');
-          if (type !== currentType) setTimeout(() => resetForType(type), 0);
-        });
-      });
-
-      build('individual');
-    })();
-</script>
+  </script>
 </body>
 </html>
