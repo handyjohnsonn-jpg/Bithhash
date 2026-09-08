@@ -3261,8 +3261,9 @@
         }
 
         /* Green color for return percentages - CHANGED */
-        .plan-metric-value .highlight-positive {
-            color: #228B22;
+        /* Return percentage: the class is on the value element itself. */
+        .plan-metric-value.highlight-positive {
+            color: #228B22 !important;
         }
 
         .plan-metric-value .highlight-accent {
@@ -7223,6 +7224,13 @@
         }
 
         @media (min-width: 769px) {
+            /* Hashpower metric spans the full card width on PC/large screens.
+               Mobile remains unchanged because its existing mobile rule resets
+               the metric grid to a single column. */
+            .plans-grid .plan-metric:has(.plan-hashpower-graphic) {
+                grid-column: 1 / -1;
+            }
+
             .plans-grid .plan-card-premium {
                 min-width: 0;
                 width: 100%;
