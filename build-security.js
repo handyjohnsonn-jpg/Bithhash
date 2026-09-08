@@ -124,13 +124,12 @@ async function build() {
 
     const source = fs.readFileSync(file, "utf8");
 
-    const result = await transform(source, {
-      minify: true,
-      legalComments: "none",
-      target: "es2020",
-      format: "iife",
-      sourcemap: false
-    });
+ const result = await transform(source, {
+  minify: true,
+  legalComments: "none",
+  target: "es2020",
+  sourcemap: false
+});
 
     fs.writeFileSync(output, result.code, "utf8");
 
