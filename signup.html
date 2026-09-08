@@ -2296,62 +2296,52 @@
       }
     }
   
-    /* =============================================
-       OTP MODAL — COMPACT PREMIUM MOBILE PATCH
-       Keeps the existing OTP markup/JS intact.
-       ============================================= */
+
+    /* ===== PREMIUM CENTERED OTP MODAL — MOBILE PATCH ===== */
     .two-step-modal {
       min-height: 100dvh;
       height: 100dvh;
-      padding: clamp(10px, 2vh, 20px);
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
       overflow-y: auto;
       overscroll-behavior: contain;
-      -webkit-overflow-scrolling: touch;
     }
 
     .two-step-container {
-      width: min(100%, 460px);
-      max-height: min(720px, calc(100dvh - 20px));
+      max-height: calc(100dvh - 24px);
       overflow-y: auto;
-      overscroll-behavior: contain;
-      padding: 30px 28px 26px;
-      border-radius: 24px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(247, 166, 0, 0.45) transparent;
+      -webkit-overflow-scrolling: touch;
     }
 
-    .two-step-container::-webkit-scrollbar { width: 4px; }
-    .two-step-container::-webkit-scrollbar-track { background: transparent; }
-    .two-step-container::-webkit-scrollbar-thumb {
-      background: rgba(247, 166, 0, 0.45);
-      border-radius: 999px;
-    }
-
-    @media (max-width: 600px) {
+    @media (max-width: 768px) {
       .two-step-modal {
-        align-items: flex-end;
-        padding: 0;
+        align-items: center;
+        justify-content: center;
+        background: rgba(5, 8, 15, 0.78);
+        backdrop-filter: blur(14px) saturate(120%);
       }
 
       .two-step-container {
-        width: 100%;
-        max-width: none;
-        max-height: min(88dvh, 640px);
-        padding: 22px 18px calc(20px + env(safe-area-inset-bottom));
-        border-radius: 24px 24px 0 0;
-        box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.38);
+        width: min(94vw, 430px);
+        max-height: min(620px, calc(100dvh - 24px));
+        padding: 22px 18px 18px;
+        border-radius: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(247, 166, 0, 0.035) inset;
+        scrollbar-width: none;
       }
+      .two-step-container::-webkit-scrollbar { display: none; }
 
       .two-step-icon {
         width: 52px;
         height: 52px;
-        font-size: 1.7rem;
+        font-size: 1.55rem;
         margin-bottom: 10px;
+        border-radius: 18px;
       }
 
       .two-step-title {
-        font-size: 1.25rem;
-        line-height: 1.25;
+        font-size: clamp(1.2rem, 5vw, 1.45rem);
+        line-height: 1.2;
         margin-bottom: 7px;
       }
 
@@ -2359,73 +2349,52 @@
         font-size: 0.82rem;
         line-height: 1.45;
         margin-bottom: 14px;
-        padding: 0 2px;
+        padding: 0 4px;
       }
 
       .otp-input-container {
         gap: clamp(5px, 2vw, 9px);
-        margin: 14px 0 12px;
+        margin: 14px 0 10px;
       }
 
       .otp-input {
-        width: clamp(38px, 11.5vw, 48px);
+        width: clamp(38px, 11vw, 48px);
         height: clamp(46px, 13vw, 56px);
-        font-size: 1.15rem;
-        border-radius: 10px;
+        font-size: clamp(1.05rem, 5vw, 1.35rem);
+        border-radius: 12px;
       }
 
       .otp-paste-btn {
-        margin: 2px auto 10px;
+        margin: 4px auto 10px;
         min-height: 34px;
-        padding: 7px 14px;
-        font-size: 0.78rem;
+        padding: 6px 14px;
       }
 
-      .otp-timer {
-        margin: 7px 0 5px;
-        padding: 4px 11px;
-        font-size: 0.78rem;
-      }
-
-      .resend-otp {
-        margin: 7px 0 5px;
+      .otp-timer, .resend-otp {
+        margin: 7px 0;
         font-size: 0.78rem;
       }
 
       .two-step-status {
         margin-top: 10px;
         padding: 9px 12px;
-        font-size: 0.78rem;
-        border-radius: 12px;
       }
 
       .modal-close-x {
-        top: 12px;
-        right: 14px;
+        top: 10px;
+        right: 10px;
         width: 32px;
         height: 32px;
       }
     }
 
-    @media (max-width: 380px) {
-      .two-step-container {
-        max-height: 90dvh;
-        padding: 18px 14px calc(16px + env(safe-area-inset-bottom));
-        border-radius: 20px 20px 0 0;
-      }
-
-      .two-step-icon {
-        width: 46px;
-        height: 46px;
-        font-size: 1.45rem;
-        margin-bottom: 7px;
-      }
-
-      .two-step-title { font-size: 1.12rem; }
-      .two-step-description { font-size: 0.76rem; margin-bottom: 10px; }
-      .otp-input-container { margin: 10px 0; gap: 4px; }
-      .otp-input { width: min(12vw, 42px); height: 44px; }
-      .otp-paste-btn { margin-bottom: 7px; }
+    @media (max-height: 620px) and (max-width: 768px) {
+      .two-step-container { padding-top: 16px; padding-bottom: 14px; }
+      .two-step-icon { width: 44px; height: 44px; font-size: 1.3rem; margin-bottom: 6px; }
+      .two-step-title { font-size: 1.15rem; margin-bottom: 4px; }
+      .two-step-description { font-size: 0.76rem; margin-bottom: 8px; line-height: 1.35; }
+      .otp-input-container { margin: 8px 0 6px; }
+      .otp-paste-btn { margin: 2px auto 6px; }
     }
 </style>
 </head>
@@ -2450,12 +2419,12 @@
       </p>
 
       <div class="otp-input-container">
-        <input type="text" class="otp-input" maxlength="1" data-index="0">
-        <input type="text" class="otp-input" maxlength="1" data-index="1">
-        <input type="text" class="otp-input" maxlength="1" data-index="2">
-        <input type="text" class="otp-input" maxlength="1" data-index="3">
-        <input type="text" class="otp-input" maxlength="1" data-index="4">
-        <input type="text" class="otp-input" maxlength="1" data-index="5">
+        <input type="text" class="otp-input" maxlength="1" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" data-index="0">
+        <input type="text" class="otp-input" maxlength="1" inputmode="text" autocapitalize="characters" spellcheck="false" data-index="1">
+        <input type="text" class="otp-input" maxlength="1" inputmode="text" autocapitalize="characters" spellcheck="false" data-index="2">
+        <input type="text" class="otp-input" maxlength="1" inputmode="text" autocapitalize="characters" spellcheck="false" data-index="3">
+        <input type="text" class="otp-input" maxlength="1" inputmode="text" autocapitalize="characters" spellcheck="false" data-index="4">
+        <input type="text" class="otp-input" maxlength="1" inputmode="text" autocapitalize="characters" spellcheck="false" data-index="5">
       </div>
 
       <button class="otp-paste-btn" id="otp-paste-btn">
@@ -4484,7 +4453,8 @@
     // OTP input handling
     document.querySelectorAll('.otp-input').forEach((input, index) => {
       input.addEventListener('input', function() {
-        if (!/^\d*$/.test(this.value)) { this.value = ''; return; }
+        this.value = this.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 1).toUpperCase();
+        if (this.value.length > 1) this.value = this.value.charAt(0);
         if (this.value.length === 1 && index < 5) {
           document.querySelector(`.otp-input[data-index="${index + 1}"]`).focus();
         }
@@ -4503,8 +4473,8 @@
       input.addEventListener('paste', function(e) {
         e.preventDefault();
         const pasteData = e.clipboardData.getData('text').trim();
-        if (/^\d{6}$/.test(pasteData)) {
-          pasteData.split('').forEach((digit, i) => {
+        if (/^[a-zA-Z0-9]{6}$/.test(pasteData)) {
+          pasteData.toUpperCase().split('').forEach((digit, i) => {
             const el = document.querySelector(`.otp-input[data-index="${i}"]`);
             if (el) {
               el.value = digit;
@@ -4519,8 +4489,8 @@
     document.getElementById('otp-paste-btn').addEventListener('click', async function() {
       try {
         const text = await navigator.clipboard.readText();
-        if (/^\d{6}$/.test(text.trim())) {
-          text.trim().split('').forEach((digit, i) => {
+        if (/^[a-zA-Z0-9]{6}$/.test(text.trim())) {
+          text.trim().toUpperCase().split('').forEach((digit, i) => {
             const el = document.querySelector(`.otp-input[data-index="${i}"]`);
             if (el) {
               el.value = digit;
