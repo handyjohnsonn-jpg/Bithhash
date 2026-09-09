@@ -7,7 +7,7 @@
         if (window.__BITHHASH_I18N_LOADED__ || document.getElementById("bithhash-i18n-script")) return;
         const script = document.createElement("script");
         script.id = "bithhash-i18n-script";
-        script.src = "/js/i18n.js?v=20260910-5";
+        script.src = "/js/i18n.js?v=20260910-6";
         script.async = false;
         (document.head || document.documentElement).appendChild(script);
     })();
