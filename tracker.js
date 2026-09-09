@@ -1,7 +1,7 @@
 (function () {
     "use strict";
 
-    /* Start the shared language runtime before the page can visibly flash English. */
+    /* Fallback loader for source pages that are opened without the Vercel i18n build. */
     (function loadBitHashI18n() {
         try {
             var stored = localStorage.getItem("bithhash_language") || localStorage.getItem("bithhash_language_pending");
@@ -25,11 +25,7 @@
         script.src = "/js/i18n.js";
         script.async = false;
         script.onload = function () {
-            try {
-                if (window.BithHashI18n && typeof window.BithHashI18n.initialize === "function") {
-                    window.BithHashI18n.initialize();
-                }
-            } catch (_) {}
+            /* i18n.js owns initialization. Do not initialize it a second time here. */
         };
         script.onerror = function () {
             try { document.documentElement.classList.remove("bithhash-translation-pending"); } catch (_) {}
