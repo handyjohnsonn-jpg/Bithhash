@@ -22,11 +22,9 @@
         if (window.__BITHHASH_I18N_LOADED__ || document.getElementById("bithhash-i18n-script")) return;
         const script = document.createElement("script");
         script.id = "bithhash-i18n-script";
-        script.src = "/js/i18n.js";
+        script.src = "/js/i18n.js?v=20260910-3";
         script.async = false;
-        script.onload = function () {
-            /* i18n.js owns initialization. Do not initialize it a second time here. */
-        };
+        script.onload = function () {};
         script.onerror = function () {
             try { document.documentElement.classList.remove("bithhash-translation-pending"); } catch (_) {}
         };
