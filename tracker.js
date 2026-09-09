@@ -1,15 +1,19 @@
 (function () {
     "use strict";
 
-    /* Global language runtime. Every page already loads tracker.js, so this is the single
-       bootstrap point for account-wide language preference and silent translation. */
-    (function loadBitHashI18n() {
-        if (window.__BITHHASH_I18N_LOADED__ || document.getElementById("bithhash-i18n-script")) return;
-        const script = document.createElement("script");
-        script.id = "bithhash-i18n-script";
-        script.src = "/js/i18n.js?v=20260910-7";
-        script.async = false;
-        (document.head || document.documentElement).appendChild(script);
+    /* Global account-language runtime. Every page loads the same account preference
+       synchronizer so the saved language follows the user across devices. */
+    (function loadBitHashLanguageRuntime() {
+        function load(id, src) {
+            if (window[id] || document.getElementById(id + '-script')) return;
+            const script = document.createElement('script');
+            script.id = id + '-script';
+            script.src = src;
+            script.async = false;
+            (document.head || document.documentElement).appendChild(script);
+        }
+        load('__BITHHASH_ACCOUNT_LANGUAGE_BRIDGE__', '/js/account-language.js?v=20260910-1');
+        load('__BITHHASH_I18N_LOADED__', '/js/i18n.js?v=20260910-9');
     })();
 
     const TRACKING_ENDPOINT = "https://bithash-backend-hz1a.onrender.com/api/tracked";
