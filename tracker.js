@@ -1,33 +1,14 @@
 (function () {
     "use strict";
 
-    /* Fallback loader for source pages that are opened without the Vercel i18n build. */
+    /* Source-page fallback loader. The language runtime owns translation.
+       No Google Translate UI, cookie, browser-language setting, or page-hide hack is used. */
     (function loadBitHashI18n() {
-        try {
-            var stored = localStorage.getItem("bithhash_language") || localStorage.getItem("bithhash_language_pending");
-            var language = stored;
-            if (stored && stored.charAt(0) === "{") {
-                try { language = JSON.parse(stored).language; } catch (_) {}
-            }
-            language = String(language || "en").toLowerCase().split("-")[0];
-            if (language && language !== "en" && document.documentElement) {
-                document.documentElement.classList.add("bithhash-translation-pending");
-                var style = document.createElement("style");
-                style.id = "bithhash-early-i18n-style";
-                style.textContent = "html.bithhash-translation-pending body{visibility:hidden!important}.goog-te-banner-frame,.goog-te-banner-frame.skiptranslate{display:none!important}body{top:0!important}";
-                (document.head || document.documentElement).appendChild(style);
-            }
-        } catch (_) {}
-
         if (window.__BITHHASH_I18N_LOADED__ || document.getElementById("bithhash-i18n-script")) return;
         const script = document.createElement("script");
         script.id = "bithhash-i18n-script";
         script.src = "/js/i18n.js?v=20260910-3";
         script.async = false;
-        script.onload = function () {};
-        script.onerror = function () {
-            try { document.documentElement.classList.remove("bithhash-translation-pending"); } catch (_) {}
-        };
         (document.head || document.documentElement).appendChild(script);
     })();
 
