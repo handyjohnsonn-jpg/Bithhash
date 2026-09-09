@@ -1,8 +1,6 @@
 /* BitHash global language runtime.
- * - Backend preference is the source of truth for authenticated users.
- * - Local storage is only a fast cache/fallback.
- * - Google Translate runs completely off-screen.
- * - No "translating" UI, reload, or language-specific page logic is required.
+ * Backend preference is authoritative for authenticated users.
+ * Translation runs off-screen; there is no translating/reloading UI.
  */
 (function () {
   'use strict';
@@ -307,14 +305,19 @@
     options = options || {};
     const lang = normalize(value);
     if (!lang) return;
+
     activeLanguage = lang;
     saveLocal(lang);
     setDocumentLanguage(lang);
     syncLanguageControls(lang);
+
+    // Save immediately. Translation remains an invisible background operation.
+    persistLanguage(lang).catch(function () {});
     await applyLanguage(lang);
+
     window.dispatchEvent(new CustomEvent('bithhash:languagechange', { detail:{ language:lang } }));
     window.dispatchEvent(new CustomEvent('languagechange', { detail:{ language:lang } }));
-    persistLanguage(lang).catch(function () {});
+
     if (options.reload === true) window.setTimeout(function () { window.location.reload(); }, 0);
   }
 
@@ -327,37 +330,33 @@
     const authenticated = !!token();
     const localLanguage = getLocalLanguage();
     let backendLanguage = null;
+    let backendPromise = Promise.resolve(null);
 
     if (authenticated) {
-      const backendPromise = readBackendLanguage();
+      backendPromise = readBackendLanguage();
       backendLanguage = await Promise.race([
         backendPromise,
         new Promise(function (resolve) { window.setTimeout(function () { resolve(null); }, INIT_TIMEOUT); })
       ]);
+    }
 
-      // If the API was slow, reconcile the database preference later without reload.
+    // The database is authoritative on every device. Local storage is only a fallback.
+    await applyLanguage(backendLanguage || localLanguage || DEFAULT_LANGUAGE);
+
+    // A slow preference request can still reconcile this device later, without reload.
+    if (authenticated) {
       backendPromise.then(async function (lateLanguage) {
-        if (lateLanguage && lateLanguage !== activeLanguage) {
-          await applyLanguage(lateLanguage);
-          window.dispatchEvent(new CustomEvent('bithhash:languagechange', { detail:{ language:lateLanguage } }));
-          window.dispatchEvent(new CustomEvent('languagechange', { detail:{ language:lateLanguage } }));
-        }
+        if (!lateLanguage || lateLanguage === activeLanguage) return;
+        await applyLanguage(lateLanguage);
+        window.dispatchEvent(new CustomEvent('bithhash:languagechange', { detail:{ language:lateLanguage } }));
+        window.dispatchEvent(new CustomEvent('languagechange', { detail:{ language:lateLanguage } }));
       }).catch(function () {});
     }
 
-    // For logged-in devices, the database preference wins over local storage.
-    await applyLanguage(backendLanguage || localLanguage || DEFAULT_LANGUAGE);
-
+    // Only watch for newly inserted language controls. Do not repeatedly trigger
+    // Google Translate from the observer because Google itself mutates the DOM.
     if (window.MutationObserver && document.documentElement) {
-      let timer = null;
-      const observer = new MutationObserver(function () {
-        bindLanguageControls();
-        syncLanguageControls(activeLanguage);
-        if (timer) window.clearTimeout(timer);
-        timer = window.setTimeout(function () {
-          if (activeLanguage !== DEFAULT_LANGUAGE) selectGoogleLanguage(activeLanguage);
-        }, 250);
-      });
+      const observer = new MutationObserver(function () { bindLanguageControls(); syncLanguageControls(activeLanguage); });
       observer.observe(document.documentElement, { childList:true, subtree:true });
     }
     revealPage();
