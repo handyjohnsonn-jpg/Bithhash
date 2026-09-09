@@ -1,7 +1,4 @@
-/* BitHash global language runtime.
- * The translation engine is completely invisible to users. Language preference is
- * persisted server-side and reloaded on every authenticated device/session.
- */
+/* BitHash global language runtime. The translation engine is completely invisible to users. */
 (function () {
   'use strict';
   if (window.__BITHHASH_I18N_LOADED__) return;
@@ -40,9 +37,8 @@
   }
 
   function token() {
-    try {
-      return localStorage.getItem('jwtToken') || localStorage.getItem('token') || '';
-    } catch (_) { return ''; }
+    try { return localStorage.getItem('jwtToken') || localStorage.getItem('token') || ''; }
+    catch (_) { return ''; }
   }
 
   function getLocalLanguage() {
@@ -54,9 +50,7 @@
   }
 
   function markPending(language) {
-    try {
-      localStorage.setItem(PENDING_KEY, JSON.stringify({ language: normalize(language), at: Date.now() }));
-    } catch (_) {}
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify({ language: normalize(language), at: Date.now() })); } catch (_) {}
   }
 
   function clearPending() {
@@ -135,15 +129,12 @@
   function loadGoogleEngine() {
     if (googleReadyPromise) return googleReadyPromise;
     googleReadyPromise = new Promise(function (resolve) {
+      installInvisibleUi();
       ensureMount();
       window.googleTranslateElementInit = function () {
         try {
           if (window.google && window.google.translate && window.google.translate.TranslateElement) {
-            new window.google.translate.TranslateElement({
-              pageLanguage: 'en',
-              autoDisplay: false,
-              multilanguagePage: true
-            }, MOUNT_ID);
+            new window.google.translate.TranslateElement({ pageLanguage:'en', autoDisplay:false, multilanguagePage:true }, MOUNT_ID);
           }
         } catch (_) {}
         window.setTimeout(resolve, 0);
@@ -178,51 +169,38 @@
     return googleReadyPromise;
   }
 
-  function requestGoogleTranslation(language) {
-    const lang = normalize(language);
-    if (lang === DEFAULT) return true;
-    return selectGoogleLanguage(lang);
-  }
-
   function translateNow(language) {
     const lang = normalize(language);
     activeLanguage = lang;
     saveLocal(lang);
     setDocumentLanguage(lang);
     setGoogleCookie(lang);
+
     if (lang === DEFAULT) {
       clearPending();
-      /* Returning to English is handled without exposing the translation engine. */
       const select = document.querySelector('.goog-te-combo');
       if (select) {
         const english = Array.from(select.options || []).find(function (o) { return String(o.value).toLowerCase() === 'en'; });
         if (english && select.value !== english.value) {
           select.value = english.value;
-          select.dispatchEvent(new Event('change', { bubbles: true }));
+          select.dispatchEvent(new Event('change', { bubbles:true }));
         }
       }
       return true;
     }
-    return requestGoogleTranslation(lang);
+    return selectGoogleLanguage(lang);
   }
 
   async function readBackendLanguage() {
     const t = token();
     if (!t) return null;
-    const headers = { Authorization: 'Bearer ' + t, Accept: 'application/json' };
-    const urls = [API + '/api/users/preferences', API + '/api/users/settings'];
-    for (const url of urls) {
+    const headers = { Authorization:'Bearer ' + t, Accept:'application/json' };
+    for (const url of [API + '/api/users/preferences', API + '/api/users/settings']) {
       try {
-        const response = await fetch(url, { method: 'GET', headers, credentials: 'include', cache: 'no-store' });
+        const response = await fetch(url, { method:'GET', headers, credentials:'include', cache:'no-store' });
         if (!response.ok) continue;
         const body = await response.json();
-        const values = [
-          body?.language, body?.locale, body?.languageCode, body?.preferredLanguage,
-          body?.preferences?.language, body?.preferences?.locale,
-          body?.data?.language, body?.data?.locale, body?.data?.preferences?.language,
-          body?.user?.language, body?.user?.locale, body?.user?.preferences?.language,
-          body?.settings?.language, body?.settings?.locale
-        ];
+        const values = [body?.language,body?.locale,body?.languageCode,body?.preferredLanguage,body?.preferences?.language,body?.preferences?.locale,body?.data?.language,body?.data?.locale,body?.data?.preferences?.language,body?.user?.language,body?.user?.locale,body?.user?.preferences?.language,body?.settings?.language,body?.settings?.locale];
         const found = values.find(function (value) { return typeof value === 'string' && value.trim(); });
         if (found) return normalize(found);
       } catch (_) {}
@@ -234,19 +212,14 @@
     const t = token();
     if (!t) return false;
     const lang = normalize(language);
-    const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t, Accept: 'application/json' };
+    const headers = { 'Content-Type':'application/json', Authorization:'Bearer ' + t, Accept:'application/json' };
     const attempts = [
-      ['PATCH', API + '/api/users/preferences'],
-      ['PUT', API + '/api/users/preferences'],
-      ['PATCH', API + '/api/users/settings'],
-      ['PUT', API + '/api/users/settings']
+      ['PATCH',API + '/api/users/preferences'],['PUT',API + '/api/users/preferences'],
+      ['PATCH',API + '/api/users/settings'],['PUT',API + '/api/users/settings']
     ];
     for (const pair of attempts) {
       try {
-        const response = await fetch(pair[1], {
-          method: pair[0], headers, credentials: 'include', cache: 'no-store',
-          body: JSON.stringify({ language: lang })
-        });
+        const response = await fetch(pair[1], { method:pair[0], headers, credentials:'include', cache:'no-store', body:JSON.stringify({language:lang}) });
         if (response.ok) return true;
         if (response.status === 401 || response.status === 403) break;
       } catch (_) {}
@@ -256,16 +229,13 @@
 
   function persistLanguage(language) {
     if (backendSaveInFlight) return backendSaveInFlight;
-    backendSaveInFlight = saveBackendLanguage(language).finally(function () {
-      backendSaveInFlight = null;
-    });
+    backendSaveInFlight = saveBackendLanguage(language).finally(function () { backendSaveInFlight = null; });
     return backendSaveInFlight;
   }
 
   function getLanguageFromElement(element) {
     if (!element) return null;
-    return element.dataset.language || element.dataset.lang || element.dataset.languageCode ||
-      (element.tagName === 'SELECT' ? element.value : null) || null;
+    return element.dataset.language || element.dataset.lang || element.dataset.languageCode || (element.tagName === 'SELECT' ? element.value : null) || null;
   }
 
   function bindLanguageControls() {
@@ -273,17 +243,15 @@
       if (element.dataset.bithhashI18nBound === '1') return;
       const id = String(element.id || '').toLowerCase();
       const name = String(element.name || '').toLowerCase();
-      const isLanguage = id.includes('language') || id.includes('locale') || name.includes('language') ||
-        name.includes('locale') || element.dataset.language || element.dataset.lang || element.dataset.languageCode;
+      const isLanguage = id.includes('language') || id.includes('locale') || name.includes('language') || name.includes('locale') || element.dataset.language || element.dataset.lang || element.dataset.languageCode;
       if (!isLanguage) return;
       element.dataset.bithhashI18nBound = '1';
       element.addEventListener('change', function () {
         const value = getLanguageFromElement(element);
         if (value) setLanguage(value);
-      }, { passive: true });
+      }, { passive:true });
     });
 
-    /* Account Settings uses a premium custom dropdown rather than a native select. */
     const languageList = document.getElementById('language-list');
     if (languageList && languageList.dataset.bithhashI18nClickBound !== '1') {
       languageList.dataset.bithhashI18nClickBound = '1';
@@ -299,30 +267,27 @@
   function startBindingObserver() {
     bindLanguageControls();
     if (observer || !document.documentElement) return;
-    observer = new MutationObserver(function () {
-      bindLanguageControls();
-    });
-    observer.observe(document.documentElement, { childList: true, subtree: true });
+    observer = new MutationObserver(function () { bindLanguageControls(); });
+    observer.observe(document.documentElement, { childList:true, subtree:true });
   }
 
   async function setLanguage(value, options) {
     options = options || {};
     const lang = normalize(value);
-    if (!lang || lang === lastRequestedLanguage && !options.force) return;
+    if (!lang || (lang === lastRequestedLanguage && !options.force)) return;
     lastRequestedLanguage = lang;
     activeLanguage = lang;
     saveLocal(lang);
     markPending(lang);
     setDocumentLanguage(lang);
 
-    /* Translation is deliberately applied before waiting for the database write. */
+    /* Apply locally first. The database write is deliberately never on the critical UI path. */
     if (lang === DEFAULT) {
       translateNow(DEFAULT);
       clearPending();
     } else {
       setGoogleCookie(lang);
-      const applied = translateNow(lang);
-      if (!applied) {
+      if (!translateNow(lang)) {
         loadGoogleEngine().then(function () {
           if (activeLanguage === lang) {
             translateNow(lang);
@@ -334,15 +299,11 @@
       }
     }
 
-    window.dispatchEvent(new CustomEvent('bithhash:languagechange', { detail: { language: lang } }));
-    window.dispatchEvent(new CustomEvent('languagechange', { detail: { language: lang } }));
-
-    /* Never block the UI on the preference request. Other logged-in devices will read it on next load. */
+    window.dispatchEvent(new CustomEvent('bithhash:languagechange', { detail:{language:lang} }));
+    window.dispatchEvent(new CustomEvent('languagechange', { detail:{language:lang} }));
     persistLanguage(lang).catch(function () {});
 
-    if (options.reload === true) {
-      window.setTimeout(function () { window.location.reload(); }, 0);
-    }
+    if (options.reload === true) window.setTimeout(function () { window.location.reload(); }, 0);
   }
 
   async function initialize() {
@@ -356,7 +317,6 @@
     lastRequestedLanguage = activeLanguage;
     setDocumentLanguage(activeLanguage);
 
-    /* Warm the invisible engine immediately for a saved non-English preference. */
     if (activeLanguage !== DEFAULT) {
       setGoogleCookie(activeLanguage);
       loadGoogleEngine().then(function () {
@@ -385,25 +345,31 @@
           clearPending();
         });
       }
-      window.dispatchEvent(new CustomEvent('bithhash:languagechange', { detail: { language: backend } }));
-      window.dispatchEvent(new CustomEvent('languagechange', { detail: { language: backend } }));
+      window.dispatchEvent(new CustomEvent('bithhash:languagechange', { detail:{language:backend} }));
+      window.dispatchEvent(new CustomEvent('languagechange', { detail:{language:backend} }));
     }
   }
 
   window.BithHashI18n = {
     initialize,
     setLanguage,
-    getLanguage: function () { return activeLanguage || getLocalLanguage(); },
-    refreshFromBackend: async function () {
+    getLanguage:function () { return activeLanguage || getLocalLanguage(); },
+    refreshFromBackend:async function () {
       const backend = await readBackendLanguage();
-      if (backend && backend !== activeLanguage) await setLanguage(backend, { force: true });
+      if (backend && backend !== activeLanguage) await setLanguage(backend, {force:true});
       return backend;
     }
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initialize, { once: true });
-  } else {
-    initialize();
-  }
+  /* Start warming the invisible engine as soon as the head script executes. */
+  try {
+    const prewarmLanguage = getPending() || getLocalLanguage();
+    if (prewarmLanguage && prewarmLanguage !== DEFAULT) {
+      setGoogleCookie(prewarmLanguage);
+      loadGoogleEngine();
+    }
+  } catch (_) {}
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, {once:true});
+  else initialize();
 })();
