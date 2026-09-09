@@ -1,28 +1,356 @@
-/* BitHash application-owned i18n runtime. No Google Translate widget, googtrans cookie, browser-language change or page reload. Backend preference is authoritative for authenticated users. */
-(function(){'use strict';if(window.__BITHHASH_I18N_LOADED__)return;window.__BITHHASH_I18N_LOADED__=true;
-const API='https://bithash-backend-hz1a.onrender.com',PREFS=API+'/api/users/settings',KEY='bithhash_language',CACHE='bithhash_i18n_v4_',TL='https://translate.googleapis.com/translate_a/single';
-let active='en',ready=false,observer=null,timer=null,original=new WeakMap(),attrs=new WeakMap();
-const protectedTags=new Set(['SCRIPT','STYLE','NOSCRIPT','TEMPLATE','CODE','PRE','SVG','PATH','CANVAS','VIDEO','AUDIO','IFRAME']),attrsToTranslate=['placeholder','title','aria-label','aria-placeholder'];
-function norm(v){if(!v)return'en';v=String(v).trim().toLowerCase().replace(/_/g,'-');if(['zh-cn','zh-sg','zh-hans'].includes(v))return'zh-CN';if(['zh-tw','zh-hk','zh-mo','zh-hant'].includes(v))return'zh-TW';if(v==='pt-br')return'pt';if(v==='he-il')return'he';if(v==='fil')return'tl';return v.split('-')[0]||'en'}
-function token(){try{return localStorage.getItem('jwtToken')||localStorage.getItem('token')||localStorage.getItem('authToken')||''}catch(_){return''}}
-function local(){try{return norm(localStorage.getItem(KEY))}catch(_){return'en'}}
-function setLocal(v){try{localStorage.setItem(KEY,norm(v))}catch(_){} }
-function setDoc(v){v=norm(v);document.documentElement.lang=v;document.documentElement.dir=['ar','fa','he','ur'].includes(v)?'rtl':'ltr';document.documentElement.dataset.bithhashLanguage=v}
-function blocked(n){let e=n&&n.nodeType===3?n.parentElement:n;while(e&&e!==document.documentElement){if(protectedTags.has(e.tagName)||e.hasAttribute('data-no-translate')||e.getAttribute('translate')==='no')return true;let c=String(e.className||'').toLowerCase().split(/\s+/);if(['notranslate','no-translate','walletconnect','qr-code','qrcode'].some(x=>c.includes(x)))return true;e=e.parentElement}return false}
-function textNodes(root){let a=[],w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){let s=n.nodeValue||'';if(!blocked(n)&&s.trim()&&/[A-Za-z]/.test(s)){if(!original.has(n))original.set(n,s);a.push(n)}}return a}
-function key(lang,s){let h=2166136261,x=lang+'\0'+s;for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}return CACHE+lang+'_'+(h>>>0).toString(36)}
-function cacheGet(l,s){try{return localStorage.getItem(key(l,s))}catch(_){return null}}
-function cacheSet(l,s,v){try{localStorage.setItem(key(l,s),v)}catch(_){} }
-async function translateBatch(list,l){if(l==='en')return list;let q=list.join('\n'),u=TL+'?client=gtx&sl=en&tl='+encodeURIComponent(l)+'&dt=t&q='+encodeURIComponent(q);try{let r=await fetch(u,{mode:'cors',credentials:'omit',cache:'force-cache'});if(!r.ok)throw 0;let p=await r.json(),s=Array.isArray(p)&&Array.isArray(p[0])?p[0].map(x=>Array.isArray(x)?String(x[0]||''):'').join(''):'';let z=s.split('\n');return z.length===list.length?z:list.map((x,i)=>z[i]||x)}catch(_){return list}}
-async function translate(list,l){let out=new Map(),miss=[];for(let s of list){if(out.has(s))continue;let c=cacheGet(l,s);if(c!==null)out.set(s,c);else miss.push(s)}for(let i=0;i<miss.length;i+=10){let b=[],chars=0;for(let j=i;j<miss.length&&b.length<10;j++){if(b.length&&chars+miss[j].length>3200)break;b.push(miss[j]);chars+=miss[j].length+1}let r=await translateBatch(b,l);b.forEach((s,k)=>{let v=r[k]||s;if(v!==s)cacheSet(l,s,v);out.set(s,v)})}return out}
-async function apply(l,root){l=norm(l);active=l;setLocal(l);setDoc(l);sync(l);let nodes=textNodes(root||document.body);let list=[...new Set(nodes.map(n=>original.get(n)))];let items=[];document.querySelectorAll('*').forEach(e=>{if(blocked(e))return;if(!attrs.has(e))attrs.set(e,{});let o=attrs.get(e);attrsToTranslate.forEach(a=>{if(e.hasAttribute(a)&&o[a]===undefined)o[a]=e.getAttribute(a);if(o[a]&&/[A-Za-z]/.test(o[a]))items.push(o[a])})});let all=[...new Set(list.concat(items))];if(l==='en'){nodes.forEach(n=>n.nodeValue=original.get(n));document.querySelectorAll('*').forEach(e=>{let o=attrs.get(e);if(o)attrsToTranslate.forEach(a=>{if(o[a]!==undefined)e.setAttribute(a,o[a])})});return}let m=await translate(all,l);if(l!==active)return;nodes.forEach(n=>{let s=original.get(n),v=m.get(s);if(v)n.nodeValue=v});document.querySelectorAll('*').forEach(e=>{let o=attrs.get(e);if(!o)return;attrsToTranslate.forEach(a=>{if(o[a]){let v=m.get(o[a]);if(v)e.setAttribute(a,v)}})})}
-function sync(l){l=norm(l);document.querySelectorAll('select[id*="language" i],select[name*="language" i],select[id*="locale" i],select[name*="locale" i]').forEach(s=>{let o=[...s.options].find(x=>norm(x.value)===l);if(o)s.value=o.value});document.querySelectorAll('[data-language],[data-lang],[data-language-code],[data-code]').forEach(e=>{let v=e.dataset.language||e.dataset.lang||e.dataset.languageCode||e.dataset.code;if(v){let a=norm(v)===l;e.classList.toggle('active',a);e.setAttribute('aria-selected',a?'true':'false')}})}
-function from(e){return e&&(e.dataset.language||e.dataset.lang||e.dataset.languageCode||e.dataset.code||(e.tagName==='SELECT'?e.value:null)||e.getAttribute('value'))}
-function bind(){document.querySelectorAll('select,input,button,[data-language],[data-lang],[data-language-code],[data-code]').forEach(e=>{if(e.dataset.bithhashI18nBound)return;let id=(e.id||'').toLowerCase(),name=(e.name||'').toLowerCase();if(!(id.includes('language')||id.includes('locale')||name.includes('language')||name.includes('locale')||e.hasAttribute('data-language')||e.hasAttribute('data-lang')||e.hasAttribute('data-language-code')))return;e.dataset.bithhashI18nBound='1';e.addEventListener('change',()=>{let v=from(e);if(v)setLanguage(v)});});let list=document.getElementById('language-list');if(list&&!list.dataset.i18nBound){list.dataset.i18nBound='1';list.addEventListener('click',e=>{let x=e.target.closest('.dropdown-item,[data-code],[data-language],[data-lang],[data-language-code]');let v=from(x);if(v){e.preventDefault();setLanguage(v)}},true)}}
-async function backend(){let t=token();if(!t)return null;try{let r=await fetch(PREFS,{headers:{Authorization:'Bearer '+t,Accept:'application/json'},credentials:'include',cache:'no-store'});if(!r.ok)return null;let b=await r.json(),v=[b?.language,b?.locale,b?.languageCode,b?.preferredLanguage,b?.preferences?.language,b?.preferences?.locale,b?.data?.language,b?.data?.locale,b?.data?.preferences?.language,b?.user?.language,b?.user?.locale,b?.settings?.language,b?.settings?.locale].find(x=>typeof x==='string'&&x.trim());return v?norm(v):null}catch(_){return null}}
-let saveChain=Promise.resolve();function save(v){let t=token();if(!t)return;let body=JSON.stringify({language:norm(v)}),h={'Content-Type':'application/json',Authorization:'Bearer '+t,Accept:'application/json'};saveChain=saveChain.then(async()=>{try{let r=await fetch(PREFS,{method:'PATCH',headers:h,credentials:'include',cache:'no-store',body});if(r.status===404||r.status===405)r=await fetch(PREFS,{method:'PUT',headers:h,credentials:'include',cache:'no-store',body});return r.ok}catch(_){return false}})}
-async function setLanguage(v){v=norm(v);active=v;setLocal(v);setDoc(v);sync(v);save(v);await apply(v);window.dispatchEvent(new CustomEvent('bithhash:languagechange',{detail:{language:v}}));window.dispatchEvent(new CustomEvent('languagechange',{detail:{language:v}}))}
-function observe(){if(!window.MutationObserver||observer)return;observer=new MutationObserver(rs=>{if(rs.some(r=>r.addedNodes.length)){clearTimeout(timer);timer=setTimeout(()=>{bind();apply(active).catch(()=>{})},50)}});observer.observe(document.documentElement,{childList:true,subtree:true})}
-async function init(){if(ready)return;ready=true;setDoc(local());bind();let l=token()?await backend():null;await apply(l||local()||'en');observe();bind();if(token())backend().then(v=>{if(v&&v!==active)apply(v).then(()=>{window.dispatchEvent(new CustomEvent('bithhash:languagechange',{detail:{language:v}}));window.dispatchEvent(new CustomEvent('languagechange',{detail:{language:v}}))})})}
-window.BitHashI18n={getLanguage:()=>active,setLanguage,refresh:()=>apply(active),isTranslating:()=>false};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>init().catch(()=>{}),{once:true});else init().catch(()=>{});
+/* BitHash global language runtime. Backend preference is authoritative for authenticated users. Translation is silent and never shows a translation UI. */
+(function () {
+  'use strict';
+  if (window.__BITHHASH_I18N_LOADED__) return;
+  window.__BITHHASH_I18N_LOADED__ = true;
+
+  const API_BASE = 'https://bithash-backend-hz1a.onrender.com';
+  const PREFS_URL = API_BASE + '/api/users/preferences';
+  const LANGUAGE_KEY = 'bithhash_language';
+  const DEFAULT_LANGUAGE = 'en';
+  const GOOGLE_SCRIPT_ID = 'bithhash-google-translate-script';
+  const GOOGLE_MOUNT_ID = 'bithhash-google-translate';
+  const INIT_TIMEOUT = 6000;
+  const GOOGLE_CODES = {
+    en:'en',es:'es',fr:'fr',de:'de',it:'it',pt:'pt',nl:'nl',sw:'sw',ar:'ar',af:'af',sq:'sq',am:'am',hy:'hy',az:'az',eu:'eu',be:'be',bn:'bn',bs:'bs',bg:'bg',ca:'ca',zh:'zh-CN','zh-cn':'zh-CN','zh-tw':'zh-TW',hr:'hr',cs:'cs',da:'da',et:'et',fi:'fi',ka:'ka',el:'el',gu:'gu',ht:'ht',ha:'ha',he:'iw',hi:'hi',hu:'hu',is:'is',id:'id',ga:'ga',ja:'ja',jv:'jw',kn:'kn',kk:'kk',km:'km',ko:'ko',ky:'ky',lo:'lo',lv:'lv',lt:'lt',mk:'mk',ms:'ms',ml:'ml',mn:'mn',ne:'ne',no:'no',fa:'fa',pl:'pl',pa:'pa',ro:'ro',ru:'ru',sr:'sr',sk:'sk',sl:'sl',so:'so',sv:'sv',tl:'tl',tg:'tg',ta:'ta',te:'te',th:'th',tr:'tr',uk:'uk',ur:'ur',uz:'uz',vi:'vi',cy:'cy',yi:'yi',zu:'zu',fil:'tl',la:'la'
+  };
+
+  let activeLanguage = DEFAULT_LANGUAGE;
+  let googleReady = null;
+  let savePromise = Promise.resolve(false);
+  let initialized = false;
+  let reconcileTimer = null;
+  let mutationObserver = null;
+
+  function normalize(value) {
+    if (!value) return DEFAULT_LANGUAGE;
+    const v = String(value).trim().toLowerCase().replace(/_/g, '-');
+    if (!v) return DEFAULT_LANGUAGE;
+    if (['zh-cn','zh-sg','zh-hans'].includes(v)) return 'zh-CN';
+    if (['zh-tw','zh-hk','zh-mo','zh-hant'].includes(v)) return 'zh-TW';
+    if (v === 'pt-br') return 'pt';
+    if (v === 'he-il') return 'he';
+    if (v === 'fil') return 'tl';
+    return v.split('-')[0];
+  }
+
+  function googleCode(language) { return GOOGLE_CODES[normalize(language)] || normalize(language); }
+
+  function token() {
+    try {
+      return localStorage.getItem('jwtToken') || localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+    } catch (_) { return ''; }
+  }
+
+  function getLocalLanguage() {
+    try { return normalize(localStorage.getItem(LANGUAGE_KEY)); } catch (_) { return DEFAULT_LANGUAGE; }
+  }
+
+  function saveLocal(language) {
+    try { localStorage.setItem(LANGUAGE_KEY, normalize(language)); } catch (_) {}
+  }
+
+  function setDocumentLanguage(language) {
+    const lang = normalize(language);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = ['ar','fa','he','ur'].includes(lang) ? 'rtl' : 'ltr';
+    document.documentElement.dataset.bithhashLanguage = lang;
+  }
+
+  function installInvisibleUi() {
+    if (!document.head || document.getElementById('bithhash-i18n-style')) return;
+    const style = document.createElement('style');
+    style.id = 'bithhash-i18n-style';
+    style.textContent = [
+      '#' + GOOGLE_MOUNT_ID + '{position:fixed!important;left:-10000px!important;top:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;z-index:-1!important}',
+      '.goog-te-banner-frame,.goog-te-banner-frame.skiptranslate{display:none!important;visibility:hidden!important;height:0!important}',
+      '.goog-te-balloon-frame,#goog-gt-tt{display:none!important;visibility:hidden!important}',
+      '.goog-te-gadget,.goog-te-gadget-simple,.goog-logo-link,.goog-te-gadget-icon{display:none!important}',
+      'body{top:0!important;position:static!important}',
+      'html{top:0!important}',
+      'iframe.goog-te-menu-frame{display:none!important;visibility:hidden!important}',
+      'html.bithhash-i18n-boot body{visibility:hidden!important}',
+      'html.bithhash-i18n-ready body{visibility:visible!important}'
+    ].join('');
+    document.head.appendChild(style);
+  }
+
+  function hideUntilReady() {
+    installInvisibleUi();
+    document.documentElement.classList.remove('bithhash-i18n-ready');
+    document.documentElement.classList.add('bithhash-i18n-boot');
+  }
+
+  function revealPage() {
+    document.documentElement.classList.remove('bithhash-i18n-boot');
+    document.documentElement.classList.add('bithhash-i18n-ready');
+  }
+
+  function ensureMount() {
+    if (document.getElementById(GOOGLE_MOUNT_ID)) return;
+    const mount = document.createElement('div');
+    mount.id = GOOGLE_MOUNT_ID;
+    mount.setAttribute('aria-hidden', 'true');
+    mount.style.cssText = 'position:fixed;left:-10000px;top:-10000px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1;';
+    (document.body || document.documentElement).appendChild(mount);
+  }
+
+  function setGoogleCookie(language) {
+    const target = googleCode(language);
+    const base = '/en/' + target;
+    if (target === 'en') {
+      document.cookie = 'googtrans=; path=/; max-age=0; SameSite=Lax';
+      document.cookie = 'googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+    } else {
+      document.cookie = 'googtrans=' + encodeURIComponent(base) + '; path=/; max-age=' + (365 * 86400) + '; SameSite=Lax';
+    }
+  }
+
+  function findGoogleSelect() { return document.querySelector('.goog-te-combo'); }
+
+  function selectGoogleLanguage(language) {
+    const target = googleCode(language);
+    const select = findGoogleSelect();
+    if (!select) return false;
+    const option = Array.from(select.options || []).find(function (item) {
+      return String(item.value).toLowerCase() === String(target).toLowerCase();
+    });
+    if (!option) return false;
+    if (select.value !== option.value) select.value = option.value;
+    select.dispatchEvent(new Event('change', { bubbles:true }));
+    return true;
+  }
+
+  function loadGoogleEngine() {
+    if (googleReady) return googleReady;
+    googleReady = new Promise(function (resolve) {
+      installInvisibleUi();
+      ensureMount();
+      let finished = false;
+      function done() { if (!finished) { finished = true; resolve(); } }
+      window.googleTranslateElementInit = function () {
+        try {
+          if (window.google && window.google.translate && window.google.translate.TranslateElement) {
+            new window.google.translate.TranslateElement({ pageLanguage:'en', autoDisplay:false, multilanguagePage:true }, GOOGLE_MOUNT_ID);
+          }
+        } catch (_) {}
+        window.setTimeout(done, 100);
+      };
+      if (window.google && window.google.translate && window.google.translate.TranslateElement) {
+        window.googleTranslateElementInit();
+        return;
+      }
+      let script = document.getElementById(GOOGLE_SCRIPT_ID);
+      if (!script) {
+        script = document.createElement('script');
+        script.id = GOOGLE_SCRIPT_ID;
+        script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+        script.async = true;
+        script.onload = function () { window.setTimeout(function () { if (findGoogleSelect()) done(); }, 100); };
+        script.onerror = done;
+        (document.head || document.documentElement).appendChild(script);
+      }
+      const started = Date.now();
+      const poll = window.setInterval(function () {
+        if (window.google && window.google.translate && window.google.translate.TranslateElement) {
+          window.clearInterval(poll);
+          window.googleTranslateElementInit();
+        } else if (Date.now() - started > INIT_TIMEOUT) {
+          window.clearInterval(poll);
+          done();
+        }
+      }, 100);
+    });
+    return googleReady;
+  }
+
+  function waitForGoogleSelect(timeout) {
+    return new Promise(function (resolve) {
+      const started = Date.now();
+      const poll = window.setInterval(function () {
+        if (findGoogleSelect()) {
+          window.clearInterval(poll); resolve(true);
+        } else if (Date.now() - started >= timeout) {
+          window.clearInterval(poll); resolve(false);
+        }
+      }, 50);
+    });
+  }
+
+  async function readBackendLanguage() {
+    const t = token();
+    if (!t) return null;
+    try {
+      const response = await fetch(PREFS_URL, {
+        method:'GET',
+        headers:{ Authorization:'Bearer ' + t, Accept:'application/json' },
+        credentials:'include', cache:'no-store'
+      });
+      if (!response.ok) return null;
+      const body = await response.json();
+      const values = [body?.language,body?.locale,body?.languageCode,body?.preferredLanguage,body?.preferences?.language,body?.preferences?.locale,body?.data?.language,body?.data?.locale,body?.data?.preferences?.language,body?.user?.language,body?.user?.locale,body?.user?.preferences?.language,body?.settings?.language,body?.settings?.locale];
+      const found = values.find(function (value) { return typeof value === 'string' && value.trim(); });
+      return found ? normalize(found) : null;
+    } catch (_) { return null; }
+  }
+
+  async function saveBackendLanguage(language) {
+    const t = token();
+    if (!t) return false;
+    const body = JSON.stringify({ language: normalize(language) });
+    try {
+      let response = await fetch(PREFS_URL, { method:'PATCH', headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,Accept:'application/json'}, credentials:'include', cache:'no-store', body:body });
+      if (response.status === 404 || response.status === 405) {
+        response = await fetch(PREFS_URL, { method:'PUT', headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,Accept:'application/json'}, credentials:'include', cache:'no-store', body:body });
+      }
+      return response.ok;
+    } catch (_) { return false; }
+  }
+
+  function persistLanguage(language) {
+    savePromise = savePromise.catch(function () { return false; }).then(function () { return saveBackendLanguage(language); });
+    return savePromise;
+  }
+
+  function getLanguageFromElement(element) {
+    if (!element) return null;
+    return element.dataset.code || element.dataset.language || element.dataset.lang || element.dataset.languageCode || (element.tagName === 'SELECT' ? element.value : null) || element.getAttribute('value') || null;
+  }
+
+  function syncLanguageControls(language) {
+    const lang = normalize(language);
+    document.querySelectorAll('select[id*="language" i],select[name*="language" i],select[id*="locale" i],select[name*="locale" i]').forEach(function (select) {
+      const wanted = Array.from(select.options || []).find(function (option) { return normalize(option.value) === lang; });
+      if (wanted && select.value !== wanted.value) select.value = wanted.value;
+    });
+    document.querySelectorAll('[data-language],[data-lang],[data-language-code],[data-code]').forEach(function (element) {
+      const value = getLanguageFromElement(element);
+      if (!value) return;
+      const active = normalize(value) === lang;
+      element.classList.toggle('active', active);
+      element.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+  }
+
+  function bindLanguageControls() {
+    document.querySelectorAll('select,input,button,[data-language],[data-lang],[data-language-code]').forEach(function (element) {
+      if (element.dataset.bithhashI18nBound === '1') return;
+      const id = String(element.id || '').toLowerCase();
+      const name = String(element.name || '').toLowerCase();
+      const isLanguageControl = id.includes('language') || id.includes('locale') || name.includes('language') || name.includes('locale') || element.hasAttribute('data-language') || element.hasAttribute('data-lang') || element.hasAttribute('data-language-code');
+      if (!isLanguageControl) return;
+      element.dataset.bithhashI18nBound = '1';
+      element.addEventListener('change', function () {
+        const value = getLanguageFromElement(element);
+        if (value) setLanguage(value);
+      });
+    });
+    const languageList = document.getElementById('language-list');
+    if (languageList && languageList.dataset.bithhashI18nClickBound !== '1') {
+      languageList.dataset.bithhashI18nClickBound = '1';
+      languageList.addEventListener('click', function (event) {
+        const item = event.target.closest('.dropdown-item,[data-code],[data-language],[data-lang],[data-language-code]');
+        if (!item || !languageList.contains(item)) return;
+        const value = getLanguageFromElement(item);
+        if (value) setLanguage(value);
+      }, true);
+    }
+  }
+
+  async function applyLanguage(language) {
+    const lang = normalize(language);
+    activeLanguage = lang;
+    saveLocal(lang);
+    setDocumentLanguage(lang);
+    syncLanguageControls(lang);
+    setGoogleCookie(lang);
+    if (lang === DEFAULT_LANGUAGE) { revealPage(); return true; }
+    await loadGoogleEngine();
+    const found = await waitForGoogleSelect(4000);
+    if (found) selectGoogleLanguage(lang);
+    window.setTimeout(function () { if (activeLanguage === lang) selectGoogleLanguage(lang); }, 500);
+    revealPage();
+    return found;
+  }
+
+  async function setLanguage(value, options) {
+    options = options || {};
+    const lang = normalize(value);
+    if (!lang) return;
+    activeLanguage = lang;
+    saveLocal(lang);
+    setDocumentLanguage(lang);
+    syncLanguageControls(lang);
+    persistLanguage(lang).catch(function () {});
+    await applyLanguage(lang);
+    window.dispatchEvent(new CustomEvent('bithhash:languagechange', {detail:{language:lang}}));
+    window.dispatchEvent(new CustomEvent('languagechange', {detail:{language:lang}}));
+    if (options.reload === true) window.setTimeout(function () { window.location.reload(); }, 0);
+  }
+
+  function scheduleReconcile() {
+    if (reconcileTimer) return;
+    reconcileTimer = window.setTimeout(function () {
+      reconcileTimer = null;
+      if (activeLanguage !== DEFAULT_LANGUAGE) {
+        bindLanguageControls();
+        syncLanguageControls(activeLanguage);
+        if (findGoogleSelect()) selectGoogleLanguage(activeLanguage);
+      }
+    }, 250);
+  }
+
+  function startObserver() {
+    if (!window.MutationObserver || mutationObserver || !document.documentElement) return;
+    mutationObserver = new MutationObserver(function (records) {
+      let relevant = false;
+      for (const record of records) {
+        if (record.type === 'childList' && record.addedNodes.length) { relevant = true; break; }
+        if (record.type === 'characterData') { relevant = true; break; }
+      }
+      if (relevant) scheduleReconcile();
+    });
+    mutationObserver.observe(document.documentElement, {childList:true,subtree:true,characterData:true});
+  }
+
+  async function initialize() {
+    if (initialized) return;
+    initialized = true;
+    hideUntilReady();
+    bindLanguageControls();
+    const authenticated = !!token();
+    const localLanguage = getLocalLanguage();
+    let backendPromise = Promise.resolve(null);
+    if (authenticated) backendPromise = readBackendLanguage();
+    let backendLanguage = null;
+    if (authenticated) {
+      backendLanguage = await Promise.race([backendPromise,new Promise(function(resolve){window.setTimeout(function(){resolve(null);},INIT_TIMEOUT);})]);
+    }
+    await applyLanguage(backendLanguage || localLanguage || DEFAULT_LANGUAGE);
+    if (authenticated) {
+      backendPromise.then(async function (lateLanguage) {
+        if (lateLanguage && lateLanguage !== activeLanguage) {
+          await applyLanguage(lateLanguage);
+          window.dispatchEvent(new CustomEvent('bithhash:languagechange',{detail:{language:lateLanguage}}));
+          window.dispatchEvent(new CustomEvent('languagechange',{detail:{language:lateLanguage}}));
+        }
+      }).catch(function () {});
+    }
+    startObserver();
+    revealPage();
+  }
+
+  window.BithHashI18n = {
+    initialize: initialize,
+    setLanguage: setLanguage,
+    getLanguage: function () { return activeLanguage || getLocalLanguage(); },
+    refreshFromBackend: async function () {
+      const backend = await readBackendLanguage();
+      if (backend && backend !== activeLanguage) await applyLanguage(backend);
+      return backend;
+    }
+  };
+
+  try { hideUntilReady(); } catch (_) {}
+  window.setTimeout(function () { initialize().catch(function () { revealPage(); }); }, 0);
 })();
