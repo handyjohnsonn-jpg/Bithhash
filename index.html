@@ -3084,6 +3084,49 @@
             height: 100%;
         }
 
+        /* Per-plan hashrate badge pinned to the top edge of the video. */
+        .plan-hashrate-edge-label {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 3;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            max-width: calc(100% - 16px);
+            padding: 4px 8px;
+            border: 1px solid rgba(247, 166, 0, 0.32);
+            border-radius: 999px;
+            background: rgba(8, 11, 15, 0.82);
+            color: #FFFFFF;
+            font-size: 0.62rem;
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: 0.1px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            backdrop-filter: blur(7px);
+            -webkit-backdrop-filter: blur(7px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+            pointer-events: none;
+        }
+
+        .plan-hashrate-edge-label i {
+            color: var(--accent);
+            font-size: 0.62rem;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 480px) {
+            .plan-hashrate-edge-label {
+                top: 6px;
+                right: 6px;
+                padding: 3px 7px;
+                font-size: 0.58rem;
+            }
+        }
+
         .plan-hashpower-video-fallback {
             position: absolute;
             inset: 0;
@@ -9544,9 +9587,17 @@
                 const token = localStorage.getItem('jwtToken');
                 const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
 
-                // API contract: every plan may include a videoUrl/video_url field.
-                // Example: { "videoUrl": "https://media.bithashcapital.live/...mp4" }
-                // Keep the media URL in the backend so plan media can be changed without editing this page.
+                // API contract:
+                // - every plan may include videoUrl/video_url;
+                // - every plan should include its own estimated daily RETURN RANGE.
+                // The backend must calculate that range using the plan's actual
+                // investment range and contract period. The frontend deliberately
+                // does not calculate or reuse a global daily return.
+                // Recommended response:
+                // estimatedReturns: {
+                //   daily: { range: { display: "0.00010 - 0.00025 BTC" } }
+                // }
+                // Keep media and return economics in the backend.
                 const response = await fetch('https://bithash-backend-hz1a.onrender.com/api/plans', {
                     headers: headers
                 });
@@ -9616,6 +9667,13 @@
 
             if (!videoUrl) return '';
 
+            // Use the hashrate belonging to THIS plan. The label is overlaid on
+            // the backend-provided video and never uses a global plan value.
+            const hashrateValue = Number(plan?.hashrate);
+            const hashrateText = Number.isFinite(hashrateValue)
+                ? `${formatNumberWithCommas(hashrateValue)} TH/s`
+                : 'Hashrate unavailable';
+
             return `
                 <div class="plan-hashpower-video-wrap" data-plan-video="${escapeHtmlAttribute(videoUrl)}">
                     <video
@@ -9630,6 +9688,10 @@
                         aria-label="${escapeHtmlAttribute(plan?.name || 'Plan')} hashpower video"
                         data-video-src="${escapeHtmlAttribute(videoUrl)}">
                     </video>
+                    <span class="plan-hashrate-edge-label" aria-label="${escapeHtmlAttribute(hashrateText)}">
+                        <i class="fas fa-microchip" aria-hidden="true"></i>
+                        ${escapeHtmlAttribute(hashrateText)}
+                    </span>
                     <div class="plan-hashpower-video-fallback" aria-hidden="true">Hashpower video</div>
                 </div>
             `;
@@ -9749,16 +9811,38 @@
                     </div>
                 ` : '';
 
-            // Build estimated returns
-            const returnsHtml = plan.estimatedReturns ? `
-                    <div class="plan-returns">
-                        <div class="plan-returns-label">Estimated Daily Return</div>
-                        <div class="plan-returns-value">
-                            ${formatBTCText5(plan.estimatedReturns.daily.display)}
-                            <span class="returns-sub"> daily</span>
-                        </div>
+            // Daily return is a BACKEND-SUPPLIED PER-PLAN RANGE.
+            // Never calculate a single daily figure in the browser because each
+            // plan has its own investment range and contract period.
+            function getPlanDailyReturnRange(plan) {
+                const daily = plan?.estimatedReturns?.daily;
+                const candidates = [
+                    daily?.range?.display,
+                    daily?.displayRange,
+                    daily?.rangeDisplay,
+                    plan?.estimatedReturns?.dailyRange?.display,
+                    plan?.estimatedReturns?.dailyRange,
+                    plan?.estimatedDailyReturnRange?.display,
+                    plan?.estimatedDailyReturnRange
+                ];
+
+                const display = candidates.find(value =>
+                    typeof value === 'string' && value.trim().length > 0
+                );
+
+                return display ? formatBTCText5(display.trim()) : '';
+            }
+
+            const dailyReturnRange = getPlanDailyReturnRange(plan);
+            const returnsHtml = dailyReturnRange ? `
+                <div class="plan-returns">
+                    <div class="plan-returns-label">Estimated Daily Return Range</div>
+                    <div class="plan-returns-value">
+                        ${escapeHtmlAttribute(dailyReturnRange)}
+                        <span class="returns-sub"> daily</span>
                     </div>
-                ` : '';
+                </div>
+            ` : '';
 
             // =============================================
             // FIXED: Determine button state - RENT HASHRATE
