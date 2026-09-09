@@ -4,8 +4,8 @@ const path = require('path');
 const ROOT = __dirname;
 const DIST = path.join(ROOT, 'dist');
 const SKIP = new Set(['.git', 'node_modules', 'dist', 'backup']);
-const I18N_SRC = 'js/i18n.js';
-const I18N_TAG = '<script src="/js/i18n.js?v=20260910-8"></script>';
+const I18N_TAG = '<script src="/js/i18n.js?v=20260910-9"></script>';
+const ACCOUNT_LANGUAGE_TAG = '<script src="/js/account-language.js?v=20260910-1"></script>';
 const NOTRANSLATE_TAG = '<meta name="google" content="notranslate">';
 
 function walk(dir) {
@@ -23,21 +23,19 @@ function ensureDir(file) { fs.mkdirSync(path.dirname(file), { recursive: true })
 
 function injectI18n(html) {
   html = html.replace(/<script\s+src=["']\/js\/i18n\.js(?:\?[^"']*)?["']\s*><\/script>/gi, '');
+  html = html.replace(/<script\s+src=["']\/js\/account-language\.js(?:\?[^"']*)?["']\s*><\/script>/gi, '');
   html = html.replace(/<meta\s+name=["']google["']\s+content=["']notranslate["']\s*\/?>/gi, '');
 
   const lower = html.toLowerCase();
   const head = lower.lastIndexOf('</head>');
+  const tags = NOTRANSLATE_TAG + '\n' + ACCOUNT_LANGUAGE_TAG + '\n' + I18N_TAG + '\n';
   if (head !== -1) {
-    const beforeHeadClose = html.slice(0, head);
-    return beforeHeadClose + NOTRANSLATE_TAG + '\n' + I18N_TAG + '\n' + html.slice(head);
+    return html.slice(0, head) + tags + html.slice(head);
   }
 
   const body = lower.lastIndexOf('</body>');
-  if (body !== -1) {
-    return NOTRANSLATE_TAG + '\n' + I18N_TAG + '\n' + html;
-  }
-
-  return NOTRANSLATE_TAG + '\n' + I18N_TAG + '\n' + html;
+  if (body !== -1) return html.slice(0, body) + tags + html.slice(body);
+  return tags + html;
 }
 
 fs.rmSync(DIST, { recursive: true, force: true });
@@ -52,4 +50,4 @@ for (const file of walk(ROOT)) {
   fs.writeFileSync(dest, data);
 }
 
-console.log(`BitHash i18n build complete: injected ${I18N_SRC} and disabled browser auto-translation for every HTML file`);
+console.log('BitHash i18n build complete: account language bridge + silent translation injected into every HTML page');
