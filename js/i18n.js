@@ -1,6 +1,6 @@
 /* BitHash application-owned i18n runtime. No Google Translate widget, googtrans cookie, browser-language change or page reload. Backend preference is authoritative for authenticated users. */
 (function(){'use strict';if(window.__BITHHASH_I18N_LOADED__)return;window.__BITHHASH_I18N_LOADED__=true;
-const API='https://bithash-backend-hz1a.onrender.com',PREFS=API+'/api/users/preferences',KEY='bithhash_language',CACHE='bithhash_i18n_v4_',TL='https://translate.googleapis.com/translate_a/single';
+const API='https://bithash-backend-hz1a.onrender.com',PREFS=API+'/api/users/settings',KEY='bithhash_language',CACHE='bithhash_i18n_v4_',TL='https://translate.googleapis.com/translate_a/single';
 let active='en',ready=false,observer=null,timer=null,original=new WeakMap(),attrs=new WeakMap();
 const protectedTags=new Set(['SCRIPT','STYLE','NOSCRIPT','TEMPLATE','CODE','PRE','SVG','PATH','CANVAS','VIDEO','AUDIO','IFRAME']),attrsToTranslate=['placeholder','title','aria-label','aria-placeholder'];
 function norm(v){if(!v)return'en';v=String(v).trim().toLowerCase().replace(/_/g,'-');if(['zh-cn','zh-sg','zh-hans'].includes(v))return'zh-CN';if(['zh-tw','zh-hk','zh-mo','zh-hant'].includes(v))return'zh-TW';if(v==='pt-br')return'pt';if(v==='he-il')return'he';if(v==='fil')return'tl';return v.split('-')[0]||'en'}
