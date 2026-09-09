@@ -3084,6 +3084,12 @@
             height: 100%;
         }
 
+        /* The ready class is toggled by the media loader after the endpoint
+           supplied source has produced usable video data. */
+        .plan-hashpower-video-wrap .plan-hashpower-video.is-ready ~ .plan-hashpower-video-fallback {
+            display: none;
+        }
+
         /* Per-plan hashrate badge pinned to the top edge of the video. */
         .plan-hashrate-edge-label {
             position: absolute;
@@ -3139,7 +3145,11 @@
             pointer-events: none;
         }
 
-        .plan-hashpower-video.is-ready + .plan-hashpower-video-fallback {
+        .plan-hashpower-video.is-ready + .plan-hashrate-edge-label + .plan-hashpower-video-fallback {
+            display: none;
+        }
+
+        .plan-hashpower-video-wrap:has(.plan-hashpower-video.is-ready) .plan-hashpower-video-fallback {
             display: none;
         }
 
@@ -9637,7 +9647,9 @@
 
                 if (data.status === 'success' && data.data && data.data.plans) {
                     renderPremiumPlans(data.data);
-                    requestAnimationFrame(initPlanVideoObserver);
+                    requestAnimationFrame(() => {
+                        initPlanVideoObserver();
+                    });
                 } else {
                     throw new Error('Invalid plans data received');
                 }
@@ -9684,18 +9696,20 @@
             );
         }
 
-        // Backend-driven plan media. The frontend does NOT contain a hardcoded video URL.
-        // The API must return plan.videoUrl (or plan.video_url) with each plan.
-        // Lazy-loading prevents every plan video from downloading/decoding at page load.
+        // Backend-driven plan media.
+        // The /api/plans endpoint returns the media as:
+        //   plan.videoUrl: "<absolute .mp4 URL>"
+        // Keep the browser markup aligned with that response: one <video>
+        // element containing one <source>. No hardcoded frontend video URL.
+        // The source is attached only when the card approaches the viewport.
         function buildHashpowerVideo(plan) {
             const videoUrl = typeof plan?.videoUrl === 'string'
                 ? plan.videoUrl.trim()
-                : (typeof plan?.video_url === 'string' ? plan.video_url.trim() : '');
+                : '';
 
             if (!videoUrl) return '';
 
-            // Use the hashrate belonging to THIS plan. The label is overlaid on
-            // the backend-provided video and never uses a global plan value.
+            // Use the hashrate belonging to THIS plan.
             const hashrateValue = Number(plan?.hashrate);
             const hashrateText = Number.isFinite(hashrateValue)
                 ? `${formatNumberWithCommas(hashrateValue)} TH/s`
@@ -9711,15 +9725,17 @@
                         playsinline
                         disablePictureInPicture
                         disableRemotePlayback
-                        preload="none"
+                        preload="metadata"
                         aria-label="${escapeHtmlAttribute(plan?.name || 'Plan')} hashpower video"
                         data-video-src="${escapeHtmlAttribute(videoUrl)}">
+                        <source data-video-source="${escapeHtmlAttribute(videoUrl)}" type="video/mp4">
+                        Your browser does not support HTML5 video.
                     </video>
                     <span class="plan-hashrate-edge-label" aria-label="${escapeHtmlAttribute(hashrateText)}">
                         <i class="fas fa-microchip" aria-hidden="true"></i>
                         ${escapeHtmlAttribute(hashrateText)}
                     </span>
-                    <div class="plan-hashpower-video-fallback" aria-hidden="true">Hashpower video</div>
+                    <div class="plan-hashpower-video-fallback" aria-hidden="true">Hashpower video unavailable</div>
                 </div>
             `;
         }
@@ -9747,17 +9763,52 @@
                 const src = video.dataset.videoSrc;
                 if (!src) return;
 
-                video.src = src;
-                video.dataset.loaded = 'true';
+                const source = video.querySelector('source[data-video-source]');
+                const fallback = video.parentElement?.querySelector('.plan-hashpower-video-fallback');
 
-                const playPromise = video.play();
-                if (playPromise && typeof playPromise.catch === 'function') {
-                    playPromise.catch(() => {});
+                // The endpoint supplies a direct MP4 URL in plan.videoUrl.
+                // Put that exact URL into the <source> element, then explicitly
+                // call load() before play(). This is more reliable than assigning
+                // video.src and immediately calling play() on a still-empty element.
+                if (source) {
+                    source.src = src;
+                } else {
+                    video.src = src;
                 }
 
-                video.addEventListener('loadeddata', () => {
+                video.dataset.loaded = 'true';
+
+                const markReady = () => {
                     video.classList.add('is-ready');
-                }, { once: true });
+                    if (fallback) fallback.setAttribute('aria-hidden', 'true');
+                };
+
+                const markFailed = () => {
+                    video.classList.remove('is-ready');
+                    if (fallback) {
+                        fallback.textContent = 'Hashpower video unavailable';
+                        fallback.setAttribute('aria-hidden', 'false');
+                    }
+                    console.warn('Plan hashpower video failed to load:', src);
+                };
+
+                video.addEventListener('loadeddata', markReady, { once: true });
+                video.addEventListener('canplay', markReady, { once: true });
+                video.addEventListener('error', markFailed, { once: true });
+
+                try {
+                    video.load();
+                    const playPromise = video.play();
+                    if (playPromise && typeof playPromise.catch === 'function') {
+                        playPromise.catch(() => {
+                            // Autoplay can be blocked by a browser policy. The
+                            // video remains muted/inline and will play when the
+                            // browser permits it; do not treat this as a source error.
+                        });
+                    }
+                } catch (error) {
+                    markFailed();
+                }
             };
 
             if (!('IntersectionObserver' in window)) {
@@ -9772,7 +9823,7 @@
                         planVideoObserver.unobserve(entry.target);
                     }
                 });
-            }, { rootMargin: '200px 0px', threshold: 0.01 });
+            }, { rootMargin: '300px 0px', threshold: 0.01 });
 
             videos.forEach(video => planVideoObserver.observe(video));
         }
