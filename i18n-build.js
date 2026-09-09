@@ -23,9 +23,12 @@ function ensureDir(file) {
 function injectI18n(html) {
   if (html.includes('js/i18n.js')) return html;
   const tag = '<script src="/js/i18n.js"></script>';
-  if (/<\\/head>/i.test(html)) return html.replace(/<\\/head>/i, `${tag}\\n</head>`);
-  if (/<\\/body>/i.test(html)) return html.replace(/<\\/body>/i, `${tag}\\n</body>`);
-  return `${tag}\\n${html}`;
+  const lower = html.toLowerCase();
+  const head = lower.lastIndexOf('</head>');
+  if (head !== -1) return html.slice(0, head) + tag + '\n' + html.slice(head);
+  const body = lower.lastIndexOf('</body>');
+  if (body !== -1) return html.slice(0, body) + tag + '\n' + html.slice(body);
+  return tag + '\n' + html;
 }
 
 fs.rmSync(DIST, { recursive: true, force: true });
