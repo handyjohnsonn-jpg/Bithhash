@@ -5,7 +5,7 @@ const ROOT = __dirname;
 const DIST = path.join(ROOT, 'dist');
 const SKIP = new Set(['.git', 'node_modules', 'dist', 'backup']);
 const I18N_SRC = 'js/i18n.js';
-const I18N_TAG = '<script src="/js/i18n.js?v=20260910-4"></script>';
+const I18N_TAG = '<script src="/js/i18n.js?v=20260910-6"></script>';
 
 function walk(dir) {
   const out = [];
