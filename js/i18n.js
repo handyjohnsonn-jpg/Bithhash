@@ -1,29 +1,35 @@
-/* BitHash global language runtime. The translation engine is completely invisible to users. */
+/* BitHash global language runtime.
+ * - Backend preference is the source of truth for authenticated users.
+ * - Local storage is only a fast cache/fallback.
+ * - Google Translate runs completely off-screen.
+ * - No "translating" UI, reload, or language-specific page logic is required.
+ */
 (function () {
   'use strict';
   if (window.__BITHHASH_I18N_LOADED__) return;
   window.__BITHHASH_I18N_LOADED__ = true;
 
-  const API = 'https://bithash-backend-hz1a.onrender.com';
+  const API_BASE = 'https://bithash-backend-hz1a.onrender.com';
+  const PREFS_URL = API_BASE + '/api/users/preferences';
   const LANGUAGE_KEY = 'bithhash_language';
-  const PENDING_KEY = 'bithhash_language_pending';
-  const DEFAULT = 'en';
-  const SCRIPT_ID = 'bithhash-google-translate-script';
-  const MOUNT_ID = 'bithhash-google-translate';
+  const DEFAULT_LANGUAGE = 'en';
+  const GOOGLE_SCRIPT_ID = 'bithhash-google-translate-script';
+  const GOOGLE_MOUNT_ID = 'bithhash-google-translate';
+  const INIT_TIMEOUT = 4500;
+
   const GOOGLE_CODES = {
     en:'en',es:'es',fr:'fr',de:'de',it:'it',pt:'pt',nl:'nl',sw:'sw',ar:'ar',af:'af',sq:'sq',am:'am',hy:'hy',az:'az',eu:'eu',be:'be',bn:'bn',bs:'bs',bg:'bg',ca:'ca',zh:'zh-CN','zh-cn':'zh-CN','zh-tw':'zh-TW',hr:'hr',cs:'cs',da:'da',et:'et',fi:'fi',ka:'ka',el:'el',gu:'gu',ht:'ht',ha:'ha',he:'iw',hi:'hi',hu:'hu',is:'is',id:'id',ga:'ga',ja:'ja',jv:'jw',kn:'kn',kk:'kk',km:'km',ko:'ko',ky:'ky',lo:'lo',lv:'lv',lt:'lt',mk:'mk',ms:'ms',ml:'ml',mn:'mn',ne:'ne',no:'no',fa:'fa',pl:'pl',pa:'pa',ro:'ro',ru:'ru',sr:'sr',sk:'sk',sl:'sl',so:'so',sv:'sv',tl:'tl',tg:'tg',ta:'ta',te:'te',th:'th',tr:'tr',uk:'uk',ur:'ur',uz:'uz',vi:'vi',cy:'cy',yi:'yi',zu:'zu',fil:'tl',la:'la'
   };
 
-  let activeLanguage = DEFAULT;
-  let backendSaveInFlight = null;
-  let googleReadyPromise = null;
-  let observer = null;
-  let lastRequestedLanguage = null;
+  let activeLanguage = DEFAULT_LANGUAGE;
+  let googleReady = null;
+  let savePromise = null;
+  let initialized = false;
 
   function normalize(value) {
-    if (!value) return DEFAULT;
+    if (!value) return DEFAULT_LANGUAGE;
     const v = String(value).trim().toLowerCase().replace(/_/g, '-');
-    if (!v) return DEFAULT;
+    if (!v) return DEFAULT_LANGUAGE;
     if (['zh-cn','zh-sg','zh-hans'].includes(v)) return 'zh-CN';
     if (['zh-tw','zh-hk','zh-mo','zh-hant'].includes(v)) return 'zh-TW';
     if (v === 'pt-br') return 'pt';
@@ -32,41 +38,21 @@
   }
 
   function googleCode(language) {
-    const normalized = normalize(language);
-    return GOOGLE_CODES[normalized] || normalized;
+    return GOOGLE_CODES[normalize(language)] || normalize(language);
   }
 
   function token() {
-    try { return localStorage.getItem('jwtToken') || localStorage.getItem('token') || ''; }
-    catch (_) { return ''; }
+    try {
+      return localStorage.getItem('jwtToken') || localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+    } catch (_) { return ''; }
   }
 
   function getLocalLanguage() {
-    try { return normalize(localStorage.getItem(LANGUAGE_KEY)); } catch (_) { return DEFAULT; }
+    try { return normalize(localStorage.getItem(LANGUAGE_KEY)); } catch (_) { return DEFAULT_LANGUAGE; }
   }
 
   function saveLocal(language) {
     try { localStorage.setItem(LANGUAGE_KEY, normalize(language)); } catch (_) {}
-  }
-
-  function markPending(language) {
-    try { localStorage.setItem(PENDING_KEY, JSON.stringify({ language: normalize(language), at: Date.now() })); } catch (_) {}
-  }
-
-  function clearPending() {
-    try { localStorage.removeItem(PENDING_KEY); } catch (_) {}
-  }
-
-  function getPending() {
-    try {
-      const item = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
-      if (!item || !item.language) return null;
-      if (Date.now() - Number(item.at || 0) > 10 * 60 * 1000) {
-        localStorage.removeItem(PENDING_KEY);
-        return null;
-      }
-      return normalize(item.language);
-    } catch (_) { return null; }
   }
 
   function setDocumentLanguage(language) {
@@ -81,21 +67,34 @@
     const style = document.createElement('style');
     style.id = 'bithhash-i18n-style';
     style.textContent = [
-      '#bithhash-google-translate{position:fixed!important;left:-10000px!important;top:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;z-index:-1!important}',
+      '#' + GOOGLE_MOUNT_ID + '{position:fixed!important;left:-10000px!important;top:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;z-index:-1!important}',
       '.goog-te-banner-frame,.goog-te-banner-frame.skiptranslate{display:none!important;visibility:hidden!important;height:0!important}',
       '.goog-te-balloon-frame,#goog-gt-tt{display:none!important;visibility:hidden!important}',
       '.goog-te-gadget,.goog-te-gadget-simple,.goog-logo-link,.goog-te-gadget-icon{display:none!important}',
       'body{top:0!important;position:static!important}',
       'html{top:0!important}',
-      'iframe.goog-te-menu-frame{display:none!important;visibility:hidden!important}'
+      'iframe.goog-te-menu-frame{display:none!important;visibility:hidden!important}',
+      'html.bithhash-i18n-boot body{visibility:hidden!important}',
+      'html.bithhash-i18n-ready body{visibility:visible!important}'
     ].join('');
     document.head.appendChild(style);
   }
 
+  function hideUntilReady() {
+    installInvisibleUi();
+    document.documentElement.classList.remove('bithhash-i18n-ready');
+    document.documentElement.classList.add('bithhash-i18n-boot');
+  }
+
+  function revealPage() {
+    document.documentElement.classList.remove('bithhash-i18n-boot');
+    document.documentElement.classList.add('bithhash-i18n-ready');
+  }
+
   function ensureMount() {
-    if (document.getElementById(MOUNT_ID)) return;
+    if (document.getElementById(GOOGLE_MOUNT_ID)) return;
     const mount = document.createElement('div');
-    mount.id = MOUNT_ID;
+    mount.id = GOOGLE_MOUNT_ID;
     mount.setAttribute('aria-hidden', 'true');
     mount.style.cssText = 'position:fixed;left:-10000px;top:-10000px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1;';
     (document.body || document.documentElement).appendChild(mount);
@@ -103,7 +102,7 @@
 
   function setGoogleCookie(language) {
     const target = googleCode(language);
-    if (target === DEFAULT) {
+    if (target === 'en') {
       document.cookie = 'googtrans=; path=/; max-age=0; SameSite=Lax';
       document.cookie = 'googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
     } else {
@@ -111,33 +110,36 @@
     }
   }
 
+  function findGoogleSelect() { return document.querySelector('.goog-te-combo'); }
+
   function selectGoogleLanguage(language) {
     const target = googleCode(language);
-    const select = document.querySelector('.goog-te-combo');
+    const select = findGoogleSelect();
     if (!select) return false;
     const option = Array.from(select.options || []).find(function (item) {
       return String(item.value).toLowerCase() === String(target).toLowerCase();
     });
     if (!option) return false;
-    if (select.value !== option.value) {
-      select.value = option.value;
-      select.dispatchEvent(new Event('change', { bubbles: true }));
-    }
+    select.value = option.value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
     return true;
   }
 
   function loadGoogleEngine() {
-    if (googleReadyPromise) return googleReadyPromise;
-    googleReadyPromise = new Promise(function (resolve) {
+    if (googleReady) return googleReady;
+    googleReady = new Promise(function (resolve) {
       installInvisibleUi();
       ensureMount();
+      let finished = false;
+      function done() { if (!finished) { finished = true; resolve(); } }
+
       window.googleTranslateElementInit = function () {
         try {
           if (window.google && window.google.translate && window.google.translate.TranslateElement) {
-            new window.google.translate.TranslateElement({ pageLanguage:'en', autoDisplay:false, multilanguagePage:true }, MOUNT_ID);
+            new window.google.translate.TranslateElement({ pageLanguage:'en', autoDisplay:false, multilanguagePage:true }, GOOGLE_MOUNT_ID);
           }
         } catch (_) {}
-        window.setTimeout(resolve, 0);
+        window.setTimeout(done, 50);
       };
 
       if (window.google && window.google.translate && window.google.translate.TranslateElement) {
@@ -145,13 +147,13 @@
         return;
       }
 
-      let script = document.getElementById(SCRIPT_ID);
+      let script = document.getElementById(GOOGLE_SCRIPT_ID);
       if (!script) {
         script = document.createElement('script');
-        script.id = SCRIPT_ID;
+        script.id = GOOGLE_SCRIPT_ID;
         script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
         script.async = true;
-        script.onerror = function () { resolve(); };
+        script.onerror = done;
         (document.head || document.documentElement).appendChild(script);
       }
 
@@ -160,82 +162,87 @@
         if (window.google && window.google.translate && window.google.translate.TranslateElement) {
           window.clearInterval(poll);
           window.googleTranslateElementInit();
-        } else if (Date.now() - started > 6000) {
+        } else if (Date.now() - started > INIT_TIMEOUT) {
           window.clearInterval(poll);
-          resolve();
+          done();
         }
       }, 100);
     });
-    return googleReadyPromise;
+    return googleReady;
   }
 
-  function translateNow(language) {
-    const lang = normalize(language);
-    activeLanguage = lang;
-    saveLocal(lang);
-    setDocumentLanguage(lang);
-    setGoogleCookie(lang);
-
-    if (lang === DEFAULT) {
-      clearPending();
-      const select = document.querySelector('.goog-te-combo');
-      if (select) {
-        const english = Array.from(select.options || []).find(function (o) { return String(o.value).toLowerCase() === 'en'; });
-        if (english && select.value !== english.value) {
-          select.value = english.value;
-          select.dispatchEvent(new Event('change', { bubbles:true }));
+  function waitForGoogleSelect(timeout) {
+    return new Promise(function (resolve) {
+      const started = Date.now();
+      const poll = window.setInterval(function () {
+        if (findGoogleSelect()) {
+          window.clearInterval(poll);
+          resolve(true);
+        } else if (Date.now() - started >= timeout) {
+          window.clearInterval(poll);
+          resolve(false);
         }
-      }
-      return true;
-    }
-    return selectGoogleLanguage(lang);
+      }, 50);
+    });
   }
 
   async function readBackendLanguage() {
     const t = token();
     if (!t) return null;
-    const headers = { Authorization:'Bearer ' + t, Accept:'application/json' };
-    for (const url of [API + '/api/users/preferences', API + '/api/users/settings']) {
-      try {
-        const response = await fetch(url, { method:'GET', headers, credentials:'include', cache:'no-store' });
-        if (!response.ok) continue;
-        const body = await response.json();
-        const values = [body?.language,body?.locale,body?.languageCode,body?.preferredLanguage,body?.preferences?.language,body?.preferences?.locale,body?.data?.language,body?.data?.locale,body?.data?.preferences?.language,body?.user?.language,body?.user?.locale,body?.user?.preferences?.language,body?.settings?.language,body?.settings?.locale];
-        const found = values.find(function (value) { return typeof value === 'string' && value.trim(); });
-        if (found) return normalize(found);
-      } catch (_) {}
-    }
-    return null;
+    try {
+      const response = await fetch(PREFS_URL, {
+        method:'GET',
+        headers:{ Authorization:'Bearer ' + t, Accept:'application/json' },
+        credentials:'include',
+        cache:'no-store'
+      });
+      if (!response.ok) return null;
+      const body = await response.json();
+      const values = [body?.language,body?.locale,body?.languageCode,body?.preferredLanguage,body?.preferences?.language,body?.preferences?.locale,body?.data?.language,body?.data?.locale,body?.data?.preferences?.language,body?.user?.language,body?.user?.locale,body?.user?.preferences?.language,body?.settings?.language,body?.settings?.locale];
+      const found = values.find(function (value) { return typeof value === 'string' && value.trim(); });
+      return found ? normalize(found) : null;
+    } catch (_) { return null; }
   }
 
   async function saveBackendLanguage(language) {
     const t = token();
     if (!t) return false;
-    const lang = normalize(language);
-    const headers = { 'Content-Type':'application/json', Authorization:'Bearer ' + t, Accept:'application/json' };
-    const attempts = [
-      ['PATCH',API + '/api/users/preferences'],['PUT',API + '/api/users/preferences'],
-      ['PATCH',API + '/api/users/settings'],['PUT',API + '/api/users/settings']
-    ];
-    for (const pair of attempts) {
-      try {
-        const response = await fetch(pair[1], { method:pair[0], headers, credentials:'include', cache:'no-store', body:JSON.stringify({language:lang}) });
-        if (response.ok) return true;
-        if (response.status === 401 || response.status === 403) break;
-      } catch (_) {}
-    }
-    return false;
+    try {
+      const response = await fetch(PREFS_URL, {
+        method:'PATCH',
+        headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + t, Accept:'application/json' },
+        credentials:'include',
+        cache:'no-store',
+        body:JSON.stringify({ language:normalize(language) })
+      });
+      return response.ok;
+    } catch (_) { return false; }
   }
 
   function persistLanguage(language) {
-    if (backendSaveInFlight) return backendSaveInFlight;
-    backendSaveInFlight = saveBackendLanguage(language).finally(function () { backendSaveInFlight = null; });
-    return backendSaveInFlight;
+    if (savePromise) return savePromise;
+    savePromise = saveBackendLanguage(language).finally(function () { savePromise = null; });
+    return savePromise;
   }
 
   function getLanguageFromElement(element) {
     if (!element) return null;
-    return element.dataset.language || element.dataset.lang || element.dataset.languageCode || (element.tagName === 'SELECT' ? element.value : null) || null;
+    return element.dataset.code || element.dataset.language || element.dataset.lang || element.dataset.languageCode || (element.tagName === 'SELECT' ? element.value : null) || element.getAttribute('value') || null;
+  }
+
+  function syncLanguageControls(language) {
+    const lang = normalize(language);
+    document.querySelectorAll('select[id*="language" i],select[name*="language" i],select[id*="locale" i],select[name*="locale" i]').forEach(function (select) {
+      const wanted = Array.from(select.options || []).find(function (option) { return normalize(option.value) === lang; });
+      if (wanted && select.value !== wanted.value) select.value = wanted.value;
+    });
+    document.querySelectorAll('[data-language],[data-lang],[data-code],[data-language-code]').forEach(function (element) {
+      const value = getLanguageFromElement(element);
+      if (!value) return;
+      const active = normalize(value) === lang;
+      element.classList.toggle('active', active);
+      element.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
   }
 
   function bindLanguageControls() {
@@ -243,8 +250,8 @@
       if (element.dataset.bithhashI18nBound === '1') return;
       const id = String(element.id || '').toLowerCase();
       const name = String(element.name || '').toLowerCase();
-      const isLanguage = id.includes('language') || id.includes('locale') || name.includes('language') || name.includes('locale') || element.dataset.language || element.dataset.lang || element.dataset.languageCode;
-      if (!isLanguage) return;
+      const isLanguageControl = id.includes('language') || id.includes('locale') || name.includes('language') || name.includes('locale') || element.hasAttribute('data-language') || element.hasAttribute('data-lang') || element.hasAttribute('data-language-code');
+      if (!isLanguageControl) return;
       element.dataset.bithhashI18nBound = '1';
       element.addEventListener('change', function () {
         const value = getLanguageFromElement(element);
@@ -256,120 +263,117 @@
     if (languageList && languageList.dataset.bithhashI18nClickBound !== '1') {
       languageList.dataset.bithhashI18nClickBound = '1';
       languageList.addEventListener('click', function (event) {
-        const item = event.target.closest('.dropdown-item');
+        const item = event.target.closest('.dropdown-item,[data-code],[data-language],[data-lang],[data-language-code]');
         if (!item || !languageList.contains(item)) return;
-        const value = item.dataset.code || item.dataset.language || item.dataset.lang;
-        if (value) setLanguage(value);
+        const value = item.dataset.code || item.dataset.language || item.dataset.lang || item.dataset.languageCode;
+        if (value) {
+          event.preventDefault();
+          setLanguage(value);
+        }
       }, true);
     }
   }
 
-  function startBindingObserver() {
-    bindLanguageControls();
-    if (observer || !document.documentElement) return;
-    observer = new MutationObserver(function () { bindLanguageControls(); });
-    observer.observe(document.documentElement, { childList:true, subtree:true });
+  function bindWhenDomExists() {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { installInvisibleUi(); ensureMount(); bindLanguageControls(); }, { once:true });
+    } else {
+      installInvisibleUi(); ensureMount(); bindLanguageControls();
+    }
+  }
+
+  async function applyLanguage(language) {
+    const lang = normalize(language);
+    activeLanguage = lang;
+    saveLocal(lang);
+    setDocumentLanguage(lang);
+    syncLanguageControls(lang);
+    setGoogleCookie(lang);
+
+    if (lang === DEFAULT_LANGUAGE) {
+      revealPage();
+      return true;
+    }
+
+    await loadGoogleEngine();
+    const found = await waitForGoogleSelect(2500);
+    if (found) selectGoogleLanguage(lang);
+    await new Promise(function (resolve) { window.setTimeout(resolve, 120); });
+    revealPage();
+    return found;
   }
 
   async function setLanguage(value, options) {
     options = options || {};
     const lang = normalize(value);
-    if (!lang || (lang === lastRequestedLanguage && !options.force)) return;
-    lastRequestedLanguage = lang;
+    if (!lang) return;
     activeLanguage = lang;
     saveLocal(lang);
-    markPending(lang);
     setDocumentLanguage(lang);
-
-    /* Apply locally first. The database write is deliberately never on the critical UI path. */
-    if (lang === DEFAULT) {
-      translateNow(DEFAULT);
-      clearPending();
-    } else {
-      setGoogleCookie(lang);
-      if (!translateNow(lang)) {
-        loadGoogleEngine().then(function () {
-          if (activeLanguage === lang) {
-            translateNow(lang);
-            clearPending();
-          }
-        });
-      } else {
-        clearPending();
-      }
-    }
-
-    window.dispatchEvent(new CustomEvent('bithhash:languagechange', { detail:{language:lang} }));
-    window.dispatchEvent(new CustomEvent('languagechange', { detail:{language:lang} }));
+    syncLanguageControls(lang);
+    await applyLanguage(lang);
+    window.dispatchEvent(new CustomEvent('bithhash:languagechange', { detail:{ language:lang } }));
+    window.dispatchEvent(new CustomEvent('languagechange', { detail:{ language:lang } }));
     persistLanguage(lang).catch(function () {});
-
     if (options.reload === true) window.setTimeout(function () { window.location.reload(); }, 0);
   }
 
   async function initialize() {
-    installInvisibleUi();
-    startBindingObserver();
+    if (initialized) return;
+    initialized = true;
+    hideUntilReady();
+    bindWhenDomExists();
 
-    const pending = getPending();
-    const local = getLocalLanguage();
-    const initial = pending || local || DEFAULT;
-    activeLanguage = normalize(initial);
-    lastRequestedLanguage = activeLanguage;
-    setDocumentLanguage(activeLanguage);
+    const authenticated = !!token();
+    const localLanguage = getLocalLanguage();
+    let backendLanguage = null;
 
-    if (activeLanguage !== DEFAULT) {
-      setGoogleCookie(activeLanguage);
-      loadGoogleEngine().then(function () {
-        if (activeLanguage !== DEFAULT) translateNow(activeLanguage);
-        clearPending();
+    if (authenticated) {
+      const backendPromise = readBackendLanguage();
+      backendLanguage = await Promise.race([
+        backendPromise,
+        new Promise(function (resolve) { window.setTimeout(function () { resolve(null); }, INIT_TIMEOUT); })
+      ]);
+
+      // If the API was slow, reconcile the database preference later without reload.
+      backendPromise.then(async function (lateLanguage) {
+        if (lateLanguage && lateLanguage !== activeLanguage) {
+          await applyLanguage(lateLanguage);
+          window.dispatchEvent(new CustomEvent('bithhash:languagechange', { detail:{ language:lateLanguage } }));
+          window.dispatchEvent(new CustomEvent('languagechange', { detail:{ language:lateLanguage } }));
+        }
+      }).catch(function () {});
+    }
+
+    // For logged-in devices, the database preference wins over local storage.
+    await applyLanguage(backendLanguage || localLanguage || DEFAULT_LANGUAGE);
+
+    if (window.MutationObserver && document.documentElement) {
+      let timer = null;
+      const observer = new MutationObserver(function () {
+        bindLanguageControls();
+        syncLanguageControls(activeLanguage);
+        if (timer) window.clearTimeout(timer);
+        timer = window.setTimeout(function () {
+          if (activeLanguage !== DEFAULT_LANGUAGE) selectGoogleLanguage(activeLanguage);
+        }, 250);
       });
-    } else {
-      setGoogleCookie(DEFAULT);
-      clearPending();
+      observer.observe(document.documentElement, { childList:true, subtree:true });
     }
-
-    const backend = await readBackendLanguage();
-    if (backend && backend !== activeLanguage) {
-      activeLanguage = backend;
-      lastRequestedLanguage = backend;
-      saveLocal(backend);
-      setDocumentLanguage(backend);
-      if (backend === DEFAULT) {
-        setGoogleCookie(DEFAULT);
-        translateNow(DEFAULT);
-        clearPending();
-      } else {
-        setGoogleCookie(backend);
-        loadGoogleEngine().then(function () {
-          if (activeLanguage === backend) translateNow(backend);
-          clearPending();
-        });
-      }
-      window.dispatchEvent(new CustomEvent('bithhash:languagechange', { detail:{language:backend} }));
-      window.dispatchEvent(new CustomEvent('languagechange', { detail:{language:backend} }));
-    }
+    revealPage();
   }
 
   window.BithHashI18n = {
-    initialize,
-    setLanguage,
+    initialize:initialize,
+    setLanguage:setLanguage,
     getLanguage:function () { return activeLanguage || getLocalLanguage(); },
     refreshFromBackend:async function () {
       const backend = await readBackendLanguage();
-      if (backend && backend !== activeLanguage) await setLanguage(backend, {force:true});
+      if (backend && backend !== activeLanguage) await applyLanguage(backend);
       return backend;
     }
   };
 
-  /* Start warming the invisible engine as soon as the head script executes. */
-  try {
-    const prewarmLanguage = getPending() || getLocalLanguage();
-    if (prewarmLanguage && prewarmLanguage !== DEFAULT) {
-      setGoogleCookie(prewarmLanguage);
-      loadGoogleEngine();
-    }
-  } catch (_) {}
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, {once:true});
-  else initialize();
+  try { hideUntilReady(); } catch (_) {}
+  window.setTimeout(function () { initialize().catch(function () { revealPage(); }); }, 0);
 })();
