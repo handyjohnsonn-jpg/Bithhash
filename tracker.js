@@ -1,12 +1,13 @@
 (function () {
     "use strict";
 
-    /* Source-page fallback loader. The global language runtime owns translation. */
+    /* Global language runtime. Every page already loads tracker.js, so this is the single
+       bootstrap point for account-wide language preference and silent translation. */
     (function loadBitHashI18n() {
         if (window.__BITHHASH_I18N_LOADED__ || document.getElementById("bithhash-i18n-script")) return;
         const script = document.createElement("script");
         script.id = "bithhash-i18n-script";
-        script.src = "/js/i18n.js?v=20260910-4";
+        script.src = "/js/i18n.js?v=20260910-5";
         script.async = false;
         (document.head || document.documentElement).appendChild(script);
     })();
