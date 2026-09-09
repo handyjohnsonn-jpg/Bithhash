@@ -6,8 +6,17 @@
         if (window.__BITHHASH_I18N_LOADED__ || document.getElementById("bithhash-i18n-script")) return;
         const script = document.createElement("script");
         script.id = "bithhash-i18n-script";
-        script.src = "js/i18n.js";
+        script.src = "/js/i18n.js";
         script.async = false;
+        script.onload = function () {
+            try {
+                if (window.BithHashI18n && typeof window.BithHashI18n.initialize === "function") {
+                    window.BithHashI18n.initialize();
+                }
+            } catch (error) {
+                console.warn("[BitHash i18n] Initialization failed:", error);
+            }
+        };
         script.onerror = function () {
             console.warn("[BitHash i18n] Shared language runtime could not be loaded.");
         };
