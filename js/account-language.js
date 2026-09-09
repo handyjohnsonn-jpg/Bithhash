@@ -23,6 +23,7 @@
   let generation = 0;
   let observer;
   let timer;
+  let writeTimer;
 
   function normalize(v) {
     if (!v) return DEFAULT;
@@ -41,13 +42,8 @@
     } catch (_) { return ''; }
   }
 
-  function setLocal(v) {
-    try { localStorage.setItem(KEY, normalize(v)); } catch (_) {}
-  }
-
-  function getLocal() {
-    try { return normalize(localStorage.getItem(KEY)); } catch (_) { return DEFAULT; }
-  }
+  function setLocal(v) { try { localStorage.setItem(KEY, normalize(v)); } catch (_) {} }
+  function getLocal() { try { return normalize(localStorage.getItem(KEY)); } catch (_) { return DEFAULT; } }
 
   function setHtml(v) {
     const l = normalize(v);
@@ -58,10 +54,7 @@
 
   function getNestedLanguage(value, depth) {
     if (depth > 6 || value == null) return null;
-    if (typeof value === 'string') {
-      const n = normalize(value);
-      return n;
-    }
+    if (typeof value === 'string') return normalize(value);
     if (Array.isArray(value)) {
       for (const x of value) { const f = getNestedLanguage(x, depth + 1); if (f) return f; }
       return null;
@@ -138,14 +131,8 @@
   }
 
   function cacheKey(l, s) { return CACHE_PREFIX + normalize(l) + ':' + encodeURIComponent(s); }
-
-  function getCached(l, s) {
-    try { return localStorage.getItem(cacheKey(l, s)); } catch (_) { return null; }
-  }
-
-  function setCached(l, s, v) {
-    try { localStorage.setItem(cacheKey(l, s), v); } catch (_) {}
-  }
+  function getCached(l, s) { try { return localStorage.getItem(cacheKey(l, s)); } catch (_) { return null; } }
+  function setCached(l, s, v) { try { localStorage.setItem(cacheKey(l, s), v); } catch (_) {} }
 
   async function translateOne(source, target) {
     if (target === 'en') return source;
@@ -153,8 +140,11 @@
     if (cached) return cached;
     try {
       const u = new URL(GOOGLE);
-      u.searchParams.set('client','gtx'); u.searchParams.set('sl','en'); u.searchParams.set('tl',target);
-      u.searchParams.set('dt','t'); u.searchParams.set('q',source);
+      u.searchParams.set('client','gtx');
+      u.searchParams.set('sl','en');
+      u.searchParams.set('tl',target);
+      u.searchParams.set('dt','t');
+      u.searchParams.set('q',source);
       const r = await fetch(u.toString(), { cache:'no-store' });
       if (r.ok) {
         const data = await r.json();
@@ -182,10 +172,19 @@
       }
       await Promise.all(Array.from({ length: Math.min(6, unique.length || 1) }, worker));
       if (myGeneration !== generation) return;
+      const changed = [];
       for (const n of nodes) {
         const s = sourceText(n);
         const translated = map.get(s);
-        if (translated && n.isConnected) n.nodeValue = translated;
+        if (translated && n.isConnected && n.nodeValue !== translated) {
+          n.__bithhashWriting = true;
+          n.nodeValue = translated;
+          changed.push(n);
+        }
+      }
+      if (changed.length) {
+        clearTimeout(writeTimer);
+        writeTimer = setTimeout(() => changed.forEach(n => { try { n.__bithhashWriting = false; } catch (_) {} }), 0);
       }
       setHtml(l);
     } finally {
@@ -205,15 +204,17 @@
     setHtml(l);
     if (persist) await saveAccountLanguage(l);
     await translateDom(l);
-    window.dispatchEvent(new CustomEvent('bithhash:language-applied', { detail: { language: l } }));
+    window.dispatchEvent(new CustomEvent('bithash:language-applied', { detail: { language: l } }));
   }
 
   function installObserver() {
     if (observer || !document.body) return;
     observer = new MutationObserver(mutations => {
-      if (mutations.some(m => [...m.addedNodes].some(n => n.nodeType === 1 || n.nodeType === 3))) schedule();
+      const externalTextChange = mutations.some(m => m.type === 'characterData' && !m.target.__bithhashWriting);
+      const added = mutations.some(m => [...m.addedNodes].some(n => n.nodeType === 1 || n.nodeType === 3));
+      if (externalTextChange || added) schedule();
     });
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
   async function boot() {
@@ -239,13 +240,13 @@
     const requested = e.detail?.language || e.detail?.code;
     if (requested) switchLanguage(requested, true);
   });
-  window.addEventListener('bithhash:language-change', e => {
+  window.addEventListener('bithash:language-change', e => {
     const requested = e.detail?.language || e.detail?.code;
     if (requested) switchLanguage(requested, true);
   });
 
   const style = document.createElement('style');
-  style.textContent = 'html.bithhash-account-language-switch *{transition:none!important;animation:none!important}';
+  style.textContent = 'html.bithash-account-language-switch *{transition:none!important;animation:none!important}';
   (document.head || document.documentElement).appendChild(style);
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once:true });
