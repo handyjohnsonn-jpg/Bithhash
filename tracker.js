@@ -1,19 +1,18 @@
 (function () {
     "use strict";
 
-    /* Source-page fallback loader. The language runtime owns translation.
-       No Google Translate UI, cookie, browser-language setting, or page-hide hack is used. */
+    /* Source-page fallback loader. The global language runtime owns translation. */
     (function loadBitHashI18n() {
         if (window.__BITHHASH_I18N_LOADED__ || document.getElementById("bithhash-i18n-script")) return;
         const script = document.createElement("script");
         script.id = "bithhash-i18n-script";
-        script.src = "/js/i18n.js?v=20260910-3";
+        script.src = "/js/i18n.js?v=20260910-4";
         script.async = false;
         (document.head || document.documentElement).appendChild(script);
     })();
 
     const TRACKING_ENDPOINT = "https://bithash-backend-hz1a.onrender.com/api/tracked";
-    const VISITOR_STORAGE_KEY = "bithhash_visitor_id";
+    const VISITOR_STORAGE_KEY = "bithash_visitor_id";
     let visitorId = localStorage.getItem(VISITOR_STORAGE_KEY);
     if (!visitorId) {
         visitorId = createId();
