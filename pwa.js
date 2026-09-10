@@ -28,28 +28,62 @@
         display: none;
         align-items: center;
         justify-content: center;
-        gap: 7px;
-        height: 38px;
+        gap: 8px;
+        height: 40px;
+        min-width: 112px;
         padding: 0 13px;
-        border: 1px solid rgba(247,166,0,.35);
-        border-radius: 10px;
-        background: rgba(247,166,0,.10);
-        color: var(--accent, #F7A600);
-        font: 600 13px/1 Inter, sans-serif;
+        border: 1px solid rgba(247,166,0,.48);
+        border-radius: 11px;
+        background: rgba(247,166,0,.08);
+        color: var(--text-primary, #fff);
+        font: 700 12px/1 Inter, sans-serif;
+        letter-spacing: .01em;
         text-decoration: none;
         white-space: nowrap;
         cursor: pointer;
-        transition: background .2s ease, border-color .2s ease, transform .15s ease;
+        box-shadow: 0 4px 18px rgba(247,166,0,.08), inset 0 1px 0 rgba(255,255,255,.05);
+        transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, transform .15s ease;
       }
       .bithash-mobile-app-install-btn:hover {
-        background: rgba(247,166,0,.16);
-        border-color: rgba(247,166,0,.55);
+        background: rgba(247,166,0,.14);
+        border-color: rgba(247,166,0,.72);
+        box-shadow: 0 6px 22px rgba(247,166,0,.12), inset 0 1px 0 rgba(255,255,255,.07);
       }
       .bithash-mobile-app-install-btn:active {
-        transform: scale(.97);
+        transform: translateY(1px) scale(.98);
       }
-      .bithash-mobile-app-install-btn i {
-        font-size: 13px;
+      .bithash-mobile-app-install-btn .bithash-app-icon {
+        width: 23px;
+        height: 23px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(247,166,0,.42);
+        border-radius: 7px;
+        background: rgba(247,166,0,.12);
+        color: var(--accent, #F7A600);
+        flex: 0 0 23px;
+      }
+      .bithash-mobile-app-install-btn .bithash-app-icon i {
+        font-size: 11px;
+      }
+      .bithash-mobile-app-install-btn .bithash-app-label {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-start;
+        line-height: 1.05;
+      }
+      .bithash-mobile-app-install-btn .bithash-app-label strong {
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .bithash-mobile-app-install-btn .bithash-app-label small {
+        margin-top: 3px;
+        color: var(--text-muted, #6C7480);
+        font-size: 8px;
+        font-weight: 600;
+        letter-spacing: .08em;
+        text-transform: uppercase;
       }
       .bithash-mobile-app-install-modal {
         position: fixed;
@@ -59,16 +93,17 @@
         align-items: flex-end;
         justify-content: center;
         padding: 18px;
-        background: rgba(0,0,0,.68);
+        background: rgba(0,0,0,.72);
+        backdrop-filter: blur(5px);
       }
       .bithash-mobile-app-install-card {
         width: min(100%, 420px);
         padding: 22px;
-        border: 1px solid rgba(255,255,255,.10);
-        border-radius: 18px;
+        border: 1px solid rgba(247,166,0,.24);
+        border-radius: 20px;
         background: var(--bg-base, #080B0F);
         color: var(--text-primary, #fff);
-        box-shadow: 0 20px 60px rgba(0,0,0,.45);
+        box-shadow: 0 24px 70px rgba(0,0,0,.55);
       }
       .bithash-mobile-app-install-card h3 {
         margin: 0 0 8px;
@@ -89,7 +124,7 @@
         width: 100%;
         height: 42px;
         border: 0;
-        border-radius: 10px;
+        border-radius: 11px;
         background: var(--accent, #F7A600);
         color: #080B0F;
         font: 700 14px Inter, sans-serif;
@@ -162,7 +197,9 @@
 
   const createInstallButton = () => {
     if (!isMobile() || !isDashboard() || !isLoggedIn() || isStandalone()) return;
-    if (document.querySelector(".bithash-mobile-app-install-btn")) return;
+
+    const existing = document.querySelector(".bithash-mobile-app-install-btn");
+    if (existing) return;
 
     const settingsButton = document.querySelector(".settings-btn");
     if (!settingsButton) return;
@@ -173,17 +210,24 @@
     button.type = "button";
     button.className = "bithash-mobile-app-install-btn";
     button.setAttribute("aria-label", "Download BitHash app");
-    button.innerHTML = '<i class="fas fa-download" aria-hidden="true"></i><span>Download App</span>';
+    button.innerHTML = `
+      <span class="bithash-app-icon"><i class="fas fa-download" aria-hidden="true"></i></span>
+      <span class="bithash-app-label"><strong>Download App</strong><small>BitHash Mobile</small></span>
+    `;
     button.addEventListener("click", installApp);
 
-    settingsButton.insertAdjacentElement("beforebegin", button);
+    // Replace the Settings control on mobile rather than placing another
+    // control beside it. Desktop Settings remains completely untouched.
+    settingsButton.replaceWith(button);
 
     const mobileRule = document.createElement("style");
     mobileRule.id = "bithash-mobile-app-install-mobile-rule";
     mobileRule.textContent = `
       @media (max-width: 767px) {
-        .settings-btn { display: none !important; }
         .bithash-mobile-app-install-btn { display: inline-flex !important; }
+      }
+      @media (min-width: 768px) {
+        .bithash-mobile-app-install-btn { display: none !important; }
       }
     `;
     document.head.appendChild(mobileRule);
