@@ -2,16 +2,19 @@
   "use strict";
 
   const APP_NAME = "₿itHash Capital";
+  const APP_VERSION = "1.2.0";
   const API_URL = "https://bithash-backend-hz1a.onrender.com/api/installedapp";
-  const APP_VERSION = "1.1.0";
   const LOGO_URL = "https://media.bithashcapital.live/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png";
   const DEVICE_KEY = "bithash_install_device_id";
   const INSTALLED_KEY = "bithash_app_installed";
+  const REPORTED_KEY = "bithash_app_install_reported_v2";
   const STYLE_ID = "bithash-app-install-styles";
   const CARD_ID = "bithash-app-install-card";
   const MODAL_ID = "bithash-app-install-modal";
 
   let deferredInstallPrompt = null;
+  let installCheckComplete = false;
+  let backendInstalled = false;
 
   const isDashboard = () => {
     const path = window.location.pathname.toLowerCase().replace(/\/$/, "");
@@ -28,9 +31,9 @@
     }
   };
 
+  const isNative = () => Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
   const isMobile = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-  const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isAndroid = () => /Android/i.test(navigator.userAgent);
   const isWindows = () => /Windows/i.test(navigator.userAgent);
   const isMac = () => /Macintosh|Mac OS X/i.test(navigator.userAgent) && !isIOS();
@@ -53,16 +56,26 @@
   }
 
   function getToken() {
-    try { return localStorage.getItem("jwtToken") || sessionStorage.getItem("jwtToken") || ""; }
-    catch (_) { return ""; }
+    try { return localStorage.getItem("jwtToken") || sessionStorage.getItem("jwtToken") || ""; } catch (_) { return ""; }
   }
 
-  function wasInstalledOnThisBrowser() {
+  function wasInstalledLocally() {
     try { return localStorage.getItem(INSTALLED_KEY) === "1"; } catch (_) { return false; }
+  }
+
+  function wasReportedLocally() {
+    try { return localStorage.getItem(REPORTED_KEY) === "1"; } catch (_) { return false; }
   }
 
   function markInstalledLocally() {
     try { localStorage.setItem(INSTALLED_KEY, "1"); } catch (_) {}
+  }
+
+  function markReportedLocally() {
+    try {
+      localStorage.setItem(REPORTED_KEY, "1");
+      localStorage.setItem(INSTALLED_KEY, "1");
+    } catch (_) {}
   }
 
   async function getDeviceDetails() {
@@ -74,6 +87,7 @@
       architecture: "",
       model: "",
       browser: "Unknown",
+      appRuntime: isNative() ? "capacitor" : (isStandalone() ? "standalone-web-app" : "browser"),
       userAgent: navigator.userAgent || "",
       language: navigator.language || "",
       timezone: "",
@@ -95,9 +109,7 @@
     if (navigator.userAgentData) {
       details.platform = navigator.userAgentData.platform || details.platform;
       try {
-        const high = await navigator.userAgentData.getHighEntropyValues([
-          "platformVersion", "architecture", "model", "uaFullVersion"
-        ]);
+        const high = await navigator.userAgentData.getHighEntropyValues(["platformVersion", "architecture", "model", "uaFullVersion"]);
         details.platformVersion = high.platformVersion || "";
         details.architecture = high.architecture || "";
         details.model = high.model || "";
@@ -120,50 +132,100 @@
           longitude: Number(position.coords.longitude.toFixed(7)),
           accuracyMeters: Math.round(position.coords.accuracy || 0)
         }),
-        (error) => resolve({
-          permission: error && error.code === 1 ? "denied" : "unavailable"
-        }),
+        (error) => resolve({ permission: error && error.code === 1 ? "denied" : "unavailable" }),
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
       );
     });
   }
 
-  async function reportInstalled(reason) {
-    if (!isStandalone()) return;
+  async function buildInstallPayload(eventName, reason) {
     const [device, location] = await Promise.all([getDeviceDetails(), getLocation()]);
-    const installedAt = new Date().toISOString();
-    const token = getToken();
-    const payload = {
+    const now = new Date().toISOString();
+    return {
       appName: APP_NAME,
       appVersion: APP_VERSION,
-      source: "pwa",
-      event: "installed",
-      reason: reason || "standalone_launch",
-      installedAt,
-      timestamp: installedAt,
+      source: isNative() ? "capacitor" : "pwa",
+      event: eventName,
+      reason: reason || "installed",
+      installedAt: now,
+      timestamp: now,
       deviceId: device.id,
       device,
       location,
       origin: window.location.origin,
       userAgent: navigator.userAgent || ""
     };
+  }
 
+  async function reportInstalled(reason) {
+    if (wasReportedLocally()) return false;
     try {
+      const payload = await buildInstallPayload("installed", reason);
+      const token = getToken();
       const response = await fetch(API_URL, {
         method: "POST",
         mode: "cors",
         credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          ...(token ? { "Authorization": `Bearer ${token}` } : {})
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
         },
         body: JSON.stringify(payload),
         keepalive: true
       });
-      if (response.ok) markInstalledLocally();
+      if (!response.ok) return false;
+      markReportedLocally();
+      return true;
     } catch (error) {
       console.warn("₿itHash app installation could not be reported yet.", error);
+      return false;
     }
+  }
+
+  async function checkBackendInstallation() {
+    if (isNative() || isStandalone()) return false;
+    const token = getToken();
+    if (!token) return false;
+    try {
+      const deviceId = encodeURIComponent(getDeviceId());
+      const response = await fetch(`${API_URL}?event=check&deviceId=${deviceId}&appVersion=${encodeURIComponent(APP_VERSION)}`, {
+        method: "GET",
+        mode: "cors",
+        credentials: "include",
+        headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        cache: "no-store"
+      });
+      if (!response.ok) return false;
+      const data = await response.json().catch(() => null);
+      return Boolean(data && (data.installed === true || data.isInstalled === true || data.exists === true));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function detectAlreadyInstalled() {
+    if (wasInstalledLocally() || isStandalone() || isNative()) {
+      backendInstalled = true;
+      installCheckComplete = true;
+      return true;
+    }
+
+    try {
+      if (typeof navigator.getInstalledRelatedApps === "function") {
+        const related = await navigator.getInstalledRelatedApps();
+        if (Array.isArray(related) && related.length) {
+          backendInstalled = true;
+          markInstalledLocally();
+          installCheckComplete = true;
+          return true;
+        }
+      }
+    } catch (_) {}
+
+    backendInstalled = await checkBackendInstallation();
+    if (backendInstalled) markInstalledLocally();
+    installCheckComplete = true;
+    return backendInstalled;
   }
 
   function injectStyles() {
@@ -171,85 +233,94 @@
     const style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = `
-      :root { --bh-install-bg:#0b0f14; --bh-install-border:rgba(255,255,255,.10); --bh-install-text:#f5f7fa; --bh-install-muted:#9ca7b5; --bh-install-accent:#d7ad57; }
-      html { min-height:100%; background:#080b0f !important; }
-      body { min-height:100dvh; background:#080b0f !important; margin:0; padding-bottom:env(safe-area-inset-bottom,0px); overscroll-behavior-y:none; }
-      body::after { content:""; position:fixed; left:0; right:0; bottom:0; height:env(safe-area-inset-bottom,0px); background:#080b0f; z-index:2147482000; pointer-events:none; }
-      #${CARD_ID} { position:relative; width:100%; margin:18px 0 22px; box-sizing:border-box; z-index:20; }
-      .bh-install-card { position:relative; overflow:hidden; display:flex; align-items:center; gap:16px; padding:16px 18px; border:1px solid var(--bh-install-border); border-radius:18px; background:linear-gradient(135deg,rgba(17,22,29,.99),rgba(8,11,15,.99)); box-shadow:0 14px 38px rgba(0,0,0,.22); }
-      .bh-install-card::before { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at 100% 0,rgba(215,173,87,.15),transparent 34%); }
-      .bh-install-logo { position:relative; width:52px; height:52px; flex:0 0 52px; border-radius:14px; overflow:hidden; display:grid; place-items:center; background:#080b0f; border:1px solid rgba(215,173,87,.25); }
-      .bh-install-logo img { width:100%; height:100%; object-fit:cover; display:block; }
+      :root { --bh-gold:#d7ad57; --bh-gold-soft:rgba(215,173,87,.16); --bh-bg:#080b0f; --bh-panel:#0d1218; --bh-panel-2:#111820; --bh-text:#f7f9fc; --bh-muted:#8e99a8; --bh-line:rgba(255,255,255,.09); }
+      html { min-height:100%; background:var(--bh-bg) !important; }
+      body { min-height:100dvh; margin:0; background:var(--bh-bg) !important; overscroll-behavior-y:none; padding-bottom:env(safe-area-inset-bottom,0px); -webkit-tap-highlight-color:transparent; }
+      body::after { content:""; position:fixed; left:0; right:0; bottom:0; height:env(safe-area-inset-bottom,0px); background:var(--bh-bg); z-index:2147482000; pointer-events:none; }
+
+      #${CARD_ID} { position:fixed; right:24px; bottom:24px; width:min(420px,calc(100vw - 32px)); z-index:2147482500; box-sizing:border-box; animation:bhInstallIn .34s cubic-bezier(.2,.8,.2,1); }
+      .bh-install-card { position:relative; overflow:hidden; display:flex; align-items:center; gap:14px; padding:14px; border:1px solid var(--bh-line); border-radius:18px; background:linear-gradient(145deg,rgba(18,24,32,.98),rgba(8,11,15,.99)); box-shadow:0 20px 55px rgba(0,0,0,.38),0 0 0 1px rgba(215,173,87,.03); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+      .bh-install-card::before { content:""; position:absolute; inset:-1px; pointer-events:none; background:radial-gradient(circle at 100% 0,rgba(215,173,87,.18),transparent 42%); }
+      .bh-install-logo { position:relative; flex:0 0 50px; width:50px; height:50px; border-radius:14px; overflow:hidden; background:#080b0f; border:1px solid rgba(215,173,87,.28); box-shadow:0 7px 20px rgba(0,0,0,.25); }
+      .bh-install-logo img { display:block; width:100%; height:100%; object-fit:cover; }
       .bh-install-copy { position:relative; min-width:0; flex:1; }
-      .bh-install-eyebrow { margin:0 0 4px; font-size:11px; font-weight:800; letter-spacing:.11em; text-transform:uppercase; color:var(--bh-install-accent); }
-      .bh-install-title { margin:0; color:var(--bh-install-text); font-size:17px; line-height:1.25; font-weight:800; }
-      .bh-install-subtitle { margin:4px 0 0; color:var(--bh-install-muted); font-size:13px; line-height:1.45; }
-      .bh-install-action { position:relative; flex:0 0 auto; border:1px solid rgba(215,173,87,.40); border-radius:12px; background:#d7ad57; color:#0a0d11; padding:11px 15px; font:800 13px/1 inherit; cursor:pointer; box-shadow:0 8px 22px rgba(215,173,87,.18); transition:transform .16s ease,filter .16s ease; }
+      .bh-install-eyebrow { margin:0 0 3px; color:var(--bh-gold); font-size:10px; line-height:1.2; font-weight:900; letter-spacing:.12em; text-transform:uppercase; }
+      .bh-install-title { margin:0; color:var(--bh-text); font-size:15px; line-height:1.25; font-weight:800; }
+      .bh-install-subtitle { margin:4px 0 0; color:var(--bh-muted); font-size:11px; line-height:1.4; }
+      .bh-install-action { position:relative; flex:0 0 auto; border:0; border-radius:12px; padding:11px 13px; background:var(--bh-gold); color:#090c10; font:900 12px/1 Inter,sans-serif; cursor:pointer; box-shadow:0 9px 22px rgba(215,173,87,.20); transition:transform .16s ease,filter .16s ease; }
       .bh-install-action:hover { filter:brightness(1.06); transform:translateY(-1px); }
-      .bh-install-action:active { transform:translateY(0); }
-      .bh-install-modal-backdrop { position:fixed; inset:0; z-index:2147483001; display:grid; place-items:center; padding:20px; background:rgba(2,4,7,.74); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-sizing:border-box; }
-      .bh-install-modal { width:min(520px,100%); max-height:min(760px,calc(100dvh - 40px)); overflow:auto; border:1px solid rgba(255,255,255,.11); border-radius:24px; background:#0b0f14; color:#f5f7fa; box-shadow:0 30px 90px rgba(0,0,0,.55); padding:22px; box-sizing:border-box; }
+      .bh-install-action:active { transform:scale(.98); }
+
+      .bh-install-modal-backdrop { position:fixed; inset:0; z-index:2147483001; display:grid; place-items:center; padding:20px; box-sizing:border-box; background:rgba(2,4,7,.78); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); animation:bhFadeIn .18s ease; }
+      .bh-install-modal { width:min(500px,100%); max-height:calc(100dvh - 40px); overflow:auto; padding:22px; box-sizing:border-box; border:1px solid var(--bh-line); border-radius:24px; background:linear-gradient(160deg,#10161e,#090d12); color:var(--bh-text); box-shadow:0 35px 100px rgba(0,0,0,.60); }
       .bh-install-modal-head { display:flex; align-items:center; gap:13px; margin-bottom:18px; }
-      .bh-install-modal-icon { width:48px; height:48px; border-radius:14px; overflow:hidden; flex:0 0 48px; background:#080b0f; border:1px solid rgba(215,173,87,.25); }
-      .bh-install-modal-icon img { width:100%; height:100%; object-fit:cover; }
-      .bh-install-modal h2 { margin:0; font-size:20px; line-height:1.2; }
-      .bh-install-modal p { margin:5px 0 0; color:#9ca7b5; font-size:13px; line-height:1.5; }
-      .bh-install-steps { display:grid; gap:10px; margin:18px 0; }
-      .bh-install-step { display:flex; gap:12px; align-items:flex-start; padding:13px; border-radius:14px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07); }
-      .bh-install-step-num { width:26px; height:26px; flex:0 0 26px; border-radius:50%; display:grid; place-items:center; background:rgba(215,173,87,.15); color:#d7ad57; font-size:12px; font-weight:900; }
-      .bh-install-step strong { display:block; margin-bottom:3px; font-size:13px; }
-      .bh-install-step span { color:#9ca7b5; font-size:12px; line-height:1.45; }
-      .bh-install-primary { width:100%; padding:13px 14px; border:1px solid rgba(215,173,87,.42); border-radius:13px; background:#d7ad57; color:#0a0d11; font-weight:900; cursor:pointer; margin-bottom:9px; }
-      .bh-install-close { width:100%; padding:12px 14px; border-radius:13px; border:1px solid rgba(255,255,255,.10); background:#151b23; color:#f5f7fa; font-weight:800; cursor:pointer; }
-      .bh-install-status { display:none; margin:0 0 12px; padding:11px 12px; border-radius:12px; background:rgba(215,173,87,.08); border:1px solid rgba(215,173,87,.16); color:#d7ad57; font-size:12px; line-height:1.4; }
+      .bh-install-modal-icon { width:50px; height:50px; flex:0 0 50px; overflow:hidden; border-radius:15px; background:#080b0f; border:1px solid rgba(215,173,87,.28); }
+      .bh-install-modal-icon img { width:100%; height:100%; object-fit:cover; display:block; }
+      .bh-install-modal h2 { margin:0; font-size:20px; line-height:1.2; letter-spacing:-.02em; }
+      .bh-install-modal p { margin:5px 0 0; color:var(--bh-muted); font-size:12px; line-height:1.5; }
+      .bh-install-steps { display:grid; gap:9px; margin:17px 0; }
+      .bh-install-step { display:flex; gap:11px; align-items:flex-start; padding:12px; border:1px solid rgba(255,255,255,.06); border-radius:14px; background:rgba(255,255,255,.032); }
+      .bh-install-step-num { width:25px; height:25px; flex:0 0 25px; display:grid; place-items:center; border-radius:50%; background:var(--bh-gold-soft); color:var(--bh-gold); font-size:11px; font-weight:900; }
+      .bh-install-step strong { display:block; margin-bottom:2px; font-size:12px; }
+      .bh-install-step span { color:var(--bh-muted); font-size:11px; line-height:1.45; }
+      .bh-install-status { display:none; margin:0 0 12px; padding:10px 11px; border-radius:12px; border:1px solid rgba(215,173,87,.16); background:rgba(215,173,87,.07); color:var(--bh-gold); font-size:11px; line-height:1.4; }
       .bh-install-status.show { display:block; }
+      .bh-install-primary,.bh-install-close { width:100%; padding:12px 14px; border-radius:13px; font-weight:900; cursor:pointer; }
+      .bh-install-primary { margin-bottom:8px; border:1px solid rgba(215,173,87,.42); background:var(--bh-gold); color:#090c10; }
+      .bh-install-close { border:1px solid rgba(255,255,255,.09); background:#151c25; color:var(--bh-text); }
+      @keyframes bhInstallIn { from { opacity:0; transform:translateY(12px) scale(.98); } to { opacity:1; transform:none; } }
+      @keyframes bhFadeIn { from { opacity:0; } to { opacity:1; } }
+
+      body.bh-standalone, body.bh-native { padding-bottom:env(safe-area-inset-bottom,0px) !important; }
+      body.bh-standalone .loading-overlay, body.bh-native .loading-overlay { width:100vw !important; min-width:100vw !important; height:100dvh !important; min-height:100dvh !important; padding:0 !important; margin:0 !important; inset:0 !important; background:#080b0f !important; }
+      body.bh-standalone .loading-logo, body.bh-native .loading-logo { width:72px !important; height:72px !important; max-width:72px !important; max-height:72px !important; object-fit:contain !important; transform:none !important; }
+      body.bh-standalone .loading-text, body.bh-native .loading-text { display:none !important; }
+      body.bh-standalone #${CARD_ID}, body.bh-native #${CARD_ID} { display:none !important; }
+
       @media (max-width:680px) {
-        #${CARD_ID} { margin:14px 0 18px; }
-        .bh-install-card { padding:14px; gap:12px; border-radius:16px; }
-        .bh-install-logo { width:46px; height:46px; flex-basis:46px; border-radius:12px; }
-        .bh-install-title { font-size:15px; }
-        .bh-install-subtitle { font-size:12px; }
-        .bh-install-action { padding:10px 12px; font-size:12px; }
-        .bh-install-modal-backdrop { padding:12px; align-items:end; }
-        .bh-install-modal { max-height:calc(100dvh - 24px); border-radius:22px 22px 16px 16px; padding:18px; padding-bottom:calc(18px + env(safe-area-inset-bottom)); }
+        #${CARD_ID} { right:12px; left:12px; bottom:calc(76px + env(safe-area-inset-bottom,0px)); width:auto; }
+        .bh-install-card { padding:12px; gap:11px; border-radius:16px; }
+        .bh-install-logo { width:44px; height:44px; flex-basis:44px; border-radius:12px; }
+        .bh-install-title { font-size:14px; }
+        .bh-install-subtitle { font-size:10.5px; }
+        .bh-install-action { padding:10px 11px; font-size:11px; }
+        .bh-install-modal-backdrop { padding:10px; align-items:end; }
+        .bh-install-modal { max-height:calc(100dvh - 20px); border-radius:22px 22px 15px 15px; padding:17px; padding-bottom:calc(17px + env(safe-area-inset-bottom)); }
       }
-      body.bh-standalone .loading-text { display:none !important; }
-      body.bh-standalone .loading-logo { width:72px !important; height:72px !important; max-width:72px !important; max-height:72px !important; object-fit:contain !important; transform:none !important; }
-      body.bh-standalone .loading-overlay { min-height:100dvh !important; height:100dvh !important; padding:0 !important; background:#080b0f !important; }
     `;
     document.head.appendChild(style);
   }
 
-  function applyStandaloneShell() {
-    if (!isStandalone()) return;
-    document.body.classList.add("bh-standalone");
+  function applyAppShell() {
+    if (isStandalone()) document.body.classList.add("bh-standalone");
+    if (isNative()) document.body.classList.add("bh-native");
   }
 
   function instructionsForDevice() {
     if (isIOS()) return [
-      ["Open Share", "Tap the Share button in Safari or your supported iPhone/iPad browser."],
-      ["Add to Home Screen", "Choose Add to Home Screen and confirm the app name ₿itHash Capital."],
-      ["Launch the app", "Open the new ₿itHash Capital icon from your Home Screen. It will run without browser chrome."]
+      ["Open Share", "Use your browser's Share button."],
+      ["Add to Home Screen", "Choose Add to Home Screen and confirm ₿itHash Capital."],
+      ["Launch ₿itHash Capital", "Open the new app icon from your Home Screen for the standalone experience."]
     ];
     if (isAndroid()) return [
-      ["Start from this dashboard", "Tap Install ₿itHash Capital below. The installation confirmation opens only after your tap."],
-      ["Confirm installation", "Approve the device installation when the system asks you to install ₿itHash Capital."],
-      ["Launch the app", "Open ₿itHash Capital from your phone's app launcher for the standalone experience."]
+      ["Choose Install", "Tap Install ₿itHash Capital and wait for the device installation prompt."],
+      ["Confirm", "Approve the installation when Android asks you to add ₿itHash Capital."],
+      ["Launch", "Open ₿itHash Capital from your app launcher; browser controls stay outside the app."]
     ];
     if (isWindows()) return [
-      ["Start from this dashboard", "Tap Install ₿itHash Capital below. The installation confirmation opens only after your tap."],
-      ["Confirm installation", "Approve the Windows installation when the system asks you to install ₿itHash Capital."],
-      ["Launch the app", "Open ₿itHash Capital from Windows Start for the standalone app experience."]
+      ["Choose Install", "Tap Install ₿itHash Capital. Chrome or Edge will present the system app-install confirmation."],
+      ["Confirm", "Approve the installation to add ₿itHash Capital to Windows."],
+      ["Launch", "Open ₿itHash Capital from the Windows Start menu as a standalone application window."]
     ];
     if (isMac()) return [
-      ["Start from this dashboard", "Use the in-app Install ₿itHash Capital action when your browser supports PWA installation."],
-      ["Confirm installation", "Approve the installation confirmation shown by the browser after your tap."],
-      ["Launch the app", "Open ₿itHash Capital from Applications or Launchpad for the standalone experience."]
+      ["Choose Install", "Tap Install ₿itHash Capital. A supported browser will present its app-install confirmation."],
+      ["Confirm", "Approve the installation to add ₿itHash Capital to macOS."],
+      ["Launch", "Open ₿itHash Capital from Applications or Launchpad as a standalone app window."]
     ];
     return [
-      ["Start from this dashboard", "Use the in-app Install ₿itHash Capital action."],
-      ["Confirm installation", "Approve the installation confirmation when your browser supports PWA installation."],
-      ["Launch the app", "Open ₿itHash Capital from your device's app launcher."]
+      ["Choose Install", "Tap Install ₿itHash Capital."],
+      ["Confirm", "Approve the device's app-install confirmation."],
+      ["Launch", "Open ₿itHash Capital from your app launcher."]
     ];
   }
 
@@ -264,19 +335,15 @@
     const modal = document.getElementById(MODAL_ID);
     if (!modal) return;
     const primary = modal.querySelector("[data-bh-install-now]");
-    const status = modal.querySelector(".bh-install-status");
-    if (primary) {
-      if (deferredInstallPrompt) {
-        primary.style.display = "block";
-        primary.textContent = "Install ₿itHash Capital";
-      } else {
-        primary.style.display = isIOS() ? "none" : "block";
-        primary.textContent = "Installation options";
-      }
-    }
-    if (status && deferredInstallPrompt) {
-      status.textContent = "Your device is ready for the ₿itHash Capital installation. Nothing opens until you choose Install.";
-      status.classList.add("show");
+    if (!primary) return;
+    if (deferredInstallPrompt) {
+      primary.style.display = "block";
+      primary.textContent = "Install ₿itHash Capital";
+    } else if (isIOS()) {
+      primary.style.display = "none";
+    } else {
+      primary.style.display = "block";
+      primary.textContent = "Installation options";
     }
   }
 
@@ -290,12 +357,10 @@
       <section class="bh-install-modal" role="dialog" aria-modal="true" aria-labelledby="bh-install-heading">
         <div class="bh-install-modal-head">
           <div class="bh-install-modal-icon"><img src="${LOGO_URL}" alt="₿itHash Capital logo"></div>
-          <div><h2 id="bh-install-heading">Install ₿itHash Capital</h2><p>Your premium mining dashboard as a standalone app on this device.</p></div>
+          <div><h2 id="bh-install-heading">Install ₿itHash Capital</h2><p>Version ${APP_VERSION} · Built by ₿itHash Capital Team</p></div>
         </div>
         <div class="bh-install-status"></div>
-        <div class="bh-install-steps">
-          ${steps.map((step, index) => `<div class="bh-install-step"><div class="bh-install-step-num">${index + 1}</div><div><strong>${escapeHtml(step[0])}</strong><span>${escapeHtml(step[1])}</span></div></div>`).join("")}
-        </div>
+        <div class="bh-install-steps">${steps.map((step, i) => `<div class="bh-install-step"><div class="bh-install-step-num">${i + 1}</div><div><strong>${escapeHtml(step[0])}</strong><span>${escapeHtml(step[1])}</span></div></div>`).join("")}</div>
         <button type="button" class="bh-install-primary" data-bh-install-now>Install ₿itHash Capital</button>
         <button type="button" class="bh-install-close" data-bh-install-close>Not now</button>
       </section>`;
@@ -310,30 +375,30 @@
 
       if (deferredInstallPrompt) {
         const promptEvent = deferredInstallPrompt;
-        deferredInstallPrompt = null;
         button.disabled = true;
-        button.textContent = "Opening secure install…";
+        button.textContent = "Opening install…";
         try {
           promptEvent.prompt();
           const choice = await promptEvent.userChoice;
+          deferredInstallPrompt = null;
           if (choice && choice.outcome === "accepted") {
-            setModalStatus("Installation accepted. ₿itHash Capital will now be added to this device.");
             markInstalledLocally();
-            setTimeout(() => backdrop.remove(), 900);
+            setModalStatus("Installation accepted. ₿itHash Capital is being added to this device.");
+            setTimeout(() => backdrop.remove(), 1000);
           } else {
             button.disabled = false;
             button.textContent = "Install ₿itHash Capital";
-            setModalStatus("Installation was not completed. You can try again from this dashboard.");
+            setModalStatus("Installation was cancelled. You can try again from this dashboard.");
           }
         } catch (_) {
           button.disabled = false;
           button.textContent = "Install ₿itHash Capital";
-          setModalStatus("This browser could not start the installation. Use the device installation steps shown above.");
+          setModalStatus("This browser could not start the installation. Use the device installation option shown above.");
         }
       } else {
         setModalStatus(isIOS()
           ? "On iPhone/iPad, use Share → Add to Home Screen to install ₿itHash Capital."
-          : "Your browser has not exposed its install capability yet. Use the installation steps shown above.");
+          : "Your browser has not exposed its install capability yet. Use the device installation option shown above.");
       }
     });
 
@@ -342,24 +407,18 @@
   }
 
   function createInstallCard() {
-    if (!isDashboard() || isStandalone() || wasInstalledOnThisBrowser() || document.getElementById(CARD_ID)) return;
+    if (!isDashboard() || isStandalone() || isNative() || backendInstalled || wasInstalledLocally() || document.getElementById(CARD_ID)) return;
     injectStyles();
-    const anchor = document.querySelector(".dashboard-header, .page-header, .dashboard-title, main > *:first-child, .main-content > *:first-child") || document.body.firstElementChild || document.body;
     const wrapper = document.createElement("div");
     wrapper.id = CARD_ID;
     wrapper.innerHTML = `
       <div class="bh-install-card" role="region" aria-label="₿itHash Capital app installation">
         <div class="bh-install-logo"><img src="${LOGO_URL}" alt="₿itHash Capital app logo"></div>
-        <div class="bh-install-copy">
-          <p class="bh-install-eyebrow">₿itHash Capital app</p>
-          <h3 class="bh-install-title">Install the ₿itHash Capital app</h3>
-          <p class="bh-install-subtitle">A premium standalone dashboard for mining, hashpower contracts and your account.</p>
-        </div>
-        <button type="button" class="bh-install-action" data-bh-install-open>Install app</button>
+        <div class="bh-install-copy"><p class="bh-install-eyebrow">₿itHash Capital app</p><h3 class="bh-install-title">Install the ₿itHash Capital app</h3><p class="bh-install-subtitle">Version ${APP_VERSION} · Premium standalone mining dashboard</p></div>
+        <button type="button" class="bh-install-action" data-bh-install-open>Install</button>
       </div>`;
     wrapper.querySelector("[data-bh-install-open]").addEventListener("click", openInstallModal);
-    if (anchor === document.body.firstElementChild || anchor === document.body) document.body.insertBefore(wrapper, document.body.firstChild);
-    else anchor.insertAdjacentElement("afterend", wrapper);
+    document.body.appendChild(wrapper);
   }
 
   function removeInstallUI() {
@@ -378,7 +437,7 @@
 
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
-    if (isStandalone() || wasInstalledOnThisBrowser()) return;
+    if (isStandalone() || isNative() || backendInstalled || wasInstalledLocally()) return;
     deferredInstallPrompt = event;
     createInstallCard();
     renderModalBody();
@@ -387,21 +446,30 @@
   window.addEventListener("appinstalled", () => {
     markInstalledLocally();
     removeInstallUI();
-    reportInstalled("appinstalled");
+    // appinstalled can fire before display-mode changes, so reporting must not depend on standalone mode.
+    setTimeout(() => reportInstalled("appinstalled"), 250);
   });
 
   function init() {
     injectStyles();
-    applyStandaloneShell();
+    applyAppShell();
     registerServiceWorker();
 
-    if (isStandalone()) {
+    if (isStandalone() || isNative()) {
       markInstalledLocally();
-      reportInstalled("standalone_launch");
+      reportInstalled(isNative() ? "native_app_first_launch" : "standalone_first_launch");
       return;
     }
 
-    if (isDashboard() && !wasInstalledOnThisBrowser()) createInstallCard();
+    if (isDashboard()) {
+      detectAlreadyInstalled().then((installed) => {
+        if (installed) {
+          removeInstallUI();
+          return;
+        }
+        if (deferredInstallPrompt || !installCheckComplete) createInstallCard();
+      });
+    }
 
     const media = window.matchMedia("(display-mode: standalone)");
     const handleDisplayChange = () => {
