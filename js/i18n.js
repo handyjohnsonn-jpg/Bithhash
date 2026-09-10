@@ -186,7 +186,6 @@
     sourceKeys.set(source, key);
     return key;
   }
-
   function keyForElement(el) { return el?.getAttribute('data-i18n') || null; }
   function interpolation(value, vars) {
     return String(value ?? '').replace(/\{\{\s*([^}]+?)\s*\}\}/g, (_, k) => vars && k in vars ? String(vars[k]) : '');
@@ -272,7 +271,7 @@
     current = l; setLocalLanguage(l); setDocumentLanguage(l);
     await loadCatalog(DEFAULT_LANGUAGE); await loadCatalog(l);
     const items = collect();
-    const unique = new Map(); allItems(items).forEach(x => unique.set(x.key + '\u0000' + x.source, x));
+    const unique = new Map(); items.texts.concat(items.attrs).forEach(x => unique.set(x.key + '\u0000' + x.source, x));
     const resolved = new Map();
     const entries = Array.from(unique.values()); let cursor = 0;
     const worker = async () => { while (cursor < entries.length) { const item=entries[cursor++]; resolved.set(item.key+'\u0000'+item.source, await resolveTranslation(item,l)); } };
@@ -285,7 +284,6 @@
     } finally { applying=false; document.documentElement.classList.remove('bithhash-i18n-switch'); }
     setDocumentLanguage(l); if (revealWhenDone) reveal();
   }
-  function allItems(items) { return items.texts.concat(items.attrs); }
 
   function scheduleDynamic() {
     clearTimeout(scheduleDynamic.timer);
@@ -333,9 +331,8 @@
     const preferred = authenticated() ? await getAccountLanguage() : null;
     current = normalizeLanguage(preferred || localLanguage() || DEFAULT_LANGUAGE);
     setLocalLanguage(current); setDocumentLanguage(current);
-    const work = apply(current, true);
-    await Promise.race([work, new Promise(r => setTimeout(r, BOOT_TIMEOUT))]);
-    reveal(); installObserver(); bindControls();
+    await apply(current, true);
+    installObserver(); bindControls();
   }
 
   window.i18n = {
