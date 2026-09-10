@@ -1,613 +1,361 @@
-/* BitHash account-wide localization runtime
- *
- * The backend account preference is the source of truth. This file is loaded globally
- * by tracker.js, so every page uses the same language runtime.
- *
- * Design goals:
- *  - account preference, not browser language, decides the language for authenticated users
- *  - GET/PATCH /api/users/preferences is the primary preference API
- *  - translation is silent
- *  - language switches are atomic: the DOM is not rewritten one node at a time
- *  - dynamic content is translated without re-translating the whole page
- *  - text, placeholders, titles, aria-labels and image alt text are covered
- *  - values such as wallet addresses, hashes, IDs and numeric balances are never translated
- *  - cached translations make subsequent pages fast and prevent visible flicker
- */
 (function () {
   'use strict';
-
-  if (window.__BITHHASH_I18N_LOADED__) return;
-  window.__BITHHASH_I18N_LOADED__ = true;
+  if (window.__BITHHASH_I18N_V2__) return;
+  window.__BITHHASH_I18N_V2__ = true;
 
   const API_BASE = 'https://bithash-backend-hz1a.onrender.com';
-  const PREFERENCES_URL = API_BASE + '/api/users/preferences';
+  const PREFS_URL = API_BASE + '/api/users/preferences';
   const SETTINGS_URL = API_BASE + '/api/users/settings';
-  const LANGUAGE_KEY = 'bithhash_language';
+  const LANGUAGES_URL = API_BASE + '/api/settings/languages';
   const DEFAULT_LANGUAGE = 'en';
-  const CACHE_DB = 'bithhash-i18n-cache-v3';
+  const STORAGE_KEY = 'bithhash_language';
+  const CACHE_PREFIX = 'bithhash:i18n:v7:';
+  const CACHE_DB = 'bithhash-i18n-v7';
   const CACHE_STORE = 'translations';
-  const BOOT_TIMEOUT = 5000;
-  const REQUEST_TIMEOUT = 5000;
-  const MAX_TEXT_LENGTH = 1800;
-  const MAX_CONCURRENT = 6;
-  const MUTATION_DELAY = 120;
-
-  // Google Translate's public endpoint is used as the first free translation engine.
-  // MyMemory is a fallback. Neither provider stores or decides the user's preference.
-  const GOOGLE_TRANSLATE_URL = 'https://translate.googleapis.com/translate_a/single';
+  const GOOGLE_URL = 'https://translate.googleapis.com/translate_a/single';
   const MYMEMORY_URL = 'https://api.mymemory.translated.net/get';
+  const RTL = new Set(['ar','fa','he','ur','ps','sd','ku']);
+  const SKIP_TAGS = new Set(['SCRIPT','STYLE','NOSCRIPT','TEMPLATE','PRE','CODE','SVG','CANVAS','OPTION']);
+  const ATTRS = ['placeholder','title','aria-label','alt'];
+  const MAX_TEXT = 1800;
+  const BOOT_TIMEOUT = 5500;
 
-  const RTL_LANGUAGES = new Set(['ar', 'fa', 'he', 'ur', 'ps', 'sd', 'ku']);
-  const SKIP_TAGS = new Set([
-    'SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'PRE', 'CODE', 'SVG', 'CANVAS',
-    'INPUT', 'TEXTAREA', 'OPTION', 'SELECT'
-  ]);
-  const SKIP_ATTRIBUTES = ['data-no-translate', 'translate'];
-  const DATA_LIKE_CLASS = /(^|[-_ ])(?:wallet|address|hash|tx|transaction|amount|balance|price|timestamp|datetime|crypto|symbol|uuid|identifier|account[-_ ]?id|user[-_ ]?id)([-_ ]|$)/i;
-
-  let activeLanguage = DEFAULT_LANGUAGE;
-  let initialized = false;
+  let current = DEFAULT_LANGUAGE;
+  let catalogs = Object.create(null);
+  let languageList = null;
   let observer = null;
-  let mutationTimer = null;
-  let syncTimer = null;
-  let cacheDbPromise = null;
-  let cacheMemory = new Map();
-  let sourceByNode = new WeakMap();
-  let sourceByAttribute = new WeakMap();
-  let switchGeneration = 0;
-  let saveChain = Promise.resolve();
+  let applying = false;
+  let generation = 0;
+  let dbPromise = null;
+  const originals = new WeakMap();
+  const attrOriginals = new WeakMap();
+  const sourceKeys = new Map();
 
   function normalizeLanguage(value) {
     if (!value) return DEFAULT_LANGUAGE;
-    const raw = String(value).trim().toLowerCase().replace(/_/g, '-');
-    if (!raw) return DEFAULT_LANGUAGE;
-    if (['zh-cn', 'zh-sg', 'zh-hans'].includes(raw)) return 'zh-CN';
-    if (['zh-tw', 'zh-hk', 'zh-mo', 'zh-hant'].includes(raw)) return 'zh-TW';
-    if (raw === 'zh') return 'zh-CN';
-    if (raw === 'pt-br') return 'pt';
-    if (raw === 'he-il') return 'he';
-    if (raw === 'fil') return 'tl';
-    return raw.split('-')[0];
+    const s = String(value).trim().toLowerCase().replace(/_/g, '-');
+    if (['zh','zh-cn','zh-sg','zh-hans'].includes(s)) return 'zh-CN';
+    if (['zh-tw','zh-hk','zh-mo','zh-hant'].includes(s)) return 'zh-TW';
+    if (s === 'pt-br') return 'pt';
+    if (s === 'fil') return 'tl';
+    return s.split('-')[0] || DEFAULT_LANGUAGE;
   }
 
-  function providerLanguage(language) {
-    const lang = normalizeLanguage(language);
-    return lang === 'zh-CN' || lang === 'zh-TW' ? lang : lang;
-  }
-
-  function getToken() {
+  function token() {
     try {
-      return localStorage.getItem('jwtToken') || localStorage.getItem('token') ||
-        localStorage.getItem('authToken') || sessionStorage.getItem('jwtToken') ||
-        sessionStorage.getItem('token') || sessionStorage.getItem('authToken') || '';
+      return localStorage.getItem('jwtToken') || localStorage.getItem('token') || localStorage.getItem('authToken') ||
+        sessionStorage.getItem('jwtToken') || sessionStorage.getItem('token') || sessionStorage.getItem('authToken') || '';
     } catch (_) { return ''; }
   }
-
-  function authenticated() { return !!getToken(); }
-
-  function cachedLanguage() {
-    try { return normalizeLanguage(localStorage.getItem(LANGUAGE_KEY)); }
-    catch (_) { return DEFAULT_LANGUAGE; }
-  }
-
-  function cacheLanguage(language) {
-    try { localStorage.setItem(LANGUAGE_KEY, normalizeLanguage(language)); } catch (_) {}
-  }
-
-  function setDocumentLanguage(language) {
-    const lang = normalizeLanguage(language);
-    document.documentElement.lang = lang;
-    document.documentElement.dir = RTL_LANGUAGES.has(lang) ? 'rtl' : 'ltr';
-    document.documentElement.dataset.bithhashLanguage = lang;
-  }
-
-  function installBootStyle() {
-    if (!document.head || document.getElementById('bithhash-i18n-style')) return;
-    const style = document.createElement('style');
-    style.id = 'bithhash-i18n-style';
-    style.textContent = [
-      'html.bithhash-i18n-boot body{visibility:hidden!important}',
-      'html.bithhash-i18n-ready body{visibility:visible!important}',
-      'html.bithhash-i18n-switch *{transition:none!important;animation:none!important}',
-      '[dir="rtl"]{direction:rtl}'
-    ].join('');
-    document.head.appendChild(style);
-  }
+  function authenticated() { return !!token(); }
+  function localLanguage() { try { return normalizeLanguage(localStorage.getItem(STORAGE_KEY)); } catch (_) { return DEFAULT_LANGUAGE; } }
+  function setLocalLanguage(lang) { try { localStorage.setItem(STORAGE_KEY, normalizeLanguage(lang)); } catch (_) {} }
 
   function bootHide() {
-    installBootStyle();
+    if (document.documentElement.classList.contains('bithhash-i18n-boot')) return;
+    const style = document.createElement('style');
+    style.id = 'bithhash-i18n-boot-style';
+    style.textContent = 'html.bithhash-i18n-boot body{visibility:hidden!important}html.bithhash-i18n-ready body{visibility:visible!important}html.bithhash-i18n-switch *,html.bithhash-i18n-switch *::before,html.bithhash-i18n-switch *::after{transition:none!important;animation:none!important}';
+    (document.head || document.documentElement).appendChild(style);
     document.documentElement.classList.add('bithhash-i18n-boot');
-    document.documentElement.classList.remove('bithhash-i18n-ready');
   }
-
   function reveal() {
     document.documentElement.classList.remove('bithhash-i18n-boot');
     document.documentElement.classList.add('bithhash-i18n-ready');
   }
+  bootHide();
 
-  function timeoutSignal(ms) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), ms);
-    return { signal: controller.signal, clear: () => clearTimeout(timer) };
+  function setDocumentLanguage(lang) {
+    const l = normalizeLanguage(lang);
+    document.documentElement.lang = l;
+    document.documentElement.dir = RTL.has(l) ? 'rtl' : 'ltr';
+    document.documentElement.dataset.bithhashLanguage = l;
   }
 
-  async function jsonFetch(url, options = {}, timeout = REQUEST_TIMEOUT) {
-    const t = timeoutSignal(timeout);
+  async function request(url, options = {}, timeout = BOOT_TIMEOUT) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
     try {
-      const response = await fetch(url, { ...options, signal: t.signal });
+      const response = await fetch(url, { ...options, signal: controller.signal, cache: 'no-store' });
       let body = null;
       try { body = await response.json(); } catch (_) {}
       return { response, body };
-    } catch (_) {
-      return { response: null, body: null };
-    } finally { t.clear(); }
+    } catch (_) { return { response: null, body: null }; }
+    finally { clearTimeout(timer); }
   }
 
   function findLanguage(value, depth = 0) {
-    if (depth > 4 || value == null) return null;
-    if (typeof value === 'string') {
-      const n = normalizeLanguage(value);
-      return n !== DEFAULT_LANGUAGE || value.toLowerCase() === 'en' ? n : null;
-    }
+    if (depth > 7 || value == null) return null;
+    if (typeof value === 'string') return normalizeLanguage(value);
     if (Array.isArray(value)) {
-      for (const item of value) {
-        const found = findLanguage(item, depth + 1);
-        if (found) return found;
-      }
+      for (const x of value) { const f = findLanguage(x, depth + 1); if (f) return f; }
       return null;
     }
     if (typeof value !== 'object') return null;
-
-    const preferredKeys = [
-      'language', 'preferredLanguage', 'languageCode', 'locale', 'preferredLocale'
-    ];
-    for (const key of preferredKeys) {
-      if (typeof value[key] === 'string' && value[key].trim()) return normalizeLanguage(value[key]);
+    for (const k of ['language','preferredLanguage','languageCode','locale','preferredLocale']) {
+      if (typeof value[k] === 'string' && value[k].trim()) return normalizeLanguage(value[k]);
     }
-    for (const key of ['preferences', 'data', 'user', 'settings']) {
-      if (value[key]) {
-        const found = findLanguage(value[key], depth + 1);
-        if (found) return found;
-      }
+    for (const k of ['preferences','data','user','settings','profile']) {
+      if (value[k]) { const f = findLanguage(value[k], depth + 1); if (f) return f; }
     }
     return null;
   }
 
-  async function readAccountLanguage() {
-    const token = getToken();
-    if (!token) return null;
-    const headers = { Authorization: 'Bearer ' + token, Accept: 'application/json', 'Cache-Control': 'no-cache' };
-    const first = await jsonFetch(PREFERENCES_URL + '?_=' + Date.now(), {
-      method: 'GET', headers, credentials: 'include', cache: 'no-store'
-    });
-    if (first.response && first.response.ok) {
-      const found = findLanguage(first.body);
-      if (found) return found;
+  async function getAccountLanguage() {
+    const t = token();
+    if (!t) return null;
+    const headers = { Authorization: 'Bearer ' + t, Accept: 'application/json' };
+    for (const url of [PREFS_URL, SETTINGS_URL]) {
+      const r = await request(url + '?_=' + Date.now(), { headers, credentials: 'include' });
+      if (r.response?.ok) { const found = findLanguage(r.body); if (found) return found; }
     }
-
-    // Compatibility fallback for installations that still expose /settings.
-    const second = await jsonFetch(SETTINGS_URL + '?_=' + Date.now(), {
-      method: 'GET', headers, credentials: 'include', cache: 'no-store'
-    });
-    return second.response && second.response.ok ? findLanguage(second.body) : null;
+    return null;
   }
 
-  async function saveAccountLanguage(language) {
-    const token = getToken();
-    if (!token) return false;
-    const normalized = normalizeLanguage(language);
-
-    saveChain = saveChain.catch(() => false).then(async () => {
-      const headers = {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + token,
-        Accept: 'application/json'
-      };
-
-      const primary = await jsonFetch(PREFERENCES_URL, {
-        method: 'PATCH', headers, credentials: 'include', cache: 'no-store',
-        body: JSON.stringify({ language: normalized })
-      });
-      if (primary.response && primary.response.ok) return true;
-
-      // Compatibility fallback: some older backend builds store language with timezone.
-      const current = await jsonFetch(SETTINGS_URL + '?_=' + Date.now(), {
-        method: 'GET', headers, credentials: 'include', cache: 'no-store'
-      });
-      const timezone = current.body?.timezone || current.body?.data?.timezone ||
-        current.body?.preferences?.timezone || current.body?.settings?.timezone || 'UTC';
-
-      const fallback = await jsonFetch(SETTINGS_URL, {
-        method: 'PUT', headers, credentials: 'include', cache: 'no-store',
-        body: JSON.stringify({ language: normalized, timezone })
-      });
-      return !!(fallback.response && fallback.response.ok);
-    });
-
-    return saveChain;
-  }
-
-  function normalizeText(value) { return String(value || '').replace(/\s+/g, ' ').trim(); }
-
-  function hasSkipAttribute(element) {
-    if (!element) return true;
-    if (SKIP_ATTRIBUTES.some(attr => element.hasAttribute(attr))) {
-      if (element.getAttribute('translate') === 'yes') return false;
-      return true;
-    }
-    if (element.closest('[data-no-translate], [translate="no"]')) return true;
-    return false;
-  }
-
-  function shouldSkipElement(element) {
-    if (!element || element.nodeType !== 1) return true;
-    if (SKIP_TAGS.has(element.tagName)) return true;
-    if (hasSkipAttribute(element)) return true;
-    if (element.isContentEditable) return true;
-    if (element.closest('[aria-hidden="true"]')) return true;
-    return false;
-  }
-
-  function looksLikeData(text, element) {
-    const value = normalizeText(text);
-    if (!value) return true;
-    if (/^(https?:\/\/|www\.)/i.test(value)) return true;
-    if (/^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(value)) return true;
-    if (/^0x[a-f0-9]{12,}$/i.test(value)) return true;
-    if (/^[a-f0-9]{24,}$/i.test(value)) return true;
-    if (/^[\d\s.,:%+$€£¥₿()/-]+$/.test(value)) return true;
-    if (element && DATA_LIKE_CLASS.test(String(element.className || '') + ' ' + String(element.id || ''))) {
-      // A class named balance/address often wraps both labels and values. Only skip
-      // the text when it itself looks like a data value, not merely because of the class.
-      return /^[A-Z0-9_:\-./]+$/.test(value) && !/\s/.test(value);
+  async function saveAccountLanguage(lang) {
+    const t = token();
+    if (!t) return false;
+    const l = normalizeLanguage(lang);
+    const headers = { Authorization: 'Bearer ' + t, Accept: 'application/json', 'Content-Type': 'application/json' };
+    const attempts = [
+      { url: PREFS_URL, body: { language: l } },
+      { url: PREFS_URL, body: { preferredLanguage: l } },
+      { url: PREFS_URL, body: { preferences: { language: l } } },
+      { url: SETTINGS_URL, body: { language: l } }
+    ];
+    for (const a of attempts) {
+      const r = await request(a.url, { method: 'PATCH', headers, credentials: 'include', body: JSON.stringify(a.body) });
+      if (r.response?.ok) return true;
     }
     return false;
   }
 
-  function collectNodes(root = document.body) {
-    if (!root) return { text: [], attributes: [] };
-    const text = [];
-    const attributes = [];
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode(node) {
-        const parent = node.parentElement;
-        if (!parent || shouldSkipElement(parent)) return NodeFilter.FILTER_REJECT;
-        const source = sourceByNode.get(node) || normalizeText(node.nodeValue);
-        if (!source || source.length < 2 || source.length > MAX_TEXT_LENGTH || looksLikeData(source, parent)) {
-          return NodeFilter.FILTER_REJECT;
-        }
-        return NodeFilter.FILTER_ACCEPT;
+  function flatten(obj, prefix = '', out = {}) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+    for (const [key, value] of Object.entries(obj)) {
+      const full = prefix ? prefix + '.' + key : key;
+      if (value && typeof value === 'object' && !Array.isArray(value)) flatten(value, full, out);
+      else if (typeof value === 'string') out[full] = value;
+    }
+    return out;
+  }
+
+  async function loadCatalog(lang) {
+    const l = normalizeLanguage(lang);
+    if (catalogs[l]) return catalogs[l];
+    try {
+      const r = await fetch('/locales/' + encodeURIComponent(l) + '.json?v=20260910-1', { cache: 'force-cache' });
+      if (r.ok) {
+        const json = await r.json();
+        catalogs[l] = flatten(json);
+        return catalogs[l];
       }
-    });
-    let node;
-    while ((node = walker.nextNode())) text.push({ node, source: sourceByNode.get(node) || normalizeText(node.nodeValue) });
-
-    root.querySelectorAll?.('[placeholder],[title],[aria-label],[alt]').forEach(element => {
-      if (shouldSkipElement(element)) return;
-      for (const attr of ['placeholder', 'title', 'aria-label', 'alt']) {
-        if (!element.hasAttribute(attr)) continue;
-        const current = element.getAttribute(attr) || '';
-        const source = sourceByAttribute.get(element)?.[attr] || normalizeText(current);
-        if (!source || source.length < 2 || source.length > MAX_TEXT_LENGTH || looksLikeData(source, element)) continue;
-        attributes.push({ element, attr, source });
-      }
-    });
-    return { text, attributes };
+    } catch (_) {}
+    catalogs[l] = {};
+    return catalogs[l];
   }
 
-  function openCache() {
-    if (cacheDbPromise) return cacheDbPromise;
-    if (!window.indexedDB) return null;
-    cacheDbPromise = new Promise(resolve => {
+  function sourceOfText(node) {
+    if (!originals.has(node)) originals.set(node, (node.nodeValue || '').replace(/\s+/g, ' ').trim());
+    return originals.get(node);
+  }
+  function sourceOfAttr(el, attr) {
+    let map = attrOriginals.get(el);
+    if (!map) { map = {}; attrOriginals.set(el, map); }
+    if (!(attr in map)) map[attr] = (el.getAttribute(attr) || '').replace(/\s+/g, ' ').trim();
+    return map[attr];
+  }
+  function skip(el) {
+    if (!el || SKIP_TAGS.has(el.tagName)) return true;
+    if (el.hasAttribute('data-no-translate') || el.closest('[data-no-translate],[translate="no"]')) return true;
+    if (el.getAttribute('translate') === 'no') return true;
+    if (el.isContentEditable) return true;
+    return false;
+  }
+  function dataLike(text) {
+    const s = String(text || '').trim();
+    return !s || /^(https?:\/\/|www\.)/i.test(s) || /^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(s) ||
+      /^0x[a-f0-9]{8,}$/i.test(s) || /^[a-f0-9]{24,}$/i.test(s) || /^[\d\s.,:%+$€£¥₿()\/-]+$/.test(s);
+  }
+
+  function sourceKey(source) {
+    if (sourceKeys.has(source)) return sourceKeys.get(source);
+    let h = 2166136261;
+    for (let i = 0; i < source.length; i++) { h ^= source.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const key = 'legacy.' + (h >>> 0).toString(36);
+    sourceKeys.set(source, key);
+    return key;
+  }
+
+  function keyForElement(el) { return el?.getAttribute('data-i18n') || null; }
+  function interpolation(value, vars) {
+    return String(value ?? '').replace(/\{\{\s*([^}]+?)\s*\}\}/g, (_, k) => vars && k in vars ? String(vars[k]) : '');
+  }
+  function catalogValue(key, lang) { return (catalogs[normalizeLanguage(lang)] || {})[key]; }
+
+  function cachedValue(lang, source) {
+    try { return localStorage.getItem(CACHE_PREFIX + normalizeLanguage(lang) + ':' + encodeURIComponent(source)); } catch (_) { return null; }
+  }
+  function cacheValue(lang, source, value) {
+    try { localStorage.setItem(CACHE_PREFIX + normalizeLanguage(lang) + ':' + encodeURIComponent(source), value); } catch (_) {}
+  }
+
+  function openDB() {
+    if (dbPromise || !window.indexedDB) return dbPromise;
+    dbPromise = new Promise(resolve => {
       try {
-        const request = indexedDB.open(CACHE_DB, 1);
-        request.onupgradeneeded = () => {
-          const db = request.result;
-          if (!db.objectStoreNames.contains(CACHE_STORE)) db.createObjectStore(CACHE_STORE);
-        };
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => resolve(null);
+        const r = indexedDB.open(CACHE_DB, 1);
+        r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(CACHE_STORE)) r.result.createObjectStore(CACHE_STORE); };
+        r.onsuccess = () => resolve(r.result); r.onerror = () => resolve(null);
       } catch (_) { resolve(null); }
     });
-    return cacheDbPromise;
+    return dbPromise;
+  }
+  async function idbGet(lang, source) {
+    const db = await openDB(); if (!db) return null;
+    return new Promise(resolve => { try { const r = db.transaction(CACHE_STORE,'readonly').objectStore(CACHE_STORE).get(normalizeLanguage(lang)+'|'+source); r.onsuccess=()=>resolve(r.result||null); r.onerror=()=>resolve(null); } catch (_) { resolve(null); } });
+  }
+  async function idbSet(lang, source, value) {
+    const db = await openDB(); if (!db) return;
+    try { db.transaction(CACHE_STORE,'readwrite').objectStore(CACHE_STORE).put(value, normalizeLanguage(lang)+'|'+source); } catch (_) {}
   }
 
-  async function cacheGet(language, source) {
-    const key = normalizeLanguage(language) + '|' + source;
-    if (cacheMemory.has(key)) return cacheMemory.get(key);
-    const dbPromise = openCache();
-    if (!dbPromise) return null;
-    const db = await dbPromise;
-    if (!db) return null;
-    return new Promise(resolve => {
-      try {
-        const request = db.transaction(CACHE_STORE, 'readonly').objectStore(CACHE_STORE).get(key);
-        request.onsuccess = () => {
-          const value = request.result || null;
-          if (value) cacheMemory.set(key, value);
-          resolve(value);
-        };
-        request.onerror = () => resolve(null);
-      } catch (_) { resolve(null); }
-    });
-  }
-
-  async function cacheSet(language, source, translated) {
-    if (!translated || translated === source) return;
-    const key = normalizeLanguage(language) + '|' + source;
-    cacheMemory.set(key, translated);
-    const dbPromise = openCache();
-    if (!dbPromise) return;
-    const db = await dbPromise;
-    if (!db) return;
-    try { db.transaction(CACHE_STORE, 'readwrite').objectStore(CACHE_STORE).put(translated, key); } catch (_) {}
-  }
-
-  async function googleTranslate(source, language) {
-    const target = providerLanguage(language);
-    const t = timeoutSignal(REQUEST_TIMEOUT);
-    try {
-      const url = new URL(GOOGLE_TRANSLATE_URL);
-      url.searchParams.set('client', 'gtx');
-      url.searchParams.set('sl', 'en');
-      url.searchParams.set('tl', target);
-      url.searchParams.set('dt', 't');
-      url.searchParams.set('q', source);
-      const response = await fetch(url.toString(), { method: 'GET', signal: t.signal, cache: 'no-store' });
-      if (!response.ok) return null;
-      const data = await response.json();
-      if (!Array.isArray(data) || !Array.isArray(data[0])) return null;
-      const result = data[0].map(part => Array.isArray(part) ? part[0] : '').filter(Boolean).join('');
-      return result.trim() || null;
-    } catch (_) { return null; }
-    finally { t.clear(); }
-  }
-
-  async function myMemoryTranslate(source, language) {
-    if (source.length > 500) return null;
-    const t = timeoutSignal(REQUEST_TIMEOUT);
-    try {
-      const url = new URL(MYMEMORY_URL);
-      url.searchParams.set('q', source);
-      url.searchParams.set('langpair', 'en|' + providerLanguage(language));
-      url.searchParams.set('mt', '1');
-      const response = await fetch(url.toString(), { method: 'GET', signal: t.signal, cache: 'no-store' });
-      if (!response.ok) return null;
-      const data = await response.json();
-      const result = data?.responseData?.translatedText;
-      if (!result || /MYMEMORY WARNING/i.test(result)) return null;
-      return String(result).trim() || null;
-    } catch (_) { return null; }
-    finally { t.clear(); }
-  }
-
-  async function translateOne(source, language) {
-    if (language === DEFAULT_LANGUAGE || !source) return source;
-    const cached = await cacheGet(language, source);
+  async function machineTranslate(source, lang) {
+    if (lang === DEFAULT_LANGUAGE) return source;
+    const cached = cachedValue(lang, source) || await idbGet(lang, source);
     if (cached) return cached;
-
-    let result = await googleTranslate(source, language);
-    if (!result || result === source) result = await myMemoryTranslate(source, language);
-    if (result && result !== source) await cacheSet(language, source, result);
-    return result || source;
-  }
-
-  async function translateEntries(entries, language, generation) {
-    const result = [];
-    let index = 0;
-    async function worker() {
-      while (index < entries.length) {
-        if (generation !== switchGeneration) return;
-        const current = entries[index++];
-        const translated = await translateOne(current.source, language);
-        result.push({ ...current, translated });
-      }
+    try {
+      const u = new URL(GOOGLE_URL); u.searchParams.set('client','gtx'); u.searchParams.set('sl','auto'); u.searchParams.set('tl',lang); u.searchParams.set('dt','t'); u.searchParams.set('q',source);
+      const r = await request(u.toString(), {}, 5000);
+      const result = Array.isArray(r.body) && Array.isArray(r.body[0]) ? r.body[0].map(x => Array.isArray(x) ? x[0] || '' : '').join('').trim() : '';
+      if (result) { cacheValue(lang, source, result); await idbSet(lang, source, result); return result; }
+    } catch (_) {}
+    if (source.length <= 500) {
+      try {
+        const u = new URL(MYMEMORY_URL); u.searchParams.set('q', source); u.searchParams.set('langpair','en|'+lang);
+        const r = await request(u.toString(), {}, 5000); const result = r.body?.responseData?.translatedText?.trim();
+        if (result) { cacheValue(lang, source, result); await idbSet(lang, source, result); return result; }
+      } catch (_) {}
     }
-    const workers = Math.min(MAX_CONCURRENT, Math.max(1, entries.length));
-    await Promise.all(Array.from({ length: workers }, worker));
-    return generation === switchGeneration ? result : [];
+    return source;
   }
 
-  function rememberAttributeSource(element, attr, source) {
-    const map = sourceByAttribute.get(element) || {};
-    if (!map[attr]) map[attr] = source;
-    sourceByAttribute.set(element, map);
-  }
-
-  function atomicallyApply(entries) {
-    requestAnimationFrame(() => {
-      for (const entry of entries) {
-        if (!entry.node?.isConnected && !entry.element?.isConnected) continue;
-        if (entry.node) {
-          sourceByNode.set(entry.node, entry.source);
-          entry.node.nodeValue = entry.translated;
-        } else if (entry.element) {
-          rememberAttributeSource(entry.element, entry.attr, entry.source);
-          entry.element.setAttribute(entry.attr, entry.translated);
-        }
+  function collect() {
+    const texts = [], attrs = [];
+    if (!document.body) return { texts, attrs };
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = walker.nextNode())) {
+      const p = n.parentElement, s = sourceOfText(n);
+      if (!p || skip(p) || s.length < 2 || s.length > MAX_TEXT || dataLike(s)) continue;
+      texts.push({ node:n, source:s, key:keyForElement(p) || sourceKey(s) });
+    }
+    document.body.querySelectorAll('[placeholder],[title],[aria-label],[alt],[data-i18n]').forEach(el => {
+      if (skip(el)) return;
+      for (const attr of ATTRS) if (el.hasAttribute(attr)) {
+        const s = sourceOfAttr(el, attr); if (s.length < 2 || s.length > MAX_TEXT || dataLike(s)) continue;
+        attrs.push({ el, attr, source:s, key:el.getAttribute('data-i18n-'+attr) || keyForElement(el) || sourceKey(s) });
       }
     });
+    return { texts, attrs };
   }
 
-  async function translatePage(language, root = document.body, generation = switchGeneration) {
-    if (language === DEFAULT_LANGUAGE) return true;
-    const collected = collectNodes(root);
-    const entries = [
-      ...collected.text.map(item => ({ ...item, node: item.node })),
-      ...collected.attributes.map(item => ({ ...item, element: item.element }))
-    ];
-    if (!entries.length) return true;
-    const translated = await translateEntries(entries, language, generation);
-    if (generation !== switchGeneration) return false;
-    atomicallyApply(translated);
-    return true;
+  async function resolveTranslation(item, lang) {
+    const explicit = catalogValue(item.key, lang);
+    if (explicit != null) return interpolation(explicit, {});
+    if (lang === DEFAULT_LANGUAGE) return catalogValue(item.key, DEFAULT_LANGUAGE) ?? item.source;
+    return (await machineTranslate(item.source, lang)) || item.source;
   }
 
-  function restoreSources() {
-    const collected = collectNodes(document.body);
-    // Restore text nodes using the stored source before switching away from a language.
-    collected.text.forEach(item => {
-      const source = sourceByNode.get(item.node);
-      if (source) item.node.nodeValue = source;
+  async function apply(lang, revealWhenDone = true) {
+    const l = normalizeLanguage(lang), my = ++generation;
+    current = l; setLocalLanguage(l); setDocumentLanguage(l);
+    await loadCatalog(DEFAULT_LANGUAGE); await loadCatalog(l);
+    const items = collect();
+    const unique = new Map(); allItems(items).forEach(x => unique.set(x.key + '\u0000' + x.source, x));
+    const resolved = new Map();
+    const entries = Array.from(unique.values()); let cursor = 0;
+    const worker = async () => { while (cursor < entries.length) { const item=entries[cursor++]; resolved.set(item.key+'\u0000'+item.source, await resolveTranslation(item,l)); } };
+    await Promise.all(Array.from({length:Math.min(8,Math.max(1,entries.length))},worker));
+    if (my !== generation) return;
+    applying = true; document.documentElement.classList.add('bithhash-i18n-switch');
+    try {
+      for (const x of items.texts) if (x.node.isConnected) { const v=resolved.get(x.key+'\u0000'+x.source); if(v && x.node.nodeValue!==v) x.node.nodeValue=v; }
+      for (const x of items.attrs) if (x.el.isConnected) { const v=resolved.get(x.key+'\u0000'+x.source); if(v && x.el.getAttribute(x.attr)!==v) x.el.setAttribute(x.attr,v); }
+    } finally { applying=false; document.documentElement.classList.remove('bithhash-i18n-switch'); }
+    setDocumentLanguage(l); if (revealWhenDone) reveal();
+  }
+  function allItems(items) { return items.texts.concat(items.attrs); }
+
+  function scheduleDynamic() {
+    clearTimeout(scheduleDynamic.timer);
+    scheduleDynamic.timer = setTimeout(() => { if (!applying) apply(current, true); }, 100);
+  }
+  function installObserver() {
+    if (observer || !document.body) return;
+    observer = new MutationObserver(mutations => {
+      if (applying) return;
+      if (mutations.some(m => (m.type === 'childList' && m.addedNodes.length) || m.type === 'characterData')) scheduleDynamic();
     });
-    collected.attributes.forEach(item => {
-      const map = sourceByAttribute.get(item.element);
-      const source = map?.[item.attr];
-      if (source) item.element.setAttribute(item.attr, source);
-    });
+    observer.observe(document.body, { subtree:true, childList:true, characterData:true });
   }
 
-  async function applyLanguage(language, options = {}) {
-    const lang = normalizeLanguage(language);
-    const generation = ++switchGeneration;
-    activeLanguage = lang;
-    cacheLanguage(lang);
-    setDocumentLanguage(lang);
-    bindLanguageControls();
-
-    if (lang === DEFAULT_LANGUAGE) {
-      restoreSources();
-      reveal();
-      return true;
-    }
-
-    // During a live switch the old language remains visible. The new language is
-    // fetched and committed in one animation frame, eliminating the shaking/flicker
-    // caused by changing hundreds of DOM nodes one by one.
-    document.documentElement.classList.add('bithhash-i18n-switch');
-    const ok = await translatePage(lang, document.body, generation);
-    if (generation !== switchGeneration) return false;
-    document.documentElement.classList.remove('bithhash-i18n-switch');
-    if (!options.keepHidden) reveal();
-    return ok;
+  async function loadLanguages() {
+    if (languageList) return languageList;
+    const r = await request(LANGUAGES_URL, {}, 6000);
+    const list = Array.isArray(r.body) ? r.body : (Array.isArray(r.body?.data) ? r.body.data : (Array.isArray(r.body?.languages) ? r.body.languages : []));
+    languageList = list.map(x => ({ code:normalizeLanguage(x.code||x.languageCode||x.locale), name:x.name||x.nativeName||'', nativeName:x.nativeName||x.name||'', flagCode:x.flagCode||'' })).filter(x=>x.code);
+    return languageList;
   }
 
-  async function setLanguage(language) {
-    const lang = normalizeLanguage(language);
-    if (!lang) return;
-    await applyLanguage(lang);
-
-    // Save only after the visual switch; never show a translating/loading UI.
-    saveAccountLanguage(lang).catch(() => {});
-    window.dispatchEvent(new CustomEvent('bithhash:languagechange', {
-      detail: { language: lang, source: 'account-preference' }
-    }));
-    window.dispatchEvent(new CustomEvent('languagechange', { detail: { language: lang } }));
+  async function setLanguage(lang, persist = true) {
+    const l = normalizeLanguage(lang);
+    await apply(l, true);
+    if (persist) await saveAccountLanguage(l);
+    window.dispatchEvent(new CustomEvent('bithhash:language-applied', { detail:{ language:l, persisted:!!persist } }));
+    return l;
   }
 
-  function bindLanguageControls() {
-    const selectors = [
-      'select[id*="language" i]', 'select[name*="language" i]',
-      'select[id*="locale" i]', 'select[name*="locale" i]',
-      '[data-language]', '[data-lang]', '[data-language-code]'
-    ];
-    document.querySelectorAll(selectors.join(',')).forEach(element => {
-      if (element.dataset.bithhashLanguageBound === '1') return;
-      element.dataset.bithhashLanguageBound = '1';
-      element.addEventListener('change', () => {
-        const value = element.dataset.language || element.dataset.lang ||
-          element.dataset.languageCode || element.value;
-        if (value) setLanguage(value).catch(() => {});
-      }, true);
-    });
-
-    const list = document.getElementById('language-list');
-    if (list && list.dataset.bithhashLanguageBound !== '1') {
-      list.dataset.bithhashLanguageBound = '1';
-      list.addEventListener('click', event => {
-        const item = event.target.closest('[data-code],[data-language],[data-lang],[data-language-code]');
-        if (!item || !list.contains(item)) return;
-        const value = item.dataset.code || item.dataset.language || item.dataset.lang || item.dataset.languageCode;
-        if (value) setLanguage(value).catch(() => {});
-      }, true);
-    }
+  function bindControls() {
+    document.addEventListener('change', e => {
+      const el=e.target; if(!el || el.tagName!=='SELECT') return;
+      const s=String(el.id||'')+' '+String(el.name||'')+' '+String(el.className||'');
+      if(/language|locale|lang/i.test(s) && el.value) setLanguage(el.value,true);
+    }, true);
+    document.addEventListener('click', e => {
+      const el=e.target?.closest?.('[data-language],[data-lang],[data-language-code]');
+      if(el){const l=el.dataset.language||el.dataset.lang||el.dataset.languageCode;if(l)setLanguage(l,true);}
+    }, true);
   }
 
-  function scheduleDynamicTranslation() {
-    clearTimeout(mutationTimer);
-    mutationTimer = setTimeout(async () => {
-      mutationTimer = null;
-      if (!initialized || activeLanguage === DEFAULT_LANGUAGE) return;
-      // Translate only newly inserted DOM. Never restore/retranslate the entire page.
-      const generation = switchGeneration;
-      const pendingRoots = observer?._bithhashPendingRoots || [];
-      observer._bithhashPendingRoots = [];
-      for (const root of pendingRoots) {
-        if (generation !== switchGeneration || !root?.isConnected) return;
-        await translatePage(activeLanguage, root, generation);
-      }
-      bindLanguageControls();
-    }, MUTATION_DELAY);
+  async function boot() {
+    setDocumentLanguage(localLanguage());
+    const preferred = authenticated() ? await getAccountLanguage() : null;
+    current = normalizeLanguage(preferred || localLanguage() || DEFAULT_LANGUAGE);
+    setLocalLanguage(current); setDocumentLanguage(current);
+    const work = apply(current, true);
+    await Promise.race([work, new Promise(r => setTimeout(r, BOOT_TIMEOUT))]);
+    reveal(); installObserver(); bindControls();
   }
 
-  function observeDom() {
-    if (observer || !document.body || !window.MutationObserver) return;
-    observer = new MutationObserver(records => {
-      if (!observer._bithhashPendingRoots) observer._bithhashPendingRoots = [];
-      for (const record of records) {
-        if (record.type !== 'childList' || !record.addedNodes.length) continue;
-        record.addedNodes.forEach(node => {
-          if (node.nodeType === 1) observer._bithhashPendingRoots.push(node);
-        });
-      }
-      if (observer._bithhashPendingRoots.length) scheduleDynamicTranslation();
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-  }
-
-  async function reconcileFromBackend() {
-    if (!authenticated()) return null;
-    const language = await readAccountLanguage();
-    if (!language) return null;
-    if (language !== activeLanguage) await applyLanguage(language);
-    else setDocumentLanguage(language);
-    return language;
-  }
-
-  function startAccountSync() {
-    if (syncTimer) return;
-    syncTimer = setInterval(() => {
-      if (!document.hidden && authenticated()) reconcileFromBackend().catch(() => {});
-    }, 30000);
-    window.addEventListener('focus', () => reconcileFromBackend().catch(() => {}));
-    window.addEventListener('pageshow', () => reconcileFromBackend().catch(() => {}));
-  }
-
-  async function initialize() {
-    if (initialized) return;
-    initialized = true;
-    installBootStyle();
-    bootHide();
-
-    const cached = cachedLanguage();
-    const initial = authenticated() ? cached : DEFAULT_LANGUAGE;
-    setDocumentLanguage(initial);
-
-    let backendLanguage = null;
-    if (authenticated()) backendLanguage = await readAccountLanguage();
-    const selected = backendLanguage || initial;
-
-    // Establish the account language before the page is revealed. If translation
-    // providers are unavailable, reveal the page rather than leaving it blank.
-    const translation = applyLanguage(selected, { keepHidden: true });
-    await Promise.race([translation, new Promise(resolve => setTimeout(resolve, BOOT_TIMEOUT))]);
-    reveal();
-    observeDom();
-    bindLanguageControls();
-    startAccountSync();
-
-    if (authenticated() && !backendLanguage) {
-      setTimeout(() => reconcileFromBackend().catch(() => {}), 1000);
-    }
-  }
-
-  window.BithHashI18n = {
-    initialize,
-    setLanguage,
-    getLanguage: () => activeLanguage,
-    refreshFromBackend: reconcileFromBackend
+  window.i18n = {
+    getLanguage: () => current,
+    getCurrentLanguage: () => current,
+    t: (key, vars={}) => {
+      const value = catalogValue(key,current) ?? catalogValue(key,DEFAULT_LANGUAGE);
+      return value == null ? key : interpolation(value,vars);
+    },
+    changeLanguage: lang => setLanguage(lang,true),
+    setLanguage: lang => setLanguage(lang,true),
+    getSupportedLanguages: () => loadLanguages(),
+    formatNumber: (value, options) => new Intl.NumberFormat(current, options).format(value),
+    formatDate: (value, options) => new Intl.DateTimeFormat(current, options).format(new Date(value)),
+    formatCurrency: (value, currency='USD', options={}) => new Intl.NumberFormat(current,{style:'currency',currency,...options}).format(value),
+    refreshAccountLanguage: async () => setLanguage((await getAccountLanguage()) || DEFAULT_LANGUAGE, false)
   };
+  window.BitHashAccountLanguage = { get:()=>current, set:lang=>setLanguage(lang,true), refresh:async()=>setLanguage((await getAccountLanguage())||DEFAULT_LANGUAGE,false) };
+  window.addEventListener('bithhash:languagechange', e => { const l=e?.detail?.language||e?.detail?.code; if(l)setLanguage(l,true); });
+  window.addEventListener('bithhash:language-change', e => { const l=e?.detail?.language||e?.detail?.code; if(l)setLanguage(l,true); });
 
-  try { bootHide(); } catch (_) {}
-  setTimeout(() => initialize().catch(() => reveal()), 0);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot,{once:true}); else boot();
 })();
