@@ -13,7 +13,7 @@
 
   const isDashboard = () => {
     const path = window.location.pathname.toLowerCase();
-    return path.endsWith("/dashboard") || path.endsWith("/dashboard.html") || path === "/";
+    return path.endsWith("/dashboard") || path.endsWith("/dashboard.html");
   };
 
   const isLoggedIn = () => Boolean(localStorage.getItem("jwtToken"));
@@ -107,20 +107,34 @@
   const showInstallInstructions = () => {
     closeInstructions();
 
+    const ios = isIOS();
     const modal = document.createElement("div");
     modal.className = "bithash-mobile-app-install-modal";
-    modal.innerHTML = `
-      <div class="bithash-mobile-app-install-card" role="dialog" aria-modal="true" aria-label="Install BitHash">
-        <h3>Install BitHash</h3>
-        <p>Add BitHash to your phone so you can open it like an app.</p>
-        <ol>
-          <li>Tap your browser's <strong>Share</strong> button.</li>
-          <li>Select <strong>Add to Home Screen</strong>.</li>
-          <li>Tap <strong>Add</strong> to finish.</li>
-        </ol>
-        <button type="button" class="bithash-mobile-app-install-close">Got it</button>
-      </div>
-    `;
+    modal.innerHTML = ios
+      ? `
+        <div class="bithash-mobile-app-install-card" role="dialog" aria-modal="true" aria-label="Install BitHash">
+          <h3>Install BitHash</h3>
+          <p>Add BitHash to your iPhone or iPad so you can open it like an app.</p>
+          <ol>
+            <li>Tap your browser's <strong>Share</strong> button.</li>
+            <li>Select <strong>Add to Home Screen</strong>.</li>
+            <li>Tap <strong>Add</strong> to finish.</li>
+          </ol>
+          <button type="button" class="bithash-mobile-app-install-close">Got it</button>
+        </div>
+      `
+      : `
+        <div class="bithash-mobile-app-install-card" role="dialog" aria-modal="true" aria-label="Install BitHash">
+          <h3>Install BitHash</h3>
+          <p>Your browser does not currently offer the automatic install prompt. Use your browser menu to add BitHash to your home screen.</p>
+          <ol>
+            <li>Open your browser menu.</li>
+            <li>Select <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+            <li>Confirm the installation.</li>
+          </ol>
+          <button type="button" class="bithash-mobile-app-install-close">Got it</button>
+        </div>
+      `;
 
     modal.addEventListener("click", (event) => {
       if (event.target === modal || event.target.closest(".bithash-mobile-app-install-close")) {
