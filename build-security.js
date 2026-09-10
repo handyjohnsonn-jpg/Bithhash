@@ -48,6 +48,26 @@ function relative(filePath) {
   return path.relative(ROOT, filePath);
 }
 
+function prepareHtml(source) {
+  let output = source;
+
+  if (!/<link[^>]+rel=["']manifest["']/i.test(output)) {
+    output = output.replace(
+      /<head(\s[^>]*)?>/i,
+      (match) => `${match}\n    <link rel="manifest" href="/manifest.json">`
+    );
+  }
+
+  if (!/<script[^>]+src=["'][^"']*pwa\.js[^"']*["']/i.test(output)) {
+    output = output.replace(
+      /<\/body>/i,
+      '    <script src="/pwa.js" defer></script>\n</body>'
+    );
+  }
+
+  return output;
+}
+
 async function build() {
   console.log("");
   console.log("==========================================");
@@ -71,9 +91,7 @@ async function build() {
 
     const rel = relative(file).replace(/\\/g, "/");
 
-    if (rel === "build-security.js") return false;
-    if (rel === "build.js") return false;
-    if (rel === "walletconnect.bundle.js") return false;
+    if (SKIP_FILES.has(rel) || SKIP_FILES.has(path.basename(rel))) return false;
 
     return true;
   });
@@ -93,8 +111,9 @@ async function build() {
     ensureDir(output);
 
     const source = fs.readFileSync(file, "utf8");
+    const prepared = prepareHtml(source);
 
-    const result = await minifyHtml(source, {
+    const result = await minifyHtml(prepared, {
       collapseWhitespace: true,
       conservativeCollapse: true,
       removeComments: true,
@@ -109,7 +128,7 @@ async function build() {
 
     fs.writeFileSync(output, result, "utf8");
 
-    console.log(`HTML minified: ${rel}`);
+    console.log(`HTML minified + PWA enabled: ${rel}`);
   }
 
   // ------------------------------------------------------------
@@ -124,12 +143,12 @@ async function build() {
 
     const source = fs.readFileSync(file, "utf8");
 
- const result = await transform(source, {
-  minify: true,
-  legalComments: "none",
-  target: "es2020",
-  sourcemap: false
-});
+    const result = await transform(source, {
+      minify: true,
+      legalComments: "none",
+      target: "es2020",
+      sourcemap: false
+    });
 
     fs.writeFileSync(output, result.code, "utf8");
 
