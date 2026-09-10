@@ -4,7 +4,7 @@ const path = require('path');
 const ROOT = __dirname;
 const DIST = path.join(ROOT, 'dist');
 const SKIP = new Set(['.git', 'node_modules', 'dist', 'backup']);
-const I18N_TAG = '<script src="/js/i18n.js?v=20260910-13"></script>';
+const I18N_TAG = '<script src="/js/i18n.js?v=20260910-13"></script><script src="/js/i18n-bridge.js?v=20260910-1"></script>';
 const NOTRANSLATE_TAG = '<meta name="google" content="notranslate">';
 const BOOT_TAG = '<style id="bithhash-i18n-preboot">html:not(.bithhash-i18n-ready) body{visibility:hidden!important}</style>';
 
@@ -21,6 +21,7 @@ function walk(dir) {
 
 function injectI18n(html) {
   html = html.replace(/<script\s+src=["']\/js\/i18n\.js(?:\?[^"']*)?["']\s*><\/script>/gi, '');
+  html = html.replace(/<script\s+src=["']\/js\/i18n-bridge\.js(?:\?[^"']*)?["']\s*><\/script>/gi, '');
   html = html.replace(/<script\s+src=["']\/js\/account-language\.js(?:\?[^"']*)?["']\s*><\/script>/gi, '');
   html = html.replace(/<meta\s+name=["']google["']\s+content=["']notranslate["']\s*\/?>/gi, '');
   html = html.replace(/<style\s+id=["']bithhash-i18n-preboot["'][\s\S]*?<\/style>/gi, '');
@@ -51,4 +52,4 @@ for (const file of walk(ROOT)) {
   fs.writeFileSync(dest, data);
 }
 
-console.log('BitHash i18n build complete: centralized runtime injected after page code with pre-render hiding.');
+console.log('BitHash i18n build complete: centralized runtime + legacy language bridge injected into every HTML page.');
