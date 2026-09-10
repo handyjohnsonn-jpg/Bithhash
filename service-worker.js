@@ -1,4 +1,4 @@
-const CACHE_NAME = "bithash-shell-v1";
+const CACHE_NAME = "bithash-shell-v2";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -24,8 +24,7 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Do not cache authenticated pages, API responses, balances, transactions,
-// deposits, withdrawals, or other live account data. Those must stay fresh.
+// Never cache authenticated pages or live account/API data.
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   if (new URL(event.request.url).origin !== self.location.origin) return;
