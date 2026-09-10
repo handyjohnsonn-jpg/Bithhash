@@ -4,7 +4,7 @@ const path = require('path');
 const ROOT = __dirname;
 const DIST = path.join(ROOT, 'dist');
 const SKIP = new Set(['.git', 'node_modules', 'dist', 'backup']);
-const I18N_TAG = '<script src="/js/i18n.js?v=20260910-10"></script>';
+const I18N_TAG = '<script src="/js/i18n.js?v=20260910-12"></script>';
 const NOTRANSLATE_TAG = '<meta name="google" content="notranslate">';
 
 function walk(dir) {
