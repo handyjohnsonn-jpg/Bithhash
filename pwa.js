@@ -2,149 +2,377 @@
   "use strict";
 
   const APP_NAME = "₿itHash Capital";
-  const BIT_HASH_LOGO = "https://media.bithashcapital.live/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png";
+  const API_URL = "https://bithash-backend-hz1a.onrender.com/api/installedapp";
+  const APP_VERSION = "1.0.0";
+  const DEVICE_KEY = "bithash_install_device_id";
+  const REPORTED_KEY = "bithash_install_reported";
+  const STYLE_ID = "bithash-app-install-styles";
+  const CARD_ID = "bithash-app-install-card";
+  const MODAL_ID = "bithash-app-install-modal";
+  const LOGO_URL = "https://media.bithashcapital.live/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png";
 
-  const isMobile = () => window.matchMedia("(max-width: 768px)").matches;
-  const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  const isIOS = () => /iphone|ipad|ipod/i.test(window.navigator.userAgent);
-  const isDashboard = () => /\/(dashboard(?:\.html)?|dashboard)\/?$/i.test(window.location.pathname);
+  const isDashboard = () => {
+    const path = window.location.pathname.toLowerCase().replace(/\/$/, "");
+    return path === "/dashboard" || path === "/dashboard.html" || path.endsWith("/dashboard");
+  };
 
-  const injectManifest = () => {
-    if (!document.querySelector('link[rel="manifest"]')) {
-      const link = document.createElement("link");
-      link.rel = "manifest";
-      link.href = "/manifest.json";
-      document.head.appendChild(link);
-    }
-    if (!document.querySelector('meta[name="theme-color"]')) {
-      const meta = document.createElement("meta");
-      meta.name = "theme-color";
-      meta.content = "#080B0F";
-      document.head.appendChild(meta);
-    }
-    if (!document.querySelector('link[rel="apple-touch-icon"]')) {
-      const link = document.createElement("link");
-      link.rel = "apple-touch-icon";
-      link.href = BIT_HASH_LOGO;
-      document.head.appendChild(link);
+  const isStandalone = () => {
+    try {
+      return window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches ||
+        window.navigator.standalone === true;
+    } catch (_) {
+      return window.navigator.standalone === true;
     }
   };
 
-  const injectStyles = () => {
-    if (document.getElementById("bithash-mobile-app-install-styles")) return;
+  const isMobile = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = () => /Android/i.test(navigator.userAgent);
+  const isWindows = () => /Windows/i.test(navigator.userAgent);
+  const isMac = () => /Macintosh|Mac OS X/i.test(navigator.userAgent) && !isIOS();
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function getDeviceId() {
+    let id = null;
+    try { id = localStorage.getItem(DEVICE_KEY); } catch (_) {}
+    if (id) return id;
+
+    try {
+      id = crypto.randomUUID();
+    } catch (_) {
+      id = "bh-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+    }
+
+    try { localStorage.setItem(DEVICE_KEY, id); } catch (_) {}
+    return id;
+  }
+
+  function getToken() {
+    try {
+      return localStorage.getItem("jwtToken") || sessionStorage.getItem("jwtToken") || "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  async function getDeviceDetails() {
+    const details = {
+      id: getDeviceId(),
+      type: isMobile() ? "mobile" : "desktop",
+      platform: "Unknown",
+      platformVersion: "",
+      architecture: "",
+      model: "",
+      browser: "Unknown",
+      userAgent: navigator.userAgent || "",
+      language: navigator.language || "",
+      timezone: "",
+      screen: {
+        width: window.screen?.width || null,
+        height: window.screen?.height || null,
+        pixelRatio: window.devicePixelRatio || 1
+      }
+    };
+
+    try {
+      details.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    } catch (_) {}
+
+    const ua = navigator.userAgent || "";
+    if (/Edg\//i.test(ua)) details.browser = "Microsoft Edge";
+    else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) details.browser = "Google Chrome";
+    else if (/Firefox\//i.test(ua)) details.browser = "Mozilla Firefox";
+    else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) details.browser = "Apple Safari";
+
+    if (navigator.userAgentData) {
+      details.platform = navigator.userAgentData.platform || details.platform;
+      try {
+        const high = await navigator.userAgentData.getHighEntropyValues([
+          "platformVersion", "architecture", "model", "uaFullVersion"
+        ]);
+        details.platformVersion = high.platformVersion || "";
+        details.architecture = high.architecture || "";
+        details.model = high.model || "";
+      } catch (_) {}
+    } else if (isWindows()) details.platform = "Windows";
+    else if (isMac()) details.platform = "macOS";
+    else if (isAndroid()) details.platform = "Android";
+    else if (isIOS()) details.platform = "iOS";
+
+    return details;
+  }
+
+  function getLocation() {
+    return new Promise((resolve) => {
+      if (!navigator.geolocation) {
+        resolve({ permission: "unavailable" });
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => resolve({
+          permission: "granted",
+          latitude: Number(position.coords.latitude.toFixed(7)),
+          longitude: Number(position.coords.longitude.toFixed(7)),
+          accuracyMeters: Math.round(position.coords.accuracy || 0)
+        }),
+        (error) => resolve({
+          permission: error && error.code === 1 ? "denied" : "unavailable"
+        }),
+        { enableHighAccuracy: false, timeout: 7000, maximumAge: 300000 }
+      );
+    });
+  }
+
+  async function reportInstalled(reason) {
+    if (!isStandalone()) return;
+
+    let alreadyReported = false;
+    try { alreadyReported = localStorage.getItem(REPORTED_KEY) === "1"; } catch (_) {}
+    if (alreadyReported) return;
+
+    const [device, location] = await Promise.all([getDeviceDetails(), getLocation()]);
+    const installedAt = new Date().toISOString();
+    const token = getToken();
+
+    const payload = {
+      appName: APP_NAME,
+      appVersion: APP_VERSION,
+      source: "pwa",
+      event: "installed",
+      reason: reason || "standalone_launch",
+      installedAt,
+      timestamp: installedAt,
+      deviceId: device.id,
+      device,
+      location,
+      origin: window.location.origin,
+      userAgent: navigator.userAgent || ""
+    };
+
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        mode: "cors",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { "Authorization": `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify(payload),
+        keepalive: true
+      });
+
+      if (response.ok) {
+        try { localStorage.setItem(REPORTED_KEY, "1"); } catch (_) {}
+      }
+    } catch (error) {
+      console.warn("₿itHash app installation could not be reported yet.", error);
+    }
+  }
+
+  function injectStyles() {
+    if (document.getElementById(STYLE_ID)) return;
     const style = document.createElement("style");
-    style.id = "bithash-mobile-app-install-styles";
+    style.id = STYLE_ID;
     style.textContent = `
-      html, body { min-height:100%; background:var(--bg-base,#080B0F)!important; }
-      body { min-height:100dvh; padding-bottom:env(safe-area-inset-bottom,0px); }
-      @media (max-width:768px) { body { overscroll-behavior-y:none; } }
-      #bithash-mobile-app-install-card {
-        display:none; width:100%; margin:0 0 20px; padding:16px; border:1px solid rgba(247,166,0,.28);
-        border-radius:18px; background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015)),var(--bg-base,#080B0F);
-        box-shadow:0 14px 36px rgba(0,0,0,.24); overflow:hidden; position:relative; z-index:30;
+      :root { --bh-install-bg:#0b0f14; --bh-install-border:rgba(255,255,255,.10); --bh-install-text:#f5f7fa; --bh-install-muted:#9ca7b5; --bh-install-accent:#d7ad57; }
+      #${CARD_ID} { position:relative; width:100%; margin:18px 0 22px; box-sizing:border-box; z-index:4; }
+      .bh-install-card { position:relative; overflow:hidden; display:flex; align-items:center; gap:16px; padding:16px 18px; border:1px solid var(--bh-install-border); border-radius:18px; background:linear-gradient(135deg,rgba(17,22,29,.98),rgba(8,11,15,.98)); box-shadow:0 12px 35px rgba(0,0,0,.20); }
+      .bh-install-card:before { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at 100% 0,rgba(215,173,87,.13),transparent 34%); }
+      .bh-install-logo { position:relative; width:52px; height:52px; flex:0 0 52px; border-radius:14px; overflow:hidden; display:grid; place-items:center; background:#080b0f; border:1px solid rgba(215,173,87,.22); }
+      .bh-install-logo img { width:100%; height:100%; object-fit:cover; display:block; }
+      .bh-install-copy { position:relative; min-width:0; flex:1; }
+      .bh-install-eyebrow { margin:0 0 4px; font-size:11px; font-weight:800; letter-spacing:.11em; text-transform:uppercase; color:var(--bh-install-accent); }
+      .bh-install-title { margin:0; color:var(--bh-install-text); font-size:17px; line-height:1.25; font-weight:800; }
+      .bh-install-subtitle { margin:4px 0 0; color:var(--bh-install-muted); font-size:13px; line-height:1.45; }
+      .bh-install-action { position:relative; flex:0 0 auto; border:1px solid rgba(215,173,87,.35); border-radius:12px; background:#d7ad57; color:#0a0d11; padding:11px 15px; font:800 13px/1 inherit; cursor:pointer; box-shadow:0 8px 22px rgba(215,173,87,.16); transition:transform .16s ease,filter .16s ease; }
+      .bh-install-action:hover { filter:brightness(1.06); transform:translateY(-1px); }
+      .bh-install-action:active { transform:translateY(0); }
+      .bh-install-modal-backdrop { position:fixed; inset:0; z-index:2147483000; display:grid; place-items:center; padding:20px; background:rgba(2,4,7,.72); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); box-sizing:border-box; }
+      .bh-install-modal { width:min(520px,100%); max-height:min(760px,calc(100dvh - 40px)); overflow:auto; border:1px solid rgba(255,255,255,.11); border-radius:24px; background:#0b0f14; color:#f5f7fa; box-shadow:0 30px 90px rgba(0,0,0,.5); padding:22px; box-sizing:border-box; }
+      .bh-install-modal-head { display:flex; align-items:center; gap:13px; margin-bottom:18px; }
+      .bh-install-modal-icon { width:46px; height:46px; border-radius:13px; overflow:hidden; flex:0 0 46px; background:#080b0f; border:1px solid rgba(215,173,87,.22); }
+      .bh-install-modal-icon img { width:100%; height:100%; object-fit:cover; }
+      .bh-install-modal h2 { margin:0; font-size:20px; line-height:1.2; }
+      .bh-install-modal p { margin:5px 0 0; color:#9ca7b5; font-size:13px; line-height:1.5; }
+      .bh-install-steps { display:grid; gap:10px; margin:18px 0; }
+      .bh-install-step { display:flex; gap:12px; align-items:flex-start; padding:13px; border-radius:14px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07); }
+      .bh-install-step-num { width:26px; height:26px; flex:0 0 26px; border-radius:50%; display:grid; place-items:center; background:rgba(215,173,87,.15); color:#d7ad57; font-size:12px; font-weight:900; }
+      .bh-install-step strong { display:block; margin-bottom:3px; font-size:13px; }
+      .bh-install-step span { color:#9ca7b5; font-size:12px; line-height:1.45; }
+      .bh-install-close { width:100%; padding:12px 14px; border-radius:13px; border:1px solid rgba(255,255,255,.10); background:#151b23; color:#f5f7fa; font-weight:800; cursor:pointer; }
+      @media (max-width:680px) {
+        #${CARD_ID} { margin:14px 0 18px; }
+        .bh-install-card { padding:14px; gap:12px; border-radius:16px; }
+        .bh-install-logo { width:46px; height:46px; flex-basis:46px; border-radius:12px; }
+        .bh-install-title { font-size:15px; }
+        .bh-install-subtitle { font-size:12px; }
+        .bh-install-action { padding:10px 12px; font-size:12px; }
+        .bh-install-modal-backdrop { padding:12px; align-items:end; }
+        .bh-install-modal { max-height:calc(100dvh - 24px); border-radius:22px 22px 16px 16px; padding:18px; padding-bottom:calc(18px + env(safe-area-inset-bottom)); }
       }
-      #bithash-mobile-app-install-card::before { content:""; position:absolute; left:0;top:0;bottom:0;width:3px;background:#F7A600; }
-      .bithash-mobile-app-install-card-inner { display:flex;align-items:center;gap:12px; }
-      .bithash-mobile-app-logo { width:52px;height:52px;flex:0 0 52px;object-fit:contain;padding:6px;border-radius:14px;background:rgba(247,166,0,.07);border:1px solid rgba(247,166,0,.18); }
-      .bithash-mobile-app-copy { min-width:0;flex:1; }
-      .bithash-mobile-app-copy strong { display:block;color:var(--text-primary,#fff);font:750 13px/1.3 Inter,sans-serif; }
-      .bithash-mobile-app-copy span { display:block;margin-top:4px;color:var(--text-muted,#6C7480);font:500 10px/1.45 Inter,sans-serif; }
-      .bithash-mobile-app-install-btn { min-height:44px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 15px;border:1px solid rgba(247,166,0,.65);border-radius:11px;background:#F7A600;color:#080B0F;font:800 11px/1 Inter,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 7px 20px rgba(247,166,0,.16); }
-      .bithash-mobile-app-install-btn:active { transform:scale(.97); }
-      .bithash-mobile-app-install-modal { position:fixed;inset:0;z-index:100000;display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.74);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px); }
-      .bithash-mobile-app-install-dialog { width:min(100%,440px);padding:22px;border:1px solid rgba(247,166,0,.24);border-radius:24px;background:linear-gradient(180deg,#10151d,#080B0F);color:#fff;box-shadow:0 28px 80px rgba(0,0,0,.6); }
-      .bithash-mobile-app-install-dialog-head { display:flex;align-items:center;gap:12px;margin-bottom:14px; }
-      .bithash-mobile-app-install-dialog-logo { width:48px;height:48px;padding:5px;object-fit:contain;border-radius:14px;background:rgba(247,166,0,.07);border:1px solid rgba(247,166,0,.16); }
-      .bithash-mobile-app-install-dialog h3 { margin:0;font:750 19px/1.3 Inter,sans-serif; }
-      .bithash-mobile-app-install-dialog .app-kicker { margin:3px 0 0;color:#F7A600;font:700 10px/1.3 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase; }
-      .bithash-mobile-app-install-dialog p { margin:0 0 16px;color:#B7BDC6;font:400 13px/1.6 Inter,sans-serif; }
-      .bithash-mobile-app-install-dialog ol { margin:0 0 18px;padding-left:21px;color:#B7BDC6;font:400 13px/1.75 Inter,sans-serif; }
-      .bithash-mobile-app-install-dialog li { padding-left:3px; }
-      .bithash-mobile-app-install-dialog-close { width:100%;min-height:45px;border:0;border-radius:12px;background:#F7A600;color:#080B0F;font:800 13px Inter,sans-serif;cursor:pointer; }
-      .bithash-app-launch-overlay { position:fixed;inset:0;z-index:200000;display:flex;align-items:center;justify-content:center;background:#080B0F;opacity:1;transition:opacity .35s ease,visibility .35s ease;visibility:visible; }
-      .bithash-app-launch-overlay.hidden { opacity:0;visibility:hidden;pointer-events:none; }
-      .bithash-app-launch-inner { display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px; }
-      .bithash-app-launch-logo { width:64px;height:64px;object-fit:contain;padding:8px;animation:bithashAppPulse 1.35s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(247,166,0,.22)); }
-      .bithash-app-launch-name { color:#fff;font:700 14px/1.2 Inter,sans-serif;letter-spacing:.01em; }
-      .bithash-app-launch-status { color:#7f8996;font:500 10px/1 Inter,sans-serif; }
-      @keyframes bithashAppPulse { 0%,100%{transform:scale(.94);opacity:.78} 50%{transform:scale(1);opacity:1} }
-      @media(max-width:480px){
-        #bithash-mobile-app-install-card { margin:0 0 16px;padding:14px; }
-        .bithash-mobile-app-install-card-inner { gap:10px; }
-        .bithash-mobile-app-logo { width:46px;height:46px;flex-basis:46px; }
-        .bithash-mobile-app-copy strong { font-size:12px; }
-        .bithash-mobile-app-copy span { font-size:9px; }
-        .bithash-mobile-app-install-btn { min-height:42px;padding:0 12px;font-size:10px; }
-      }
-      @media(max-width:360px){ .bithash-mobile-app-copy span{display:none;} .bithash-mobile-app-install-btn{padding:0 10px;} }
+      html, body { min-height:100%; background:#080b0f; }
+      body { padding-bottom:env(safe-area-inset-bottom, 0px); }
     `;
     document.head.appendChild(style);
-  };
+  }
 
-  const closeInstructions = () => document.querySelector(".bithash-mobile-app-install-modal")?.remove();
-
-  const showInstallInstructions = () => {
-    closeInstructions();
-    const modal = document.createElement("div");
-    modal.className = "bithash-mobile-app-install-modal";
-    const ios = isIOS();
-    modal.innerHTML = `
-      <div class="bithash-mobile-app-install-dialog" role="dialog" aria-modal="true" aria-label="Install ${APP_NAME}">
-        <div class="bithash-mobile-app-install-dialog-head">
-          <img class="bithash-mobile-app-install-dialog-logo" src="${BIT_HASH_LOGO}" alt="${APP_NAME} app logo">
-          <div><h3>${APP_NAME}</h3><div class="app-kicker">Secure mobile experience</div></div>
-        </div>
-        <p>You are about to add the ${APP_NAME} app to your phone. This is an in-app guide; no browser install popup will be opened.</p>
-        <ol>${ios ? '<li>Tap your browser\'s <strong>Share</strong> button.</li><li>Select <strong>Add to Home Screen</strong>.</li><li>Tap <strong>Add</strong> to finish.</li>' : '<li>Open your browser menu.</li><li>Select <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li><li>Confirm the installation, then open <strong>₿itHash Capital</strong> from your home screen.</li>'}</ol>
-        <button type="button" class="bithash-mobile-app-install-dialog-close">Continue</button>
-      </div>`;
-    modal.addEventListener("click", e => { if (e.target === modal || e.target.closest(".bithash-mobile-app-install-dialog-close")) closeInstructions(); });
-    document.body.appendChild(modal);
-  };
-
-  const createInstallCard = () => {
-    if (!isMobile() || !isDashboard() || isStandalone()) return;
-    injectManifest(); injectStyles();
-    let card = document.getElementById("bithash-mobile-app-install-card");
-    if (!card) {
-      card = document.createElement("section");
-      card.id = "bithash-mobile-app-install-card";
-      card.setAttribute("aria-label", `${APP_NAME} installation`);
-      card.innerHTML = `<div class="bithash-mobile-app-install-card-inner"><img class="bithash-mobile-app-logo" src="${BIT_HASH_LOGO}" alt="${APP_NAME} logo"><div class="bithash-mobile-app-copy"><strong>Get ${APP_NAME}</strong><span>Install the premium mobile experience for faster access to your mining dashboard.</span></div><button type="button" class="bithash-mobile-app-install-btn" aria-label="Install ${APP_NAME}"><i class="fas fa-mobile-screen-button" aria-hidden="true"></i><span>Get App</span></button></div>`;
-      card.querySelector(".bithash-mobile-app-install-btn").addEventListener("click", showInstallInstructions);
+  function getInstallInstructions() {
+    if (isIOS()) {
+      return [
+        ["Open the Share menu", "Tap the Share button in Safari."],
+        ["Add to Home Screen", "Choose Add to Home Screen, then confirm the app name ₿itHash Capital."],
+        ["Open ₿itHash Capital", "Launch the new icon from your Home Screen. The app will open in its premium standalone view."]
+      ];
     }
-    const main = document.querySelector("main.main-content, main, .main-content, #main-content, .content-area");
-    if (main) { if (card.parentNode !== main) main.insertBefore(card, main.firstElementChild || null); }
-    else if (card.parentNode !== document.body) document.body.insertBefore(card, document.body.firstElementChild || null);
-    card.style.display = "block";
-  };
+    if (isAndroid()) {
+      return [
+        ["Open your browser menu", "Tap the browser menu (⋮) while you are on this dashboard."],
+        ["Install ₿itHash Capital", "Choose Install app or Add to Home screen, then confirm the installation."],
+        ["Launch the app", "Open ₿itHash Capital from your phone's app/Home screen for the standalone experience."]
+      ];
+    }
+    if (isWindows()) {
+      return [
+        ["Open the browser install menu", "In Chrome or Edge, use the Install icon in the address bar or the browser menu."],
+        ["Install ₿itHash Capital", "Select Install ₿itHash Capital and confirm. No separate download is required."],
+        ["Launch the app", "Open ₿itHash Capital from Windows Apps/Start for the standalone desktop experience."]
+      ];
+    }
+    if (isMac()) {
+      return [
+        ["Use Chrome or Edge", "Open this dashboard in a current Chrome or Edge browser."],
+        ["Install ₿itHash Capital", "Use the browser's Install ₿itHash Capital option from the address bar or menu."],
+        ["Launch the app", "Open ₿itHash Capital from Launchpad or Applications for the standalone experience."]
+      ];
+    }
+    return [
+      ["Use an install-capable browser", "Open the dashboard in a current Chrome or Edge browser."],
+      ["Install ₿itHash Capital", "Use the browser's Install option and confirm the app."],
+      ["Launch the app", "Open ₿itHash Capital from your device's app launcher."]
+    ];
+  }
 
-  const showAppLaunch = () => {
-    if (!isStandalone() || document.getElementById("bithash-app-launch-overlay")) return;
+  function openInstallModal() {
+    if (document.getElementById(MODAL_ID)) return;
+    const backdrop = document.createElement("div");
+    backdrop.id = MODAL_ID;
+    backdrop.className = "bh-install-modal-backdrop";
+    backdrop.innerHTML = `
+      <section class="bh-install-modal" role="dialog" aria-modal="true" aria-labelledby="bh-install-heading">
+        <div class="bh-install-modal-head">
+          <div class="bh-install-modal-icon"><img src="${LOGO_URL}" alt="₿itHash Capital logo"></div>
+          <div><h2 id="bh-install-heading">Install ₿itHash Capital</h2><p>Keep your mining dashboard one tap away with the standalone app experience.</p></div>
+        </div>
+        <div class="bh-install-steps">
+          ${getInstallInstructions().map((step, index) => `
+            <div class="bh-install-step">
+              <div class="bh-install-step-num">${index + 1}</div>
+              <div><strong>${escapeHtml(step[0])}</strong><span>${escapeHtml(step[1])}</span></div>
+            </div>`).join("")}
+        </div>
+        <button type="button" class="bh-install-close" data-bh-install-close>Got it</button>
+      </section>`;
+
+    backdrop.addEventListener("click", (event) => {
+      if (event.target === backdrop || event.target.closest("[data-bh-install-close]")) backdrop.remove();
+    });
+    document.body.appendChild(backdrop);
+  }
+
+  function findDashboardAnchor() {
+    const selectors = [
+      ".dashboard-header", ".page-header", ".dashboard-title", "header", ".main-content > *:first-child", "main > *:first-child"
+    ];
+    for (const selector of selectors) {
+      const node = document.querySelector(selector);
+      if (node) return node;
+    }
+    return document.body.firstElementChild || document.body;
+  }
+
+  function createInstallCard() {
+    if (!isDashboard() || isStandalone() || document.getElementById(CARD_ID)) return;
     injectStyles();
-    const overlay = document.createElement("div");
-    overlay.id = "bithash-app-launch-overlay";
-    overlay.className = "bithash-app-launch-overlay";
-    overlay.innerHTML = `<div class="bithash-app-launch-inner"><img class="bithash-app-launch-logo" src="${BIT_HASH_LOGO}" alt="${APP_NAME}"><div class="bithash-app-launch-name">${APP_NAME}</div><div class="bithash-app-launch-status">Loading your dashboard…</div></div>`;
-    document.body.appendChild(overlay);
-    const hide = () => window.setTimeout(() => overlay.classList.add("hidden"), 450);
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hide, {once:true}); else hide();
-  };
 
-  const start = () => {
-    injectManifest(); injectStyles();
-    if (isStandalone()) { showAppLaunch(); return; }
-    if (isMobile() && isDashboard()) createInstallCard();
-  };
+    const anchor = findDashboardAnchor();
+    const wrapper = document.createElement("div");
+    wrapper.id = CARD_ID;
+    wrapper.innerHTML = `
+      <div class="bh-install-card" role="region" aria-label="₿itHash Capital app installation">
+        <div class="bh-install-logo"><img src="${LOGO_URL}" alt="₿itHash Capital app logo"></div>
+        <div class="bh-install-copy">
+          <p class="bh-install-eyebrow">₿itHash Capital app</p>
+          <h3 class="bh-install-title">Install the premium dashboard app</h3>
+          <p class="bh-install-subtitle">Faster access to your mining dashboard, contracts and account.</p>
+        </div>
+        <button type="button" class="bh-install-action" data-bh-install-open>Install app</button>
+      </div>`;
 
-  window.addEventListener("beforeinstallprompt", event => {
-    event.preventDefault();
-    createInstallCard();
-  });
-  window.addEventListener("appinstalled", () => document.getElementById("bithash-mobile-app-install-card")?.remove());
-  window.addEventListener("pageshow", start);
-  window.addEventListener("resize", () => { if (isMobile() && isDashboard() && !isStandalone()) createInstallCard(); });
+    const openButton = wrapper.querySelector("[data-bh-install-open]");
+    openButton.addEventListener("click", openInstallModal);
 
-  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/service-worker.js", {scope:"/"}).catch(() => {}), {once:true});
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, {once:true}); else start();
+    if (anchor === document.body.firstElementChild || anchor === document.body) {
+      document.body.insertBefore(wrapper, document.body.firstChild);
+    } else {
+      anchor.insertAdjacentElement("afterend", wrapper);
+    }
+  }
+
+  function removeInstallCardIfInstalled() {
+    if (isStandalone()) {
+      document.getElementById(CARD_ID)?.remove();
+      document.getElementById(MODAL_ID)?.remove();
+    }
+  }
+
+  function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/service-worker.js", { scope: "/" }).catch((error) => {
+        console.warn("₿itHash service worker registration failed.", error);
+      });
+    });
+  }
+
+  function init() {
+    registerServiceWorker();
+
+    if (isStandalone()) {
+      reportInstalled("standalone_launch");
+      return;
+    }
+
+    if (isDashboard()) {
+      createInstallCard();
+      window.addEventListener("appinstalled", () => {
+        removeInstallCardIfInstalled();
+        reportInstalled("appinstalled");
+      });
+    }
+
+    const media = window.matchMedia("(display-mode: standalone)");
+    const handleDisplayChange = () => {
+      if (media.matches) {
+        removeInstallCardIfInstalled();
+        reportInstalled("display_mode_standalone");
+      }
+    };
+    if (media.addEventListener) media.addEventListener("change", handleDisplayChange);
+    else if (media.addListener) media.addListener(handleDisplayChange);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
+  else init();
 })();
