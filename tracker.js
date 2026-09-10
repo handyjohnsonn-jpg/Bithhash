@@ -1,19 +1,8 @@
 (function () {
     "use strict";
 
-    /* Shared account-language runtime. Every page loads tracker.js, so this is the
-       single bootstrap point for saved account language and silent translation. */
-    (function loadBitHashLanguageRuntime() {
-        if (window.__BITHHASH_ACCOUNT_LANGUAGE_RUNTIME__ || document.getElementById("bithhash-account-language-script")) return;
-        const script = document.createElement("script");
-        script.id = "bithhash-account-language-script";
-        script.src = "/js/account-language.js?v=20260910-3";
-        script.async = false;
-        (document.head || document.documentElement).appendChild(script);
-    })();
-
     const TRACKING_ENDPOINT = "https://bithash-backend-hz1a.onrender.com/api/tracked";
-    const VISITOR_STORAGE_KEY = "bithash_visitor_id";
+    const VISITOR_STORAGE_KEY = "bithhash_visitor_id";
     let visitorId = localStorage.getItem(VISITOR_STORAGE_KEY);
     if (!visitorId) {
         visitorId = createId();
