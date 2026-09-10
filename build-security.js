@@ -5,206 +5,101 @@ const { transform } = require("esbuild");
 
 const ROOT = __dirname;
 const DIST = path.join(ROOT, "dist");
-
-const SKIP_DIRS = new Set([
-  ".git",
-  "node_modules",
-  "dist",
-  "backup"
-]);
-
-const SKIP_FILES = new Set([
-  "build-security.js",
-  "build.js",
-  "walletconnect.bundle.js"
-]);
+const SKIP_DIRS = new Set([".git", "node_modules", "dist", "backup"]);
+const SKIP_FILES = new Set(["build-security.js", "build.js", "walletconnect.bundle.js"]);
 
 function walk(dir) {
   const results = [];
-
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name);
-
     if (entry.isDirectory()) {
-      if (!SKIP_DIRS.has(entry.name)) {
-        results.push(...walk(fullPath));
-      }
-      continue;
-    }
-
-    if (entry.isFile()) {
-      results.push(fullPath);
-    }
+      if (!SKIP_DIRS.has(entry.name)) results.push(...walk(fullPath));
+    } else if (entry.isFile()) results.push(fullPath);
   }
-
   return results;
 }
-
-function ensureDir(filePath) {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-}
-
-function relative(filePath) {
-  return path.relative(ROOT, filePath);
-}
+function ensureDir(filePath) { fs.mkdirSync(path.dirname(filePath), { recursive: true }); }
+function relative(filePath) { return path.relative(ROOT, filePath); }
 
 function prepareHtml(source) {
   let output = source;
+  const head = /<head(\s[^>]*)?>/i;
+  if (!/<link[^>]+rel=["']manifest["']/i.test(output)) output = output.replace(head, match => `${match}\n<link rel="manifest" href="/manifest.json">`);
+  if (!/name=["']theme-color["']/i.test(output)) output = output.replace(head, match => `${match}\n<meta name="theme-color" content="#080B0F">`);
+  if (!/name=["']mobile-web-app-capable["']/i.test(output)) output = output.replace(head, match => `${match}\n<meta name="mobile-web-app-capable" content="yes">`);
+  if (!/name=["']apple-mobile-web-app-capable["']/i.test(output)) output = output.replace(head, match => `${match}\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">`);
 
-  if (!/<link[^>]+rel=["']manifest["']/i.test(output)) {
-    output = output.replace(
-      /<head(\s[^>]*)?>/i,
-      (match) => `${match}\n    <link rel="manifest" href="/manifest.json">`
-    );
+  const viewport = /<meta[^>]+name=["']viewport["'][^>]*>/i;
+  if (viewport.test(output)) {
+    output = output.replace(viewport, tag => {
+      if (/viewport-fit=cover/i.test(tag)) return tag;
+      return tag.replace(/content=["']([^"']*)["']/i, (_, content) => `content="${content}, viewport-fit=cover"`);
+    });
   }
 
-  if (!/<script[^>]+src=["'][^"']*pwa\.js[^"']*["']/i.test(output)) {
-    output = output.replace(
-      /<\/body>/i,
-      '    <script src="/pwa.js" defer></script>\n</body>'
-    );
-  }
-
+  if (!/<script[^>]+src=["'][^"']*pwa\.js[^"']*["']/i.test(output)) output = output.replace(/<\/body>/i, '<script src="/pwa.js" defer></script>\n</body>');
   return output;
 }
 
 async function build() {
-  console.log("");
-  console.log("==========================================");
+  console.log("\n==========================================");
   console.log(" BITHASH PRODUCTION SECURITY BUILD");
-  console.log("==========================================");
-  console.log("");
-
-  if (fs.existsSync(DIST)) {
-    console.log("Cleaning existing dist...");
-    fs.rmSync(DIST, { recursive: true, force: true });
-  }
-
+  console.log("==========================================\n");
+  if (fs.existsSync(DIST)) fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });
 
   const files = walk(ROOT);
-
   const htmlFiles = files.filter(file => file.toLowerCase().endsWith(".html"));
-
   const jsFiles = files.filter(file => {
     if (!file.toLowerCase().endsWith(".js")) return false;
-
     const rel = relative(file).replace(/\\/g, "/");
-
-    if (SKIP_FILES.has(rel) || SKIP_FILES.has(path.basename(rel))) return false;
-
-    return true;
+    return !SKIP_FILES.has(rel) && !SKIP_FILES.has(path.basename(rel));
   });
 
   console.log(`Found ${htmlFiles.length} HTML files.`);
-  console.log(`Found ${jsFiles.length} application JavaScript files.`);
-  console.log("");
-
-  // ------------------------------------------------------------
-  // HTML
-  // ------------------------------------------------------------
+  console.log(`Found ${jsFiles.length} application JavaScript files.\n`);
 
   for (const file of htmlFiles) {
     const rel = relative(file);
     const output = path.join(DIST, rel);
-
     ensureDir(output);
-
-    const source = fs.readFileSync(file, "utf8");
-    const prepared = prepareHtml(source);
-
-    const result = await minifyHtml(prepared, {
-      collapseWhitespace: true,
-      conservativeCollapse: true,
-      removeComments: true,
-      removeRedundantAttributes: true,
-      removeEmptyAttributes: false,
-      removeOptionalTags: false,
-      removeAttributeQuotes: false,
-      useShortDoctype: true,
-      minifyCSS: true,
-      minifyJS: false
+    const result = await minifyHtml(prepareHtml(fs.readFileSync(file, "utf8")), {
+      collapseWhitespace: true, conservativeCollapse: true, removeComments: true,
+      removeRedundantAttributes: true, removeEmptyAttributes: false, removeOptionalTags: false,
+      removeAttributeQuotes: false, useShortDoctype: true, minifyCSS: true, minifyJS: false
     });
-
     fs.writeFileSync(output, result, "utf8");
-
     console.log(`HTML minified + PWA enabled: ${rel}`);
   }
-
-  // ------------------------------------------------------------
-  // APPLICATION JS
-  // ------------------------------------------------------------
 
   for (const file of jsFiles) {
     const rel = relative(file);
     const output = path.join(DIST, rel);
-
     ensureDir(output);
-
-    const source = fs.readFileSync(file, "utf8");
-
-    const result = await transform(source, {
-      minify: true,
-      legalComments: "none",
-      target: "es2020",
-      sourcemap: false
-    });
-
+    const result = await transform(fs.readFileSync(file, "utf8"), { minify: true, legalComments: "none", target: "es2020", sourcemap: false });
     fs.writeFileSync(output, result.code, "utf8");
-
     console.log(`JS minified: ${rel}`);
   }
 
-  // ------------------------------------------------------------
-  // COPY EVERYTHING ELSE
-  // ------------------------------------------------------------
-
-  const outputFiles = new Set(
-    [...htmlFiles, ...jsFiles].map(file =>
-      path.relative(ROOT, file).replace(/\\/g, "/")
-    )
-  );
-
+  const outputFiles = new Set([...htmlFiles, ...jsFiles].map(file => path.relative(ROOT, file).replace(/\\/g, "/"));
   for (const file of files) {
     const rel = relative(file).replace(/\\/g, "/");
-
-    if (outputFiles.has(rel)) continue;
-
-    const parts = rel.split("/");
-
-    if (parts.some(part => SKIP_DIRS.has(part))) continue;
-
+    if (outputFiles.has(rel) || rel.split("/").some(part => SKIP_DIRS.has(part))) continue;
     const basename = path.basename(file);
-
-    if (
-      basename === "build-security.js" ||
-      basename === "build.js"
-    ) {
-      continue;
-    }
-
+    if (basename === "build-security.js" || basename === "build.js") continue;
     const output = path.join(DIST, rel);
-
     ensureDir(output);
-
     fs.copyFileSync(file, output);
-
     console.log(`Copied: ${rel}`);
   }
 
-  console.log("");
-  console.log("==========================================");
+  console.log("\n==========================================");
   console.log(" BUILD COMPLETE");
-  console.log("==========================================");
-  console.log("");
-  console.log(`Production files: ${DIST}`);
-  console.log("");
+  console.log("==========================================\n");
 }
 
 build().catch(error => {
-  console.error("");
-  console.error("BUILD FAILED");
-  console.error("");
+  console.error("\nBUILD FAILED\n");
   console.error(error);
   process.exit(1);
 });
