@@ -6,13 +6,13 @@
     shortName: 'BitHash',
     logo: '/resources/bithash-logo.png'
   });
-  const DISMISS_KEY = 'bithash_pwa_prompt_dismissed_until_v7';
+  const DISMISS_KEY = 'bithash_pwa_prompt_dismissed_until_v8';
   let deferredInstallPrompt = null;
   let rendered = false;
   let relatedAppCheckComplete = false;
   let relatedAppInstalled = false;
 
-  const isMobile = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+  const isMobile = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isStandalone = () => Boolean(window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true);
   const isDismissed = () => {
@@ -35,9 +35,7 @@
       if (typeof navigator.getInstalledRelatedApps !== 'function') return false;
       const apps = await navigator.getInstalledRelatedApps();
       relatedAppInstalled = Array.isArray(apps) && apps.some(app => app && app.platform === 'webapp');
-    } catch (_) {
-      relatedAppInstalled = false;
-    }
+    } catch (_) { relatedAppInstalled = false; }
     return relatedAppInstalled;
   }
 
@@ -69,11 +67,15 @@
     text.textContent = isIOS()
       ? 'Safari: tap Share, then Add to Home Screen. BitHash will appear like an app.'
       : 'Chrome: open the browser menu and select Install app or Add to home screen.';
-    root.querySelector('.bh-pwa-dismiss').onclick = () => root.remove();
-    root.querySelector('.bh-pwa-install').onclick = () => root.remove();
+    root.querySelector('.bh-pwa-dismiss').onclick = () => { root.remove(); rendered = false; };
+    root.querySelector('.bh-pwa-install').onclick = () => { root.remove(); rendered = false; };
+    rendered = true;
   }
 
   async function triggerPWAInstall() {
+    if (!isMobile() || isStandalone()) return;
+    if (await detectInstalledRelatedApp()) return;
+    if (isDismissed()) return;
     if (deferredInstallPrompt) {
       try {
         deferredInstallPrompt.prompt();
@@ -84,7 +86,7 @@
       rendered = false;
       return;
     }
-    await showInstallInstructions();
+    if (!rendered) await showInstallInstructions();
   }
 
   document.addEventListener('click', event => {
@@ -97,36 +99,6 @@
     triggerPWAInstall();
   }, true);
 
-  async function renderPrompt() {
-    if (rendered || !isMobile() || isDismissed() || isStandalone()) return;
-    if (await detectInstalledRelatedApp()) return;
-    if (rendered || isStandalone()) return;
-    rendered = true;
-    injectStyles();
-    const root = document.createElement('div');
-    root.id = 'bithash-pwa-prompt';
-    root.innerHTML = `<div class="bh-pwa-prompt" role="dialog" aria-label="Install ${BRAND.name}"><img class="bh-pwa-logo" src="${BRAND.logo}" alt="${BRAND.name} logo"><div class="bh-pwa-copy"><p class="bh-pwa-title">Install ${BRAND.name}</p><p class="bh-pwa-text"></p></div><button class="bh-pwa-install" type="button"></button><button class="bh-pwa-dismiss" type="button" aria-label="Dismiss">×</button></div>`;
-    document.body.appendChild(root);
-    const text = root.querySelector('.bh-pwa-text');
-    const install = root.querySelector('.bh-pwa-install');
-    if (deferredInstallPrompt) {
-      text.textContent = 'Install the official BitHash web app for a premium app-like experience.';
-      install.textContent = 'Install';
-    } else if (isIOS()) {
-      text.textContent = 'Safari: use Share, then Add to Home Screen.';
-      install.textContent = 'How to install';
-    } else {
-      text.textContent = 'Use the browser menu and choose Install app or Add to home screen.';
-      install.textContent = 'How to install';
-    }
-    root.querySelector('.bh-pwa-dismiss').onclick = () => {
-      try { localStorage.setItem(DISMISS_KEY, String(Date.now() + 7 * 86400000)); } catch (_) {}
-      root.remove();
-      rendered = false;
-    };
-    install.onclick = triggerPWAInstall;
-  }
-
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
     navigator.serviceWorker.register('/service-worker.js', { scope: '/', updateViaCache: 'none' })
@@ -137,8 +109,6 @@
       .catch(() => {});
   }
 
-  // Expose stable, auditable public hooks. These names also make the production
-  // artifact contract resilient to JavaScript identifier minification.
   window.BitHashPWA = Object.freeze({
     triggerPWAInstall,
     isMobileAppDownload,
@@ -148,7 +118,6 @@
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     deferredInstallPrompt = event;
-    if (isMobile() && !isStandalone() && !isDismissed()) setTimeout(renderPrompt, 250);
   });
 
   window.addEventListener('appinstalled', () => {
@@ -158,8 +127,5 @@
     relatedAppInstalled = true;
   });
 
-  document.addEventListener('DOMContentLoaded', () => {
-    registerServiceWorker();
-    if (isMobile() && !isStandalone() && !isDismissed()) setTimeout(renderPrompt, 900);
-  }, { once: true });
+  document.addEventListener('DOMContentLoaded', registerServiceWorker, { once: true });
 })();
