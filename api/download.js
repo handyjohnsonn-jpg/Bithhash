@@ -2,10 +2,9 @@ const crypto = require('crypto');
 
 const FILES = new Set([
   'BitHash-Capital-android.apk',
-  'BitHash-Capital-android.aab',
   'BitHash-Capital-windows.exe',
   'BitHash-Capital-macos.dmg',
-  'BitHash-Capital-ios-unsigned.zip'
+  'BitHash-Capital-ios.ipa'
 ]);
 
 const DEFAULT_BACKEND = 'https://bithash-backend-hz1a.onrender.com';
