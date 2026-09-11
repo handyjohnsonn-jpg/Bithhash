@@ -1,15 +1,17 @@
 {
   "name": "bithhash",
   "version": "1.2.0",
-  "description": "₿itHash Capital web, PWA and Capacitor application",
-  "main": "index.js",
+  "description": "₿itHash Capital web, PWA, Capacitor mobile and desktop application",
+  "main": "desktop/main.cjs",
   "scripts": {
     "test": "echo \"No tests configured\"",
     "build": "npm run security-build",
     "security-build": "node build-security.js",
     "mobile:sync": "npm run security-build && npx cap sync",
     "mobile:android": "npm run mobile:sync && npx cap open android",
-    "mobile:ios": "npm run mobile:sync && npx cap open ios"
+    "mobile:ios": "npm run mobile:sync && npx cap open ios",
+    "desktop:win": "npm run build && electron-builder --win nsis",
+    "desktop:mac": "npm run build && electron-builder --mac dmg"
   },
   "repository": {
     "type": "git",
@@ -19,7 +21,8 @@
     "bithash",
     "cloud-mining",
     "pwa",
-    "capacitor"
+    "capacitor",
+    "electron"
   ],
   "author": "₿itHash Capital Team",
   "license": "ISC",
@@ -37,7 +40,24 @@
     "@capacitor/android": "^8.0.0",
     "@capacitor/cli": "^8.0.0",
     "@capacitor/ios": "^8.0.0",
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.0",
     "esbuild": "^0.28.1",
     "html-minifier-terser": "^7.2.0"
+  },
+  "build": {
+    "appId": "live.bithashcapital.app",
+    "productName": "₿itHash Capital",
+    "artifactName": "₿itHash-Capital-${version}-${os}-${arch}.${ext}",
+    "files": [
+      "desktop/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg"
+    }
   }
 }
