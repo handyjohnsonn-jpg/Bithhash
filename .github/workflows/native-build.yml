@@ -23,6 +23,27 @@ on:
       - 'capacitor.config.json'
       - '.github/workflows/native-build.yml'
       - 'vercel.json'
+  pull_request:
+    branches: [main]
+    paths:
+      - '**/*.html'
+      - '**/*.js'
+      - '**/*.cjs'
+      - '**/*.css'
+      - '**/*.json'
+      - 'src/**'
+      - 'js/**'
+      - 'locales/**'
+      - 'config/**'
+      - 'public/**'
+      - 'desktop/**'
+      - 'scripts/**'
+      - 'build/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/native-build.yml'
+      - 'vercel.json'
 
 permissions:
   contents: read
@@ -49,6 +70,16 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm install --ignore-scripts=false --no-audit --no-fund
+      - name: Validate desktop authentication sources
+        shell: pwsh
+        run: |
+          node --check desktop/main.cjs
+          node --check desktop/preload.cjs
+          node --check desktop-auth-bridge.js
+          if (-not (Select-String -Path desktop/main.cjs -Pattern 'persist:bithash-auth' -Quiet)) { throw 'Persistent Electron auth partition is missing.' }
+          if (-not (Select-String -Path desktop/main.cjs -Pattern 'safeStorage' -Quiet)) { throw 'OS-backed secure auth storage is missing.' }
+          if (-not (Select-String -Path desktop/preload.cjs -Pattern 'saveAuthSession' -Quiet)) { throw 'Secure auth IPC bridge is missing.' }
+          if (-not (Select-String -Path desktop-auth-bridge.js -Pattern 'jwtToken' -Quiet)) { throw 'Desktop JWT bridge is missing.' }
       - name: Build unsigned Windows NSIS installer
         run: npm run desktop:win
         env:
@@ -84,6 +115,17 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm install --ignore-scripts=false --no-audit --no-fund
+      - name: Validate desktop authentication sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check desktop/main.cjs
+          node --check desktop/preload.cjs
+          node --check desktop-auth-bridge.js
+          grep -q 'persist:bithash-auth' desktop/main.cjs
+          grep -q 'safeStorage' desktop/main.cjs
+          grep -q 'saveAuthSession' desktop/preload.cjs
+          grep -q 'jwtToken' desktop-auth-bridge.js
       - name: Build unsigned macOS universal DMG
         run: npm run desktop:mac
         env:
