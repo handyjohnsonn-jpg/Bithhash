@@ -1,43 +1,55 @@
 (() => {
   'use strict';
 
-  // SINGLE mobile application path.
-  // Android/iOS controls never download, redirect to, or open native binaries.
-  // This controller owns only the two mobile app controls. Windows/macOS app
-  // controls are deliberately outside this selector and event path.
-
+  // Mobile app policy: Android and iOS are PWA-only. There is no mobile
+  // binary, store redirect, R2 object, or native download path.
   const MOBILE_UA = /Android|iPhone|iPad|iPod|Mobile/i;
   const ua = () => navigator.userAgent || '';
   const isIOS = () => /iPhone|iPad|iPod/i.test(ua()) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = () => /Android/i.test(ua());
   const isMobile = () => MOBILE_UA.test(ua()) || isIOS();
   const isStandalone = () => Boolean(
     window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true
   );
 
-  function buttonPlatform(el) {
-    const value = String(el?.getAttribute?.('data-platform') || el?.getAttribute?.('data-os') || '').toLowerCase();
-    if (value === 'android' || value === 'ios') return value;
-    const text = [el?.textContent, el?.getAttribute?.('aria-label'), el?.getAttribute?.('title')]
+  function platformOf(el) {
+    if (!(el instanceof Element)) return null;
+    const value = String(el.getAttribute('data-platform') || el.getAttribute('data-os') || '').toLowerCase();
+    if (/^(android|android-app)$/.test(value)) return 'android';
+    if (/^(ios|ios-app|iphone|ipad)$/.test(value)) return 'ios';
+    const text = [el.textContent, el.getAttribute('aria-label'), el.getAttribute('title')]
       .filter(Boolean).join(' ').toLowerCase();
     if (/android/.test(text)) return 'android';
-    if (/ios|iphone|ipad/.test(text)) return 'ios';
+    if (/\bios\b|iphone|ipad/.test(text)) return 'ios';
     return null;
   }
 
-  function isMobileDownloadButton(el) {
-    return Boolean(el && el instanceof Element && buttonPlatform(el));
+  function isMobileControl(el) {
+    return Boolean(el instanceof Element && platformOf(el));
+  }
+
+  function isForbiddenMobileUrl(value) {
+    const url = String(value || '').toLowerCase();
+    return /\.apk(?:[?#]|$)|\.ipa(?:[?#]|$)|play\.google\.com|apps\.apple\.com|api\/apps\/download\/(?:android|ios)/i.test(url);
   }
 
   function removeNativeTarget(el) {
-    // Strip native navigation/download hooks from mobile controls only.
+    if (!(el instanceof Element)) return;
     el.removeAttribute('href');
     el.removeAttribute('download');
     el.removeAttribute('onclick');
     el.removeAttribute('onpointerdown');
     el.removeAttribute('ontouchstart');
     el.dataset.bhPwaOnly = 'true';
-    el.setAttribute('role', 'button');
+    if (el.matches('a,[role="button"]')) el.setAttribute('role', 'button');
+    if (el.tagName === 'A') el.setAttribute('href', '#bithash-pwa-install');
+  }
+
+  function sanitizeMobileControls(root = document) {
+    root.querySelectorAll?.('a,button,[role="button"]').forEach(el => {
+      if (isMobileControl(el)) removeNativeTarget(el);
+    });
   }
 
   function installInstructions() {
@@ -75,15 +87,18 @@
       const prompted = await installer();
       if (prompted) return;
     }
-    // iOS has no programmatic Add to Home Screen API; unsupported Android
-    // browsers also receive browser-native installation instructions.
     installInstructions();
   }
 
-  function handleClick(event) {
+  function findMobileControl(event) {
+    const target = event.target instanceof Element ? event.target : null;
+    return target?.closest('a,button,[role="button"], [data-platform], [data-os]') || null;
+  }
+
+  function handleMobileClick(event) {
     if (!isMobile() || isStandalone()) return;
-    const target = event.target instanceof Element ? event.target.closest('a,button,[role="button"]') : null;
-    if (!isMobileDownloadButton(target)) return;
+    const target = findMobileControl(event);
+    if (!isMobileControl(target)) return;
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
@@ -91,14 +106,44 @@
     void requestInstall();
   }
 
-  window.addEventListener('click', handleClick, { capture: true, passive: false });
-
-  function normalizeMobileButtons() {
-    document.querySelectorAll('a,button,[role="button"]').forEach(el => {
-      if (isMobileDownloadButton(el)) removeNativeTarget(el);
-    });
+  function blockForbiddenNavigation(event) {
+    if (!isMobile()) return;
+    const target = findMobileControl(event);
+    const href = target?.getAttribute?.('href');
+    if (isForbiddenMobileUrl(href)) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      removeNativeTarget(target);
+      void requestInstall();
+    }
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', normalizeMobileButtons, { once: true });
-  else normalizeMobileButtons();
+  // Capture before application handlers so legacy inline handlers cannot win.
+  window.addEventListener('pointerdown', handleMobileClick, { capture: true, passive: false });
+  window.addEventListener('touchstart', handleMobileClick, { capture: true, passive: false });
+  window.addEventListener('click', handleMobileClick, { capture: true, passive: false });
+  window.addEventListener('click', blockForbiddenNavigation, { capture: true, passive: false });
+
+  function normalize() { sanitizeMobileControls(document); }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', normalize, { once: true });
+  } else {
+    normalize();
+  }
+
+  // Catch controls inserted later by homepage/UI scripts.
+  if (window.MutationObserver) {
+    new MutationObserver(mutations => {
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          if (node.nodeType === 1) {
+            if (isMobileControl(node)) removeNativeTarget(node);
+            sanitizeMobileControls(node);
+          }
+        }
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
 })();
