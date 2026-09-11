@@ -1,13 +1,9 @@
 /* BitHash Capital production PWA service worker.
- * Never cache authenticated HTML, API responses, wallet traffic, or financial data.
+ * Authenticated HTML, API responses, wallet traffic and financial data are never cached.
  */
-const VERSION = "bithash-pwa-v2";
+const VERSION = "bithash-pwa-v4";
 const STATIC_CACHE = `${VERSION}-static`;
-const STATIC_ASSETS = [
-  "/manifest.json",
-  "/index.html",
-  "/pwa-ui.js"
-];
+const STATIC_ASSETS = ["/manifest.json", "/index.html", "/pwa-ui.js", "/resources/bithash-logo.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -37,17 +33,14 @@ function isSensitiveRequest(request) {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (isSensitiveRequest(request)) return;
-
   const url = new URL(request.url);
 
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request, { cache: "no-store" }).catch(() => caches.match("/index.html"))
-    );
+    event.respondWith(fetch(request, { cache: "no-store" }).catch(() => caches.match("/index.html")));
     return;
   }
 
-  if (url.pathname === "/manifest.json" || url.pathname === "/pwa-ui.js") {
+  if (["/manifest.json", "/pwa-ui.js", "/resources/bithash-logo.png"].includes(url.pathname)) {
     event.respondWith(fetch(request, { cache: "no-store" }).catch(() => caches.match(request)));
   }
 });
