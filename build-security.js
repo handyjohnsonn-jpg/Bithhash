@@ -10,6 +10,7 @@ const SKIP_FILES = new Set([
   "build-security.js",
   "build.js",
   "walletconnect.bundle.js",
+  "pwa.js",
   "native-download-header.js"
 ]);
 
@@ -44,39 +45,33 @@ function prepareHtml(source) {
     });
   }
 
-  // Production PWA metadata. The same website build is used by desktop browsers,
-  // mobile browsers and the installed PWA.
   if (!/rel=["']manifest["']/i.test(output)) {
     output = output.replace(head, match => `${match}\n<link rel="manifest" href="/manifest.json">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="₿itHash Capital">`);
   }
 
-  if (!/src=["'][^"']*pwa\.js[^"']*["']/i.test(output)) {
-    output = output.replace(/<\/body>/i, `<script src="/pwa.js" defer></script>\n</body>`);
+  if (!/src=["'][^"']*pwa-ui\.js[^"']*["']/i.test(output)) {
+    output = output.replace(/<\/body>/i, `<script src="/pwa-ui.js" defer></script>\n</body>`);
   }
 
-  // Enforce Google Identity Services popup/FedCM configuration wherever the
-  // existing login/signup markup is present. No OAuth redirect is introduced.
+  // Existing Google Identity Services markup is retained, but production builds
+  // explicitly force popup UX and FedCM rather than OAuth page redirects.
   output = output.replace(/(<div[^>]+id=["']g_id_onload["'][^>]*)(>)/gi, (full, attrs, close) => {
     let next = attrs;
-    if (!/data-ux_mode=/i.test(next)) next += ' data-ux_mode="popup"';
-    else next = next.replace(/data-ux_mode=["'][^"']*["']/i, 'data-ux_mode="popup"');
+    next = /data-ux_mode=/i.test(next) ? next.replace(/data-ux_mode=["'][^"']*["']/i, 'data-ux_mode="popup"') : next + ' data-ux_mode="popup"';
     if (!/data-auto_prompt=/i.test(next)) next += ' data-auto_prompt="false"';
     if (!/data-use_fedcm_for_prompt=/i.test(next)) next += ' data-use_fedcm_for_prompt="true"';
     if (!/data-itp_support=/i.test(next)) next += ' data-itp_support="true"';
     return next + close;
   });
 
-  // Never add the native-download header to the public web/PWA build.
   output = output.replace(/<script[^>]+src=["'][^"']*native-download-header\.js[^"']*["'][^>]*>\s*<\/script>\s*/gi, "");
 
-  // Desktop/PWA shell must occupy the complete viewport. Page-specific cards/containers
-  // retain their own intentional max-widths, but the application root is never constrained.
+  // Full desktop viewport shell. Intentional component-level max-widths remain untouched.
   output = output.replace(/<\/head>/i, `<style id="bithash-production-shell">
 html,body{width:100%;min-width:0;margin:0;padding:0;overflow-x:hidden}
 body{min-height:100vh;min-height:100dvh}
-@media (min-width:1024px){html,body{width:100vw;max-width:none}.container,.header-container,.main-container{box-sizing:border-box}}
+@media (min-width:1024px){html,body{width:100vw;max-width:none}}
 @media (display-mode:standalone){body{min-height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}
-@media (max-width:767px){#bithash-app-install-card{top:calc(env(safe-area-inset-top,0px) + 10px)!important;bottom:auto!important;left:12px!important;right:12px!important;width:auto!important}}
 </style></head>`);
 
   return output;
@@ -125,12 +120,7 @@ async function build() {
     const rel = relative(file);
     const output = path.join(DIST, rel);
     ensureDir(output);
-    const result = await transform(fs.readFileSync(file, "utf8"), {
-      minify: true,
-      legalComments: "none",
-      target: "es2020",
-      sourcemap: false
-    });
+    const result = await transform(fs.readFileSync(file, "utf8"), { minify: true, legalComments: "none", target: "es2020", sourcemap: false });
     fs.writeFileSync(output, result.code, "utf8");
     console.log(`JS minified: ${rel}`);
   }
@@ -149,9 +139,10 @@ async function build() {
 
   console.log("\n==========================================");
   console.log(" BUILD COMPLETE");
-  console.log(" PWA manifest and service worker preserved in production build.");
-  console.log(" Google Identity Services forced to popup/FedCM where present.");
-  console.log(" Native app download header remains excluded from website/PWA builds.");
+  console.log(" PWA manifest/service worker preserved.");
+  console.log(" Mobile PWA prompt uses the exact BitHash website logo and name.");
+  console.log(" Google authentication uses popup/FedCM configuration where supported.");
+  console.log(" Native download header remains excluded from the web/PWA build.");
   console.log("==========================================\n");
 }
 
