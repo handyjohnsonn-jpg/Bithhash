@@ -41,6 +41,7 @@ jobs:
           test -s dist/manifest.json
           test -s dist/service-worker.js
           test -s dist/pwa-ui.js
+          test -s dist/mobile-pwa-download.js
           test -s dist/resources/bithash-logo.png
 
           echo 'Validating manifest JSON, origin and BitHash branding...'
@@ -94,6 +95,7 @@ jobs:
 
           echo 'Validating PWA bootstrap/install contract...'
           grep -qi 'pwa-ui.js' dist/index.html
+          grep -qi 'mobile-pwa-download.js' dist/index.html
           grep -qi 'manifest.json' dist/index.html
           grep -qi 'triggerPWAInstall' dist/pwa-ui.js
           grep -qi 'isMobileAppDownload' dist/pwa-ui.js
@@ -103,15 +105,21 @@ jobs:
           grep -qi 'beforeinstallprompt' dist/pwa-ui.js
           grep -qi 'bithash-logo.png' dist/manifest.json
           grep -qi 'display.*standalone' dist/manifest.json
+          grep -qi 'PWA only' dist/mobile-pwa-download.js
+          grep -qi 'requestInstall' dist/mobile-pwa-download.js
 
           echo 'Validating mobile architecture: PWA only, no native Android/iOS store targets...'
-          if grep -Fqi 'play.google.com' dist/pwa-ui.js || grep -Fqi 'apps.apple.com' dist/pwa-ui.js; then
-            echo 'ERROR: dist/pwa-ui.js contains an Android/iOS native store URL.'
+          if grep -Eqi 'play\.google\.com|apps\.apple\.com|\.apk(["'"'/?]|$)|\.ipa(["'"'/?]|$)' dist/index.html dist/pwa-ui.js dist/mobile-pwa-download.js; then
+            echo 'ERROR: production web/PWA artifacts contain a native Android/iOS download target.'
             exit 1
           fi
-          if grep -Eqi 'native-download-header\.js|android[^[:alnum:]]+\.apk|ios[^[:alnum:]]+\.ipa' dist/pwa-ui.js; then
-            echo 'ERROR: dist/pwa-ui.js contains a native Android/iOS binary download target.'
+          if grep -Eqi 'api/apps/download/(android|ios)|native-download-header\.js' dist/index.html dist/pwa-ui.js dist/mobile-pwa-download.js; then
+            echo 'ERROR: production web/PWA artifacts contain a native mobile installer endpoint.'
             exit 1
           fi
+
+          echo 'Validating PWA service-worker version contains the mobile installer...'
+          grep -qi 'mobile-pwa-download.js' dist/service-worker.js
+          grep -qi 'bithash-pwa-v6' dist/service-worker.js
 
           echo 'Production PWA/auth/mobile checks passed.'
