@@ -8,10 +8,7 @@
         windows: "/downloads/BitHash-Capital-windows.exe"
     };
     let visitorId = localStorage.getItem(VISITOR_STORAGE_KEY);
-    if (!visitorId) {
-        visitorId = createId();
-        try { localStorage.setItem(VISITOR_STORAGE_KEY, visitorId); } catch (_) {}
-    }
+    if (!visitorId) { visitorId = createId(); try { localStorage.setItem(VISITOR_STORAGE_KEY, visitorId); } catch (_) {} }
     const sessionId = createId();
     const pageStartedAt = Date.now();
     let queue = [];
@@ -26,9 +23,19 @@
     function scheduleFlush(){if(sendTimer!==null)return;sendTimer=setTimeout(function(){sendTimer=null;flush();},1000);}
     async function flush(){if(sending||queue.length===0)return;sending=true;const events=queue.splice(0,queue.length);try{const response=await fetch(TRACKING_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({events:events}),keepalive:true});if(!response.ok)throw new Error("Tracking server returned "+response.status);}catch(_){queue.unshift(...events);}finally{sending=false;if(queue.length>0)scheduleFlush();}}
     function flushOnExit(){const exitEvent=createEvent("page_exit",{duration_seconds:Math.round((Date.now()-pageStartedAt)/1000)});if(exitEvent)queue.push(exitEvent);if(queue.length===0)return;const payload=JSON.stringify({events:queue});queue=[];if(navigator.sendBeacon){try{if(navigator.sendBeacon(TRACKING_ENDPOINT,new Blob([payload],{type:"application/json"})))return;}catch(_) {}}fetch(TRACKING_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:payload,keepalive:true}).catch(function(){});}
+
+    // Desktop installers are the only native download targets. Android/iOS are
+    // permanently PWA-only and this tracker must never reintroduce a native href.
     function normalizeAppDownloadLinks(){
-        document.querySelectorAll("a.app-download-item[data-platform]").forEach(function(link){
-            const platform = String(link.dataset.platform || "").toLowerCase();
+        document.querySelectorAll("a.app-download-item[data-platform],a.app-download-item[data-os]").forEach(function(link){
+            const platform = String(link.dataset.platform || link.dataset.os || "").toLowerCase();
+            if (/^(android|ios|iphone|ipad|mobile|android-app|ios-app)$/.test(platform)) {
+                link.removeAttribute("href");
+                link.removeAttribute("download");
+                link.removeAttribute("onclick");
+                link.dataset.bhPwaControl = "true";
+                return;
+            }
             const path = APP_DOWNLOAD_PATHS[platform];
             if (path) link.setAttribute("href", path);
             else link.removeAttribute("href");
