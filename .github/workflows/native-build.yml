@@ -2,17 +2,181 @@ name: Build ₿itHash Capital Native Apps
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.html'
+      - '**/*.js'
+      - '**/*.cjs'
+      - '**/*.css'
+      - '**/*.json'
+      - 'src/**'
+      - 'js/**'
+      - 'locales/**'
+      - 'config/**'
+      - 'public/**'
+      - 'desktop/**'
+      - 'scripts/**'
+      - 'build/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/native-build.yml'
 
 permissions:
   contents: read
 
+env:
+  ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: 'true'
+
+concurrency:
+  group: native-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
-    name: Native app build (manual only)
+  android:
+    name: Android installable APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts=false
+
+      - name: Generate and sync Android project
+        run: npm run mobile:prepare
+
+      - name: Build Android debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Verify Android APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find android/app/build/outputs/apk/debug -type f -name '*.apk' -print -quit)"
+          test -n "$APK"
+          test -s "$APK"
+          cp "$APK" BitHash-Capital-android.apk
+          file BitHash-Capital-android.apk
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: bithash-android-${{ github.sha }}
+          path: BitHash-Capital-android.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts=false
+
+      - name: Build Windows NSIS installer
+        run: npm run desktop:win
+
+      - name: Verify Windows installer
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path dist -Filter *.exe -File
+          if (-not $files) { throw 'No Windows installer was produced in dist.' }
+          $file = $files | Select-Object -First 1
+          if ($file.Length -lt 100KB) { throw "Windows installer is suspiciously small: $($file.FullName)" }
+          Copy-Item $file.FullName 'BitHash-Capital-windows.exe' -Force
+          Get-Item 'BitHash-Capital-windows.exe' | Format-List Name,Length
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: bithash-windows-${{ github.sha }}
+          path: BitHash-Capital-windows.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  macos:
+    name: macOS universal DMG
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts=false
+
+      - name: Build macOS universal DMG
+        run: npm run desktop:mac
+
+      - name: Verify macOS DMG
+        shell: bash
+        run: |
+          set -euo pipefail
+          DMG="$(find dist -maxdepth 1 -type f -name '*.dmg' -print -quit)"
+          test -n "$DMG"
+          test -s "$DMG"
+          hdiutil imageinfo "$DMG" >/dev/null
+          cp "$DMG" BitHash-Capital-macos.dmg
+          ls -lh BitHash-Capital-macos.dmg
+
+      - name: Upload macOS DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: bithash-macos-${{ github.sha }}
+          path: BitHash-Capital-macos.dmg
+          if-no-files-found: error
+          retention-days: 14
+
+  build-summary:
+    name: Native build summary
+    needs: [android, windows, macos]
+    if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Explain paused publishing
+      - name: Validate native build results
         run: |
-          echo 'Native app publishing is currently paused.'
-          echo 'This workflow is manual-only so normal website commits do not trigger native build checks.'
-          echo 'Production signing and Cloudflare R2 publishing will be restored when app publishing is enabled.'
+          set -euo pipefail
+          echo "Android: ${{ needs.android.result }}"
+          echo "Windows: ${{ needs.windows.result }}"
+          echo "macOS: ${{ needs.macos.result }}"
+          test "${{ needs.android.result }}" = success
+          test "${{ needs.windows.result }}" = success
+          test "${{ needs.macos.result }}" = success
+          echo 'All currently distributable native builds completed successfully.'
+          echo 'iOS is intentionally excluded until Apple signing/provisioning is configured.'
+          echo 'No Cloudflare R2 publishing is performed by this workflow.'
