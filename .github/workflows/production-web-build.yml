@@ -24,7 +24,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm install --ignore-scripts --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Prepare official BitHash brand asset
         run: npm run prepare:brand
@@ -48,7 +48,7 @@ jobs:
           const fs = require('fs');
           const manifest = JSON.parse(fs.readFileSync('dist/manifest.json', 'utf8'));
           if (manifest.name !== '₿itHash Capital') throw new Error(`Unexpected manifest.name: ${manifest.name}`);
-          if (manifest.short_name !== 'BitHash') throw new Error(`Unexpected manifest.short_name: ${manifest.short_name}`);
+          if (manifest.short_name !== '₿itHash Capital') throw new Error(`Unexpected manifest.short_name: ${manifest.short_name}`);
           if (manifest.scope !== '/') throw new Error(`Unexpected manifest.scope: ${manifest.scope}`);
           if (manifest.display !== 'standalone') throw new Error(`Unexpected manifest.display: ${manifest.display}`);
 
@@ -79,12 +79,18 @@ jobs:
           echo 'Validating Google sign-in popup/FedCM contract...'
           grep -qi 'popup' dist/login.html
           grep -qi 'popup' dist/signup.html
-          if grep -Eqi "data-login_uri=|login_uri[[:space:]]*[\"']?[[:space:]]*[:=]" dist/login.html dist/signup.html; then
-            echo 'ERROR: production login/signup still contains a login_uri redirect configuration.'
-            exit 1
-          fi
-          grep -qi 'data-use_fedcm_for_button' dist/login.html
-          grep -qi 'data-use_fedcm_for_button' dist/signup.html
+          node - <<'NODE'
+          const fs = require('fs');
+          for (const file of ['dist/login.html', 'dist/signup.html']) {
+            const html = fs.readFileSync(file, 'utf8');
+            if (/data-login_uri\s*=|\blogin_uri\s*[:=]/i.test(html)) {
+              throw new Error(`Production ${file} still contains a login_uri redirect configuration.`);
+            }
+            if (!/data-use_fedcm_for_button\s*=\s*["']true["']/i.test(html)) {
+              throw new Error(`Production ${file} is missing Google FedCM button configuration.`);
+            }
+          }
+          NODE
 
           echo 'Validating PWA bootstrap/install contract...'
           grep -qi 'pwa-ui.js' dist/index.html
