@@ -28,7 +28,7 @@
   }
 
   function isHomePage() {
-    const path = window.location.pathname.replace(/\\/+$/, "").toLowerCase();
+    const path = window.location.pathname.replace(/\/+$/, "").toLowerCase();
     return path === "" || path === "/" || path === "/index" || path === "/index.html";
   }
 
