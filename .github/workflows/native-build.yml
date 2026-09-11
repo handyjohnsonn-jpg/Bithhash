@@ -4,8 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    tags:
-      - 'v*'
     paths:
       - '**/*.html'
       - '**/*.js'
@@ -24,13 +22,12 @@ on:
       - '.github/workflows/native-build.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   android:
-    name: Android signed APK and AAB
+    name: Android APK and AAB
     runs-on: ubuntu-latest
-    environment: Bithhash
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -45,66 +42,20 @@ jobs:
         run: npm install
       - name: Generate Android native project
         run: npm run mobile:prepare
-      - name: Restore Android signing keystore
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          set -euo pipefail
-          test -n "$ANDROID_KEYSTORE_BASE64" || {
-            echo "::error::Missing Bithhash environment secret ANDROID_KEYSTORE_BASE64"
-            exit 1
-          }
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/bithash-release.jks"
-          test -s "$RUNNER_TEMP/bithash-release.jks"
-      - name: Build Android release
+      - name: Build Android debug APK and AAB
         working-directory: android
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          set -euo pipefail
-          test -n "$ANDROID_KEYSTORE_PASSWORD"
-          test -n "$ANDROID_KEY_ALIAS"
-          test -n "$ANDROID_KEY_PASSWORD"
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease bundleRelease \
-            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/bithash-release.jks" \
-            -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
-      - name: Verify and sign Android APK if needed
-        working-directory: android
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ./gradlew --no-daemon assembleDebug bundleDebug
+      - name: Verify Android artifacts
         run: |
           set -euo pipefail
-          APK="$(find app/build/outputs/apk/release -type f -name '*.apk' -print -quit)"
-          AAB="$(find app/build/outputs/bundle/release -type f -name '*.aab' -print -quit)"
+          APK="$(find android/app/build/outputs/apk/debug -type f -name '*.apk' -print -quit)"
+          AAB="$(find android/app/build/outputs/bundle/debug -type f -name '*.aab' -print -quit)"
           test -n "$APK"
           test -n "$AAB"
-
-          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
-          test -x "$APKSIGNER"
-
-          if ! "$APKSIGNER" verify "$APK" >/dev/null 2>&1; then
-            "$APKSIGNER" sign \
-              --ks "$RUNNER_TEMP/bithash-release.jks" \
-              --ks-key-alias "$ANDROID_KEY_ALIAS" \
-              --ks-pass "env:ANDROID_KEYSTORE_PASSWORD" \
-              --key-pass "env:ANDROID_KEY_PASSWORD" \
-              "$APK"
-          fi
-
-          "$APKSIGNER" verify --verbose "$APK"
-          jarsigner -verify "$AAB" >/dev/null
-      - name: Normalize Android filenames
-        run: |
-          set -euo pipefail
-          APK="$(find android/app/build/outputs/apk/release -type f -name '*.apk' -print -quit)"
-          AAB="$(find android/app/build/outputs/bundle/release -type f -name '*.aab' -print -quit)"
+          test -s "$APK"
+          test -s "$AAB"
           cp "$APK" release-android.apk
           cp "$AAB" release-android.aab
       - name: Upload Android artifacts
@@ -116,110 +67,8 @@ jobs:
             release-android.aab
           if-no-files-found: error
 
-  ios:
-    name: Signed iOS IPA
-    runs-on: macos-latest
-    environment: Bithhash
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: npm
-      - name: Install dependencies
-        run: npm install
-      - name: Generate iOS native project
-        run: npm run mobile:prepare
-      - name: Require iOS signing configuration
-        env:
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
-          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
-          APPLE_API_KEY_P8_BASE64: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
-        run: |
-          set -euo pipefail
-          test -n "$APPLE_TEAM_ID" || { echo "::error::Missing APPLE_TEAM_ID"; exit 1; }
-          test -n "$APPLE_API_KEY_ID" || { echo "::error::Missing APPLE_API_KEY_ID"; exit 1; }
-          test -n "$APPLE_API_ISSUER_ID" || { echo "::error::Missing APPLE_API_ISSUER_ID"; exit 1; }
-          test -n "$APPLE_API_KEY_P8_BASE64" || { echo "::error::Missing APPLE_API_KEY_P8_BASE64"; exit 1; }
-          mkdir -p "$RUNNER_TEMP/appstoreconnect"
-          printf '%s' "$APPLE_API_KEY_P8_BASE64" | base64 --decode > "$RUNNER_TEMP/appstoreconnect/AuthKey_${APPLE_API_KEY_ID}.p8"
-          test -s "$RUNNER_TEMP/appstoreconnect/AuthKey_${APPLE_API_KEY_ID}.p8"
-      - name: Build signed iOS archive
-        env:
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
-          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
-        run: |
-          set -euo pipefail
-          xcodebuild -project ios/App/App.xcodeproj \
-            -scheme App \
-            -configuration Release \
-            -sdk iphoneos \
-            -archivePath "$RUNNER_TEMP/BitHashCapital.xcarchive" \
-            archive \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/appstoreconnect/AuthKey_${APPLE_API_KEY_ID}.p8" \
-            -authenticationKeyID "$APPLE_API_KEY_ID" \
-            -authenticationKeyIssuerID "$APPLE_API_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID"
-      - name: Export signed IPA
-        env:
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
-          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
-        run: |
-          set -euo pipefail
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<'PLIST'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>method</key>
-            <string>app-store</string>
-            <key>destination</key>
-            <string>export</string>
-            <key>signingStyle</key>
-            <string>automatic</string>
-            <key>teamID</key>
-            <string>__TEAM_ID__</string>
-          </dict>
-          </plist>
-          PLIST
-          sed -i '' "s/__TEAM_ID__/${APPLE_TEAM_ID}/" "$RUNNER_TEMP/ExportOptions.plist"
-
-          xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/BitHashCapital.xcarchive" \
-            -exportPath "$RUNNER_TEMP/ios-export" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/appstoreconnect/AuthKey_${APPLE_API_KEY_ID}.p8" \
-            -authenticationKeyID "$APPLE_API_KEY_ID" \
-            -authenticationKeyIssuerID "$APPLE_API_ISSUER_ID"
-
-          IPA="$(find "$RUNNER_TEMP/ios-export" -type f -name '*.ipa' -print -quit)"
-          test -n "$IPA"
-          cp "$IPA" "$RUNNER_TEMP/BitHash-Capital-ios.ipa"
-      - name: Verify signed IPA
-        run: |
-          set -euo pipefail
-          IPA="$RUNNER_TEMP/BitHash-Capital-ios.ipa"
-          test -s "$IPA"
-          unzip -t "$IPA" >/dev/null
-          unzip -q "$IPA" -d "$RUNNER_TEMP/ipa-check"
-          APP="$(find "$RUNNER_TEMP/ipa-check/Payload" -maxdepth 1 -type d -name '*.app' -print -quit)"
-          test -n "$APP"
-          codesign --verify --deep --strict "$APP"
-          codesign -dv "$APP" 2>&1 | grep -q "Identifier=live.bithashcapital.app"
-      - name: Upload iOS artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: bithash-ios-${{ github.sha }}
-          path: ${{ runner.temp }}/BitHash-Capital-ios.ipa
-          if-no-files-found: error
-
   windows:
-    name: Windows x64 installer
+    name: Windows installer
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
@@ -284,130 +133,49 @@ jobs:
           path: release-macos.dmg
           if-no-files-found: error
 
-  publish:
-    name: Publish verified app downloads
-    needs: [android, ios, windows, macos]
-    runs-on: ubuntu-latest
-    environment: Bithhash
+  ios:
+    name: iOS development archive
+    runs-on: macos-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          fetch-depth: 1
-      - name: Download Android artifacts
-        uses: actions/download-artifact@v5
-        with:
-          name: bithash-android-${{ github.sha }}
-          path: release-assets/android
-      - name: Download iOS artifact
-        uses: actions/download-artifact@v5
-        with:
-          name: bithash-ios-${{ github.sha }}
-          path: release-assets/ios
-      - name: Download Windows artifact
-        uses: actions/download-artifact@v5
-        with:
-          name: bithash-windows-${{ github.sha }}
-          path: release-assets/windows
-      - name: Download macOS artifact
-        uses: actions/download-artifact@v5
-        with:
-          name: bithash-macos-${{ github.sha }}
-          path: release-assets/macos
-      - name: Normalize and validate release files
-        shell: bash
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Generate iOS native project
+        run: npm run mobile:prepare
+      - name: Build unsigned iOS development archive
         run: |
           set -euo pipefail
-          APK="$(find release-assets/android -type f -name 'release-android.apk' -print -quit)"
-          AAB="$(find release-assets/android -type f -name 'release-android.aab' -print -quit)"
-          IPA="$(find release-assets/ios -type f -name 'BitHash-Capital-ios.ipa' -print -quit)"
-          EXE="$(find release-assets/windows -type f -name 'release-windows.exe' -print -quit)"
-          DMG="$(find release-assets/macos -type f -name 'release-macos.dmg' -print -quit)"
-          test -n "$APK" && test -n "$AAB" && test -n "$IPA" && test -n "$EXE" && test -n "$DMG"
-          test -s "$APK" && test -s "$AAB" && test -s "$IPA" && test -s "$EXE" && test -s "$DMG"
-          unzip -t "$IPA" >/dev/null
-          cp "$APK" release-assets/BitHash-Capital-android.apk
-          cp "$AAB" release-assets/BitHash-Capital-android.aab
-          cp "$IPA" release-assets/BitHash-Capital-ios.ipa
-          cp "$EXE" release-assets/BitHash-Capital-windows.exe
-          cp "$DMG" release-assets/BitHash-Capital-macos.dmg
-      - name: Verify AWS CLI
-        run: aws --version
-      - name: Publish verified installable files to Cloudflare R2
-        env:
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        shell: bash
+          xcodebuild -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphoneos \
+            -archivePath "$RUNNER_TEMP/BitHashCapital.xcarchive" \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
+      - name: Package development archive
         run: |
           set -euo pipefail
-          test -n "$R2_ACCOUNT_ID"
-          test -n "$R2_BUCKET_NAME"
-          test -n "$R2_ACCESS_KEY_ID"
-          test -n "$R2_SECRET_ACCESS_KEY"
+          cd "$RUNNER_TEMP/BitHashCapital.xcarchive"
+          zip -qry "$GITHUB_WORKSPACE/BitHash-Capital-ios-development.zip" .
+      - name: Upload iOS development artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bithash-ios-development-${{ github.sha }}
+          path: BitHash-Capital-ios-development.zip
+          if-no-files-found: error
 
-          export AWS_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID"
-          export AWS_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
-          export AWS_DEFAULT_REGION="auto"
-          ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
-          VERSION_PREFIX="apps/versions/${GITHUB_SHA}"
-          LATEST_PREFIX="apps/latest"
-
-          upload() {
-            local file="$1"
-            local content_type="$2"
-            local content_disposition="$3"
-
-            aws s3 cp "release-assets/${file}" "s3://${R2_BUCKET_NAME}/${VERSION_PREFIX}/${file}" \
-              --endpoint-url "$ENDPOINT" \
-              --cache-control "public,max-age=31536000,immutable" \
-              --content-type "$content_type" \
-              --content-disposition "$content_disposition" \
-              --no-progress
-
-            aws s3 cp "release-assets/${file}" "s3://${R2_BUCKET_NAME}/${LATEST_PREFIX}/${file}" \
-              --endpoint-url "$ENDPOINT" \
-              --cache-control "no-cache,max-age=0,must-revalidate" \
-              --content-type "$content_type" \
-              --content-disposition "$content_disposition" \
-              --no-progress
-          }
-
-          upload "BitHash-Capital-android.apk" "application/vnd.android.package-archive" 'attachment; filename="BitHash-Capital-android.apk"'
-          upload "BitHash-Capital-windows.exe" "application/vnd.microsoft.portable-executable" 'attachment; filename="BitHash-Capital-windows.exe"'
-          upload "BitHash-Capital-macos.dmg" "application/x-apple-diskimage" 'attachment; filename="BitHash-Capital-macos.dmg"'
-          upload "BitHash-Capital-ios.ipa" "application/octet-stream" 'attachment; filename="BitHash-Capital-ios.ipa"'
-
-          # Keep the AAB for store publishing, but never expose it through the
-          # website's direct-download endpoint because Android cannot install AAB directly.
-          aws s3 cp "release-assets/BitHash-Capital-android.aab" "s3://${R2_BUCKET_NAME}/${VERSION_PREFIX}/BitHash-Capital-android.aab" \
-            --endpoint-url "$ENDPOINT" \
-            --cache-control "public,max-age=31536000,immutable" \
-            --content-type "application/octet-stream" \
-            --content-disposition 'attachment; filename="BitHash-Capital-android.aab"' \
-            --no-progress
-      - name: Create or update latest app release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
+  build-summary:
+    name: Build summary
+    needs: [android, windows, macos, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm all native builds completed
         run: |
-          set -euo pipefail
-          if gh release view app-latest >/dev/null 2>&1; then
-            gh release edit app-latest \
-              --target "$GITHUB_SHA" \
-              --title "₿itHash Capital Apps" \
-              --notes "Verified native installers: signed Android APK, signed iOS IPA, Windows installer, and macOS DMG. Android AAB is retained for store publishing and is not a direct-install download."
-          else
-            gh release create app-latest \
-              --target "$GITHUB_SHA" \
-              --title "₿itHash Capital Apps" \
-              --notes "Verified native installers: signed Android APK, signed iOS IPA, Windows installer, and macOS DMG. Android AAB is retained for store publishing and is not a direct-install download."
-          fi
-          gh release upload app-latest \
-            release-assets/BitHash-Capital-android.apk \
-            release-assets/BitHash-Capital-android.aab \
-            release-assets/BitHash-Capital-ios.ipa \
-            release-assets/BitHash-Capital-windows.exe \
-            release-assets/BitHash-Capital-macos.dmg \
-            --clobber
+          echo 'All native app build jobs completed successfully.'
+          echo 'Publishing to Cloudflare R2 is disabled for now.'
+          echo 'Production Android/iOS signing will be added when release publishing is enabled.'
