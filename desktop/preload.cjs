@@ -8,15 +8,16 @@ const nativeRuntime = Object.freeze({
   architecture: process.arch,
   isNativeDesktop: true,
   isPackaged: process.mainModule ? process.mainModule.filename.includes('app.asar') : true,
+  homePage: '/index.html',
   getDeviceSecurityId: () => ipcRenderer.invoke('bithash:get-device-security-id'),
-  getAppInfo: () => ipcRenderer.invoke('bithash:get-app-info')
+  getAppInfo: () => ipcRenderer.invoke('bithash:get-app-info'),
+  showNotification: () => ipcRenderer.invoke('bithash:show-notification')
 });
 
 contextBridge.exposeInMainWorld('bithashDesktop', nativeRuntime);
 
-// Existing PWA/native detection must treat the packaged desktop build as
-// already installed so it never displays a browser install prompt inside the
-// real desktop application. Do not expose ipcRenderer itself to the website.
+// Packaged desktop builds are already installed applications. Keep the website's
+// PWA/mobile install UI disabled inside the real Windows/macOS application.
 contextBridge.exposeInMainWorld('Capacitor', Object.freeze({
   isNativePlatform: () => true,
   getPlatform: () => process.platform === 'darwin' ? 'macos' : 'windows'
