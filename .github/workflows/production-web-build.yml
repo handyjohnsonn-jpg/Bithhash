@@ -43,6 +43,12 @@ jobs:
           grep -q 'popup' dist/signup.html
           grep -q 'pwa-ui.js' dist/index.html
           grep -q 'manifest.json' dist/index.html
-          grep -q 'pwaReplacement' dist/index.html
+          grep -q 'triggerPWAInstall' dist/pwa-ui.js
+          grep -q 'isMobileAppDownload' dist/pwa-ui.js
           grep -q 'bithash-pwa-prompt' dist/pwa-ui.js
+          grep -q 'bithash-logo.png' dist/manifest.json
+          if grep -Rqi 'play.google.com\|apps.apple.com' dist/pwa-ui.js; then
+            echo 'ERROR: PWA UI must not contain native mobile store download targets.'
+            exit 1
+          fi
           echo 'Production PWA/auth/mobile checks passed.'
