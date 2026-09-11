@@ -1,7 +1,8 @@
 /* BitHash Capital production PWA service worker.
  * Authenticated HTML, API responses, wallet traffic and financial data are never cached.
+ * Android and iOS are PWA-only; native mobile binaries are never served by this worker.
  */
-const VERSION = "bithash-pwa-v8";
+const VERSION = "bithash-pwa-v9";
 const STATIC_CACHE = `${VERSION}-static`;
 const STATIC_ASSETS = [
   "/manifest.json",
@@ -40,6 +41,16 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (isSensitiveRequest(request)) return;
   const url = new URL(request.url);
+
+  // Never allow mobile native package requests to be satisfied by a cached
+  // object or redirected through the PWA shell.
+  if (/\.apk(?:[?#]|$)|\.ipa(?:[?#]|$)|play\.google\.com|apps\.apple\.com|api\/apps\/download\/(?:android|ios)/i.test(request.url)) {
+    event.respondWith(new Response("Mobile native applications are not served. Install the BitHash PWA from the website.", {
+      status: 410,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
+    }));
+    return;
+  }
 
   if (request.mode === "navigate") {
     event.respondWith(fetch(request, { cache: "no-store" }).catch(() => caches.match("/index.html")));
