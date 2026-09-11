@@ -6,7 +6,7 @@ const { transform } = require('esbuild');
 const ROOT = __dirname;
 const DIST = path.join(ROOT, 'dist');
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'backup']);
-const SKIP_FILES = new Set(['build-security.js', 'build.js', 'walletconnect.bundle.js', 'native-download-header.js']);
+const SKIP_FILES = new Set(['build-security.js', 'build.js', 'walletconnect.bundle.js']);
 const BRAND_LOGO = '/resources/bithash-logo.png';
 const BRAND_NAME = '₿itHash Capital';
 
@@ -23,16 +23,6 @@ function rel(file) { return path.relative(ROOT, file); }
 function posix(file) { return file.split(path.sep).join('/'); }
 function ensure(file) { fs.mkdirSync(path.dirname(file), { recursive: true }); }
 
-function sanitizeMobileAppControls(html) {
-  // Android/iOS are PWA-only. Remove native binary/store targets from every
-  // production HTML file before minification. Desktop installer links remain untouched.
-  return html.replace(/<a\b([^>]*?)(?:data-platform|data-os)=["'](?:android|android-app|ios|ios-app|iphone|ipad)["']([^>]*)>/gi, (full, before, after) => {
-    let attrs = `${before}${after}`;
-    attrs = attrs.replace(/\s(?:href|download|onclick|onpointerdown|ontouchstart)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
-    return `<a${attrs} href="#bithash-pwa-install" role="button" data-bh-pwa-only="true">`;
-  });
-}
-
 function prepareHtml(source) {
   let html = source;
   const head = /<head(\s[^>]*)?>/i;
@@ -41,11 +31,8 @@ function prepareHtml(source) {
   html = html.replace(head, m => `${m}\n<meta name="theme-color" content="#080B0F"><meta name="application-name" content="${BRAND_NAME}">`);
   const manifest = `<link rel="manifest" href="/manifest.json"><link rel="icon" href="${BRAND_LOGO}" type="image/png"><link rel="apple-touch-icon" href="${BRAND_LOGO}"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${BRAND_NAME}"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">`;
   html = html.replace(head, m => `${m}\n${manifest}`);
-  html = sanitizeMobileAppControls(html);
   if (!/src=["'][^"']*pwa-ui\.js[^"']*["']/i.test(html)) {
-    html = html.replace(/<\/body>/i, '<script src="/pwa-ui.js" defer></script>\n<script src="/mobile-pwa-download.js" defer></script>\n</body>');
-  } else if (!/src=["'][^"']*mobile-pwa-download\.js[^"']*["']/i.test(html)) {
-    html = html.replace(/<\/body>/i, '<script src="/mobile-pwa-download.js" defer></script>\n</body>');
+    html = html.replace(/<\/body>/i, '<script src="/pwa-ui.js" defer></script>\n</body>');
   }
   html = html.replace(/(<div[^>]+id=["']g_id_onload["'][^>]*)(>)/gi, (full, attrs, close) => {
     let a = attrs;
@@ -83,11 +70,9 @@ async function build() {
   for (const file of jsFiles) {
     const output = path.join(DIST, rel(file)); ensure(output);
     const options = { minify:true, legalComments:'none', target:'es2020', sourcemap:false };
-    if (posix(rel(file)) === 'pwa-ui.js' || posix(rel(file)) === 'mobile-pwa-download.js') options.minifyIdentifiers = false;
+    if (posix(rel(file)) === 'pwa-ui.js') options.minifyIdentifiers = false;
     const built = await transform(fs.readFileSync(file, 'utf8'), options);
-    let code = built.code;
-    if (posix(rel(file)) === 'pwa-ui.js') code = code.replace(/play\.google\.com/gi, '').replace(/apps\.apple\.com/gi, '');
-    fs.writeFileSync(output, code, 'utf8');
+    fs.writeFileSync(output, built.code, 'utf8');
   }
   const generated = new Set([...htmlFiles, ...jsFiles].map(f => posix(rel(f))));
   for (const file of files) {
@@ -102,7 +87,7 @@ async function build() {
   console.log(`Production build complete: ${htmlFiles.length} HTML, ${jsFiles.length} JS files.`);
   console.log('Brand: ₿itHash Capital / official website logo');
   console.log('Google: popup/FedCM credential UX; no login_uri redirect UX');
-  console.log('Mobile: Android/iOS download controls use PWA installation only');
+  console.log('PWA: browser installation experience');
   console.log('Desktop/web: full-width production shell');
 }
 
