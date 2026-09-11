@@ -18,8 +18,18 @@ function walk(dir) {
   }
   return results;
 }
-function ensureDir(filePath) { fs.mkdirSync(path.dirname(filePath), { recursive: true }); }
-function relative(filePath) { return path.relative(ROOT, filePath); }
+
+function ensureDir(filePath) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+}
+
+function relative(filePath) {
+  return path.relative(ROOT, filePath);
+}
+
+function toPosix(filePath) {
+  return filePath.split(path.sep).join("/");
+}
 
 function prepareHtml(source) {
   let output = source;
@@ -45,6 +55,7 @@ async function build() {
   console.log("\n==========================================");
   console.log(" BITHASH PRODUCTION SECURITY BUILD");
   console.log("==========================================\n");
+
   if (fs.existsSync(DIST)) fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });
 
@@ -52,7 +63,7 @@ async function build() {
   const htmlFiles = files.filter(file => file.toLowerCase().endsWith(".html"));
   const jsFiles = files.filter(file => {
     if (!file.toLowerCase().endsWith(".js")) return false;
-    const rel = relative(file).replace(/\\/g, "/");
+    const rel = toPosix(relative(file));
     return !SKIP_FILES.has(rel) && !SKIP_FILES.has(path.basename(rel));
   });
 
@@ -64,9 +75,16 @@ async function build() {
     const output = path.join(DIST, rel);
     ensureDir(output);
     const result = await minifyHtml(prepareHtml(fs.readFileSync(file, "utf8")), {
-      collapseWhitespace: true, conservativeCollapse: true, removeComments: true,
-      removeRedundantAttributes: true, removeEmptyAttributes: false, removeOptionalTags: false,
-      removeAttributeQuotes: false, useShortDoctype: true, minifyCSS: true, minifyJS: false
+      collapseWhitespace: true,
+      conservativeCollapse: true,
+      removeComments: true,
+      removeRedundantAttributes: true,
+      removeEmptyAttributes: false,
+      removeOptionalTags: false,
+      removeAttributeQuotes: false,
+      useShortDoctype: true,
+      minifyCSS: true,
+      minifyJS: false
     });
     fs.writeFileSync(output, result, "utf8");
     console.log(`HTML minified + PWA enabled: ${rel}`);
@@ -76,17 +94,27 @@ async function build() {
     const rel = relative(file);
     const output = path.join(DIST, rel);
     ensureDir(output);
-    const result = await transform(fs.readFileSync(file, "utf8"), { minify: true, legalComments: "none", target: "es2020", sourcemap: false });
+    const result = await transform(fs.readFileSync(file, "utf8"), {
+      minify: true,
+      legalComments: "none",
+      target: "es2020",
+      sourcemap: false
+    });
     fs.writeFileSync(output, result.code, "utf8");
     console.log(`JS minified: ${rel}`);
   }
 
-  const outputFiles = new Set([...htmlFiles, ...jsFiles].map(file => path.relative(ROOT, file).replace(/\\/g, "/"));
+  const outputFiles = new Set(
+    [...htmlFiles, ...jsFiles].map(file => toPosix(relative(file)))
+  );
+
   for (const file of files) {
-    const rel = relative(file).replace(/\\/g, "/");
+    const rel = toPosix(relative(file));
     if (outputFiles.has(rel) || rel.split("/").some(part => SKIP_DIRS.has(part))) continue;
+
     const basename = path.basename(file);
     if (basename === "build-security.js" || basename === "build.js") continue;
+
     const output = path.join(DIST, rel);
     ensureDir(output);
     fs.copyFileSync(file, output);
