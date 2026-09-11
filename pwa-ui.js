@@ -6,26 +6,63 @@
     shortName: 'BitHash',
     logo: '/resources/bithash-logo.png'
   });
-  const DISMISS_KEY = 'bithash_pwa_prompt_dismissed_until_v7';
+  const DISMISS_KEY = 'bithash_pwa_prompt_dismissed_until_v9';
   let deferredInstallPrompt = null;
   let rendered = false;
   let relatedAppCheckComplete = false;
   let relatedAppInstalled = false;
 
-  const isMobile = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+  const isMobile = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isStandalone = () => Boolean(window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true);
+  const isNativeDesktop = () => Boolean(window.bithashDesktop?.isNativeDesktop);
   const isDismissed = () => {
     try { return Number(localStorage.getItem(DISMISS_KEY) || 0) > Date.now(); }
     catch (_) { return false; }
   };
 
+  function platformOf(el) {
+    return String(el?.getAttribute?.('data-platform') || el?.getAttribute?.('data-os') || '').toLowerCase();
+  }
+
   function isMobileAppDownload(el) {
     if (!el || !(el instanceof Element)) return false;
-    const platform = String(el.getAttribute('data-platform') || el.getAttribute('data-os') || '').toLowerCase();
+    const platform = platformOf(el);
     if (['android', 'ios', 'iphone', 'ipad', 'mobile'].includes(platform)) return true;
     const text = String(el.textContent || '').trim().toLowerCase();
     return /^(android|ios|iphone|ipad|android app|ios app|mobile app)$/.test(text);
+  }
+
+  function isDesktopAppDownload(el) {
+    if (!el || !(el instanceof Element)) return false;
+    const platform = platformOf(el);
+    if (['windows', 'win', 'macos', 'mac', 'desktop'].includes(platform)) return true;
+    const text = String(el.textContent || '').trim().toLowerCase();
+    return /^(windows|windows app|macos|mac app|desktop app)$/.test(text);
+  }
+
+  function enforceAppVisibility() {
+    document.querySelectorAll('[data-platform],[data-os],a[href*="/downloads/"],a[href*="/api/apps/download/"]').forEach(el => {
+      if (isMobileAppDownload(el)) {
+        // Mobile browser may offer PWA installation, but an installed PWA must
+        // never advertise another app download.
+        const hide = isStandalone() || !isMobile();
+        el.style.display = hide ? 'none' : '';
+        if (isMobile() && !isStandalone()) {
+          el.removeAttribute('href');
+          el.removeAttribute('download');
+        }
+      }
+      if (isDesktopAppDownload(el)) {
+        // Native Windows/macOS apps must never advertise downloading another app.
+        const hide = isMobile() || isNativeDesktop();
+        el.style.display = hide ? 'none' : '';
+        if (hide) {
+          el.removeAttribute('href');
+          el.removeAttribute('download');
+        }
+      }
+    });
   }
 
   async function detectInstalledRelatedApp() {
@@ -35,9 +72,7 @@
       if (typeof navigator.getInstalledRelatedApps !== 'function') return false;
       const apps = await navigator.getInstalledRelatedApps();
       relatedAppInstalled = Array.isArray(apps) && apps.some(app => app && app.platform === 'webapp');
-    } catch (_) {
-      relatedAppInstalled = false;
-    }
+    } catch (_) { relatedAppInstalled = false; }
     return relatedAppInstalled;
   }
 
@@ -60,31 +95,62 @@
   }
 
   async function showInstallInstructions() {
+    if (!isMobile() || isStandalone()) return;
     injectStyles();
     const root = document.getElementById('bithash-pwa-prompt') || document.createElement('div');
     root.id = 'bithash-pwa-prompt';
-    root.innerHTML = `<div class="bh-pwa-prompt" role="dialog" aria-label="Install ${BRAND.name}"><img class="bh-pwa-logo" src="${BRAND.logo}" alt="${BRAND.name} logo"><div class="bh-pwa-copy"><p class="bh-pwa-title">Install ${BRAND.name}</p><p class="bh-pwa-text"></p></div><button class="bh-pwa-install" type="button">Got it</button><button class="bh-pwa-dismiss" type="button" aria-label="Dismiss">×</button></div>`;
+    root.innerHTML = `<div class="bh-pwa-prompt" role="dialog" aria-label="Install ${BRAND.name}"><img class="bh-pwa-logo" src="${BRAND.logo}" alt="${BRAND.name} logo"><div class="bh-pwa-copy"><p class="bh-pwa-title">Install ${BRAND.name}</p><p class="bh-pwa-text"></p></div><button class="bh-pwa-install" type="button">Install</button><button class="bh-pwa-dismiss" type="button" aria-label="Dismiss">×</button></div>`;
     if (!root.parentNode) document.body.appendChild(root);
     const text = root.querySelector('.bh-pwa-text');
-    text.textContent = isIOS()
-      ? 'Safari: tap Share, then Add to Home Screen. BitHash will appear like an app.'
-      : 'Chrome: open the browser menu and select Install app or Add to home screen.';
-    root.querySelector('.bh-pwa-dismiss').onclick = () => root.remove();
-    root.querySelector('.bh-pwa-install').onclick = () => root.remove();
+    const button = root.querySelector('.bh-pwa-install');
+    if (isIOS()) {
+      text.textContent = 'Safari: tap Share, then Add to Home Screen. No App Store download is required.';
+      button.textContent = 'How to install';
+    } else {
+      text.textContent = deferredInstallPrompt
+        ? 'Install the official mobile PWA directly from Chrome.'
+        : 'Chrome: open the browser menu and select Install app or Add to home screen.';
+    }
+    root.querySelector('.bh-pwa-dismiss').onclick = () => {
+      try { localStorage.setItem(DISMISS_KEY, String(Date.now() + 86400000)); } catch (_) {}
+      root.remove(); rendered = false;
+    };
+    button.onclick = async () => {
+      if (deferredInstallPrompt) {
+        try { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; } catch (_) {}
+        deferredInstallPrompt = null;
+        root.remove(); rendered = false;
+        return;
+      }
+      if (isIOS()) {
+        alert('Open Safari Share, then choose Add to Home Screen. This installs ₿itHash Capital as the mobile PWA.');
+      } else {
+        alert('Open the Chrome menu and choose Install app or Add to home screen.');
+      }
+    };
+    rendered = true;
   }
 
   async function triggerPWAInstall() {
+    if (!isMobile() || isStandalone()) return;
+    enforceAppVisibility();
+    if (await detectInstalledRelatedApp()) return;
     if (deferredInstallPrompt) {
-      try {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-      } catch (_) {}
+      try { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; } catch (_) {}
       deferredInstallPrompt = null;
       document.getElementById('bithash-pwa-prompt')?.remove();
       rendered = false;
       return;
     }
-    await showInstallInstructions();
+    if (!rendered) await showInstallInstructions();
+  }
+
+  function scheduleMobilePrompt() {
+    if (!isMobile() || isStandalone()) return;
+    enforceAppVisibility();
+    // Android may not have fired beforeinstallprompt yet; iOS never fires it.
+    // Always show a controlled install card so mobile users have a visible PWA path.
+    setTimeout(() => { if (!isStandalone()) triggerPWAInstall(); }, 1200);
   }
 
   document.addEventListener('click', event => {
@@ -94,61 +160,24 @@
     if (!target || !isMobileAppDownload(target) || !isMobile()) return;
     event.preventDefault();
     event.stopImmediatePropagation();
+    target.removeAttribute('href');
+    target.removeAttribute('download');
     triggerPWAInstall();
   }, true);
-
-  async function renderPrompt() {
-    if (rendered || !isMobile() || isDismissed() || isStandalone()) return;
-    if (await detectInstalledRelatedApp()) return;
-    if (rendered || isStandalone()) return;
-    rendered = true;
-    injectStyles();
-    const root = document.createElement('div');
-    root.id = 'bithash-pwa-prompt';
-    root.innerHTML = `<div class="bh-pwa-prompt" role="dialog" aria-label="Install ${BRAND.name}"><img class="bh-pwa-logo" src="${BRAND.logo}" alt="${BRAND.name} logo"><div class="bh-pwa-copy"><p class="bh-pwa-title">Install ${BRAND.name}</p><p class="bh-pwa-text"></p></div><button class="bh-pwa-install" type="button"></button><button class="bh-pwa-dismiss" type="button" aria-label="Dismiss">×</button></div>`;
-    document.body.appendChild(root);
-    const text = root.querySelector('.bh-pwa-text');
-    const install = root.querySelector('.bh-pwa-install');
-    if (deferredInstallPrompt) {
-      text.textContent = 'Install the official BitHash web app for a premium app-like experience.';
-      install.textContent = 'Install';
-    } else if (isIOS()) {
-      text.textContent = 'Safari: use Share, then Add to Home Screen.';
-      install.textContent = 'How to install';
-    } else {
-      text.textContent = 'Use the browser menu and choose Install app or Add to home screen.';
-      install.textContent = 'How to install';
-    }
-    root.querySelector('.bh-pwa-dismiss').onclick = () => {
-      try { localStorage.setItem(DISMISS_KEY, String(Date.now() + 7 * 86400000)); } catch (_) {}
-      root.remove();
-      rendered = false;
-    };
-    install.onclick = triggerPWAInstall;
-  }
 
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
     navigator.serviceWorker.register('/service-worker.js', { scope: '/', updateViaCache: 'none' })
-      .then(reg => {
-        if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-        reg.update().catch(() => {});
-      })
+      .then(reg => { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); reg.update().catch(() => {}); })
       .catch(() => {});
   }
 
-  // Expose stable, auditable public hooks. These names also make the production
-  // artifact contract resilient to JavaScript identifier minification.
-  window.BitHashPWA = Object.freeze({
-    triggerPWAInstall,
-    isMobileAppDownload,
-    brand: BRAND
-  });
+  window.BitHashPWA = Object.freeze({ triggerPWAInstall, isMobileAppDownload, brand: BRAND });
 
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     deferredInstallPrompt = event;
-    if (isMobile() && !isStandalone() && !isDismissed()) setTimeout(renderPrompt, 250);
+    if (isMobile() && !isStandalone() && !rendered) triggerPWAInstall();
   });
 
   window.addEventListener('appinstalled', () => {
@@ -156,10 +185,12 @@
     document.getElementById('bithash-pwa-prompt')?.remove();
     rendered = false;
     relatedAppInstalled = true;
+    enforceAppVisibility();
   });
 
   document.addEventListener('DOMContentLoaded', () => {
     registerServiceWorker();
-    if (isMobile() && !isStandalone() && !isDismissed()) setTimeout(renderPrompt, 900);
+    scheduleMobilePrompt();
   }, { once: true });
+  new MutationObserver(() => enforceAppVisibility()).observe(document.documentElement, { childList: true, subtree: true });
 })();
