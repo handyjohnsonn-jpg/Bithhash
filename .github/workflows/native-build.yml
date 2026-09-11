@@ -189,6 +189,44 @@ jobs:
           cp "$EXE" release-assets/BitHash-Capital-windows.exe
           cp "$DMG" release-assets/BitHash-Capital-macos.dmg
           cp "$IOS" release-assets/BitHash-Capital-ios-unsigned.zip
+      - name: Verify AWS CLI
+        run: aws --version
+      - name: Publish app files to Cloudflare R2
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$R2_ACCOUNT_ID"
+          test -n "$R2_BUCKET_NAME"
+          test -n "$R2_ACCESS_KEY_ID"
+          test -n "$R2_SECRET_ACCESS_KEY"
+
+          export AWS_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID"
+          export AWS_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
+          export AWS_DEFAULT_REGION="auto"
+          ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          VERSION_PREFIX="apps/versions/${GITHUB_SHA}"
+          LATEST_PREFIX="apps/latest"
+
+          for FILE in \
+            BitHash-Capital-android.apk \
+            BitHash-Capital-android.aab \
+            BitHash-Capital-windows.exe \
+            BitHash-Capital-macos.dmg \
+            BitHash-Capital-ios-unsigned.zip; do
+            aws s3 cp "release-assets/${FILE}" "s3://${R2_BUCKET_NAME}/${VERSION_PREFIX}/${FILE}" \
+              --endpoint-url "$ENDPOINT" \
+              --cache-control "public,max-age=31536000,immutable" \
+              --no-progress
+            aws s3 cp "release-assets/${FILE}" "s3://${R2_BUCKET_NAME}/${LATEST_PREFIX}/${FILE}" \
+              --endpoint-url "$ENDPOINT" \
+              --cache-control "no-cache,max-age=0,must-revalidate" \
+              --no-progress
+          done
       - name: Create or update latest app release
         env:
           GH_TOKEN: ${{ github.token }}
