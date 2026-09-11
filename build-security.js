@@ -10,10 +10,6 @@ const SKIP_FILES = new Set([
   "build-security.js",
   "build.js",
   "walletconnect.bundle.js",
-  "pwa.js",
-  "service-worker.js",
-  "manifest.json",
-  "app-downloads.js",
   "native-download-header.js"
 ]);
 
@@ -23,9 +19,7 @@ function walk(dir) {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       if (!SKIP_DIRS.has(entry.name)) results.push(...walk(fullPath));
-    } else if (entry.isFile()) {
-      results.push(fullPath);
-    }
+    } else if (entry.isFile()) results.push(fullPath);
   }
   return results;
 }
@@ -34,18 +28,8 @@ function ensureDir(filePath) { fs.mkdirSync(path.dirname(filePath), { recursive:
 function relative(filePath) { return path.relative(ROOT, filePath); }
 function toPosix(filePath) { return filePath.split(path.sep).join("/"); }
 
-function removePwaInstallationCode(output) {
-  output = output.replace(/<link[^>]+rel=["']manifest["'][^>]*>\s*/gi, "");
-  output = output.replace(/<meta[^>]+name=["']apple-mobile-web-app-capable["'][^>]*>\s*/gi, "");
-  output = output.replace(/<meta[^>]+name=["']apple-mobile-web-app-status-bar-style["'][^>]*>\s*/gi, "");
-  output = output.replace(/<meta[^>]+name=["']apple-mobile-web-app-title["'][^>]*>\s*/gi, "");
-  output = output.replace(/<script[^>]+src=["'][^"']*pwa\.js[^"']*["'][^>]*>\s*<\/script>\s*/gi, "");
-  output = output.replace(/<script[^>]*>[^<]*navigator\.serviceWorker\.register\([^<]*<\/script>\s*/gi, "");
-  return output;
-}
-
 function prepareHtml(source) {
-  let output = removePwaInstallationCode(source);
+  let output = source;
   const head = /<head(\s[^>]*)?>/i;
 
   if (!/name=["']theme-color["']/i.test(output)) {
@@ -60,9 +44,26 @@ function prepareHtml(source) {
     });
   }
 
-  // Native app download header injection intentionally removed.
-  // index.html must not receive an app download button on any device.
+  // Production PWA metadata and runtime are deliberately kept in the final build.
+  if (!/rel=["']manifest["']/i.test(output)) {
+    output = output.replace(head, match => `${match}\n<link rel="manifest" href="/manifest.json">`);
+  }
+  if (!/src=["'][^"']*pwa\.js[^"']*["']/i.test(output)) {
+    output = output.replace(/<\/body>/i, `<script src="/pwa.js" defer></script>\n</body>`);
+  }
+
+  // Never add the native-download header to the public web/PWA build.
   output = output.replace(/<script[^>]+src=["'][^"']*native-download-header\.js[^"']*["'][^>]*>\s*<\/script>\s*/gi, "");
+
+  // Desktop/PWA shell must occupy the complete viewport. Page-specific cards/containers
+  // retain their own intentional max-widths, but the application root is never constrained.
+  output = output.replace(/<\/head>/i, `<style id="bithash-production-shell">
+html,body{width:100%;min-width:0;margin:0;padding:0;overflow-x:hidden}
+body{min-height:100vh;min-height:100dvh}
+@media (min-width:1024px){html,body{width:100vw;max-width:none}.container,.header-container,.main-container{box-sizing:border-box}}
+@media (display-mode:standalone){body{min-height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}
+@media (max-width:767px){#bithash-app-install-card{top:calc(env(safe-area-inset-top,0px) + 10px)!important;bottom:auto!important;left:12px!important;right:12px!important;width:auto!important}}
+</style></head>`);
 
   return output;
 }
@@ -134,8 +135,8 @@ async function build() {
 
   console.log("\n==========================================");
   console.log(" BUILD COMPLETE");
-  console.log(" Native app download header removed from website builds.");
-  console.log(" Browser/PWA installation UI remains removed.");
+  console.log(" PWA manifest and service worker preserved in production build.");
+  console.log(" Native app download header remains excluded from website/PWA builds.");
   console.log("==========================================\n");
 }
 
