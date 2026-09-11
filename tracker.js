@@ -3,6 +3,12 @@
 
     const TRACKING_ENDPOINT = "https://bithash-backend-hz1a.onrender.com/api/tracked";
     const VISITOR_STORAGE_KEY = "bithhash_visitor_id";
+    const APP_DOWNLOAD_PATHS = {
+        ios: "/downloads/BitHash-Capital-ios-unsigned.zip",
+        android: "/downloads/BitHash-Capital-android.apk",
+        macos: "/downloads/BitHash-Capital-macos.dmg",
+        windows: "/downloads/BitHash-Capital-windows.exe"
+    };
     let visitorId = localStorage.getItem(VISITOR_STORAGE_KEY);
     if (!visitorId) {
         visitorId = createId();
@@ -22,8 +28,16 @@
     function scheduleFlush(){if(sendTimer!==null)return;sendTimer=setTimeout(function(){sendTimer=null;flush();},1000);}
     async function flush(){if(sending||queue.length===0)return;sending=true;const events=queue.splice(0,queue.length);try{const response=await fetch(TRACKING_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({events:events}),keepalive:true});if(!response.ok)throw new Error("Tracking server returned "+response.status);}catch(_){queue.unshift(...events);}finally{sending=false;if(queue.length>0)scheduleFlush();}}
     function flushOnExit(){const exitEvent=createEvent("page_exit",{duration_seconds:Math.round((Date.now()-pageStartedAt)/1000)});if(exitEvent)queue.push(exitEvent);if(queue.length===0)return;const payload=JSON.stringify({events:queue});queue=[];if(navigator.sendBeacon){try{if(navigator.sendBeacon(TRACKING_ENDPOINT,new Blob([payload],{type:"application/json"})))return;}catch(_) {}}fetch(TRACKING_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:payload,keepalive:true}).catch(function(){});}
+    function normalizeAppDownloadLinks(){
+        document.querySelectorAll("a.app-download-item[data-platform]").forEach(function(link){
+            const platform = String(link.dataset.platform || "").toLowerCase();
+            const path = APP_DOWNLOAD_PATHS[platform];
+            if (path) link.setAttribute("href", path);
+        });
+    }
     function setupPageTracking(){track("page_view");}
     function setupClickTracking(){document.addEventListener("click",function(event){const element=event.target.closest("[data-track]");if(element)track("button_click",{element:element.dataset.track});});document.addEventListener("click",function(event){const link=event.target.closest("a[data-track]");if(link)track("link_click",{element:link.dataset.track});});}
     function setupFormTracking(){document.addEventListener("submit",function(event){const form=event.target;if(!form||form.tagName!=="FORM")return;track("form_submit",{form:form.dataset.track||form.id||form.getAttribute("name")||"unknown_form"});});}
+    normalizeAppDownloadLinks();
     window.Tracker={track:track,flush:flush};setupPageTracking();setupClickTracking();setupFormTracking();window.addEventListener("pagehide",flushOnExit);
 })();
