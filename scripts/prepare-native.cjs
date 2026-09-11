@@ -16,11 +16,9 @@ function run(args, cwd = root) {
 }
 
 const androidDir = path.join(root, 'android');
-const iosDir = path.join(root, 'ios');
 
-// Capacitor must have the native platforms added before cap sync can run.
+// This workflow builds Android only. Do not create or sync iOS here.
+// iOS requires Apple signing/provisioning and is intentionally handled separately.
 if (!existsSync(androidDir)) run(['cap', 'add', 'android']);
-if (!existsSync(iosDir)) run(['cap', 'add', 'ios']);
 
 run(['cap', 'sync', 'android']);
-run(['cap', 'sync', 'ios']);
