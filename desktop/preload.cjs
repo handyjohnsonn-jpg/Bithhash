@@ -1,4 +1,4 @@
-const { contextBridge } = require('electron');
+const { contextBridge, ipcRenderer } = require('electron');
 
 const nativeRuntime = Object.freeze({
   appName: '₿itHash Capital',
@@ -6,7 +6,9 @@ const nativeRuntime = Object.freeze({
   runtime: 'electron',
   platform: process.platform,
   architecture: process.arch,
-  isNativeDesktop: true
+  isNativeDesktop: true,
+  isPackaged: process.mainModule ? process.mainModule.filename.includes('app.asar') : true,
+  getDeviceSecurityId: () => ipcRenderer.invoke('bithash:get-device-security-id')
 });
 
 contextBridge.exposeInMainWorld('bithashDesktop', nativeRuntime);
