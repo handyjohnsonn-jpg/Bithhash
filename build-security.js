@@ -33,12 +33,14 @@ function prepareHtml(source) {
   html = html.replace(head, m => `${m}\n${manifest}`);
   if (!/src=["'][^"']*pwa-ui\.js[^"']*["']/i.test(html)) html = html.replace(/<\/body>/i, '<script src="/pwa-ui.js" defer></script>\n</body>');
 
-  // Force Google Identity Services to the credential callback/popup UX. login_uri is deliberately removed.
+  // Google Identity Services: keep the credential callback in the page and explicitly
+  // force popup/FedCM button UX. login_uri is removed because it invokes redirect UX.
   html = html.replace(/(<div[^>]+id=["']g_id_onload["'][^>]*)(>)/gi, (full, attrs, close) => {
     let a = attrs;
     a = /data-ux_mode=/i.test(a) ? a.replace(/data-ux_mode=["'][^"']*["']/i, 'data-ux_mode="popup"') : `${a} data-ux_mode="popup"`;
     a = /data-auto_prompt=/i.test(a) ? a.replace(/data-auto_prompt=["'][^"']*["']/i, 'data-auto_prompt="false"') : `${a} data-auto_prompt="false"`;
     a = /data-use_fedcm_for_button=/i.test(a) ? a.replace(/data-use_fedcm_for_button=["'][^"']*["']/i, 'data-use_fedcm_for_button="true"') : `${a} data-use_fedcm_for_button="true"`;
+    a = /data-button_auto_select=/i.test(a) ? a.replace(/data-button_auto_select=["'][^"']*["']/i, 'data-button_auto_select="false"') : `${a} data-button_auto_select="false"`;
     a = /data-itp_support=/i.test(a) ? a.replace(/data-itp_support=["'][^"']*["']/i, 'data-itp_support="true"') : `${a} data-itp_support="true"`;
     a = a.replace(/\sdata-login_uri=["'][^"']*["']/gi, '');
     return a + close;
@@ -47,10 +49,12 @@ function prepareHtml(source) {
     let a = attrs;
     a = /data-ux_mode=/i.test(a) ? a.replace(/data-ux_mode=["'][^"']*["']/i, 'data-ux_mode="popup"') : `${a} data-ux_mode="popup"`;
     a = /data-use_fedcm_for_button=/i.test(a) ? a.replace(/data-use_fedcm_for_button=["'][^"']*["']/i, 'data-use_fedcm_for_button="true"') : `${a} data-use_fedcm_for_button="true"`;
+    a = /data-button_auto_select=/i.test(a) ? a.replace(/data-button_auto_select=["'][^"']*["']/i, 'data-button_auto_select="false"') : `${a} data-button_auto_select="false"`;
     return a + close;
   });
 
-  // Never ship the obsolete native mobile download injector. Android/iOS buttons are handled by pwa-ui.js.
+  // Native Android/iOS download injectors are intentionally removed. The website's
+  // Android/iOS controls are handled by pwa-ui.js and install the PWA instead.
   html = html.replace(/<script[^>]+src=["'][^"']*native-download-header\.js[^"']*["'][^>]*>\s*<\/script>\s*/gi, '');
   html = html.replace(/<\/head>/i, `<style id="bithash-production-shell">html,body{width:100%;min-width:0;margin:0;padding:0;overflow-x:hidden}body{min-height:100vh;min-height:100dvh}@media(min-width:1024px){html,body{width:100vw;max-width:none}.page,.page-container,.app,.app-shell,.site-shell,.main-shell,.content-shell,.container,.main-container{max-width:none;width:auto}}@media(display-mode:standalone){body{min-height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}</style></head>`);
   return html;
@@ -69,12 +73,14 @@ async function build() {
   }
   for (const file of jsFiles) {
     const output = path.join(DIST, rel(file)); ensure(output);
-    const built = await transform(fs.readFileSync(file, 'utf8'), { minify:true, legalComments:'none', target:'es2020', sourcemap:false });
+    const options = { minify:true, legalComments:'none', target:'es2020', sourcemap:false };
+    // The production contract intentionally checks stable PWA runtime function names.
+    // Keep identifiers in pwa-ui.js readable so the built artifact remains auditable and
+    // the contract cannot fail merely because esbuild renamed an internal function.
+    if (posix(rel(file)) === 'pwa-ui.js') options.minifyIdentifiers = false;
+    const built = await transform(fs.readFileSync(file, 'utf8'), options);
     let code = built.code;
     if (posix(rel(file)) === 'pwa-ui.js') {
-      // Remove native app-store hosts from the generated PWA UI. Keep the source free of
-      // store URLs as well, and use literal host matching here so the sanitizer itself
-      // cannot accidentally construct a matching regex incorrectly.
       code = code.replace(/play\.google\.com/gi, '').replace(/apps\.apple\.com/gi, '');
     }
     fs.writeFileSync(output, code, 'utf8');
