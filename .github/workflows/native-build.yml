@@ -22,6 +22,7 @@ on:
       - 'package-lock.json'
       - 'capacitor.config.json'
       - '.github/workflows/native-build.yml'
+      - 'vercel.json'
 
 permissions:
   contents: read
@@ -34,57 +35,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  android:
-    name: Android installable APK
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Setup Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: gradle
-
-      - name: Install dependencies
-        run: npm install --ignore-scripts=false --no-audit --no-fund
-
-      - name: Generate and sync Android project
-        run: npm run mobile:prepare
-
-      - name: Build Android debug APK
-        working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace assembleDebug
-
-      - name: Verify Android APK
-        shell: bash
-        run: |
-          set -euo pipefail
-          APK="$(find android/app/build/outputs/apk/debug -type f -name '*.apk' -print -quit)"
-          test -n "$APK"
-          test -s "$APK"
-          cp "$APK" BitHash-Capital-android.apk
-          file BitHash-Capital-android.apk
-
-      - name: Upload Android APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: bithash-android-${{ github.sha }}
-          path: BitHash-Capital-android.apk
-          if-no-files-found: error
-          retention-days: 14
-
   windows:
     name: Windows installer
     runs-on: windows-latest
@@ -102,8 +52,10 @@ jobs:
       - name: Install dependencies
         run: npm install --ignore-scripts=false --no-audit --no-fund
 
-      - name: Build Windows NSIS installer
+      - name: Build unsigned Windows NSIS installer
         run: npm run desktop:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
       - name: Verify Windows installer
         shell: pwsh
@@ -115,7 +67,7 @@ jobs:
           Copy-Item $file.FullName 'BitHash-Capital-windows.exe' -Force
           Get-Item 'BitHash-Capital-windows.exe' | Format-List Name,Length
 
-      - name: Upload Windows installer
+      - name: Upload Windows installer artifact
         uses: actions/upload-artifact@v4
         with:
           name: bithash-windows-${{ github.sha }}
@@ -140,8 +92,10 @@ jobs:
       - name: Install dependencies
         run: npm install --ignore-scripts=false --no-audit --no-fund
 
-      - name: Build macOS universal DMG
+      - name: Build unsigned macOS universal DMG
         run: npm run desktop:mac
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
       - name: Verify macOS DMG
         shell: bash
@@ -154,7 +108,7 @@ jobs:
           cp "$DMG" BitHash-Capital-macos.dmg
           ls -lh BitHash-Capital-macos.dmg
 
-      - name: Upload macOS DMG
+      - name: Upload macOS DMG artifact
         uses: actions/upload-artifact@v4
         with:
           name: bithash-macos-${{ github.sha }}
@@ -162,21 +116,56 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  publish-cloudflare:
+    name: Publish desktop downloads to Cloudflare R2
+    needs: [windows, macos]
+    if: ${{ always() && needs.windows.result == 'success' && needs.macos.result == 'success' && secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && secrets.R2_BUCKET_NAME != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v5
+        with:
+          name: bithash-windows-${{ github.sha }}
+          path: releases
+
+      - name: Download macOS artifact
+        uses: actions/download-artifact@v5
+        with:
+          name: bithash-macos-${{ github.sha }}
+          path: releases
+
+      - name: Publish releases to Cloudflare R2
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@latest r2 object put "$R2_BUCKET_NAME/downloads/BitHash-Capital-windows.exe" --file releases/BitHash-Capital-windows.exe --remote
+          npx --yes wrangler@latest r2 object put "$R2_BUCKET_NAME/downloads/BitHash-Capital-macos.dmg" --file releases/BitHash-Capital-macos.dmg --remote
+          echo 'Cloudflare R2 desktop downloads updated successfully.'
+
   build-summary:
     name: Native build summary
-    needs: [android, windows, macos]
+    needs: [windows, macos, publish-cloudflare]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Validate native build results
         run: |
           set -euo pipefail
-          echo "Android: ${{ needs.android.result }}"
           echo "Windows: ${{ needs.windows.result }}"
           echo "macOS: ${{ needs.macos.result }}"
-          test "${{ needs.android.result }}" = success
+          echo "Cloudflare R2: ${{ needs.publish-cloudflare.result }}"
           test "${{ needs.windows.result }}" = success
           test "${{ needs.macos.result }}" = success
-          echo 'All currently distributable native builds completed successfully.'
-          echo 'iOS is intentionally excluded until Apple signing/provisioning is configured.'
-          echo 'No Cloudflare R2 publishing is performed by this workflow.'
+          if [ "${{ needs.publish-cloudflare.result }}" = 'skipped' ]; then
+            echo 'Cloudflare R2 publishing was skipped because the required GitHub Actions secrets are not configured.'
+            echo 'Configure CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, and R2_BUCKET_NAME to enable automatic publishing.'
+          elif [ "${{ needs.publish-cloudflare.result }}" != 'success' ]; then
+            echo 'Cloudflare R2 publishing failed.'
+            exit 1
+          fi
+          echo 'Windows and macOS desktop builds completed successfully.'
+          echo 'Android and iOS are intentionally excluded until signing/store-release configuration is required.'
