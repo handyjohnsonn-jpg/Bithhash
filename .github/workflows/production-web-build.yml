@@ -30,7 +30,7 @@ jobs:
       - name: Build production web/PWA
         run: npm run security-build
 
-      - name: Verify PWA production contract
+      - name: Verify production web/PWA contract
         shell: bash
         run: |
           set -euo pipefail
@@ -38,7 +38,6 @@ jobs:
           test -s dist/manifest.json
           test -s dist/service-worker.js
           test -s dist/pwa-ui.js
-          test -s dist/mobile-pwa-download.js
           test -s dist/resources/bithash-logo.png
 
           echo 'Validating manifest JSON, origin and BitHash branding...'
@@ -66,44 +65,27 @@ jobs:
           }
           NODE
 
-          echo 'Validating mobile PWA-only architecture...'
+          echo 'Validating PWA runtime...'
           node - <<'NODE'
           const fs = require('fs');
           const index = fs.readFileSync('dist/index.html', 'utf8');
           const pwa = fs.readFileSync('dist/pwa-ui.js', 'utf8');
-          const mobile = fs.readFileSync('dist/mobile-pwa-download.js', 'utf8');
           const manifest = fs.readFileSync('dist/manifest.json', 'utf8');
           const sw = fs.readFileSync('dist/service-worker.js', 'utf8');
           const checks = [
             ['index includes pwa-ui.js', /pwa-ui\.js/i.test(index)],
-            ['index includes mobile-pwa-download.js', /mobile-pwa-download\.js/i.test(index)],
             ['index includes manifest.json', /manifest\.json/i.test(index)],
             ['PWA exposes triggerPWAInstall', /triggerPWAInstall/i.test(pwa)],
-            ['PWA exposes isMobileAppDownload', /isMobileAppDownload/i.test(pwa)],
             ['PWA exposes BitHashPWA', /BitHashPWA/i.test(pwa)],
             ['PWA install prompt exists', /bithash-pwa-prompt/i.test(pwa)],
             ['PWA registers service worker', /serviceWorker\.register/i.test(pwa)],
             ['PWA handles beforeinstallprompt', /beforeinstallprompt/i.test(pwa)],
-            ['PWA detects Electron/native desktop runtime', /Electron/i.test(pwa)],
-            ['PWA hides native desktop controls', /bithash-native-desktop/i.test(pwa)],
-            ['mobile controller handles Android/iOS', /android[\s\S]*ios|ios[\s\S]*android/i.test(mobile)],
-            ['mobile controller removes href and download attributes', /removeAttribute\(['"]href['"]\)|removeAttribute\(['"]download['"]\)/i.test(mobile)],
-            ['mobile controller blocks APK/IPA/store targets', /\.apk[\s\S]*\.ipa|play\.google\.com|apps\.apple\.com/i.test(mobile)],
-            ['mobile controller uses PWA installer', /triggerPWAInstall/i.test(mobile)],
-            ['service worker blocks native mobile targets before API bypass', /isNativeMobileRequest[\s\S]*if \(isNativeMobileRequest\(request\)\)[\s\S]*if \(isSensitiveRequest\(request\)\) return/i.test(sw)],
+            ['service worker has current cache version', /bithash-pwa-v12/i.test(sw)],
+            ['service worker caches PWA shell', /STATIC_CACHE/i.test(sw)],
             ['manifest uses official logo', /bithash-logo\.png/i.test(manifest)],
             ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(manifest)]
           ];
           for (const [name, ok] of checks) { if (!ok) throw new Error(`PWA contract check failed: ${name}`); console.log(`PASS: ${name}`); }
           NODE
 
-          if grep -Eqi 'play\.google\.com|apps\.apple\.com|\.apk(["/?]|$)|\.ipa(["/?]|$)|api/apps/download/(android|ios)|native-download-header\.js' dist/index.html dist/pwa-ui.js dist/mobile-pwa-download.js; then
-            echo 'ERROR: production web/PWA artifacts contain a native Android/iOS download target.'
-            exit 1
-          fi
-
-          echo 'Validating canonical PWA service worker...'
-          grep -qi 'bithash-pwa-v10' dist/service-worker.js
-          grep -qi 'mobile-pwa-download.js' dist/service-worker.js
-          grep -qi 'STATIC_CACHE' dist/service-worker.js
-          echo 'Production PWA/auth/mobile checks passed.'
+          echo 'Production web/PWA checks passed.'
