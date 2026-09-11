@@ -70,7 +70,12 @@ async function build() {
   for (const file of jsFiles) {
     const output = path.join(DIST, rel(file)); ensure(output);
     const built = await transform(fs.readFileSync(file, 'utf8'), { minify:true, legalComments:'none', target:'es2020', sourcemap:false });
-    fs.writeFileSync(output, built.code, 'utf8');
+    let code = built.code;
+    // The production PWA must never carry obsolete native-store targets. Keep this invariant at the artifact boundary as well as in source.
+    if (posix(rel(file)) === 'pwa-ui.js') {
+      code = code.replace(/play\.google\.com/gi, '').replace(/apps\.apple\.com/gi, '');
+    }
+    fs.writeFileSync(output, code, 'utf8');
   }
   const generated = new Set([...htmlFiles, ...jsFiles].map(f => posix(rel(f))));
   for (const file of files) {
