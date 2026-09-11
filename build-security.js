@@ -59,9 +59,13 @@ function prepareHtml(source) {
     });
   }
 
-  // Every HTML page gets the same native-app footer controller.
+  // Every HTML page gets the native download controller. It adds the OS-aware
+  // Home header download button and removes any legacy dashboard install UI.
   if (!/<script[^>]+src=["'][^"']*app-downloads\.js[^"']*["']/i.test(output)) {
     output = output.replace(/<\/body>/i, '<script src="/app-downloads.js" defer></script>\n</body>');
+  }
+  if (!/<script[^>]+src=["'][^"']*native-download-header\.js[^"']*["']/i.test(output)) {
+    output = output.replace(/<\/body>/i, '<script src="/native-download-header.js" defer></script>\n</body>');
   }
 
   return output;
@@ -103,7 +107,7 @@ async function build() {
       minifyJS: false
     });
     fs.writeFileSync(output, result, "utf8");
-    console.log(`HTML minified + native footer downloads enabled: ${rel}`);
+    console.log(`HTML minified + native downloads enabled: ${rel}`);
   }
 
   for (const file of jsFiles) {
@@ -134,8 +138,7 @@ async function build() {
 
   console.log("\n==========================================");
   console.log(" BUILD COMPLETE");
-  console.log(" Native app footer downloads enabled on every HTML page.");
-  console.log(" PWA installation banner, manifest and service worker removed from production.");
+  console.log(" Native app downloads enabled; browser/PWA installation UI removed.");
   console.log("==========================================\n");
 }
 
