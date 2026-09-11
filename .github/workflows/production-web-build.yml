@@ -21,6 +21,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Install dependencies
         run: npm install --ignore-scripts --no-audit --no-fund
@@ -35,20 +36,51 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f dist/manifest.json
-          test -f dist/service-worker.js
-          test -f dist/pwa-ui.js
-          test -f dist/resources/bithash-logo.png
-          grep -q 'popup' dist/login.html
-          grep -q 'popup' dist/signup.html
-          grep -q 'pwa-ui.js' dist/index.html
-          grep -q 'manifest.json' dist/index.html
-          grep -q 'triggerPWAInstall' dist/pwa-ui.js
-          grep -q 'isMobileAppDownload' dist/pwa-ui.js
-          grep -q 'bithash-pwa-prompt' dist/pwa-ui.js
-          grep -q 'bithash-logo.png' dist/manifest.json
-          if grep -Rqi 'play.google.com\|apps.apple.com' dist/pwa-ui.js; then
-            echo 'ERROR: PWA UI must not contain native mobile store download targets.'
+
+          echo 'Validating required production PWA artifacts...'
+          test -s dist/manifest.json
+          test -s dist/service-worker.js
+          test -s dist/pwa-ui.js
+          test -s dist/resources/bithash-logo.png
+
+          echo 'Validating manifest JSON and BitHash branding...'
+          node - <<'NODE'
+          const fs = require('fs');
+          const manifest = JSON.parse(fs.readFileSync('dist/manifest.json', 'utf8'));
+          if (manifest.name !== '₿itHash Capital') throw new Error(`Unexpected manifest.name: ${manifest.name}`);
+          if (manifest.short_name !== 'BitHash') throw new Error(`Unexpected manifest.short_name: ${manifest.short_name}`);
+          if (manifest.start_url !== '/' && manifest.start_url !== './') throw new Error(`Unexpected manifest.start_url: ${manifest.start_url}`);
+          if (!Array.isArray(manifest.icons) || !manifest.icons.some(icon => String(icon.src || '').includes('bithash-logo.png'))) {
+            throw new Error('BitHash logo is missing from manifest icons.');
+          }
+          NODE
+
+          echo 'Validating Google sign-in popup contract...'
+          grep -qi 'popup' dist/login.html
+          grep -qi 'popup' dist/signup.html
+
+          echo 'Validating PWA bootstrap contract...'
+          grep -qi 'pwa-ui.js' dist/index.html
+          grep -qi 'manifest.json' dist/index.html
+          grep -qi 'triggerPWAInstall' dist/pwa-ui.js
+          grep -qi 'isMobileAppDownload' dist/pwa-ui.js
+          grep -qi 'bithash-pwa-prompt' dist/pwa-ui.js
+          grep -qi 'serviceWorker.register' dist/pwa-ui.js
+          grep -qi 'beforeinstallprompt' dist/pwa-ui.js
+          grep -qi 'bithash-logo.png' dist/manifest.json
+
+          echo 'Validating mobile architecture: PWA only, no native mobile store targets...'
+          if grep -Fqi 'play.google.com' dist/pwa-ui.js || grep -Fqi 'apps.apple.com' dist/pwa-ui.js; then
+            echo 'ERROR: dist/pwa-ui.js contains an Android/iOS native store URL.'
+            echo 'The mobile product is PWA-only; Windows/macOS native builds are handled separately.'
+            echo 'Matching lines:'
+            grep -FinE 'play\.google\.com|apps\.apple\.com' dist/pwa-ui.js || true
             exit 1
           fi
+
+          if grep -Eqi 'native-download-header\.js|android[^[:alnum:]]+\.apk|ios[^[:alnum:]]+\.ipa' dist/pwa-ui.js; then
+            echo 'ERROR: dist/pwa-ui.js contains a native Android/iOS binary download target.'
+            exit 1
+          fi
+
           echo 'Production PWA/auth/mobile checks passed.'
