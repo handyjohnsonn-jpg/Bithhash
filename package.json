@@ -8,8 +8,9 @@
     "build": "npm run security-build",
     "security-build": "node build-security.js",
     "mobile:sync": "npm run security-build && npx cap sync",
-    "mobile:android": "npm run mobile:sync && npx cap open android",
-    "mobile:ios": "npm run mobile:sync && npx cap open ios",
+    "mobile:prepare": "npm run build && node scripts/prepare-native.cjs",
+    "mobile:android": "npm run mobile:prepare && npx cap open android",
+    "mobile:ios": "npm run mobile:prepare && npx cap open ios",
     "desktop:win": "npm run build && electron-builder --win nsis",
     "desktop:mac": "npm run build && electron-builder --mac dmg"
   },
