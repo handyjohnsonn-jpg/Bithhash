@@ -150,6 +150,10 @@ jobs:
     needs: [android, ios, windows, macos]
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
       - name: Download Android artifacts
         uses: actions/download-artifact@v5
         with:
@@ -195,12 +199,12 @@ jobs:
             gh release edit app-latest \
               --target "$GITHUB_SHA" \
               --title "₿itHash Capital Apps" \
-              --notes "Latest native installers built from the BitHash Capital main branch. Android APK/AAB, Windows EXE, macOS DMG, and iOS unsigned archive."
+              --notes "Latest native installers built from the ₿itHash Capital main branch. Android APK/AAB, Windows EXE, macOS DMG, and iOS unsigned archive."
           else
             gh release create app-latest \
               --target "$GITHUB_SHA" \
               --title "₿itHash Capital Apps" \
-              --notes "Latest native installers built from the BitHash Capital main branch. Android APK/AAB, Windows EXE, macOS DMG, and iOS unsigned archive."
+              --notes "Latest native installers built from the ₿itHash Capital main branch. Android APK/AAB, Windows EXE, macOS DMG, and iOS unsigned archive."
           fi
           gh release upload app-latest \
             release-assets/BitHash-Capital-android.apk \
