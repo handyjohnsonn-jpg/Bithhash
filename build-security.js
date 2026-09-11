@@ -44,13 +44,27 @@ function prepareHtml(source) {
     });
   }
 
-  // Production PWA metadata and runtime are deliberately kept in the final build.
+  // Production PWA metadata. The same website build is used by desktop browsers,
+  // mobile browsers and the installed PWA.
   if (!/rel=["']manifest["']/i.test(output)) {
-    output = output.replace(head, match => `${match}\n<link rel="manifest" href="/manifest.json">`);
+    output = output.replace(head, match => `${match}\n<link rel="manifest" href="/manifest.json">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="₿itHash Capital">`);
   }
+
   if (!/src=["'][^"']*pwa\.js[^"']*["']/i.test(output)) {
     output = output.replace(/<\/body>/i, `<script src="/pwa.js" defer></script>\n</body>`);
   }
+
+  // Enforce Google Identity Services popup/FedCM configuration wherever the
+  // existing login/signup markup is present. No OAuth redirect is introduced.
+  output = output.replace(/(<div[^>]+id=["']g_id_onload["'][^>]*)(>)/gi, (full, attrs, close) => {
+    let next = attrs;
+    if (!/data-ux_mode=/i.test(next)) next += ' data-ux_mode="popup"';
+    else next = next.replace(/data-ux_mode=["'][^"']*["']/i, 'data-ux_mode="popup"');
+    if (!/data-auto_prompt=/i.test(next)) next += ' data-auto_prompt="false"';
+    if (!/data-use_fedcm_for_prompt=/i.test(next)) next += ' data-use_fedcm_for_prompt="true"';
+    if (!/data-itp_support=/i.test(next)) next += ' data-itp_support="true"';
+    return next + close;
+  });
 
   // Never add the native-download header to the public web/PWA build.
   output = output.replace(/<script[^>]+src=["'][^"']*native-download-header\.js[^"']*["'][^>]*>\s*<\/script>\s*/gi, "");
@@ -136,6 +150,7 @@ async function build() {
   console.log("\n==========================================");
   console.log(" BUILD COMPLETE");
   console.log(" PWA manifest and service worker preserved in production build.");
+  console.log(" Google Identity Services forced to popup/FedCM where present.");
   console.log(" Native app download header remains excluded from website/PWA builds.");
   console.log("==========================================\n");
 }
