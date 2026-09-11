@@ -32,17 +32,15 @@ function prepareHtml(source) {
   const manifest = `<link rel="manifest" href="/manifest.json"><link rel="icon" href="${BRAND_LOGO}" type="image/png"><link rel="apple-touch-icon" href="${BRAND_LOGO}"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${BRAND_NAME}"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">`;
   html = html.replace(head, m => `${m}\n${manifest}`);
 
-  /* The PWA runtime is always present in production HTML. The mobile download
-     controller is injected immediately after it and repairs legacy disabled
-     Android/iOS menu nodes after the old compatibility hook has run. */
   if (!/src=["'][^"']*pwa-ui\.js[^"']*["']/i.test(html)) {
-    html = html.replace(/<\/body>/i, '<script src="/pwa-ui.js" defer></script>\n<script src="/mobile-pwa-download.js" defer></script>\n</body>');
-  } else if (!/src=["'][^"']*mobile-pwa-download\.js[^"']*["']/i.test(html)) {
-    html = html.replace(/<\/body>/i, '<script src="/mobile-pwa-download.js" defer></script>\n</body>');
+    html = html.replace(/<\/body>/i, '<script src="/pwa-ui.js" defer></script>\n<script src="/mobile-pwa-download.js" defer></script>\n<script src="/desktop-auth-bridge.js" defer></script>\n</body>');
+  } else {
+    if (!/src=["'][^"']*mobile-pwa-download\.js[^"']*["']/i.test(html)) html = html.replace(/<\/body>/i, '<script src="/mobile-pwa-download.js" defer></script>\n</body>');
+    if (!/src=["'][^"']*desktop-auth-bridge\.js[^"']*["']/i.test(html)) html = html.replace(/<\/body>/i, '<script src="/desktop-auth-bridge.js" defer></script>\n</body>');
   }
 
-  // Google Identity Services: keep the credential callback in the page and explicitly
-  // force popup/FedCM button UX. login_uri is removed because it invokes redirect UX.
+  // Google Identity Services stays in credential-popup mode. Removing login_uri
+  // prevents redirect UX; the credential callback remains in the trusted page.
   html = html.replace(/(<div[^>]+id=["']g_id_onload["'][^>]*)(>)/gi, (full, attrs, close) => {
     let a = attrs;
     a = /data-ux_mode=/i.test(a) ? a.replace(/data-ux_mode=["'][^"']*["']/i, 'data-ux_mode="popup"') : `${a} data-ux_mode="popup"`;
@@ -61,8 +59,6 @@ function prepareHtml(source) {
     return a + close;
   });
 
-  // Native Android/iOS download injectors are intentionally removed. The website's
-  // Android/iOS controls are handled by the PWA-only mobile controller instead.
   html = html.replace(/<script[^>]+src=["'][^"']*native-download-header\.js[^"']*["'][^>]*>\s*<\/script>\s*/gi, '');
   html = html.replace(/<\/head>/i, `<style id="bithash-production-shell">html,body{width:100%;min-width:0;margin:0;padding:0;overflow-x:hidden}body{min-height:100vh;min-height:100dvh}@media(min-width:1024px){html,body{width:100vw;max-width:none}.page,.page-container,.app,.app-shell,.site-shell,.main-shell,.content-shell,.container,.main-container{max-width:none;width:auto}}@media(display-mode:standalone){body{min-height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}</style></head>`);
   return html;
@@ -82,12 +78,10 @@ async function build() {
   for (const file of jsFiles) {
     const output = path.join(DIST, rel(file)); ensure(output);
     const options = { minify:true, legalComments:'none', target:'es2020', sourcemap:false };
-    if (posix(rel(file)) === 'pwa-ui.js' || posix(rel(file)) === 'mobile-pwa-download.js') options.minifyIdentifiers = false;
+    if (posix(rel(file)) === 'pwa-ui.js' || posix(rel(file)) === 'mobile-pwa-download.js' || posix(rel(file)) === 'desktop-auth-bridge.js') options.minifyIdentifiers = false;
     const built = await transform(fs.readFileSync(file, 'utf8'), options);
     let code = built.code;
-    if (posix(rel(file)) === 'pwa-ui.js') {
-      code = code.replace(/play\.google\.com/gi, '').replace(/apps\.apple\.com/gi, '');
-    }
+    if (posix(rel(file)) === 'pwa-ui.js') code = code.replace(/play\.google\.com/gi, '').replace(/apps\.apple\.com/gi, '');
     fs.writeFileSync(output, code, 'utf8');
   }
   const generated = new Set([...htmlFiles, ...jsFiles].map(f => posix(rel(f))));
@@ -99,8 +93,8 @@ async function build() {
   console.log(`Production build complete: ${htmlFiles.length} HTML, ${jsFiles.length} JS files.`);
   console.log('Brand: ₿itHash Capital / official website logo');
   console.log('Google: popup/FedCM credential UX; no login_uri redirect UX');
+  console.log('Desktop auth: persistent Electron partition + OS-encrypted JWT bridge');
   console.log('Mobile: Android/iOS download controls use PWA installation only');
-  console.log('Desktop/web: full-width production shell');
 }
 
 build().catch(err => { console.error('BUILD FAILED', err); process.exit(1); });
