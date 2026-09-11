@@ -11,7 +11,10 @@ const nativeRuntime = Object.freeze({
   homePage: '/index.html',
   getDeviceSecurityId: () => ipcRenderer.invoke('bithash:get-device-security-id'),
   getAppInfo: () => ipcRenderer.invoke('bithash:get-app-info'),
-  showNotification: () => ipcRenderer.invoke('bithash:show-notification')
+  showNotification: () => ipcRenderer.invoke('bithash:show-notification'),
+  getAuthSession: () => ipcRenderer.invoke('bithash:get-auth-session'),
+  saveAuthSession: token => ipcRenderer.invoke('bithash:save-auth-session', token),
+  clearAuthSession: () => ipcRenderer.invoke('bithash:clear-auth-session')
 });
 
 contextBridge.exposeInMainWorld('bithashDesktop', nativeRuntime);
