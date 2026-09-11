@@ -23,6 +23,16 @@ function rel(file) { return path.relative(ROOT, file); }
 function posix(file) { return file.split(path.sep).join('/'); }
 function ensure(file) { fs.mkdirSync(path.dirname(file), { recursive: true }); }
 
+function sanitizeMobileAppControls(html) {
+  // Android/iOS are PWA-only. Remove native binary/store targets from every
+  // production HTML file before minification. Desktop installer links remain untouched.
+  return html.replace(/<a\b([^>]*?)(?:data-platform|data-os)=["'](?:android|android-app|ios|ios-app|iphone|ipad)["']([^>]*)>/gi, (full, before, after) => {
+    let attrs = `${before}${after}`;
+    attrs = attrs.replace(/\s(?:href|download|onclick|onpointerdown|ontouchstart)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    return `<a${attrs} href="#bithash-pwa-install" role="button" data-bh-pwa-only="true">`;
+  });
+}
+
 function prepareHtml(source) {
   let html = source;
   const head = /<head(\s[^>]*)?>/i;
@@ -31,6 +41,7 @@ function prepareHtml(source) {
   html = html.replace(head, m => `${m}\n<meta name="theme-color" content="#080B0F"><meta name="application-name" content="${BRAND_NAME}">`);
   const manifest = `<link rel="manifest" href="/manifest.json"><link rel="icon" href="${BRAND_LOGO}" type="image/png"><link rel="apple-touch-icon" href="${BRAND_LOGO}"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${BRAND_NAME}"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">`;
   html = html.replace(head, m => `${m}\n${manifest}`);
+  html = sanitizeMobileAppControls(html);
   if (!/src=["'][^"']*pwa-ui\.js[^"']*["']/i.test(html)) {
     html = html.replace(/<\/body>/i, '<script src="/pwa-ui.js" defer></script>\n<script src="/mobile-pwa-download.js" defer></script>\n</body>');
   } else if (!/src=["'][^"']*mobile-pwa-download\.js[^"']*["']/i.test(html)) {
@@ -53,7 +64,7 @@ function prepareHtml(source) {
     a = /data-button_auto_select=/i.test(a) ? a.replace(/data-button_auto_select=["'][^"']*["']/i, 'data-button_auto_select="false"') : `${a} data-button_auto_select="false"`;
     return a + close;
   });
-  html = html.replace(/<script[^>]+src=["'][^"']*native-download-header\.js[^"']*["'][^>]*>\s*<\/script>\s*/gi, '');
+  html = html.replace(/<script[^>]+src=["'][^"']*native-download-header\.js[^"'][^>]*>\s*<\/script>\s*/gi, '');
   html = html.replace(/<\/head>/i, `<style id="bithash-production-shell">html,body{width:100%;min-width:0;margin:0;padding:0;overflow-x:hidden}body{min-height:100vh;min-height:100dvh}@media(min-width:1024px){html,body{width:100vw;max-width:none}.page,.page-container,.app,.app-shell,.site-shell,.main-shell,.content-shell,.container,.main-container{max-width:none;width:auto}}@media(display-mode:standalone){body{min-height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}</style></head>`);
   return html;
 }
@@ -84,7 +95,6 @@ async function build() {
     if (generated.has(r) || r.split('/').some(p => SKIP_DIRS.has(p)) || SKIP_FILES.has(path.basename(file))) continue;
     const output = path.join(DIST, rel(file)); ensure(output); fs.copyFileSync(file, output);
   }
-  // Canonical service worker must be copied last so no generated/static artifact can overwrite it.
   const sw = path.join(ROOT, 'service-worker.js');
   if (!fs.existsSync(sw)) throw new Error('Canonical service-worker.js is missing.');
   fs.copyFileSync(sw, path.join(DIST, 'service-worker.js'));
