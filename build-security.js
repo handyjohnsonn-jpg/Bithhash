@@ -6,7 +6,7 @@ const { transform } = require('esbuild');
 const ROOT = __dirname;
 const DIST = path.join(ROOT, 'dist');
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'backup']);
-const SKIP_FILES = new Set(['build-security.js', 'build.js', 'walletconnect.bundle.js', 'pwa.js', 'native-download-header.js']);
+const SKIP_FILES = new Set(['build-security.js', 'build.js', 'walletconnect.bundle.js', 'native-download-header.js']);
 const BRAND_LOGO = '/resources/bithash-logo.png';
 const BRAND_NAME = '₿itHash Capital';
 
