@@ -73,6 +73,7 @@ jobs:
           const pwa = fs.readFileSync('dist/pwa-ui.js', 'utf8');
           const mobile = fs.readFileSync('dist/mobile-pwa-download.js', 'utf8');
           const manifest = fs.readFileSync('dist/manifest.json', 'utf8');
+          const sw = fs.readFileSync('dist/service-worker.js', 'utf8');
           const checks = [
             ['index includes pwa-ui.js', /pwa-ui\.js/i.test(index)],
             ['index includes mobile-pwa-download.js', /mobile-pwa-download\.js/i.test(index)],
@@ -89,6 +90,7 @@ jobs:
             ['mobile controller removes href and download attributes', /removeAttribute\(['"]href['"]\)|removeAttribute\(['"]download['"]\)/i.test(mobile)],
             ['mobile controller blocks APK/IPA/store targets', /\.apk[\s\S]*\.ipa|play\.google\.com|apps\.apple\.com/i.test(mobile)],
             ['mobile controller uses PWA installer', /triggerPWAInstall/i.test(mobile)],
+            ['service worker blocks native mobile targets before API bypass', /isNativeMobileRequest[\s\S]*if \(isNativeMobileRequest\(request\)\)[\s\S]*if \(isSensitiveRequest\(request\)\) return/i.test(sw)],
             ['manifest uses official logo', /bithash-logo\.png/i.test(manifest)],
             ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(manifest)]
           ];
@@ -101,7 +103,7 @@ jobs:
           fi
 
           echo 'Validating canonical PWA service worker...'
-          grep -qi 'bithash-pwa-v9' dist/service-worker.js
+          grep -qi 'bithash-pwa-v10' dist/service-worker.js
           grep -qi 'mobile-pwa-download.js' dist/service-worker.js
           grep -qi 'STATIC_CACHE' dist/service-worker.js
           echo 'Production PWA/auth/mobile checks passed.'
