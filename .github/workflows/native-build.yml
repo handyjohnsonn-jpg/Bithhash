@@ -11,13 +11,14 @@ on:
       - 'package-lock.json'
       - 'capacitor.config.json'
       - 'pwa.js'
+      - 'app-downloads.js'
       - 'build-security.js'
       - 'desktop/**'
       - 'scripts/prepare-native.cjs'
       - '.github/workflows/native-build.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -130,3 +131,59 @@ jobs:
           name: bithash-macos-${{ github.sha }}
           path: dist/*.dmg
           if-no-files-found: error
+
+  publish:
+    name: Publish stable app downloads
+    needs: [android, ios, windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Android artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: bithash-android-${{ github.sha }}
+          path: release-assets/android
+      - name: Download iOS artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: bithash-ios-${{ github.sha }}
+          path: release-assets/ios
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: bithash-windows-${{ github.sha }}
+          path: release-assets/windows
+      - name: Download macOS artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: bithash-macos-${{ github.sha }}
+          path: release-assets/macos
+      - name: Normalize release filenames
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find release-assets/android -type f -name '*.apk' | head -n 1)"
+          AAB="$(find release-assets/android -type f -name '*.aab' | head -n 1)"
+          EXE="$(find release-assets/windows -type f -name '*.exe' | head -n 1)"
+          DMG="$(find release-assets/macos -type f -name '*.dmg' | head -n 1)"
+          IOS="$(find release-assets/ios -type f -name '*.zip' | head -n 1)"
+          test -n "$APK" && test -n "$AAB" && test -n "$EXE" && test -n "$DMG" && test -n "$IOS"
+          cp "$APK" release-assets/BitHash-Capital-android.apk
+          cp "$AAB" release-assets/BitHash-Capital-android.aab
+          cp "$EXE" release-assets/BitHash-Capital-windows.exe
+          cp "$DMG" release-assets/BitHash-Capital-macos.dmg
+          cp "$IOS" release-assets/BitHash-Capital-ios-unsigned.zip
+      - name: Create or update latest app release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release view app-latest >/dev/null 2>&1 || gh release create app-latest --target "$GITHUB_SHA" --title "₿itHash Capital Apps" --notes "Latest native installers built from the BitHash Capital main branch. Android APK/AAB, Windows EXE, macOS DMG, and iOS unsigned archive."
+          gh release edit app-latest --target "$GITHUB_SHA" --title "₿itHash Capital Apps" --notes "Latest native installers built from the BitHash Capital main branch. Android APK/AAB, Windows EXE, macOS DMG, and iOS unsigned archive."
+          gh release upload app-latest \
+            release-assets/BitHash-Capital-android.apk \
+            release-assets/BitHash-Capital-android.aab \
+            release-assets/BitHash-Capital-windows.exe \
+            release-assets/BitHash-Capital-macos.dmg \
+            release-assets/BitHash-Capital-ios-unsigned.zip \
+            --clobber
