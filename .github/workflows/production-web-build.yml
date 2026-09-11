@@ -83,8 +83,8 @@ jobs:
             ['PWA install prompt exists', /bithash-pwa-prompt/i.test(pwa)],
             ['PWA registers service worker', /serviceWorker\.register/i.test(pwa)],
             ['PWA handles beforeinstallprompt', /beforeinstallprompt/i.test(pwa)],
-            ['PWA detects native desktop runtime', /isNativeDesktop/i.test(pwa)],
-            ['PWA hides native desktop download controls', /hideNativeDesktopDownloads/i.test(pwa)],
+            ['PWA detects Electron/native desktop runtime', /Electron/i.test(pwa)],
+            ['PWA hides native desktop controls', /bithash-native-desktop/i.test(pwa)],
             ['mobile controller handles Android/iOS', /android[\s\S]*ios|ios[\s\S]*android/i.test(mobile)],
             ['mobile controller removes binary href/download attributes', /removeAttribute\(['"]href['"]\)[\s\S]*removeAttribute\(['"]download['"]\)/i.test(mobile)],
             ['mobile controller uses PWA installer', /triggerPWAInstall/i.test(mobile)],
@@ -99,7 +99,8 @@ jobs:
             exit 1
           fi
 
-          echo 'Validating PWA cache invalidation version...'
+          echo 'Validating canonical PWA service worker...'
           grep -qi 'bithash-pwa-v8' dist/service-worker.js
           grep -qi 'mobile-pwa-download.js' dist/service-worker.js
+          grep -qi 'STATIC_CACHE' dist/service-worker.js
           echo 'Production PWA/auth/mobile checks passed.'
