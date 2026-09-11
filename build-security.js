@@ -19,17 +19,9 @@ function walk(dir) {
   return results;
 }
 
-function ensureDir(filePath) {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-}
-
-function relative(filePath) {
-  return path.relative(ROOT, filePath);
-}
-
-function toPosix(filePath) {
-  return filePath.split(path.sep).join("/");
-}
+function ensureDir(filePath) { fs.mkdirSync(path.dirname(filePath), { recursive: true }); }
+function relative(filePath) { return path.relative(ROOT, filePath); }
+function toPosix(filePath) { return filePath.split(path.sep).join("/"); }
 
 function prepareHtml(source) {
   let output = source;
@@ -48,6 +40,7 @@ function prepareHtml(source) {
   }
 
   if (!/<script[^>]+src=["'][^"']*pwa\.js[^"']*["']/i.test(output)) output = output.replace(/<\/body>/i, '<script src="/pwa.js" defer></script>\n</body>');
+  if (!/<script[^>]+src=["'][^"']*app-downloads\.js[^"']*["']/i.test(output)) output = output.replace(/<\/body>/i, '<script src="/app-downloads.js" defer></script>\n</body>');
   return output;
 }
 
@@ -87,7 +80,7 @@ async function build() {
       minifyJS: false
     });
     fs.writeFileSync(output, result, "utf8");
-    console.log(`HTML minified + PWA enabled: ${rel}`);
+    console.log(`HTML minified + PWA/app install enabled: ${rel}`);
   }
 
   for (const file of jsFiles) {
@@ -104,17 +97,12 @@ async function build() {
     console.log(`JS minified: ${rel}`);
   }
 
-  const outputFiles = new Set(
-    [...htmlFiles, ...jsFiles].map(file => toPosix(relative(file)))
-  );
-
+  const outputFiles = new Set([...htmlFiles, ...jsFiles].map(file => toPosix(relative(file)));
   for (const file of files) {
     const rel = toPosix(relative(file));
     if (outputFiles.has(rel) || rel.split("/").some(part => SKIP_DIRS.has(part))) continue;
-
     const basename = path.basename(file);
     if (basename === "build-security.js" || basename === "build.js") continue;
-
     const output = path.join(DIST, rel);
     ensureDir(output);
     fs.copyFileSync(file, output);
