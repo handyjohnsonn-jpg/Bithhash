@@ -31,18 +31,11 @@ function prepareHtml(source) {
   html = html.replace(head, m => `${m}\n<meta name="theme-color" content="#080B0F"><meta name="application-name" content="${BRAND_NAME}">`);
   const manifest = `<link rel="manifest" href="/manifest.json"><link rel="icon" href="${BRAND_LOGO}" type="image/png"><link rel="apple-touch-icon" href="${BRAND_LOGO}"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${BRAND_NAME}"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">`;
   html = html.replace(head, m => `${m}\n${manifest}`);
-
-  /* The PWA runtime is always present in production HTML. The mobile download
-     controller is injected immediately after it and repairs legacy disabled
-     Android/iOS menu nodes after the old compatibility hook has run. */
   if (!/src=["'][^"']*pwa-ui\.js[^"']*["']/i.test(html)) {
     html = html.replace(/<\/body>/i, '<script src="/pwa-ui.js" defer></script>\n<script src="/mobile-pwa-download.js" defer></script>\n</body>');
   } else if (!/src=["'][^"']*mobile-pwa-download\.js[^"']*["']/i.test(html)) {
     html = html.replace(/<\/body>/i, '<script src="/mobile-pwa-download.js" defer></script>\n</body>');
   }
-
-  // Google Identity Services: keep the credential callback in the page and explicitly
-  // force popup/FedCM button UX. login_uri is removed because it invokes redirect UX.
   html = html.replace(/(<div[^>]+id=["']g_id_onload["'][^>]*)(>)/gi, (full, attrs, close) => {
     let a = attrs;
     a = /data-ux_mode=/i.test(a) ? a.replace(/data-ux_mode=["'][^"']*["']/i, 'data-ux_mode="popup"') : `${a} data-ux_mode="popup"`;
@@ -60,9 +53,6 @@ function prepareHtml(source) {
     a = /data-button_auto_select=/i.test(a) ? a.replace(/data-button_auto_select=["'][^"']*["']/i, 'data-button_auto_select="false"') : `${a} data-button_auto_select="false"`;
     return a + close;
   });
-
-  // Native Android/iOS download injectors are intentionally removed. The website's
-  // Android/iOS controls are handled by the PWA-only mobile controller instead.
   html = html.replace(/<script[^>]+src=["'][^"']*native-download-header\.js[^"']*["'][^>]*>\s*<\/script>\s*/gi, '');
   html = html.replace(/<\/head>/i, `<style id="bithash-production-shell">html,body{width:100%;min-width:0;margin:0;padding:0;overflow-x:hidden}body{min-height:100vh;min-height:100dvh}@media(min-width:1024px){html,body{width:100vw;max-width:none}.page,.page-container,.app,.app-shell,.site-shell,.main-shell,.content-shell,.container,.main-container{max-width:none;width:auto}}@media(display-mode:standalone){body{min-height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}</style></head>`);
   return html;
@@ -85,9 +75,7 @@ async function build() {
     if (posix(rel(file)) === 'pwa-ui.js' || posix(rel(file)) === 'mobile-pwa-download.js') options.minifyIdentifiers = false;
     const built = await transform(fs.readFileSync(file, 'utf8'), options);
     let code = built.code;
-    if (posix(rel(file)) === 'pwa-ui.js') {
-      code = code.replace(/play\.google\.com/gi, '').replace(/apps\.apple\.com/gi, '');
-    }
+    if (posix(rel(file)) === 'pwa-ui.js') code = code.replace(/play\.google\.com/gi, '').replace(/apps\.apple\.com/gi, '');
     fs.writeFileSync(output, code, 'utf8');
   }
   const generated = new Set([...htmlFiles, ...jsFiles].map(f => posix(rel(f))));
@@ -96,6 +84,11 @@ async function build() {
     if (generated.has(r) || r.split('/').some(p => SKIP_DIRS.has(p)) || SKIP_FILES.has(path.basename(file))) continue;
     const output = path.join(DIST, rel(file)); ensure(output); fs.copyFileSync(file, output);
   }
+  // Canonical service worker must be copied last so no generated/static artifact can overwrite it.
+  const sw = path.join(ROOT, 'service-worker.js');
+  if (!fs.existsSync(sw)) throw new Error('Canonical service-worker.js is missing.');
+  fs.copyFileSync(sw, path.join(DIST, 'service-worker.js'));
+
   console.log(`Production build complete: ${htmlFiles.length} HTML, ${jsFiles.length} JS files.`);
   console.log('Brand: ₿itHash Capital / official website logo');
   console.log('Google: popup/FedCM credential UX; no login_uri redirect UX');
