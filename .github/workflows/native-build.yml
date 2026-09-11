@@ -10,7 +10,6 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'capacitor.config.json'
-      - 'pwa.js'
       - 'app-downloads.js'
       - 'build-security.js'
       - 'desktop/**'
@@ -57,7 +56,7 @@ jobs:
           if-no-files-found: error
 
   ios:
-    name: iOS unsigned archive
+    name: iOS native archive
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
@@ -73,7 +72,7 @@ jobs:
         run: |
           test -d ios/App/App.xcodeproj
           xcodebuild -project ios/App/App.xcodeproj -list
-      - name: Build unsigned iOS archive
+      - name: Build native iOS archive
         run: |
           xcodebuild -project ios/App/App.xcodeproj \
             -scheme App \
@@ -199,12 +198,12 @@ jobs:
             gh release edit app-latest \
               --target "$GITHUB_SHA" \
               --title "₿itHash Capital Apps" \
-              --notes "Latest native installers built from the ₿itHash Capital main branch. Android APK/AAB, Windows EXE, macOS DMG, and iOS unsigned archive."
+              --notes "Latest native installers built from the ₿itHash Capital main branch. Android APK/AAB, Windows EXE, macOS DMG, and native iOS archive."
           else
             gh release create app-latest \
               --target "$GITHUB_SHA" \
               --title "₿itHash Capital Apps" \
-              --notes "Latest native installers built from the ₿itHash Capital main branch. Android APK/AAB, Windows EXE, macOS DMG, and iOS unsigned archive."
+              --notes "Latest native installers built from the ₿itHash Capital main branch. Android APK/AAB, Windows EXE, macOS DMG, and native iOS archive."
           fi
           gh release upload app-latest \
             release-assets/BitHash-Capital-android.apk \
