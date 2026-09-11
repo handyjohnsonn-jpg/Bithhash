@@ -48,11 +48,11 @@
     el.setAttribute('role', 'button');
   }
 
-  function installInstructions(platform) {
+  function installInstructions() {
     const existing = document.getElementById('bithash-pwa-install-guide');
     if (existing) return;
 
-    const ios = platform === 'ios' || isIOS();
+    const ios = isIOS();
     const root = document.createElement('div');
     root.id = 'bithash-pwa-install-guide';
     root.innerHTML = `
@@ -90,7 +90,7 @@
     root.querySelector('.bh-pwa-close').addEventListener('click', () => root.remove(), { once: true });
   }
 
-  async function requestInstall(platform) {
+  async function requestInstall() {
     if (!isMobile() || isStandalone()) return;
 
     // Android/Chromium: use the browser's real PWA installation prompt.
@@ -106,7 +106,7 @@
 
     // iOS has no web API for opening Add to Home Screen. Show OS-specific
     // browser instructions instead of redirecting to a native app.
-    installInstructions(platform);
+    installInstructions();
   }
 
   function handleClick(event) {
@@ -120,7 +120,7 @@
     event.stopPropagation();
     event.stopImmediatePropagation();
     removeNativeTarget(target);
-    void requestInstall(buttonPlatform(target));
+    void requestInstall();
   }
 
   window.addEventListener('beforeinstallprompt', event => {
