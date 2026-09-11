@@ -25,12 +25,12 @@ jobs:
     name: Android APK and AAB
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -42,7 +42,11 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease bundleRelease
+          ./gradlew --no-daemon assembleRelease bundleRelease
+      - name: Verify Android outputs
+        run: |
+          test -n "$(find android/app/build/outputs/apk/release -type f -name '*.apk' -print -quit)"
+          test -n "$(find android/app/build/outputs/bundle/release -type f -name '*.aab' -print -quit)"
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -56,8 +60,8 @@ jobs:
     name: iOS unsigned archive
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -65,6 +69,10 @@ jobs:
         run: npm install
       - name: Generate iOS native project
         run: npm run mobile:prepare
+      - name: Show Xcode project
+        run: |
+          test -d ios/App/App.xcodeproj
+          xcodebuild -project ios/App/App.xcodeproj -list
       - name: Build unsigned iOS archive
         run: |
           xcodebuild -project ios/App/App.xcodeproj \
@@ -72,10 +80,15 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             -archivePath "$RUNNER_TEMP/BitHashCapital.xcarchive" \
-            archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
       - name: Package iOS archive
         run: |
-          ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/BitHashCapital.xcarchive" "$RUNNER_TEMP/BitHash-Capital-ios-unsigned.zip"
+          ditto -c -k --sequesterRsrc --keepParent \
+            "$RUNNER_TEMP/BitHashCapital.xcarchive" \
+            "$RUNNER_TEMP/BitHash-Capital-ios-unsigned.zip"
       - name: Upload iOS artifact
         uses: actions/upload-artifact@v4
         with:
@@ -87,8 +100,8 @@ jobs:
     name: Windows EXE
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -113,8 +126,8 @@ jobs:
     name: macOS DMG
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -138,22 +151,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download Android artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: bithash-android-${{ github.sha }}
           path: release-assets/android
       - name: Download iOS artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: bithash-ios-${{ github.sha }}
           path: release-assets/ios
       - name: Download Windows artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: bithash-windows-${{ github.sha }}
           path: release-assets/windows
       - name: Download macOS artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: bithash-macos-${{ github.sha }}
           path: release-assets/macos
@@ -161,11 +174,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APK="$(find release-assets/android -type f -name '*.apk' | head -n 1)"
-          AAB="$(find release-assets/android -type f -name '*.aab' | head -n 1)"
-          EXE="$(find release-assets/windows -type f -name '*.exe' | head -n 1)"
-          DMG="$(find release-assets/macos -type f -name '*.dmg' | head -n 1)"
-          IOS="$(find release-assets/ios -type f -name '*.zip' | head -n 1)"
+          APK="$(find release-assets/android -type f -name '*.apk' -print -quit)"
+          AAB="$(find release-assets/android -type f -name '*.aab' -print -quit)"
+          EXE="$(find release-assets/windows -type f -name '*.exe' -print -quit)"
+          DMG="$(find release-assets/macos -type f -name '*.dmg' -print -quit)"
+          IOS="$(find release-assets/ios -type f -name '*.zip' -print -quit)"
           test -n "$APK" && test -n "$AAB" && test -n "$EXE" && test -n "$DMG" && test -n "$IOS"
           cp "$APK" release-assets/BitHash-Capital-android.apk
           cp "$AAB" release-assets/BitHash-Capital-android.aab
@@ -178,8 +191,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh release view app-latest >/dev/null 2>&1 || gh release create app-latest --target "$GITHUB_SHA" --title "₿itHash Capital Apps" --notes "Latest native installers built from the BitHash Capital main branch. Android APK/AAB, Windows EXE, macOS DMG, and iOS unsigned archive."
-          gh release edit app-latest --target "$GITHUB_SHA" --title "₿itHash Capital Apps" --notes "Latest native installers built from the BitHash Capital main branch. Android APK/AAB, Windows EXE, macOS DMG, and iOS unsigned archive."
+          if gh release view app-latest >/dev/null 2>&1; then
+            gh release edit app-latest \
+              --target "$GITHUB_SHA" \
+              --title "₿itHash Capital Apps" \
+              --notes "Latest native installers built from the BitHash Capital main branch. Android APK/AAB, Windows EXE, macOS DMG, and iOS unsigned archive."
+          else
+            gh release create app-latest \
+              --target "$GITHUB_SHA" \
+              --title "₿itHash Capital Apps" \
+              --notes "Latest native installers built from the BitHash Capital main branch. Android APK/AAB, Windows EXE, macOS DMG, and iOS unsigned archive."
+          fi
           gh release upload app-latest \
             release-assets/BitHash-Capital-android.apk \
             release-assets/BitHash-Capital-android.aab \
