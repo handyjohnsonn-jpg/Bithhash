@@ -72,9 +72,10 @@ async function build() {
     const built = await transform(fs.readFileSync(file, 'utf8'), { minify:true, legalComments:'none', target:'es2020', sourcemap:false });
     let code = built.code;
     if (posix(rel(file)) === 'pwa-ui.js') {
-      const googleStoreHost = ['play', 'google', 'com'].join('\\.');
-      const appleStoreHost = ['apps', 'apple', 'com'].join('\\.');
-      code = code.replace(new RegExp(googleStoreHost, 'gi'), '').replace(new RegExp(appleStoreHost, 'gi'), '');
+      // Remove native app-store hosts from the generated PWA UI. Keep the source free of
+      // store URLs as well, and use literal host matching here so the sanitizer itself
+      // cannot accidentally construct a matching regex incorrectly.
+      code = code.replace(/play\.google\.com/gi, '').replace(/apps\.apple\.com/gi, '');
     }
     fs.writeFileSync(output, code, 'utf8');
   }
