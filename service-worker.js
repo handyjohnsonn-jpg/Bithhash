@@ -1,8 +1,5 @@
-/* BitHash Capital production PWA service worker.
- * Authenticated HTML, API responses, wallet traffic and financial data are never cached.
- * Android and iOS are PWA-only; native mobile binaries are never served by this worker.
- */
-const VERSION = "bithash-pwa-v10";
+/* BitHash Capital production PWA service worker. */
+const VERSION = "bithash-pwa-v11";
 const STATIC_CACHE = `${VERSION}-static`;
 const STATIC_ASSETS = [
   "/manifest.json",
@@ -28,11 +25,6 @@ self.addEventListener("activate", event => {
   );
 });
 
-function isNativeMobileRequest(request) {
-  const url = request.url.toLowerCase();
-  return /\.apk(?:[?#]|$)|\.ipa(?:[?#]|$)|play\.google\.com|apps\.apple\.com|api\/apps\/download\/(?:android|ios)/i.test(url);
-}
-
 function isSensitiveRequest(request) {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return true;
@@ -44,17 +36,6 @@ function isSensitiveRequest(request) {
 
 self.addEventListener("fetch", event => {
   const request = event.request;
-
-  // This check MUST happen before the generic sensitive-request bypass.
-  // It prevents old/cached clients from reaching Android/iOS binaries or store URLs.
-  if (isNativeMobileRequest(request)) {
-    event.respondWith(new Response("Mobile native applications are not served. Install the BitHash PWA from the website.", {
-      status: 410,
-      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
-    }));
-    return;
-  }
-
   if (isSensitiveRequest(request)) return;
   const url = new URL(request.url);
 
