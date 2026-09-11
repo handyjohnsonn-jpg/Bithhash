@@ -698,84 +698,6 @@
             font-size: 0.85rem;
         }
 
-        /* ===== DOWNLOAD APP - ADDED ONLY, DOES NOT CONTROL AUTH OR NAV TOGGLES ===== */
-        .app-download-wrapper {
-            position: relative;
-            flex-shrink: 0;
-            margin-right: 10px;
-            z-index: 1002;
-        }
-
-        .app-download-btn {
-            padding: 6px 12px;
-            font-size: 0.85rem;
-        }
-
-        .app-download-btn i,
-        .auth-buttons .btn i {
-            font-size: 0.9rem;
-            flex-shrink: 0;
-        }
-
-        .app-download-dropdown {
-            position: absolute;
-            top: calc(100% + 10px);
-            right: 0;
-            min-width: 190px;
-            padding: 8px;
-            background-color: #080B0F;
-            border: 1px solid var(--border-strong);
-            border-radius: 10px;
-            box-shadow: var(--box-shadow-lg);
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-6px);
-            pointer-events: none;
-            transition: var(--transition);
-        }
-
-        .app-download-dropdown.active {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-            pointer-events: auto;
-        }
-
-        .app-download-item {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            width: 100%;
-            padding: 10px 12px;
-            border-radius: 7px;
-            color: var(--text-primary);
-            text-decoration: none;
-            font-size: 0.88rem;
-            font-weight: 600;
-            background-color: #080B0F;
-            transition: var(--transition);
-        }
-
-        .app-download-item + .app-download-item {
-            margin-top: 2px;
-        }
-
-        .app-download-item i {
-            width: 20px;
-            text-align: center;
-            font-size: 1.05rem;
-            color: var(--text-primary);
-        }
-
-        .app-download-item:hover {
-            background-color: rgba(247, 166, 0, 0.12);
-            color: var(--accent);
-        }
-
-        .app-download-item:hover i {
-            color: var(--accent);
-        }
-
         .user-balance-container {
             width: 100%;
             background-color: var(--bg-surface);
@@ -6055,37 +5977,6 @@
                 padding: 10px 15px;
             }
 
-            /* Download App sits immediately inside the existing mobile toggle.
-               The existing auth-buttons positioning/display rules below are unchanged. */
-            .app-download-wrapper {
-                position: absolute;
-                right: 48px;
-                top: 50%;
-                transform: translateY(-50%);
-                margin-right: 0;
-            }
-
-            .app-download-btn {
-                width: 34px;
-                height: 34px;
-                padding: 0;
-                border-radius: 50%;
-            }
-
-            .app-download-btn span {
-                display: none;
-            }
-
-            .app-download-btn i {
-                font-size: 0.95rem;
-            }
-
-            .app-download-dropdown {
-                top: calc(100% + 10px);
-                right: 0;
-                min-width: 175px;
-            }
-
             .auth-buttons {
                 order: 3;
                 width: 100%;
@@ -7281,6 +7172,271 @@
         }
     </style>
 
+
+
+    <!-- =========================================================
+         HEADER APP DOWNLOAD PATCH
+         Scope: header only. Linux intentionally unsupported.
+         ========================================================= -->
+    <style id="header-app-download-patch">
+        .header-container {
+            position: relative;
+        }
+
+        /* Download button sits immediately inside the auth buttons on PC. */
+        .app-download-wrapper {
+            position: relative;
+            flex: 0 0 auto;
+            margin-left: 12px;
+            z-index: 1002;
+        }
+
+        .app-download-toggle {
+            min-height: 38px;
+            padding: 7px 12px;
+            gap: 7px;
+        }
+
+        .app-download-toggle .app-download-chevron {
+            font-size: 0.68rem;
+            margin-left: 2px;
+            transition: transform 0.2s ease;
+        }
+
+        .app-download-wrapper.open .app-download-chevron {
+            transform: rotate(180deg);
+        }
+
+        /* Opaque dropdown: content must remain readable over the page. */
+        .app-download-menu {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            min-width: 230px;
+            padding: 7px;
+            background: #0D1117;
+            border: 1px solid var(--border-strong);
+            border-radius: 14px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-7px);
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+        }
+
+        .app-download-wrapper.open .app-download-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .app-download-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 11px 12px;
+            color: var(--text-primary);
+            text-decoration: none;
+            border-radius: 10px;
+            background: transparent;
+            transition: background-color 0.18s ease, transform 0.18s ease;
+        }
+
+        .app-download-item:hover,
+        .app-download-item:focus-visible {
+            background: rgba(247, 166, 0, 0.10);
+            outline: none;
+            transform: translateX(2px);
+        }
+
+        .app-download-item > i {
+            width: 24px;
+            text-align: center;
+            font-size: 1.25rem;
+            color: var(--accent);
+            flex: 0 0 24px;
+        }
+
+        .app-download-item span {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            line-height: 1.25;
+        }
+
+        .app-download-item strong {
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .app-download-item small {
+            margin-top: 2px;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+        }
+
+        /* Preserve the existing PC right-edge auth positioning. */
+        @media (min-width: 769px) {
+            .app-download-wrapper {
+                order: 998;
+            }
+
+            .auth-buttons {
+                order: 999;
+                margin-left: 12px;
+            }
+
+            .pc-menu-toggle {
+                order: 997;
+            }
+        }
+
+        /* At tablet/PC widths where the PC menu toggle is active, the independent
+           download button remains outside the PC menu and directly inside auth. */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .app-download-toggle span {
+                display: inline;
+            }
+
+            .app-download-menu {
+                right: 0;
+            }
+        }
+
+        /* Mobile: keep auth/balance behavior intact; place Download App immediately
+           inside the mobile menu toggle, with the toggle remaining at the edge. */
+        @media (max-width: 768px) {
+            .header-container {
+                position: relative;
+            }
+
+            .mobile-menu-toggle {
+                position: relative;
+                z-index: 1003;
+                order: 2;
+                margin-left: 6px;
+                flex: 0 0 auto;
+            }
+
+            .app-download-wrapper {
+                order: 1;
+                margin-left: auto;
+                margin-right: 2px;
+                flex: 0 0 auto;
+            }
+
+            .app-download-toggle {
+                width: 40px;
+                min-width: 40px;
+                height: 40px;
+                padding: 0;
+                border-radius: 10px;
+            }
+
+            .app-download-toggle span,
+            .app-download-toggle .app-download-chevron {
+                display: none;
+            }
+
+            .app-download-menu {
+                position: fixed;
+                top: 62px;
+                right: 12px;
+                min-width: 220px;
+                max-width: calc(100vw - 24px);
+                z-index: 1100;
+            }
+
+            /* Keep auth buttons readable if they are displayed inline by auth state. */
+            .auth-buttons .btn {
+                gap: 5px;
+            }
+
+            .auth-buttons .btn i {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .app-download-menu {
+                right: 10px;
+                min-width: 210px;
+            }
+
+            .app-download-item {
+                padding: 10px;
+            }
+
+            .app-download-item strong {
+                font-size: 0.84rem;
+            }
+        }
+
+        /* Prevent accidental clipping by header controls. */
+        header,
+        .header-container {
+            overflow: visible;
+        }
+    </style>
+
+    <script>
+        (function () {
+            'use strict';
+
+            function initHeaderAppDownload() {
+                const wrapper = document.getElementById('app-download-wrapper');
+                const toggle = document.getElementById('app-download-toggle');
+                const menu = document.getElementById('app-download-menu');
+
+                if (!wrapper || !toggle || !menu) return;
+
+                const closeMenu = function () {
+                    wrapper.classList.remove('open');
+                    toggle.setAttribute('aria-expanded', 'false');
+                };
+
+                toggle.addEventListener('click', function (event) {
+                    event.stopPropagation();
+                    const isOpen = wrapper.classList.toggle('open');
+                    toggle.setAttribute('aria-expanded', String(isOpen));
+                });
+
+                menu.addEventListener('click', function (event) {
+                    const item = event.target.closest('.app-download-item');
+                    if (!item) return;
+
+                    /*
+                     * Each platform has its own backend GET endpoint.
+                     * The backend should return the platform installer/binary or
+                     * a redirect to the current signed download URL.
+                     */
+                    closeMenu();
+                });
+
+                document.addEventListener('click', function (event) {
+                    if (!wrapper.contains(event.target)) closeMenu();
+                });
+
+                document.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape') closeMenu();
+                });
+
+                window.addEventListener('resize', closeMenu);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initHeaderAppDownload);
+            } else {
+                initHeaderAppDownload();
+            }
+        })();
+    </script>
+
 </head>
 <body>
 
@@ -7511,35 +7667,37 @@
                 </ul>
             </nav>
 
-            <!-- DOWNLOAD APP: Independent of mobile/PC navigation toggles -->
+            <!-- APP DOWNLOAD: intentionally independent from PC/mobile menu toggles -->
             <div class="app-download-wrapper" id="app-download-wrapper">
-                <button class="btn btn-outline app-download-btn" id="app-download-btn"
-                        type="button" aria-haspopup="true" aria-expanded="false"
-                        data-analytics-event="header_download_app_click">
+                <button
+                    class="btn btn-outline app-download-toggle"
+                    id="app-download-toggle"
+                    type="button"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    aria-controls="app-download-menu"
+                    data-analytics-event="header_download_app_click">
                     <i class="fas fa-download" aria-hidden="true"></i>
                     <span>Download App</span>
+                    <i class="fas fa-chevron-down app-download-chevron" aria-hidden="true"></i>
                 </button>
 
-                <div class="app-download-dropdown" id="app-download-dropdown" role="menu" aria-hidden="true">
-                    <a class="app-download-item" href="https://bithash-backend-hz1a.onrender.com/api/app-downloads/ios"
-                       role="menuitem" data-platform="ios" data-analytics-event="download_ios_click">
+                <div class="app-download-menu" id="app-download-menu" role="menu" aria-label="Download app">
+                    <a class="app-download-item" href="https://bithash-backend-hz1a.onrender.com/api/apps/download/ios" role="menuitem" data-platform="ios" data-analytics-event="app_download_ios">
                         <i class="fab fa-apple" aria-hidden="true"></i>
-                        <span>iOS</span>
+                        <span><strong>iOS</strong><small>iPhone &amp; iPad</small></span>
                     </a>
-                    <a class="app-download-item" href="https://bithash-backend-hz1a.onrender.com/api/app-downloads/android"
-                       role="menuitem" data-platform="android" data-analytics-event="download_android_click">
+                    <a class="app-download-item" href="https://bithash-backend-hz1a.onrender.com/api/apps/download/android" role="menuitem" data-platform="android" data-analytics-event="app_download_android">
                         <i class="fab fa-android" aria-hidden="true"></i>
-                        <span>Android</span>
+                        <span><strong>Android</strong><small>Phones &amp; tablets</small></span>
                     </a>
-                    <a class="app-download-item" href="https://bithash-backend-hz1a.onrender.com/api/app-downloads/mac"
-                       role="menuitem" data-platform="mac" data-analytics-event="download_mac_click">
+                    <a class="app-download-item" href="https://bithash-backend-hz1a.onrender.com/api/apps/download/macos" role="menuitem" data-platform="macos" data-analytics-event="app_download_macos">
                         <i class="fab fa-apple" aria-hidden="true"></i>
-                        <span>Mac</span>
+                        <span><strong>macOS</strong><small>Mac computers</small></span>
                     </a>
-                    <a class="app-download-item" href="https://bithash-backend-hz1a.onrender.com/api/app-downloads/windows"
-                       role="menuitem" data-platform="windows" data-analytics-event="download_windows_click">
+                    <a class="app-download-item" href="https://bithash-backend-hz1a.onrender.com/api/apps/download/windows" role="menuitem" data-platform="windows" data-analytics-event="app_download_windows">
                         <i class="fab fa-windows" aria-hidden="true"></i>
-                        <span>Windows</span>
+                        <span><strong>Windows</strong><small>Windows PC</small></span>
                     </a>
                 </div>
             </div>
@@ -10499,23 +10657,6 @@
 
         document.getElementById('current-year').textContent = new Date().getFullYear();
 
-        // Download App dropdown - independent from mobile/PC navigation toggles.
-        const appDownloadBtn = document.getElementById('app-download-btn');
-        const appDownloadDropdown = document.getElementById('app-download-dropdown');
-
-        if (appDownloadBtn && appDownloadDropdown) {
-            appDownloadBtn.addEventListener('click', function(event) {
-                event.stopPropagation();
-                const isOpen = appDownloadDropdown.classList.toggle('active');
-                this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-                appDownloadDropdown.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
-            });
-
-            appDownloadDropdown.addEventListener('click', function(event) {
-                event.stopPropagation();
-            });
-        }
-
         const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
         const mobileMenuDropdown = document.getElementById('mobile-menu-dropdown');
 
@@ -10535,12 +10676,6 @@
         });
 
         document.addEventListener('click', function(event) {
-            if (appDownloadBtn && appDownloadDropdown && !appDownloadBtn.contains(event.target) && !appDownloadDropdown.contains(event.target)) {
-                appDownloadDropdown.classList.remove('active');
-                appDownloadBtn.setAttribute('aria-expanded', 'false');
-                appDownloadDropdown.setAttribute('aria-hidden', 'true');
-            }
-
             if (!mobileMenuToggle.contains(event.target)) {
                 mobileMenuDropdown.classList.remove('active');
                 mobileMenuToggle.innerHTML = '<i class="fas fa-bars"></i>';
