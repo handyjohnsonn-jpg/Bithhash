@@ -108,7 +108,7 @@
     document.addEventListener(type, event => {
       if (!isMobile() || isStandalone()) return;
       const raw = event.target instanceof Element ? event.target : event.target?.parentElement;
-      const target = raw?.closest?.('a,button,[role="button"],[data-platform],[data-os"]');
+      const target = raw?.closest?.('a,button,[role="button"],[data-platform],[data-os]');
       if (!target || !isMobileAppDownload(target)) return;
       event.preventDefault();
       event.stopPropagation();
