@@ -4,8 +4,6 @@
     const TRACKING_ENDPOINT = "https://bithash-backend-hz1a.onrender.com/api/tracked";
     const VISITOR_STORAGE_KEY = "bithhash_visitor_id";
     const APP_DOWNLOAD_PATHS = {
-        ios: "/downloads/BitHash-Capital-ios.ipa",
-        android: "/downloads/BitHash-Capital-android.apk",
         macos: "/downloads/BitHash-Capital-macos.dmg",
         windows: "/downloads/BitHash-Capital-windows.exe"
     };
@@ -33,6 +31,7 @@
             const platform = String(link.dataset.platform || "").toLowerCase();
             const path = APP_DOWNLOAD_PATHS[platform];
             if (path) link.setAttribute("href", path);
+            else link.removeAttribute("href");
         });
     }
     function setupPageTracking(){track("page_view");}
