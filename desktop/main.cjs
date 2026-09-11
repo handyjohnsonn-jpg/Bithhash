@@ -4,16 +4,23 @@ const crypto = require('crypto');
 const fs = require('fs');
 
 const APP_NAME = '₿itHash Capital';
+const APP_ID = 'live.bithashcapital.app';
 const APP_VERSION = app.getVersion();
 const APP_URL = 'https://www.bithashcapital.live/dashboard.html';
 const SITE_ORIGIN = 'https://www.bithashcapital.live';
-const GOOGLE_HOSTS = new Set(['accounts.google.com', 'accounts.googleusercontent.com', 'www.google.com', 'google.com']);
+const GOOGLE_HOSTS = new Set([
+  'accounts.google.com',
+  'accounts.googleusercontent.com',
+  'oauth2.googleapis.com',
+  'www.google.com',
+  'google.com'
+]);
 const permissionDecisions = new Map();
 
 function isTrustedSiteUrl(rawUrl) {
   try {
     const url = new URL(rawUrl);
-    return url.origin === SITE_ORIGIN;
+    return url.protocol === 'https:' && url.origin === SITE_ORIGIN;
   } catch (_) {
     return false;
   }
@@ -22,10 +29,17 @@ function isTrustedSiteUrl(rawUrl) {
 function isGoogleAuthUrl(rawUrl) {
   try {
     const url = new URL(rawUrl);
-    return url.protocol === 'https:' && (GOOGLE_HOSTS.has(url.hostname) || url.hostname.endsWith('.google.com'));
+    if (url.protocol !== 'https:') return false;
+    return GOOGLE_HOSTS.has(url.hostname)
+      || url.hostname.endsWith('.google.com')
+      || url.hostname.endsWith('.googleusercontent.com');
   } catch (_) {
     return false;
   }
+}
+
+function isAllowedRendererUrl(rawUrl) {
+  return isTrustedSiteUrl(rawUrl) || isGoogleAuthUrl(rawUrl);
 }
 
 function getDeviceSecurityId() {
@@ -35,22 +49,37 @@ function getDeviceSecurityId() {
       const value = fs.readFileSync(file, 'utf8').trim();
       if (/^[a-f0-9-]{36}$/i.test(value)) return value;
     }
-  } catch (_) {
-    // Generate a fresh ID if the existing value cannot be read.
-  }
+  } catch (_) {}
 
   const value = crypto.randomUUID();
   try {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, value, { encoding: 'utf8', mode: 0o600 });
-  } catch (_) {
-    // The app can still operate without persistence; the ID will be regenerated.
-  }
+  } catch (_) {}
   return value;
 }
 
 const DEVICE_SECURITY_ID = getDeviceSecurityId();
-ipcMain.handle('bithash:get-device-security-id', () => DEVICE_SECURITY_ID);
+
+ipcMain.handle('bithash:get-device-security-id', (event) => {
+  if (!event.senderFrame || event.senderFrame.url.startsWith(SITE_ORIGIN)) {
+    return DEVICE_SECURITY_ID;
+  }
+  throw new Error('Unauthorized renderer');
+});
+
+ipcMain.handle('bithash:get-app-info', (event) => {
+  if (!event.senderFrame || !event.senderFrame.url.startsWith(SITE_ORIGIN)) {
+    throw new Error('Unauthorized renderer');
+  }
+  return Object.freeze({
+    name: APP_NAME,
+    id: APP_ID,
+    version: APP_VERSION,
+    platform: process.platform,
+    architecture: process.arch
+  });
+});
 
 function getPermissionDescription(permission) {
   switch (permission) {
@@ -58,17 +87,17 @@ function getPermissionDescription(permission) {
     case 'geolocation-approximate':
       return {
         message: `${APP_NAME} wants to use your location for account security and location-aware features.`,
-        detail: 'Location access is only granted after your approval. You can deny it and continue using the app.'
+        detail: 'Location access is requested only when the service needs it. You can deny access and continue using the app.'
       };
     case 'notifications':
       return {
         message: `${APP_NAME} wants to show desktop security and account notifications.`,
-        detail: 'Notifications can help alert you about account activity and security events.'
+        detail: 'Notifications may alert you about important account activity and security events.'
       };
     case 'media':
       return {
         message: `${APP_NAME} is requesting camera or microphone access.`,
-        detail: 'Only approve this when a feature you are actively using requires camera or microphone access.'
+        detail: 'Approve this only when you are actively using a feature that requires camera or microphone access.'
       };
     default:
       return {
@@ -78,30 +107,8 @@ function getPermissionDescription(permission) {
   }
 }
 
-function attachSecurePopupHandlers(parentWindow, popupWindow) {
-  popupWindow.setTitle(`Google Sign-In — ${APP_NAME}`);
-  popupWindow.setMenuBarVisibility(false);
-  popupWindow.setBackgroundColor('#080B0F');
-
-  popupWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (isGoogleAuthUrl(url) || isTrustedSiteUrl(url)) return { action: 'allow' };
-    shell.openExternal(url);
-    return { action: 'deny' };
-  });
-
-  popupWindow.webContents.on('will-navigate', (event, url) => {
-    if (isGoogleAuthUrl(url) || isTrustedSiteUrl(url)) return;
-    event.preventDefault();
-    shell.openExternal(url);
-  });
-
-  popupWindow.on('closed', () => {
-    if (!parentWindow.isDestroyed()) parentWindow.focus();
-  });
-}
-
-function configureGooglePopupWindow(win) {
-  win.webContents.setWindowOpenHandler(({ url }) => {
+function configureSecureWindow(webContents) {
+  webContents.setWindowOpenHandler(({ url }) => {
     if (isGoogleAuthUrl(url)) {
       return {
         action: 'allow',
@@ -110,12 +117,10 @@ function configureGooglePopupWindow(win) {
           height: 760,
           minWidth: 420,
           minHeight: 620,
-          parent: win,
-          modal: false,
-          show: false,
           title: `Google Sign-In — ${APP_NAME}`,
           autoHideMenuBar: true,
           backgroundColor: '#080B0F',
+          resizable: true,
           webPreferences: {
             contextIsolation: true,
             nodeIntegration: false,
@@ -132,32 +137,22 @@ function configureGooglePopupWindow(win) {
     return { action: 'deny' };
   });
 
-  win.webContents.on('did-create-window', (popupWindow) => {
-    attachSecurePopupHandlers(win, popupWindow);
+  webContents.on('did-create-window', (popupWindow) => {
+    popupWindow.setTitle(`Google Sign-In — ${APP_NAME}`);
+    popupWindow.setMenuBarVisibility(false);
+    popupWindow.setBackgroundColor('#080B0F');
+    popupWindow.webContents.setWindowOpenHandler(({ url }) => {
+      if (isGoogleAuthUrl(url) || isTrustedSiteUrl(url)) return { action: 'allow' };
+      shell.openExternal(url);
+      return { action: 'deny' };
+    });
+    popupWindow.webContents.on('will-navigate', (event, url) => {
+      if (isAllowedRendererUrl(url)) return;
+      event.preventDefault();
+      shell.openExternal(url);
+    });
     popupWindow.once('ready-to-show', () => popupWindow.show());
   });
-}
-
-function openLegacyGoogleAuthWindow(parent, url) {
-  const authWindow = new BrowserWindow({
-    width: 520,
-    height: 760,
-    minWidth: 420,
-    minHeight: 620,
-    parent,
-    title: `Google Sign-In — ${APP_NAME}`,
-    autoHideMenuBar: true,
-    backgroundColor: '#080B0F',
-    webPreferences: {
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-      devTools: false
-    }
-  });
-  attachSecurePopupHandlers(parent, authWindow);
-  authWindow.loadURL(url, { extraHeaders: 'Cache-Control: no-cache\n' });
-  authWindow.once('ready-to-show', () => authWindow.show());
 }
 
 function createWindow() {
@@ -175,39 +170,40 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
-      devTools: false
+      webSecurity: true,
+      devTools: false,
+      spellcheck: false
+    }
+  });
+
+  configureSecureWindow(win.webContents);
+
+  win.webContents.on('will-navigate', (event, url) => {
+    if (isAllowedRendererUrl(url)) return;
+    event.preventDefault();
+    shell.openExternal(url);
+  });
+
+  win.webContents.on('will-redirect', (event, url) => {
+    if (isAllowedRendererUrl(url)) return;
+    event.preventDefault();
+    shell.openExternal(url);
+  });
+
+  win.webContents.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL) => {
+    if (validatedURL && validatedURL.startsWith(SITE_ORIGIN)) {
+      console.error(`[${APP_NAME}] Renderer load failed: ${errorCode} ${errorDescription}`);
     }
   });
 
   win.once('ready-to-show', () => win.show());
-  configureGooglePopupWindow(win);
-
-  // Fallback for legacy OAuth implementations that navigate the main window.
-  // The production login/signup pages use Google's popup UX, so normal Google
-  // popup windows stay fully inside this Electron application.
-  win.webContents.on('will-redirect', (event, url) => {
-    if (isGoogleAuthUrl(url)) {
-      event.preventDefault();
-      openLegacyGoogleAuthWindow(win, url);
-    }
-  });
-
-  win.webContents.on('will-navigate', (event, url) => {
-    if (isGoogleAuthUrl(url)) {
-      event.preventDefault();
-      openLegacyGoogleAuthWindow(win, url);
-    }
-  });
-
-  win.loadURL(APP_URL, {
-    extraHeaders: 'Cache-Control: no-cache\n'
-  });
-
+  win.loadURL(APP_URL, { extraHeaders: 'Cache-Control: no-cache\n' });
   return win;
 }
 
 app.setName(APP_NAME);
-app.setAppUserModelId('live.bithashcapital.app');
+app.setAppUserModelId(APP_ID);
+app.setAppUserModelId(APP_ID);
 app.setAboutPanelOptions({
   applicationName: APP_NAME,
   applicationVersion: APP_VERSION,
@@ -215,68 +211,73 @@ app.setAboutPanelOptions({
   copyright: `Copyright © 2026 ${APP_NAME} Team`
 });
 
-app.whenReady().then(() => {
-  const trustedOrigin = new URL(SITE_ORIGIN).origin;
-  const ses = session.defaultSession;
-
-  // Deny permissions by default. Only the BitHash Capital website can request
-  // supported permissions, and the user explicitly approves each permission.
-  ses.setPermissionCheckHandler((_webContents, permission, requestingOrigin) => {
-    if (requestingOrigin !== trustedOrigin) return false;
-    if (!['geolocation', 'geolocation-approximate', 'notifications', 'media'].includes(permission)) return false;
-    return permissionDecisions.get(permission) === true;
+// Prevent multiple desktop instances from competing for authentication/session state.
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    const existing = BrowserWindow.getAllWindows()[0];
+    if (!existing) return;
+    if (existing.isMinimized()) existing.restore();
+    existing.show();
+    existing.focus();
   });
 
-  ses.setPermissionRequestHandler(async (webContents, permission, callback) => {
-    let requestingOrigin = '';
-    try {
-      requestingOrigin = new URL(webContents?.getURL() || '').origin;
-    } catch (_) {
-      requestingOrigin = '';
-    }
+  app.whenReady().then(() => {
+    const trustedOrigin = new URL(SITE_ORIGIN).origin;
+    const ses = session.defaultSession;
+    const supportedPermissions = new Set(['geolocation', 'geolocation-approximate', 'notifications', 'media']);
 
-    if (requestingOrigin !== trustedOrigin) {
-      callback(false);
-      return;
-    }
-
-    const supported = ['geolocation', 'geolocation-approximate', 'notifications', 'media'].includes(permission);
-    if (!supported) {
-      callback(false);
-      return;
-    }
-
-    if (permissionDecisions.has(permission)) {
-      callback(permissionDecisions.get(permission));
-      return;
-    }
-
-    const copy = getPermissionDescription(permission);
-    const result = await dialog.showMessageBox({
-      type: 'question',
-      buttons: ['Allow', 'Not now'],
-      defaultId: 0,
-      cancelId: 1,
-      title: APP_NAME,
-      message: copy.message,
-      detail: copy.detail
+    ses.setPermissionCheckHandler((_webContents, permission, requestingOrigin) => {
+      if (requestingOrigin !== trustedOrigin) return false;
+      if (!supportedPermissions.has(permission)) return false;
+      return permissionDecisions.get(permission) === true;
     });
 
-    const allowed = result.response === 0;
-    permissionDecisions.set(permission, allowed);
-    callback(allowed);
-  });
+    ses.setPermissionRequestHandler(async (webContents, permission, callback) => {
+      let requestingOrigin = '';
+      try {
+        requestingOrigin = new URL(webContents?.getURL() || '').origin;
+      } catch (_) {}
 
-  // Device fingerprinting does not have a generic OS permission. Instead, the
-  // native shell exposes a random, per-installation security ID through the
-  // isolated preload. It is not derived from hardware serials or invasive
-  // fingerprinting signals.
-  createWindow();
+      if (requestingOrigin !== trustedOrigin || !supportedPermissions.has(permission)) {
+        callback(false);
+        return;
+      }
 
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+      if (permissionDecisions.has(permission)) {
+        callback(permissionDecisions.get(permission));
+        return;
+      }
+
+      const copy = getPermissionDescription(permission);
+      const result = await dialog.showMessageBox({
+        type: 'question',
+        buttons: ['Allow', 'Not now'],
+        defaultId: 0,
+        cancelId: 1,
+        title: APP_NAME,
+        message: copy.message,
+        detail: copy.detail
+      });
+
+      const allowed = result.response === 0;
+      permissionDecisions.set(permission, allowed);
+      callback(allowed);
+    });
+
+    // Device fingerprinting has no generic OS permission. We deliberately use
+    // a random per-installation security identifier instead of collecting
+    // hardware serial numbers. The backend can combine this identifier with
+    // server-side risk signals without creating an invasive hardware fingerprint.
+    createWindow();
+
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    });
   });
-});
+}
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
