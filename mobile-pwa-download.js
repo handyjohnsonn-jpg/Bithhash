@@ -24,7 +24,6 @@
   );
 
   window.addEventListener('beforeinstallprompt', event => {
-    // Keep the browser's real install event for the actual button gesture.
     event.preventDefault();
     deferredInstallPrompt = event;
   });
@@ -77,9 +76,12 @@
   function neutralize(el) {
     if (!isMobileAppButton(el)) return;
     // Android/iOS controls are PWA controls, never native download controls.
-    ['href', 'download', 'onclick', 'onpointerdown', 'ontouchstart', 'onmousedown'].forEach(
-      attr => el.removeAttribute(attr)
-    );
+    el.removeAttribute('href');
+    el.removeAttribute('download');
+    el.removeAttribute('onclick');
+    el.removeAttribute('onpointerdown');
+    el.removeAttribute('ontouchstart');
+    el.removeAttribute('onmousedown');
     el.removeAttribute('disabled');
     el.removeAttribute('aria-disabled');
     el.removeAttribute('tabindex');
@@ -113,7 +115,6 @@
 
     if (platform === 'android') {
       if (deferredInstallPrompt) {
-        // This call is made directly from the captured user gesture.
         const prompt = deferredInstallPrompt;
         deferredInstallPrompt = null;
         try {
@@ -135,8 +136,6 @@
     const target = raw?.closest?.('a,button,[role="button"],[data-platform],[data-os]');
     if (!target || !isMobileAppButton(target)) return;
 
-    // Stop the original anchor/onclick before it can navigate to the binary or
-    // the old iOS object-storage URL.
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
@@ -148,9 +147,7 @@
     installFromGesture(requestedPlatform(target));
   }
 
-  // Window capture is intentional: index.html contains a legacy document-level
-  // mobile blocker. Running above document capture makes the PWA controller win
-  // even if that legacy handler is still present in a cached/generated page.
+  // Window capture runs before the legacy document-level mobile blocker in index.html.
   EVENTS.forEach(type => window.addEventListener(type, handle, {
     capture: true,
     passive: false
