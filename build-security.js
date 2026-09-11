@@ -6,7 +6,14 @@ const { transform } = require("esbuild");
 const ROOT = __dirname;
 const DIST = path.join(ROOT, "dist");
 const SKIP_DIRS = new Set([".git", "node_modules", "dist", "backup"]);
-const SKIP_FILES = new Set(["build-security.js", "build.js", "walletconnect.bundle.js", "pwa.js"]);
+const SKIP_FILES = new Set([
+  "build-security.js",
+  "build.js",
+  "walletconnect.bundle.js",
+  "pwa.js",
+  "service-worker.js",
+  "manifest.json"
+]);
 
 function walk(dir) {
   const results = [];
@@ -14,7 +21,9 @@ function walk(dir) {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       if (!SKIP_DIRS.has(entry.name)) results.push(...walk(fullPath));
-    } else if (entry.isFile()) results.push(fullPath);
+    } else if (entry.isFile()) {
+      results.push(fullPath);
+    }
   }
   return results;
 }
@@ -23,12 +32,21 @@ function ensureDir(filePath) { fs.mkdirSync(path.dirname(filePath), { recursive:
 function relative(filePath) { return path.relative(ROOT, filePath); }
 function toPosix(filePath) { return filePath.split(path.sep).join("/"); }
 
+function removePwaInstallationCode(output) {
+  // Remove every browser/PWA installation mechanism from production HTML.
+  output = output.replace(/<link[^>]+rel=["']manifest["'][^>]*>\s*/gi, "");
+  output = output.replace(/<meta[^>]+name=["']apple-mobile-web-app-capable["'][^>]*>\s*/gi, "");
+  output = output.replace(/<meta[^>]+name=["']apple-mobile-web-app-status-bar-style["'][^>]*>\s*/gi, "");
+  output = output.replace(/<meta[^>]+name=["']apple-mobile-web-app-title["'][^>]*>\s*/gi, "");
+  output = output.replace(/<script[^>]+src=["'][^"']*pwa\.js[^"']*["'][^>]*>\s*<\/script>\s*/gi, "");
+  output = output.replace(/<script[^>]*>[^<]*navigator\.serviceWorker\.register\([^<]*<\/script>\s*/gi, "");
+  return output;
+}
+
 function prepareHtml(source) {
-  let output = source;
+  let output = removePwaInstallationCode(source);
   const head = /<head(\s[^>]*)?>/i;
 
-  // Native applications are the only app-install mechanism. Do not inject a
-  // manifest, PWA install metadata, service worker, or home-screen shortcut.
   if (!/name=["']theme-color["']/i.test(output)) {
     output = output.replace(head, match => `${match}\n<meta name="theme-color" content="#080B0F">`);
   }
@@ -41,7 +59,7 @@ function prepareHtml(source) {
     });
   }
 
-  // Every HTML page receives the same native-app footer installer UI.
+  // Every HTML page gets the same native-app footer controller.
   if (!/<script[^>]+src=["'][^"']*app-downloads\.js[^"']*["']/i.test(output)) {
     output = output.replace(/<\/body>/i, '<script src="/app-downloads.js" defer></script>\n</body>');
   }
@@ -85,7 +103,7 @@ async function build() {
       minifyJS: false
     });
     fs.writeFileSync(output, result, "utf8");
-    console.log(`HTML minified + native app footer enabled: ${rel}`);
+    console.log(`HTML minified + native footer downloads enabled: ${rel}`);
   }
 
   for (const file of jsFiles) {
@@ -107,7 +125,7 @@ async function build() {
     const rel = toPosix(relative(file));
     if (outputFiles.has(rel) || rel.split("/").some(part => SKIP_DIRS.has(part))) continue;
     const basename = path.basename(file);
-    if (basename === "build-security.js" || basename === "build.js" || basename === "pwa.js") continue;
+    if (SKIP_FILES.has(basename)) continue;
     const output = path.join(DIST, rel);
     ensureDir(output);
     fs.copyFileSync(file, output);
@@ -116,7 +134,8 @@ async function build() {
 
   console.log("\n==========================================");
   console.log(" BUILD COMPLETE");
-  console.log(" Native app downloads enabled; PWA install injection disabled.");
+  console.log(" Native app footer downloads enabled on every HTML page.");
+  console.log(" PWA installation banner, manifest and service worker removed from production.");
   console.log("==========================================\n");
 }
 
