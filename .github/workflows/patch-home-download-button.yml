@@ -9,15 +9,14 @@ permissions:
 
 jobs:
   patch:
-    if: ${{ !startsWith(github.event.head_commit.message, '[home-download]') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Patch index.html and build-security.js
-        shell: python
         run: |
+          python3 - <<'PY'
           from pathlib import Path
 
           index = Path('index.html')
@@ -26,89 +25,23 @@ jobs:
           if 'id="bithash-home-download"' not in text:
               css = '''
   <style id="bithash-home-download-button-styles">
-    #bithash-home-download {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      min-height: 40px;
-      padding: 9px 15px;
-      margin-left: 10px;
-      border: 1px solid rgba(247,166,0,.34);
-      border-radius: 11px;
-      background: linear-gradient(180deg, rgba(247,166,0,.11), rgba(247,166,0,.045));
-      color: #fff;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      font-size: .78rem;
-      font-weight: 700;
-      line-height: 1;
-      text-decoration: none;
-      white-space: nowrap;
-      cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.055), 0 7px 20px rgba(0,0,0,.18);
-      transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
-      overflow: hidden;
-    }
-    #bithash-home-download::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,.10) 48%, transparent 70%);
-      transform: translateX(-120%);
-      transition: transform .55s ease;
-      pointer-events: none;
-    }
-    #bithash-home-download:hover {
-      transform: translateY(-1px);
-      border-color: rgba(247,166,0,.72);
-      background: linear-gradient(180deg, rgba(247,166,0,.16), rgba(247,166,0,.065));
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 10px 26px rgba(0,0,0,.24);
-    }
-    #bithash-home-download:hover::before { transform: translateX(120%); }
-    #bithash-home-download:active { transform: translateY(0); }
-    #bithash-home-download:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    #bithash-home-download i { color: var(--accent); font-size: .9rem; flex: 0 0 auto; }
-    #bithash-home-download .bh-download-label { position: relative; z-index: 1; }
-    #bithash-home-download .bh-download-type {
-      position: relative;
-      z-index: 1;
-      padding: 4px 6px;
-      border: 1px solid rgba(247,166,0,.2);
-      border-radius: 6px;
-      color: rgba(255,255,255,.62);
-      font-size: .58rem;
-      font-weight: 800;
-      letter-spacing: .05em;
-    }
-    @media (max-width: 1100px) {
-      #bithash-home-download { min-height: 38px; padding: 8px 11px; gap: 7px; font-size: .72rem; }
-      #bithash-home-download .bh-download-type { display: none; }
-    }
-    @media (max-width: 768px) {
-      #bithash-home-download {
-        width: 40px;
-        min-width: 40px;
-        height: 40px;
-        min-height: 40px;
-        padding: 0;
-        margin-left: 6px;
-        border-radius: 11px;
-      }
-      #bithash-home-download .bh-download-label { display: none; }
-      #bithash-home-download i { font-size: .92rem; }
-    }
+    #bithash-home-download { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:40px; padding:9px 15px; margin-left:10px; border:1px solid rgba(247,166,0,.34); border-radius:11px; background:linear-gradient(180deg,rgba(247,166,0,.11),rgba(247,166,0,.045)); color:#fff; font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; font-size:.78rem; font-weight:700; line-height:1; text-decoration:none; white-space:nowrap; cursor:pointer; box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 7px 20px rgba(0,0,0,.18); transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease; overflow:hidden; }
+    #bithash-home-download::before { content:''; position:absolute; inset:0; background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.10) 48%,transparent 70%); transform:translateX(-120%); transition:transform .55s ease; pointer-events:none; }
+    #bithash-home-download:hover { transform:translateY(-1px); border-color:rgba(247,166,0,.72); background:linear-gradient(180deg,rgba(247,166,0,.16),rgba(247,166,0,.065)); box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 26px rgba(0,0,0,.24); }
+    #bithash-home-download:hover::before { transform:translateX(120%); }
+    #bithash-home-download:active { transform:translateY(0); }
+    #bithash-home-download:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    #bithash-home-download i { color:var(--accent); font-size:.9rem; flex:0 0 auto; }
+    #bithash-home-download .bh-download-label,#bithash-home-download .bh-download-type { position:relative; z-index:1; }
+    #bithash-home-download .bh-download-type { padding:4px 6px; border:1px solid rgba(247,166,0,.2); border-radius:6px; color:rgba(255,255,255,.62); font-size:.58rem; font-weight:800; letter-spacing:.05em; }
+    @media (max-width:1100px) { #bithash-home-download { min-height:38px; padding:8px 11px; gap:7px; font-size:.72rem; } #bithash-home-download .bh-download-type { display:none; } }
+    @media (max-width:768px) { #bithash-home-download { width:40px; min-width:40px; height:40px; min-height:40px; padding:0; margin-left:6px; border-radius:11px; } #bithash-home-download .bh-download-label { display:none; } #bithash-home-download i { font-size:.92rem; } }
   </style>
 '''
               text = text.replace('</head>', css + '\n</head>', 1)
 
               button = '''
-            <a id="bithash-home-download"
-               href="/downloads/BitHash-Capital-windows.exe"
-               download
-               data-analytics-event="header_native_app_download"
-               aria-label="Download BitHash app"
-               title="Download BitHash app">
+            <a id="bithash-home-download" href="/downloads/BitHash-Capital-windows.exe" download data-analytics-event="header_native_app_download" aria-label="Download BitHash app" title="Download BitHash app">
                 <i class="fas fa-download" aria-hidden="true"></i>
                 <span class="bh-download-label">Download App</span>
                 <span class="bh-download-type" id="bithash-home-download-type">APP</span>
@@ -155,12 +88,12 @@ jobs:
 '''
           if old not in b:
               raise SystemExit('Native header injection block not found in build-security.js.')
-          b = b.replace(old, '''  // Native app download UI is implemented directly in index.html.
+          build.write_text(b.replace(old, '''  // Native app download UI is implemented directly in index.html.
   // Do not inject a second home-page button at build time.
-''', 1)
-          build.write_text(b, encoding='utf-8')
+''', 1), encoding='utf-8')
+          PY
 
-      - name: Verify
+      - name: Verify patch
         run: |
           grep -q 'id="bithash-home-download"' index.html
           grep -q 'Native app download UI is implemented directly in index.html' build-security.js
