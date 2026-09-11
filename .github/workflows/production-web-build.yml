@@ -12,7 +12,7 @@ permissions:
 jobs:
   production-build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -21,12 +21,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
-      # package.json contains the newer Capacitor/Electron tooling while the
-      # committed lockfile still describes the older web-only dependency tree.
-      # npm ci correctly rejects that mismatch. npm install reconciles the lock
-      # file on this clean ephemeral runner so the actual production build runs.
       - name: Install dependencies
         run: npm install --ignore-scripts --no-audit --no-fund
 
@@ -39,6 +34,7 @@ jobs:
       - name: Verify PWA production contract
         shell: bash
         run: |
+          set -euo pipefail
           test -f dist/manifest.json
           test -f dist/service-worker.js
           test -f dist/pwa-ui.js
@@ -47,4 +43,6 @@ jobs:
           grep -q 'popup' dist/signup.html
           grep -q 'pwa-ui.js' dist/index.html
           grep -q 'manifest.json' dist/index.html
-          echo 'Production PWA/auth checks passed.'
+          grep -q 'pwaReplacement' dist/index.html
+          grep -q 'bithash-pwa-prompt' dist/pwa-ui.js
+          echo 'Production PWA/auth/mobile checks passed.'
