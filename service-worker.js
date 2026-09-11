@@ -2,7 +2,7 @@
  * Authenticated HTML, API responses, wallet traffic and financial data are never cached.
  * Android and iOS are PWA-only; native mobile binaries are never served by this worker.
  */
-const VERSION = "bithash-pwa-v9";
+const VERSION = "bithash-pwa-v10";
 const STATIC_CACHE = `${VERSION}-static`;
 const STATIC_ASSETS = [
   "/manifest.json",
@@ -28,6 +28,11 @@ self.addEventListener("activate", event => {
   );
 });
 
+function isNativeMobileRequest(request) {
+  const url = request.url.toLowerCase();
+  return /\.apk(?:[?#]|$)|\.ipa(?:[?#]|$)|play\.google\.com|apps\.apple\.com|api\/apps\/download\/(?:android|ios)/i.test(url);
+}
+
 function isSensitiveRequest(request) {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return true;
@@ -39,12 +44,10 @@ function isSensitiveRequest(request) {
 
 self.addEventListener("fetch", event => {
   const request = event.request;
-  if (isSensitiveRequest(request)) return;
-  const url = new URL(request.url);
 
-  // Never allow mobile native package requests to be satisfied by a cached
-  // object or redirected through the PWA shell.
-  if (/\.apk(?:[?#]|$)|\.ipa(?:[?#]|$)|play\.google\.com|apps\.apple\.com|api\/apps\/download\/(?:android|ios)/i.test(request.url)) {
+  // This check MUST happen before the generic sensitive-request bypass.
+  // It prevents old/cached clients from reaching Android/iOS binaries or store URLs.
+  if (isNativeMobileRequest(request)) {
     event.respondWith(new Response("Mobile native applications are not served. Install the BitHash PWA from the website.", {
       status: 410,
       headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
@@ -52,12 +55,15 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  if (isSensitiveRequest(request)) return;
+  const url = new URL(request.url);
+
   if (request.mode === "navigate") {
     event.respondWith(fetch(request, { cache: "no-store" }).catch(() => caches.match("/index.html")));
     return;
   }
 
-  if (["/manifest.json", "/pwa-ui.js", "/mobile-pwa-download.js", "/resources/bithash-logo.png"].includes(url.pathname)) {
+  if (["/manifest.json", "/pwa-ui.js", "/mobile-pwa-download.js", "/service-worker.js", "/resources/bithash-logo.png"].includes(url.pathname)) {
     event.respondWith(fetch(request, { cache: "no-store" }).catch(() => caches.match(request)));
   }
 });
