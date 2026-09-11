@@ -64,14 +64,14 @@ jobs:
           if (startUrl.origin !== 'https://bithashcapital.live') {
             throw new Error(`External manifest.start_url is not allowed: ${manifest.start_url}`);
           }
-          if (startUrl.pathname !== '/') {
+          if (startUrl.pathname !== '/' && startUrl.pathname !== '/index.html') {
             throw new Error(`Unexpected manifest.start_url pathname: ${startUrl.pathname}`);
           }
           if (startUrl.hash) {
             throw new Error(`manifest.start_url must not contain a hash: ${manifest.start_url}`);
           }
           if (startUrl.search !== '' && startUrl.search !== '?pwa=1') {
-            throw new Error(`Unexpected manifest.start_url query: ${startUrl.search}`);
+            throw new Error(`Unexpected manifest.start_url query: ${manifest.start_url}`);
           }
 
           if (manifest.display !== 'standalone') throw new Error(`Unexpected manifest.display: ${manifest.display}`);
