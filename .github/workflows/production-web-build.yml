@@ -16,22 +16,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
       - name: Synchronize dependency lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-
       - name: Install dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
-
       - name: Prepare official BitHash brand asset
         run: npm run prepare:brand
-
       - name: Build production web/PWA
         run: npm run security-build
 
@@ -39,7 +34,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           echo 'Validating required production PWA artifacts...'
           test -s dist/manifest.json
           test -s dist/service-worker.js
@@ -54,30 +48,11 @@ jobs:
           if (manifest.name !== '₿itHash Capital') throw new Error(`Unexpected manifest.name: ${manifest.name}`);
           if (manifest.short_name !== '₿itHash Capital') throw new Error(`Unexpected manifest.short_name: ${manifest.short_name}`);
           if (manifest.scope !== '/') throw new Error(`Unexpected manifest.scope: ${manifest.scope}`);
-
-          let startUrl;
-          try {
-            startUrl = new URL(manifest.start_url, 'https://bithashcapital.live/');
-          } catch (error) {
-            throw new Error(`Malformed manifest.start_url: ${manifest.start_url}`);
-          }
-          if (startUrl.origin !== 'https://bithashcapital.live') {
-            throw new Error(`External manifest.start_url is not allowed: ${manifest.start_url}`);
-          }
-          if (startUrl.pathname !== '/') {
-            throw new Error(`Unexpected manifest.start_url pathname: ${startUrl.pathname}`);
-          }
-          if (startUrl.hash) {
-            throw new Error(`manifest.start_url must not contain a hash: ${manifest.start_url}`);
-          }
-          if (startUrl.search !== '' && startUrl.search !== '?pwa=1') {
-            throw new Error(`Unexpected manifest.start_url query: ${startUrl.search}`);
-          }
-
+          const startUrl = new URL(manifest.start_url, 'https://bithashcapital.live/');
+          if (startUrl.origin !== 'https://bithashcapital.live' || startUrl.pathname !== '/' || startUrl.hash) throw new Error(`Unexpected manifest.start_url: ${manifest.start_url}`);
+          if (startUrl.search !== '' && startUrl.search !== '?pwa=1') throw new Error(`Unexpected manifest.start_url query: ${startUrl.search}`);
           if (manifest.display !== 'standalone') throw new Error(`Unexpected manifest.display: ${manifest.display}`);
-          if (!Array.isArray(manifest.icons) || manifest.icons.length < 2 || !manifest.icons.every(icon => String(icon.src || '').includes('bithash-logo.png'))) {
-            throw new Error('BitHash official logo is missing from one or more manifest icons.');
-          }
+          if (!Array.isArray(manifest.icons) || manifest.icons.length < 2 || !manifest.icons.every(icon => String(icon.src || '').includes('bithash-logo.png'))) throw new Error('BitHash official logo is missing from one or more manifest icons.');
           NODE
 
           echo 'Validating Google sign-in popup/FedCM contract...'
@@ -86,58 +61,45 @@ jobs:
           for (const file of ['dist/login.html', 'dist/signup.html']) {
             const html = fs.readFileSync(file, 'utf8');
             if (!/popup/i.test(html)) throw new Error(`Production ${file} is missing popup configuration.`);
-            if (/data-login_uri\s*=|\blogin_uri\s*[:=]/i.test(html)) {
-              throw new Error(`Production ${file} still contains a login_uri redirect configuration.`);
-            }
-            if (!/data-use_fedcm_for_button\s*=\s*["']true["']/i.test(html)) {
-              throw new Error(`Production ${file} is missing Google FedCM button configuration.`);
-            }
+            if (/data-login_uri\s*=|\blogin_uri\s*[:=]/i.test(html)) throw new Error(`Production ${file} still contains a login_uri redirect configuration.`);
+            if (!/data-use_fedcm_for_button\s*=\s*["']true["']/i.test(html)) throw new Error(`Production ${file} is missing Google FedCM button configuration.`);
           }
           NODE
 
-          echo 'Validating PWA bootstrap/install contract...'
+          echo 'Validating mobile PWA-only architecture...'
           node - <<'NODE'
           const fs = require('fs');
-          const files = {
-            index: fs.readFileSync('dist/index.html', 'utf8'),
-            pwa: fs.readFileSync('dist/pwa-ui.js', 'utf8'),
-            mobile: fs.readFileSync('dist/mobile-pwa-download.js', 'utf8'),
-            manifest: fs.readFileSync('dist/manifest.json', 'utf8')
-          };
+          const index = fs.readFileSync('dist/index.html', 'utf8');
+          const pwa = fs.readFileSync('dist/pwa-ui.js', 'utf8');
+          const mobile = fs.readFileSync('dist/mobile-pwa-download.js', 'utf8');
+          const manifest = fs.readFileSync('dist/manifest.json', 'utf8');
           const checks = [
-            ['dist/index.html includes pwa-ui.js', /pwa-ui\.js/i.test(files.index)],
-            ['dist/index.html includes mobile-pwa-download.js', /mobile-pwa-download\.js/i.test(files.index)],
-            ['dist/index.html includes manifest.json', /manifest\.json/i.test(files.index)],
-            ['PWA exposes triggerPWAInstall', /triggerPWAInstall/i.test(files.pwa)],
-            ['PWA exposes isMobileAppDownload', /isMobileAppDownload/i.test(files.pwa)],
-            ['PWA exposes BitHashPWA', /BitHashPWA/i.test(files.pwa)],
-            ['PWA contains the install prompt UI', /bithash-pwa-prompt/i.test(files.pwa)],
-            ['PWA registers the service worker', /serviceWorker\.register/i.test(files.pwa)],
-            ['PWA handles beforeinstallprompt', /beforeinstallprompt/i.test(files.pwa)],
-            ['manifest contains the official logo', /bithash-logo\.png/i.test(files.manifest)],
-            ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(files.manifest)],
-            ['mobile controller declares Android/iOS support', /android[\s\S]*ios|ios[\s\S]*android/i.test(files.mobile)],
-            ['mobile controller implements PWA installation flow', /BitHashPWA[\s\S]*triggerPWAInstall|triggerPWAInstall[\s\S]*BitHashPWA/i.test(files.mobile)],
-            ['mobile controller calls the PWA installer', /triggerPWAInstall/i.test(files.mobile)]
+            ['index includes pwa-ui.js', /pwa-ui\.js/i.test(index)],
+            ['index includes mobile-pwa-download.js', /mobile-pwa-download\.js/i.test(index)],
+            ['index includes manifest.json', /manifest\.json/i.test(index)],
+            ['PWA exposes triggerPWAInstall', /triggerPWAInstall/i.test(pwa)],
+            ['PWA exposes isMobileAppDownload', /isMobileAppDownload/i.test(pwa)],
+            ['PWA exposes BitHashPWA', /BitHashPWA/i.test(pwa)],
+            ['PWA install prompt exists', /bithash-pwa-prompt/i.test(pwa)],
+            ['PWA registers service worker', /serviceWorker\.register/i.test(pwa)],
+            ['PWA handles beforeinstallprompt', /beforeinstallprompt/i.test(pwa)],
+            ['PWA detects native desktop runtime', /isNativeDesktop/i.test(pwa)],
+            ['PWA hides native desktop download controls', /hideNativeDesktopDownloads/i.test(pwa)],
+            ['mobile controller handles Android/iOS', /android[\s\S]*ios|ios[\s\S]*android/i.test(mobile)],
+            ['mobile controller removes binary href/download attributes', /removeAttribute\(['"]href['"]\)[\s\S]*removeAttribute\(['"]download['"]\)/i.test(mobile)],
+            ['mobile controller uses PWA installer', /triggerPWAInstall/i.test(mobile)],
+            ['manifest uses official logo', /bithash-logo\.png/i.test(manifest)],
+            ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(manifest)]
           ];
-          for (const [name, ok] of checks) {
-            if (!ok) throw new Error(`PWA contract check failed: ${name}`);
-            console.log(`PASS: ${name}`);
-          }
+          for (const [name, ok] of checks) { if (!ok) throw new Error(`PWA contract check failed: ${name}`); console.log(`PASS: ${name}`); }
           NODE
 
-          echo 'Validating mobile architecture: PWA only, no native Android/iOS store targets...'
-          if grep -Eqi 'play\.google\.com|apps\.apple\.com|\.apk(["/?]|$)|\.ipa(["/?]|$)' dist/index.html dist/pwa-ui.js dist/mobile-pwa-download.js; then
+          if grep -Eqi 'play\.google\.com|apps\.apple\.com|\.apk(["/?]|$)|\.ipa(["/?]|$)|api/apps/download/(android|ios)|native-download-header\.js' dist/index.html dist/pwa-ui.js dist/mobile-pwa-download.js; then
             echo 'ERROR: production web/PWA artifacts contain a native Android/iOS download target.'
             exit 1
           fi
-          if grep -Eqi 'api/apps/download/(android|ios)|native-download-header\.js' dist/index.html dist/pwa-ui.js dist/mobile-pwa-download.js; then
-            echo 'ERROR: production web/PWA artifacts contain a native mobile installer endpoint.'
-            exit 1
-          fi
 
-          echo 'Validating PWA service-worker version contains the mobile installer...'
+          echo 'Validating PWA cache invalidation version...'
+          grep -qi 'bithash-pwa-v8' dist/service-worker.js
           grep -qi 'mobile-pwa-download.js' dist/service-worker.js
-          grep -qi 'bithash-pwa-v6' dist/service-worker.js
-
           echo 'Production PWA/auth/mobile checks passed.'
