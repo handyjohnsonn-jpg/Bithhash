@@ -1,11 +1,12 @@
 /* BitHash Capital production PWA service worker.
  * Never cache authenticated HTML, API responses, wallet traffic, or financial data.
  */
-const VERSION = "bithash-pwa-v1";
+const VERSION = "bithash-pwa-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const STATIC_ASSETS = [
   "/manifest.json",
-  "/index.html"
+  "/index.html",
+  "/pwa-ui.js"
 ];
 
 self.addEventListener("install", event => {
@@ -38,6 +39,7 @@ self.addEventListener("fetch", event => {
   if (isSensitiveRequest(request)) return;
 
   const url = new URL(request.url);
+
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request, { cache: "no-store" }).catch(() => caches.match("/index.html"))
@@ -45,8 +47,8 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  if (url.pathname === "/manifest.json") {
-    event.respondWith(fetch(request, { cache: "no-store" }));
+  if (url.pathname === "/manifest.json" || url.pathname === "/pwa-ui.js") {
+    event.respondWith(fetch(request, { cache: "no-store" }).catch(() => caches.match(request)));
   }
 });
 
