@@ -1,108 +1,174 @@
 /*
  * ₿itHash Capital mobile application contract.
- * Android/iOS controls install the official PWA only.
- * There is deliberately no APK, IPA, App Store, Play Store, object-storage,
- * or native-package target in the mobile install path.
+ * Android/iOS app buttons install the production PWA only.
+ * No APK, IPA, store URL, object-storage URL, or native binary may be
+ * reached from a mobile app button.
  */
 (() => {
   'use strict';
 
-  const MOBILE_PLATFORMS = new Set(['android', 'ios', 'iphone', 'ipad', 'mobile']);
-  const EVENT_TYPES = ['pointerdown', 'touchstart', 'click'];
-  const ua = () => navigator.userAgent || '';
-  const isMobileDevice = () => /Android|iPhone|iPad|iPod|Mobile/i.test(ua()) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isIOS = () => /iPhone|iPad|iPod/i.test(ua()) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isAndroid = () => /Android/i.test(ua());
-  const isStandalone = () => Boolean(window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true);
+  const EVENTS = ['pointerdown', 'touchstart', 'click'];
+  const MOBILE = /Android|iPhone|iPad|iPod|Mobile/i;
+  const IOS = /iPhone|iPad|iPod/i;
+  let deferredInstallPrompt = null;
+  let lastHandled = 0;
 
-  function controlText(el) {
-    return [el?.textContent, el?.getAttribute?.('aria-label'), el?.getAttribute?.('title'), el?.getAttribute?.('data-platform'), el?.getAttribute?.('data-os'), el?.className]
-      .filter(Boolean).join(' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  const isMobile = () => MOBILE.test(navigator.userAgent || '') ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isIOS = () => IOS.test(navigator.userAgent || '') ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = () => /Android/i.test(navigator.userAgent || '');
+  const isStandalone = () => Boolean(
+    window.matchMedia?.('(display-mode: standalone)')?.matches ||
+    window.navigator.standalone === true
+  );
+
+  window.addEventListener('beforeinstallprompt', event => {
+    // Keep the browser's real install event for the actual button gesture.
+    event.preventDefault();
+    deferredInstallPrompt = event;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+  });
+
+  function textOf(el) {
+    return [
+      el?.textContent,
+      el?.getAttribute?.('aria-label'),
+      el?.getAttribute?.('title'),
+      el?.getAttribute?.('id'),
+      el?.getAttribute?.('class'),
+      el?.getAttribute?.('data-platform'),
+      el?.getAttribute?.('data-os')
+    ].filter(Boolean).join(' ').replace(/\s+/g, ' ').toLowerCase();
   }
 
-  function isMobileDownloadControl(el) {
+  function hrefOf(el) {
+    return String(el?.getAttribute?.('href') || '').toLowerCase();
+  }
+
+  function isMobileAppButton(el) {
     if (!el || !(el instanceof Element)) return false;
-    const platform = String(el.getAttribute('data-platform') || el.getAttribute('data-os') || '').toLowerCase();
-    if (MOBILE_PLATFORMS.has(platform)) return true;
-    const text = controlText(el);
-    const href = String(el.getAttribute('href') || '').toLowerCase();
-    const download = el.hasAttribute('download');
-    if (/\b(android|ios|iphone|ipad|android app|ios app|mobile app)\b/.test(text)) return true;
+    const text = textOf(el);
+    const href = hrefOf(el);
+    const platform = String(
+      el.getAttribute('data-platform') || el.getAttribute('data-os') || ''
+    ).toLowerCase();
+
+    if (/^(android|ios|iphone|ipad|mobile|android-app|ios-app)$/.test(platform)) return true;
+    if (/\b(android|android app|ios|ios app|iphone|ipad|mobile app)\b/.test(text)) return true;
     if (/\.(apk|ipa)(?:[?#]|$)/i.test(href)) return true;
-    if (/(?:\/|\b)(android|ios)(?:[-_./]|$)/i.test(href) && /\b(app|download|install)\b/i.test(text + ' ' + href)) return true;
-    if (download && /\b(app|android|ios|mobile)\b/i.test(text)) return true;
-    if (/media\.bithashcapital\.live|r2\.cloudflarestorage\.com|objectstorage/i.test(href) && /\b(android|ios|app|download)\b/i.test(text)) return true;
+    if (/\/api\/app-download\b|\/downloads\/.*\.(exe|dmg|apk|ipa)(?:[?#]|$)/i.test(href)) return true;
+    if (/media\.bithashcapital\.live|r2\.cloudflarestorage\.com|objectstorage/i.test(href) &&
+        /\b(app|download|install|android|ios|mobile)\b/i.test(text + ' ' + href)) return true;
     return false;
   }
 
   function requestedPlatform(el) {
-    const raw = String(el.getAttribute('data-platform') || el.getAttribute('data-os') || '').toLowerCase();
-    return raw === 'android' || /\bandroid\b/i.test(controlText(el)) ? 'android' : 'ios';
+    const raw = String(
+      el.getAttribute('data-platform') || el.getAttribute('data-os') || ''
+    ).toLowerCase();
+    if (raw === 'android' || /\bandroid\b/i.test(textOf(el))) return 'android';
+    return 'ios';
   }
 
-  function deviceMatches(platform) {
-    return isMobileDevice() && (platform === 'android' ? isAndroid() : platform === 'ios' ? isIOS() : false);
+  function neutralize(el) {
+    if (!isMobileAppButton(el)) return;
+    ['href', 'download', 'onclick', 'onpointerdown', 'ontouchstart', 'onmousedown'].forEach(
+      attr => el.removeAttribute(attr)
+    );
+    el.dataset.bhPwaControl = 'true';
+    el.setAttribute('role', el.tagName === 'A' ? 'button' : (el.getAttribute('role') || 'button'));
   }
 
-  function showPlatformNotice(platform) {
-    const requested = platform === 'android' ? 'Android' : 'iPhone/iPad';
-    const actual = isAndroid() ? 'Android' : (isIOS() ? 'iPhone/iPad' : 'desktop');
-    window.alert(actual === 'desktop' ? `Please open BitHash Capital on an ${requested} device to install the mobile PWA.` : `This ${actual} device does not match the ${requested} option. Choose the option for your device.`);
+  function showIOSInstructions() {
+    if (document.getElementById('bithash-ios-install-guide')) return;
+    const root = document.createElement('div');
+    root.id = 'bithash-ios-install-guide';
+    root.innerHTML = `
+      <div style="position:fixed;inset:0;z-index:2147483647;background:rgba(4,7,10,.86);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,sans-serif">
+        <div style="width:min(430px,100%);background:#0d1218;color:#f7f9fc;border:1px solid rgba(215,173,87,.3);border-radius:20px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.6)">
+          <div style="font-size:18px;font-weight:800;margin-bottom:8px">Install ₿itHash Capital</div>
+          <div style="color:#a6afba;font-size:13px;line-height:1.5;margin-bottom:16px">Safari does not provide a website API that can open the iOS Add to Home Screen prompt automatically.</div>
+          <div style="display:grid;gap:9px;margin-bottom:16px">
+            <div style="padding:11px;border-radius:12px;background:rgba(255,255,255,.04)"><b>1. Tap Share</b><br><span style="color:#8e99a8;font-size:12px">Use Safari's Share button.</span></div>
+            <div style="padding:11px;border-radius:12px;background:rgba(255,255,255,.04)"><b>2. Add to Home Screen</b><br><span style="color:#8e99a8;font-size:12px">Choose Add to Home Screen and confirm.</span></div>
+            <div style="padding:11px;border-radius:12px;background:rgba(255,255,255,.04)"><b>3. Launch BitHash</b><br><span style="color:#8e99a8;font-size:12px">Open the new BitHash icon from your Home Screen.</span></div>
+          </div>
+          <button type="button" style="width:100%;border:0;border-radius:12px;padding:12px;background:#d7ad57;color:#090c10;font-weight:800" id="bithash-ios-install-close">Got it</button>
+        </div>
+      </div>`;
+    document.body.appendChild(root);
+    root.querySelector('#bithash-ios-install-close').onclick = () => root.remove();
   }
 
-  function requestInstall(platform) {
-    if (!deviceMatches(platform)) { showPlatformNotice(platform); return; }
-    if (isStandalone()) return;
-    if (window.BitHashPWA && typeof window.BitHashPWA.triggerPWAInstall === 'function') {
-      void window.BitHashPWA.triggerPWAInstall();
+  function installFromGesture(platform) {
+    if (!isMobile() || isStandalone()) return;
+
+    if (platform === 'android') {
+      if (deferredInstallPrompt) {
+        // This call is made directly from the captured user gesture.
+        const prompt = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        try {
+          prompt.prompt();
+          prompt.userChoice?.catch?.(() => {});
+        } catch (_) {}
+      } else {
+        window.alert('BitHash Capital is ready to install. Open the Chrome browser menu and choose Install app or Add to home screen.');
+      }
       return;
     }
-    window.alert(isIOS() ? 'In Safari, tap Share, then Add to Home Screen to install ₿itHash Capital.' : 'In Chrome, use the browser menu and choose Install app or Add to home screen.');
+
+    showIOSInstructions();
   }
 
-  function sanitize(el) {
-    if (!isMobileDownloadControl(el)) return false;
-    ['href','download','onclick','onpointerdown','ontouchstart','onmousedown','aria-disabled'].forEach(attr => el.removeAttribute(attr));
-    el.classList.remove('app-download-disabled');
-    el.dataset.bhPwaControl = 'true';
-    return true;
+  function handle(event) {
+    if (!isMobile() || isStandalone()) return;
+    const raw = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const target = raw?.closest?.('a,button,[role="button"],[data-platform],[data-os]');
+    if (!target || !isMobileAppButton(target)) return;
+
+    // Stop the original anchor/onclick before it can navigate to the binary or
+    // the old iOS object-storage URL.
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    neutralize(target);
+
+    const now = Date.now();
+    if (now - lastHandled < 500) return;
+    lastHandled = now;
+    installFromGesture(requestedPlatform(target));
   }
 
-  function bindControl(el) {
-    if (!sanitize(el) || el.dataset.bhPwaBound === 'true') return;
-    el.dataset.bhPwaBound = 'true';
-    const handler = event => {
-      if (!isMobileDevice() || isStandalone()) return;
-      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
-      requestInstall(requestedPlatform(el));
-    };
-    EVENT_TYPES.forEach(type => el.addEventListener(type, handler, { capture:true, passive:false }));
-  }
+  EVENTS.forEach(type => document.addEventListener(type, handle, {
+    capture: true,
+    passive: false
+  }));
 
   function scan(root = document) {
-    if (!root || !root.querySelectorAll) return;
-    root.querySelectorAll('a,button,[role="button"],[data-platform],[data-os]').forEach(bindControl);
+    if (!root?.querySelectorAll) return;
+    root.querySelectorAll('a,button,[role="button"],[data-platform],[data-os]').forEach(neutralize);
   }
-
-  function firewall(event) {
-    if (!isMobileDevice() || isStandalone()) return;
-    const rawTarget = event.target instanceof Element ? event.target : event.target?.parentElement;
-    const target = rawTarget?.closest?.('a,button,[role="button"],[data-platform],[data-os]');
-    if (!target || !isMobileDownloadControl(target)) return;
-    event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
-    bindControl(target);
-    requestInstall(requestedPlatform(target));
-  }
-
-  EVENT_TYPES.forEach(type => document.addEventListener(type, firewall, { capture:true, passive:false }));
 
   function start() {
     scan();
-    new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
-      if (node.nodeType === 1) { bindControl(node); scan(node); }
-    }))).observe(document.documentElement, { childList:true, subtree:true });
+    new MutationObserver(records => records.forEach(record => {
+      record.addedNodes.forEach(node => {
+        if (node.nodeType === 1) {
+          neutralize(node);
+          scan(node);
+        }
+      });
+    })).observe(document.documentElement, { childList: true, subtree: true });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once:true });
-  else start();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else {
+    start();
+  }
 })();
