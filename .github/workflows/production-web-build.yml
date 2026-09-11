@@ -105,11 +105,12 @@ jobs:
           grep -qi 'beforeinstallprompt' dist/pwa-ui.js
           grep -qi 'bithash-logo.png' dist/manifest.json
           grep -qi 'display.*standalone' dist/manifest.json
-          grep -qi 'PWA only' dist/mobile-pwa-download.js
+          grep -qi 'MOBILE_PLATFORMS' dist/mobile-pwa-download.js
           grep -qi 'requestInstall' dist/mobile-pwa-download.js
+          grep -qi 'triggerPWAInstall' dist/mobile-pwa-download.js
 
           echo 'Validating mobile architecture: PWA only, no native Android/iOS store targets...'
-          if grep -Eqi 'play\.google\.com|apps\.apple\.com|\.apk(["'"'/?]|$)|\.ipa(["'"'/?]|$)' dist/index.html dist/pwa-ui.js dist/mobile-pwa-download.js; then
+          if grep -Eqi 'play\.google\.com|apps\.apple\.com|\.apk(["/?]|$)|\.ipa(["/?]|$)' dist/index.html dist/pwa-ui.js dist/mobile-pwa-download.js; then
             echo 'ERROR: production web/PWA artifacts contain a native Android/iOS download target.'
             exit 1
           fi
