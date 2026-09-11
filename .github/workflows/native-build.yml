@@ -11,6 +11,7 @@ on:
       - 'package-lock.json'
       - 'capacitor.config.json'
       - 'app-downloads.js'
+      - 'native-download-header.js'
       - 'build-security.js'
       - 'desktop/**'
       - 'scripts/prepare-native.cjs'
@@ -179,36 +180,25 @@ jobs:
           set -euo pipefail
           APK="$(find release-assets/android -type f -name '*.apk' -print -quit)"
           AAB="$(find release-assets/android -type f -name '*.aab' -print -quit)"
-          EXE="$(find release-assets/windows -type f -name '*.exe' -print -quit)"
-          DMG="$(find release-assets/macos -type f -name '*.dmg' -print -quit)"
           IOS="$(find release-assets/ios -type f -name '*.zip' -print -quit)"
-          test -n "$APK" && test -n "$AAB" && test -n "$EXE" && test -n "$DMG" && test -n "$IOS"
+          WIN="$(find release-assets/windows -type f -name '*.exe' -print -quit)"
+          MAC="$(find release-assets/macos -type f -name '*.dmg' -print -quit)"
+          test -n "$APK" && test -n "$AAB" && test -n "$IOS" && test -n "$WIN" && test -n "$MAC"
           cp "$APK" release-assets/BitHash-Capital-android.apk
           cp "$AAB" release-assets/BitHash-Capital-android.aab
-          cp "$EXE" release-assets/BitHash-Capital-windows.exe
-          cp "$DMG" release-assets/BitHash-Capital-macos.dmg
           cp "$IOS" release-assets/BitHash-Capital-ios-unsigned.zip
-      - name: Create or update latest app release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if gh release view app-latest >/dev/null 2>&1; then
-            gh release edit app-latest \
-              --target "$GITHUB_SHA" \
-              --title "₿itHash Capital Apps" \
-              --notes "Latest native installers built from the ₿itHash Capital main branch. Android APK/AAB, Windows EXE, macOS DMG, and native iOS archive."
-          else
-            gh release create app-latest \
-              --target "$GITHUB_SHA" \
-              --title "₿itHash Capital Apps" \
-              --notes "Latest native installers built from the ₿itHash Capital main branch. Android APK/AAB, Windows EXE, macOS DMG, and native iOS archive."
-          fi
-          gh release upload app-latest \
-            release-assets/BitHash-Capital-android.apk \
-            release-assets/BitHash-Capital-android.aab \
-            release-assets/BitHash-Capital-windows.exe \
-            release-assets/BitHash-Capital-macos.dmg \
-            release-assets/BitHash-Capital-ios-unsigned.zip \
-            --clobber
+          cp "$WIN" release-assets/BitHash-Capital-windows.exe
+          cp "$MAC" release-assets/BitHash-Capital-macos.dmg
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: stable
+          name: ₿itHash Capital Stable Apps
+          prerelease: false
+          make_latest: true
+          files: |
+            release-assets/BitHash-Capital-android.apk
+            release-assets/BitHash-Capital-android.aab
+            release-assets/BitHash-Capital-ios-unsigned.zip
+            release-assets/BitHash-Capital-windows.exe
+            release-assets/BitHash-Capital-macos.dmg
