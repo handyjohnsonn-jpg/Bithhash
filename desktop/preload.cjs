@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 const nativeRuntime = Object.freeze({
   appName: '₿itHash Capital',
-  appVersion: '1.3.0',
+  appVersion: process.env.BITHASH_APP_VERSION || '1.3.0',
   runtime: 'electron',
   platform: process.platform,
   architecture: process.arch,
@@ -14,9 +14,6 @@ const nativeRuntime = Object.freeze({
 
 contextBridge.exposeInMainWorld('bithashDesktop', nativeRuntime);
 
-// Existing PWA/native detection must treat the packaged desktop build as
-// already installed so it never displays a browser install prompt inside the
-// real desktop application. Do not expose ipcRenderer itself to the website.
 contextBridge.exposeInMainWorld('Capacitor', Object.freeze({
   isNativePlatform: () => true,
   getPlatform: () => process.platform === 'darwin' ? 'macos' : 'windows'
