@@ -49,7 +49,27 @@ jobs:
           const manifest = JSON.parse(fs.readFileSync('dist/manifest.json', 'utf8'));
           if (manifest.name !== '₿itHash Capital') throw new Error(`Unexpected manifest.name: ${manifest.name}`);
           if (manifest.short_name !== 'BitHash') throw new Error(`Unexpected manifest.short_name: ${manifest.short_name}`);
-          if (manifest.start_url !== '/' && manifest.start_url !== './') throw new Error(`Unexpected manifest.start_url: ${manifest.start_url}`);
+
+          let startUrl;
+          try {
+            startUrl = new URL(manifest.start_url, 'https://bithashcapital.live/');
+          } catch (error) {
+            throw new Error(`Malformed manifest.start_url: ${manifest.start_url}`);
+          }
+
+          if (startUrl.origin !== 'https://bithashcapital.live') {
+            throw new Error(`External manifest.start_url is not allowed: ${manifest.start_url}`);
+          }
+          if (startUrl.pathname !== '/') {
+            throw new Error(`Unexpected manifest.start_url pathname: ${startUrl.pathname}`);
+          }
+          if (startUrl.hash) {
+            throw new Error(`manifest.start_url must not contain a hash: ${manifest.start_url}`);
+          }
+          if (startUrl.search !== '' && startUrl.search !== '?pwa=1') {
+            throw new Error(`Unexpected manifest.start_url query: ${startUrl.search}`);
+          }
+
           if (!Array.isArray(manifest.icons) || !manifest.icons.some(icon => String(icon.src || '').includes('bithash-logo.png'))) {
             throw new Error('BitHash logo is missing from manifest icons.');
           }
