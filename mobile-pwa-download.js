@@ -76,9 +76,13 @@
 
   function neutralize(el) {
     if (!isMobileAppButton(el)) return;
+    // Android/iOS controls are PWA controls, never native download controls.
     ['href', 'download', 'onclick', 'onpointerdown', 'ontouchstart', 'onmousedown'].forEach(
       attr => el.removeAttribute(attr)
     );
+    el.removeAttribute('disabled');
+    el.removeAttribute('aria-disabled');
+    el.removeAttribute('tabindex');
     el.dataset.bhPwaControl = 'true';
     el.setAttribute('role', el.tagName === 'A' ? 'button' : (el.getAttribute('role') || 'button'));
   }
@@ -144,7 +148,10 @@
     installFromGesture(requestedPlatform(target));
   }
 
-  EVENTS.forEach(type => document.addEventListener(type, handle, {
+  // Window capture is intentional: index.html contains a legacy document-level
+  // mobile blocker. Running above document capture makes the PWA controller win
+  // even if that legacy handler is still present in a cached/generated page.
+  EVENTS.forEach(type => window.addEventListener(type, handle, {
     capture: true,
     passive: false
   }));
