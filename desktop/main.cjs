@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, session, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, shell, session, dialog, ipcMain, Notification } = require('electron');
 const path = require('path');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -6,11 +6,12 @@ const fs = require('fs');
 const APP_NAME = '₿itHash Capital';
 const APP_ID = 'live.bithashcapital.app';
 const APP_VERSION = app.getVersion();
-const APP_URL = 'https://www.bithashcapital.live/';
+const APP_URL = 'https://www.bithashcapital.live/index.html';
 const SITE_ORIGINS = new Set(['https://www.bithashcapital.live', 'https://bithashcapital.live']);
 const BRAND_ICON = path.join(__dirname, '..', 'resources', 'bithash-logo.png');
 const GOOGLE_HOSTS = new Set(['accounts.google.com', 'accounts.googleusercontent.com', 'oauth2.googleapis.com', 'www.google.com', 'google.com']);
 const permissionDecisions = new Map();
+const rendererRecovery = new WeakMap();
 
 function isTrustedSiteUrl(rawUrl) {
   try {
@@ -30,6 +31,15 @@ function isAllowedRendererUrl(rawUrl) { return isTrustedSiteUrl(rawUrl) || isGoo
 
 function isTrustedSender(event) {
   return Boolean(event.senderFrame && isTrustedSiteUrl(event.senderFrame.url));
+}
+
+function openExternalSafe(rawUrl) {
+  try {
+    const url = new URL(rawUrl);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:' && url.protocol !== 'mailto:') return false;
+    shell.openExternal(url.toString());
+    return true;
+  } catch (_) { return false; }
 }
 
 function getDeviceSecurityId() {
@@ -57,7 +67,20 @@ ipcMain.handle('bithash:get-device-security-id', event => {
 
 ipcMain.handle('bithash:get-app-info', event => {
   if (!isTrustedSender(event)) throw new Error('Unauthorized renderer');
-  return Object.freeze({ name: APP_NAME, id: APP_ID, version: APP_VERSION, platform: process.platform, architecture: process.arch });
+  return Object.freeze({ name: APP_NAME, id: APP_ID, version: APP_VERSION, platform: process.platform, architecture: process.arch, home: APP_URL });
+});
+
+ipcMain.handle('bithash:show-notification', event => {
+  if (!isTrustedSender(event)) throw new Error('Unauthorized renderer');
+  if (!Notification.isSupported()) return false;
+  const notification = new Notification({
+    title: APP_NAME,
+    body: 'You have a new account notification.',
+    icon: fs.existsSync(BRAND_ICON) ? BRAND_ICON : undefined,
+    silent: false
+  });
+  notification.show();
+  return true;
 });
 
 function getPermissionDescription(permission) {
@@ -100,7 +123,7 @@ function configureSecureWindow(webContents) {
     // Google authentication popups stay inside the desktop application.
     if (isGoogleAuthUrl(url)) return { action: 'allow', overrideBrowserWindowOptions: googleWindowOptions() };
     if (isTrustedSiteUrl(url)) return { action: 'allow' };
-    shell.openExternal(url);
+    openExternalSafe(url);
     return { action: 'deny' };
   });
 
@@ -111,21 +134,34 @@ function configureSecureWindow(webContents) {
     popupWindow.setBackgroundColor('#080B0F');
     popupWindow.webContents.setWindowOpenHandler(({ url }) => {
       if (isGoogleAuthUrl(url) || isTrustedSiteUrl(url)) return { action: 'allow' };
-      shell.openExternal(url);
+      openExternalSafe(url);
       return { action: 'deny' };
     });
     popupWindow.webContents.on('will-navigate', (event, url) => {
       if (isAllowedRendererUrl(url)) return;
       event.preventDefault();
-      shell.openExternal(url);
+      openExternalSafe(url);
     });
     popupWindow.webContents.on('will-redirect', (event, url) => {
       if (isAllowedRendererUrl(url)) return;
       event.preventDefault();
-      shell.openExternal(url);
+      openExternalSafe(url);
     });
     popupWindow.once('ready-to-show', () => popupWindow.show());
   });
+}
+
+function scheduleRendererRecovery(win) {
+  const state = rendererRecovery.get(win) || { attempts: 0, timer: null };
+  if (state.timer) return;
+  state.attempts += 1;
+  const delay = Math.min(15000, 500 * (2 ** Math.min(state.attempts - 1, 5)));
+  state.timer = setTimeout(() => {
+    state.timer = null;
+    if (win.isDestroyed()) return;
+    win.loadURL(APP_URL, { extraHeaders: 'Cache-Control: no-cache\n' }).catch(() => scheduleRendererRecovery(win));
+  }, delay);
+  rendererRecovery.set(win, state);
 }
 
 function createWindow() {
@@ -150,21 +186,40 @@ function createWindow() {
     }
   });
 
+  rendererRecovery.set(win, { attempts: 0, timer: null });
   configureSecureWindow(win.webContents);
   win.webContents.on('will-navigate', (event, url) => {
     if (!isAllowedRendererUrl(url)) {
       event.preventDefault();
-      shell.openExternal(url);
+      openExternalSafe(url);
     }
   });
   win.webContents.on('will-redirect', (event, url) => {
     if (!isAllowedRendererUrl(url)) {
       event.preventDefault();
-      shell.openExternal(url);
+      openExternalSafe(url);
     }
   });
   win.webContents.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL) => {
-    if (validatedURL && isTrustedSiteUrl(validatedURL)) console.error(`[${APP_NAME}] Renderer load failed: ${errorCode} ${errorDescription}`);
+    if (validatedURL && isTrustedSiteUrl(validatedURL)) {
+      console.error(`[${APP_NAME}] Renderer load failed: ${errorCode} ${errorDescription}`);
+      scheduleRendererRecovery(win);
+    }
+  });
+  win.webContents.on('render-process-gone', (_event, details) => {
+    console.error(`[${APP_NAME}] Renderer exited: ${details.reason}`);
+    scheduleRendererRecovery(win);
+  });
+  win.webContents.on('unresponsive', () => {
+    console.warn(`[${APP_NAME}] Renderer became unresponsive.`);
+  });
+  win.webContents.on('responsive', () => {
+    const state = rendererRecovery.get(win);
+    if (state) state.attempts = 0;
+  });
+  win.webContents.once('did-finish-load', () => {
+    const state = rendererRecovery.get(win);
+    if (state) state.attempts = 0;
   });
   win.once('ready-to-show', () => win.show());
   win.loadURL(APP_URL, { extraHeaders: 'Cache-Control: no-cache\n' });
