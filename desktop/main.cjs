@@ -1,10 +1,11 @@
-const { app, BrowserWindow, shell, session } = require('electron');
+const { app, BrowserWindow, shell, session, dialog } = require('electron');
 const path = require('path');
 
 const APP_NAME = '₿itHash Capital';
 const APP_VERSION = app.getVersion();
 const APP_URL = 'https://www.bithashcapital.live/dashboard.html';
 const SITE_ORIGIN = 'https://www.bithashcapital.live';
+const permissionDecisions = new Map();
 
 function isGoogleAuthUrl(rawUrl) {
   try {
@@ -105,9 +106,8 @@ function createWindow() {
     return { action: 'deny' };
   });
 
-  // If the site starts Google OAuth as a normal top-level redirect, keep the
-  // main BitHash window in place and move the Google authentication into an
-  // in-app Electron window instead of sending the user to the system browser.
+  // Keep Google authentication inside the packaged desktop app even when
+  // the website starts OAuth as a normal top-level redirect.
   win.webContents.on('will-redirect', (event, url) => {
     if (isGoogleAuthUrl(url)) {
       event.preventDefault();
@@ -131,10 +131,38 @@ app.setName(APP_NAME);
 app.setAppUserModelId('live.bithashcapital.app');
 
 app.whenReady().then(() => {
-  // Let Chromium/Electron request permissions only when the web application
-  // actually asks for them. No blanket permission is granted at startup.
-  // Geolocation should therefore be requested at the point where the feature
-  // needs it, while notifications remain opt-in as well.
+  session.defaultSession.setPermissionRequestHandler(async (_webContents, permission, callback) => {
+    const supported = permission === 'geolocation' || permission === 'notifications';
+    if (!supported) {
+      callback(false);
+      return;
+    }
+
+    if (permissionDecisions.has(permission)) {
+      callback(permissionDecisions.get(permission));
+      return;
+    }
+
+    const result = await dialog.showMessageBox({
+      type: 'question',
+      buttons: ['Allow', 'Not now'],
+      defaultId: 0,
+      cancelId: 1,
+      title: APP_NAME,
+      message: permission === 'geolocation'
+        ? `${APP_NAME} is requesting your location for a security or location-aware feature.`
+        : `${APP_NAME} is requesting permission to show security and account notifications.`,
+      detail: 'You can deny this request if you do not want to share this permission.'
+    });
+
+    const allowed = result.response === 0;
+    permissionDecisions.set(permission, allowed);
+    callback(allowed);
+  });
+
+  // Device fingerprinting itself does not require a special operating-system
+  // permission. The app only requests geolocation when a feature actually
+  // needs it, and the user is asked before access is granted.
   createWindow();
 
   app.on('activate', () => {
