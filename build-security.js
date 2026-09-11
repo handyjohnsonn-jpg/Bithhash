@@ -13,7 +13,8 @@ const SKIP_FILES = new Set([
   "pwa.js",
   "service-worker.js",
   "manifest.json",
-  "app-downloads.js"
+  "app-downloads.js",
+  "native-download-header.js"
 ]);
 
 function walk(dir) {
@@ -59,12 +60,9 @@ function prepareHtml(source) {
     });
   }
 
-  // Native app download UI is provided only by native-download-header.js.
-  // The legacy app-downloads.js file is intentionally excluded from production
-  // builds because it is no longer used and previously caused esbuild failures.
-  if (!/<script[^>]+src=["'][^"']*native-download-header\.js[^"']*["']/i.test(output)) {
-    output = output.replace(/<\/body>/i, '<script src="/native-download-header.js" defer></script>\n</body>');
-  }
+  // Native app download header injection intentionally removed.
+  // index.html must not receive an app download button on any device.
+  output = output.replace(/<script[^>]+src=["'][^"']*native-download-header\.js[^"']*["'][^>]*>\s*<\/script>\s*/gi, "");
 
   return output;
 }
@@ -105,7 +103,7 @@ async function build() {
       minifyJS: false
     });
     fs.writeFileSync(output, result, "utf8");
-    console.log(`HTML minified + native downloads enabled: ${rel}`);
+    console.log(`HTML minified: ${rel}`);
   }
 
   for (const file of jsFiles) {
@@ -136,7 +134,8 @@ async function build() {
 
   console.log("\n==========================================");
   console.log(" BUILD COMPLETE");
-  console.log(" Native app downloads enabled; browser/PWA installation UI removed.");
+  console.log(" Native app download header removed from website builds.");
+  console.log(" Browser/PWA installation UI remains removed.");
   console.log("==========================================\n");
 }
 
