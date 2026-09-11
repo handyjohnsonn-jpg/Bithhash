@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, session, dialog } = require('electron');
+const { app, BrowserWindow, shell, session, dialog, ipcMain } = require('electron');
 const path = require('path');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -50,6 +50,7 @@ function getDeviceSecurityId() {
 }
 
 const DEVICE_SECURITY_ID = getDeviceSecurityId();
+ipcMain.handle('bithash:get-device-security-id', () => DEVICE_SECURITY_ID);
 
 function getPermissionDescription(permission) {
   switch (permission) {
@@ -137,6 +138,28 @@ function configureGooglePopupWindow(win) {
   });
 }
 
+function openLegacyGoogleAuthWindow(parent, url) {
+  const authWindow = new BrowserWindow({
+    width: 520,
+    height: 760,
+    minWidth: 420,
+    minHeight: 620,
+    parent,
+    title: `Google Sign-In — ${APP_NAME}`,
+    autoHideMenuBar: true,
+    backgroundColor: '#080B0F',
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      devTools: false
+    }
+  });
+  attachSecurePopupHandlers(parent, authWindow);
+  authWindow.loadURL(url, { extraHeaders: 'Cache-Control: no-cache\n' });
+  authWindow.once('ready-to-show', () => authWindow.show());
+}
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1440,
@@ -165,50 +188,14 @@ function createWindow() {
   win.webContents.on('will-redirect', (event, url) => {
     if (isGoogleAuthUrl(url)) {
       event.preventDefault();
-      const authWindow = new BrowserWindow({
-        width: 520,
-        height: 760,
-        minWidth: 420,
-        minHeight: 620,
-        parent: win,
-        title: `Google Sign-In — ${APP_NAME}`,
-        autoHideMenuBar: true,
-        backgroundColor: '#080B0F',
-        webPreferences: {
-          contextIsolation: true,
-          nodeIntegration: false,
-          sandbox: true,
-          devTools: false
-        }
-      });
-      attachSecurePopupHandlers(win, authWindow);
-      authWindow.loadURL(url, { extraHeaders: 'Cache-Control: no-cache\n' });
-      authWindow.once('ready-to-show', () => authWindow.show());
+      openLegacyGoogleAuthWindow(win, url);
     }
   });
 
   win.webContents.on('will-navigate', (event, url) => {
     if (isGoogleAuthUrl(url)) {
       event.preventDefault();
-      const authWindow = new BrowserWindow({
-        width: 520,
-        height: 760,
-        minWidth: 420,
-        minHeight: 620,
-        parent: win,
-        title: `Google Sign-In — ${APP_NAME}`,
-        autoHideMenuBar: true,
-        backgroundColor: '#080B0F',
-        webPreferences: {
-          contextIsolation: true,
-          nodeIntegration: false,
-          sandbox: true,
-          devTools: false
-        }
-      });
-      attachSecurePopupHandlers(win, authWindow);
-      authWindow.loadURL(url, { extraHeaders: 'Cache-Control: no-cache\n' });
-      authWindow.once('ready-to-show', () => authWindow.show());
+      openLegacyGoogleAuthWindow(win, url);
     }
   });
 
