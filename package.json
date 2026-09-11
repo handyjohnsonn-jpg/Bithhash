@@ -1,7 +1,7 @@
 {
   "name": "bithhash",
   "version": "1.3.0",
-  "description": "₿itHash Capital web, PWA, Capacitor mobile and desktop application",
+  "description": "₿itHash Capital web, PWA and desktop application",
   "main": "desktop/main.cjs",
   "scripts": {
     "test": "echo \"No tests configured\"",
@@ -15,13 +15,13 @@
     "desktop:win": "npm run build && npm run prepare:brand && electron-builder --win nsis --publish never",
     "desktop:mac": "npm run build && npm run prepare:brand && electron-builder --mac dmg --publish never"
   },
-  "repository": {"type": "git", "url": "git+https://github.com/william8697/Bithhash.git"},
-  "keywords": ["bithash", "cloud-mining", "pwa", "capacitor", "electron"],
+  "repository": {"type": "git", "url": "git+https://github.com/thieretw-netizen/Bithhash.git"},
+  "keywords": ["bithash", "cloud-mining", "pwa", "desktop", "electron"],
   "author": "₿itHash Capital Team",
   "license": "ISC",
   "type": "commonjs",
-  "bugs": {"url": "https://github.com/william8697/Bithhash/issues"},
-  "homepage": "https://github.com/william8697/Bithhash#readme",
+  "bugs": {"url": "https://github.com/thieretw-netizen/Bithhash/issues"},
+  "homepage": "https://www.bithashcapital.live",
   "allowScripts": {"@reown/appkit": true, "esbuild": true, "electron": true, "electron-winstaller": true},
   "dependencies": {
     "@capacitor/core": "^8.0.0",
@@ -40,12 +40,22 @@
   "build": {
     "appId": "live.bithashcapital.app",
     "productName": "₿itHash Capital",
-    "artifactName": "₿itHash-Capital-${version}-${os}-${arch}.${ext}",
+    "artifactName": "BitHash-Capital-${version}-${os}-${arch}.${ext}",
     "icon": "resources/bithash-logo.png",
     "asar": true,
     "files": ["desktop/**/*", "package.json", "resources/**/*"],
     "publish": null,
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": false,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "₿itHash Capital",
+      "uninstallerDisplayName": "₿itHash Capital",
+      "installerLanguages": ["en_US"]
+    },
     "win": {"target": [{"target": "nsis", "arch": ["x64", "arm64"]}]},
-    "mac": {"target": [{"target": "dmg", "arch": ["universal"]}]}
+    "mac": {"target": [{"target": "dmg", "arch": ["universal"]}], "category": "public.app-category.finance", "artifactName": "BitHash-Capital-${version}-mac-${arch}.${ext}"}
   }
 }
