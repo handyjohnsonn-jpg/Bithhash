@@ -876,23 +876,7 @@
             text-decoration: none;
             font-size: 0.9rem;
             transition: var(--transition);
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            min-height: 38px;
-            padding: 4px 2px;
-        }
-
-        .mobile-menu-dropdown a i {
-            width: 20px;
-            flex: 0 0 20px;
-            text-align: center;
-            color: var(--accent);
-            font-size: 0.95rem;
-        }
-
-        .mobile-menu-dropdown a span {
-            min-width: 0;
+            display: block;
         }
 
         .mobile-menu-dropdown a:hover {
@@ -952,23 +936,7 @@
             text-decoration: none;
             font-size: 0.9rem;
             transition: var(--transition);
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            min-height: 38px;
-            padding: 4px 2px;
-        }
-
-        .pc-menu-dropdown a i {
-            width: 20px;
-            flex: 0 0 20px;
-            text-align: center;
-            color: var(--accent);
-            font-size: 0.95rem;
-        }
-
-        .pc-menu-dropdown a span {
-            min-width: 0;
+            display: block;
         }
 
         .pc-menu-dropdown a:hover {
@@ -993,15 +961,6 @@
             position: relative;
             font-size: 0.9rem;
             padding: 3px 0;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-        }
-
-        nav a i {
-            font-size: 0.82rem;
-            color: var(--accent);
-            flex: 0 0 auto;
         }
 
         nav a:hover {
@@ -7219,90 +7178,7 @@
          HEADER APP DOWNLOAD PATCH
          Scope: header only. Linux intentionally unsupported.
          ========================================================= -->
-    
-<style id="bithash-header-mobile-polish-patch">
-    /* =========================================================
-       HEADER POLISH PATCH
-       - Relevant icons for all five navigation items
-       - Fully opaque mobile menu for readable content
-       - Small-screen banner offset only
-       ========================================================= */
-
-    .mobile-menu-dropdown,
-    .pc-menu-dropdown {
-        overflow: hidden;
-    }
-
-    .mobile-menu-dropdown {
-        background: #0D1117 !important;
-        background-image: none !important;
-        -webkit-backdrop-filter: none !important;
-        backdrop-filter: none !important;
-        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.58);
-        border-color: var(--border-strong);
-    }
-
-    .mobile-menu-dropdown a i,
-    .pc-menu-dropdown a i,
-    nav a i {
-        color: var(--accent);
-    }
-
-    /* Keep the desktop navigation compact and premium. */
-    nav a {
-        white-space: nowrap;
-    }
-
-    /* Mobile + small screens only:
-       8px is intentionally small so the banner clears the fixed header/auth
-       controls without creating a large empty gap. */
-    @media (max-width: 1024px) {
-        .promo-banner-section {
-            margin-top: 80px !important;
-        }
-    }
-
-    /* If the banner is dismissed/hidden, its margin disappears with it,
-       so no artificial blank area is introduced before the hero/body. */
-    #promoBannerSection[style*="display: none"] {
-        margin-top: 0 !important;
-    }
-
-    /* Phones: make the opaque menu comfortably readable without changing
-       the toggle's position. */
-    @media (max-width: 768px) {
-        .mobile-menu-dropdown {
-            min-width: 220px;
-            background: #0D1117 !important;
-            opacity: 0;
-        }
-
-        .mobile-menu-dropdown.active {
-            opacity: 1;
-        }
-
-        .mobile-menu-dropdown a {
-            min-height: 42px;
-            gap: 12px;
-            padding: 6px 4px;
-        }
-
-        .mobile-menu-dropdown a i {
-            width: 22px;
-            flex-basis: 22px;
-            font-size: 1rem;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .mobile-menu-dropdown {
-            right: 12px;
-            min-width: 210px;
-        }
-    }
-</style>
-
-<style id="header-app-download-patch">
+    <style id="header-app-download-patch">
         .header-container {
             position: relative;
         }
@@ -7506,6 +7382,115 @@
         .header-container {
             overflow: visible;
         }
+
+<style id="header-navigation-mobile-spacing-patch">
+    /* =========================================================
+       HEADER NAVIGATION ICON + MOBILE VISIBILITY PATCH
+       Scope: header navigation and small-screen banner spacing.
+       ========================================================= */
+
+    /* Desktop/tablet navigation items */
+    #main-nav ul li a,
+    .pc-menu-dropdown ul li a,
+    .mobile-menu-dropdown ul li a {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    #main-nav ul li a i,
+    .pc-menu-dropdown ul li a i,
+    .mobile-menu-dropdown ul li a i {
+        width: 16px;
+        min-width: 16px;
+        text-align: center;
+        font-size: 0.82rem;
+        line-height: 1;
+    }
+
+    #main-nav ul li a span,
+    .pc-menu-dropdown ul li a span,
+    .mobile-menu-dropdown ul li a span {
+        display: inline-block;
+    }
+
+    /* The mobile menu must be fully opaque.  Do not use var(--bg-hover)
+       here because it is intentionally translucent. */
+    @media (max-width: 768px) {
+        .mobile-menu-dropdown {
+            background: #0D1117 !important;
+            background-color: #0D1117 !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border: 1px solid var(--border-strong) !important;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65) !important;
+            padding: 8px !important;
+            min-width: 220px;
+        }
+
+        .mobile-menu-dropdown li {
+            padding: 0 !important;
+        }
+
+        .mobile-menu-dropdown a {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px !important;
+            border-radius: 9px;
+            color: var(--text-primary) !important;
+            background: transparent;
+            font-size: 0.9rem;
+        }
+
+        .mobile-menu-dropdown a i {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .mobile-menu-dropdown a:hover,
+        .mobile-menu-dropdown a:focus-visible {
+            color: #FFFFFF !important;
+            background: rgba(247, 166, 0, 0.10);
+            outline: none;
+        }
+
+        /* Move the banner down only slightly on small screens so it
+           clears the fixed header + balance strip without changing
+           the position of the auth/balance controls themselves. */
+        .promo-banner-section {
+            margin-top: 104px !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .mobile-menu-dropdown {
+            min-width: 210px;
+            right: 10px;
+        }
+
+        .mobile-menu-dropdown a {
+            min-height: 42px;
+            padding: 9px 11px !important;
+            font-size: 0.86rem;
+        }
+
+        /* Slightly tighter on very small screens; still clears the
+           72px header and the balance row without excessive whitespace. */
+        .promo-banner-section {
+            margin-top: 100px !important;
+        }
+    }
+
+    /* If the banner is actually hidden/cancelled, it must contribute
+       zero layout space. */
+    .promo-banner-section[hidden],
+    .promo-banner-section.is-hidden,
+    .promo-banner-section.hidden {
+        display: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+</style>
     </style>
 
     <script>
@@ -7761,33 +7746,32 @@
 
             <div class="mobile-menu-dropdown" id="mobile-menu-dropdown">
                 <ul>
-                    <li><a href="#plans" data-analytics-event="mobile_nav_plans"><i class="fas fa-pickaxe" aria-hidden="true"></i><span>Mining Contracts</span></a></li>
-                    <li><a href="#how-it-works" data-analytics-event="mobile_nav_how_it_works"><i class="fas fa-route" aria-hidden="true"></i><span>How It Works</span></a></li>
-                    <li><a href="dashboard" data-analytics-event="mobile_nav_dashboard"><i class="fas fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span></a></li>
-                    <li><a href="accountsetting" data-analytics-event="mobile_nav_settings"><i class="fas fa-gear" aria-hidden="true"></i><span>Settings</span></a></li>
-                    <li><a href="#contact" data-analytics-event="mobile_nav_contact"><i class="fas fa-envelope" aria-hidden="true"></i><span>Contact Us</span></a></li>
+                    <li><a href="#plans" data-analytics-event="mobile_nav_plans"><i class="fas fa-microchip" aria-hidden="true"></i><span>Mining Contracts</span></a></li>
+                    <li><a href="#how-it-works" data-analytics-event="mobile_nav_how_it_works"><i class="fas fa-circle-play" aria-hidden="true"></i><span>How It Works</span></a></li>
+                    <li><a href="/dashboard" data-analytics-event="mobile_nav_dashboard"><i class="fas fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span></a></li>
+                    <li><a href="/accountsetting" data-analytics-event="mobile_nav_settings"><i class="fas fa-gear" aria-hidden="true"></i><span>Settings</span></a></li>
+                    <li><a href="#contact" data-analytics-event="mobile_nav_contact"><i class="fas fa-headset" aria-hidden="true"></i><span>Contact Us</span></a></li>
                 </ul>
             </div>
 
             <div class="pc-menu-dropdown" id="pc-menu-dropdown">
                 <ul>
-                    <li><a href="#plans" data-analytics-event="pc_nav_plans"><i class="fas fa-pickaxe" aria-hidden="true"></i><span>Mining Contracts</span></a></li>
-                    <li><a href="#how-it-works" data-analytics-event="pc_nav_how_it_works"><i class="fas fa-route" aria-hidden="true"></i><span>How It Works</span></a></li>
-                    <li><a href="dashboard" data-analytics-event="pc_nav_dashboard"><i class="fas fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span></a></li>
-                    <li><a href="accountsetting" data-analytics-event="pc_nav_settings"><i class="fas fa-gear" aria-hidden="true"></i><span>Settings</span></a></li>
-                    <li><a href="#contact" data-analytics-event="pc_nav_contact"><i class="fas fa-envelope" aria-hidden="true"></i><span>Contact Us</span></a></li>
+                    <li><a href="#plans" data-analytics-event="pc_nav_plans"><i class="fas fa-microchip" aria-hidden="true"></i><span>Mining Contracts</span></a></li>
+                    <li><a href="#how-it-works" data-analytics-event="pc_nav_how_it_works"><i class="fas fa-circle-play" aria-hidden="true"></i><span>How It Works</span></a></li>
+                    <li><a href="/dashboard" data-analytics-event="pc_nav_dashboard"><i class="fas fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span></a></li>
+                    <li><a href="/accountsetting" data-analytics-event="pc_nav_settings"><i class="fas fa-gear" aria-hidden="true"></i><span>Settings</span></a></li>
+                    <li><a href="#contact" data-analytics-event="pc_nav_contact"><i class="fas fa-headset" aria-hidden="true"></i><span>Contact Us</span></a></li>
 
-                    <li><a href="#contact" data-analytics-event="pc_nav_contact_duplicate">Contact Us</a></li>
                 </ul>
             </div>
 
             <nav id="main-nav">
                 <ul>
-                    <li><a href="#plans" data-analytics-event="nav_plans" data-nav-item="plans"><i class="fas fa-pickaxe" aria-hidden="true"></i><span>Mining Contracts</span></a></li>
-                    <li><a href="#how-it-works" data-analytics-event="nav_how_it_works" data-nav-item="how-it-works"><i class="fas fa-route" aria-hidden="true"></i><span>How It Works</span></a></li>
-                    <li><a href="dashboard" data-analytics-event="nav_dashboard" data-nav-item="dashboard"><i class="fas fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span></a></li>
-                    <li><a href="accountsetting" data-analytics-event="nav_settings" data-nav-item="settings"><i class="fas fa-gear" aria-hidden="true"></i><span>Settings</span></a></li>
-                    <li><a href="#contact" data-analytics-event="nav_contact" data-nav-item="contact"><i class="fas fa-envelope" aria-hidden="true"></i><span>Contact Us</span></a></li>
+                    <li><a href="#plans" data-analytics-event="nav_plans" data-nav-item="plans"><i class="fas fa-microchip" aria-hidden="true"></i><span>Mining Contracts</span></a></li>
+                    <li><a href="#how-it-works" data-analytics-event="nav_how_it_works" data-nav-item="how-it-works"><i class="fas fa-circle-play" aria-hidden="true"></i><span>How It Works</span></a></li>
+                    <li><a href="/dashboard" data-analytics-event="nav_dashboard" data-nav-item="dashboard"><i class="fas fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span></a></li>
+                    <li><a href="/accountsetting" data-analytics-event="nav_settings" data-nav-item="settings"><i class="fas fa-gear" aria-hidden="true"></i><span>Settings</span></a></li>
+                    <li><a href="#contact" data-analytics-event="nav_contact" data-nav-item="contact"><i class="fas fa-headset" aria-hidden="true"></i><span>Contact Us</span></a></li>
                 </ul>
             </nav>
 
