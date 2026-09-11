@@ -1,0 +1,116 @@
+name: Build ₿itHash Capital Desktop Apps
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.html'
+      - '**/*.js'
+      - '**/*.cjs'
+      - '**/*.css'
+      - '**/*.json'
+      - 'desktop/**'
+      - 'build/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/desktop-build.yml'
+      - 'vercel.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm install --ignore-scripts=false --no-audit --no-fund
+      - run: npm run prepare:brand
+      - run: npm run desktop:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Verify Windows installer
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path dist -Filter *.exe -File
+          if (-not $files) { throw 'No Windows installer was produced in dist.' }
+          $file = $files | Select-Object -First 1
+          if ($file.Length -lt 100KB) { throw "Windows installer is suspiciously small: $($file.FullName)" }
+          Copy-Item $file.FullName 'BitHash-Capital-windows.exe' -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bithash-windows-${{ github.sha }}
+          path: BitHash-Capital-windows.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  macos:
+    name: macOS universal DMG
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm install --ignore-scripts=false --no-audit --no-fund
+      - run: npm run prepare:brand
+      - run: npm run desktop:mac
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Verify macOS DMG
+        shell: bash
+        run: |
+          set -euo pipefail
+          DMG="$(find dist -maxdepth 1 -type f -name '*.dmg' -print -quit)"
+          test -n "$DMG"
+          test -s "$DMG"
+          hdiutil imageinfo "$DMG" >/dev/null
+          cp "$DMG" BitHash-Capital-macos.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bithash-macos-${{ github.sha }}
+          path: BitHash-Capital-macos.dmg
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish desktop downloads
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    if: needs.windows.result == 'success' && needs.macos.result == 'success'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: bithash-windows-${{ github.sha }}
+          path: releases/windows
+      - uses: actions/download-artifact@v5
+        with:
+          name: bithash-macos-${{ github.sha }}
+          path: releases/macos
+      - name: Publish desktop releases to Cloudflare R2
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$R2_BUCKET_NAME" ]; then
+            echo 'Cloudflare R2 credentials are not configured; desktop publishing skipped.'
+            exit 0
+          fi
+          npx --yes wrangler@latest r2 object put "$R2_BUCKET_NAME/downloads/BitHash-Capital-windows.exe" --file releases/windows/BitHash-Capital-windows.exe --remote
+          npx --yes wrangler@latest r2 object put "$R2_BUCKET_NAME/downloads/BitHash-Capital-macos.dmg" --file releases/macos/BitHash-Capital-macos.dmg --remote
