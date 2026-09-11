@@ -6,14 +6,16 @@
     shortName: 'BitHash',
     logo: '/resources/bithash-logo.png'
   });
-  const DISMISS_KEY = 'bithash_pwa_prompt_dismissed_until_v7';
+  const DISMISS_KEY = 'bithash_pwa_prompt_dismissed_until_v8';
   let deferredInstallPrompt = null;
   let rendered = false;
   let relatedAppCheckComplete = false;
   let relatedAppInstalled = false;
 
-  const isMobile = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
-  const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const userAgent = () => navigator.userAgent || '';
+  const isMobile = () => /Android|iPhone|iPad|iPod|Mobile/i.test(userAgent()) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isIOS = () => /iPhone|iPad|iPod/i.test(userAgent()) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isNativeDesktop = () => /Electron/i.test(userAgent()) && !isMobile();
   const isStandalone = () => Boolean(window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true);
   const isDismissed = () => {
     try { return Number(localStorage.getItem(DISMISS_KEY) || 0) > Date.now(); }
@@ -26,6 +28,22 @@
     if (['android', 'ios', 'iphone', 'ipad', 'mobile'].includes(platform)) return true;
     const text = String(el.textContent || '').trim().toLowerCase();
     return /^(android|ios|iphone|ipad|android app|ios app|mobile app)$/.test(text);
+  }
+
+  function hideNativeDesktopDownloads() {
+    if (!isNativeDesktop()) return;
+    document.documentElement.classList.add('bithash-native-desktop');
+
+    document.querySelectorAll('.app-download-item, [data-platform="windows"], [data-platform="macos"], [data-platform="mac"], [data-os="windows"], [data-os="macos"], [data-os="mac"]').forEach(el => {
+      el.remove();
+    });
+
+    document.querySelectorAll('a,button,[role="button"]').forEach(el => {
+      const text = String(el.textContent || '').trim().toLowerCase();
+      if (!/^(download|download app|desktop app|windows|windows app|macos|macos app|mac app)$/.test(text)) return;
+      const context = String(el.closest('header,nav,section,footer,div')?.textContent || '').toLowerCase();
+      if (/download|desktop|windows|macos|mac app/.test(context)) el.remove();
+    });
   }
 
   async function detectInstalledRelatedApp() {
@@ -46,6 +64,7 @@
     const style = document.createElement('style');
     style.id = 'bithash-pwa-prompt-style';
     style.textContent = `
+      .bithash-native-desktop .app-download-item,.bithash-native-desktop [data-platform="android"],.bithash-native-desktop [data-platform="ios"],.bithash-native-desktop [data-platform="windows"],.bithash-native-desktop [data-platform="macos"],.bithash-native-desktop [data-platform="mac"],.bithash-native-desktop [data-os="android"],.bithash-native-desktop [data-os="ios"],.bithash-native-desktop [data-os="windows"],.bithash-native-desktop [data-os="macos"],.bithash-native-desktop [data-os="mac"]{display:none!important}
       #bithash-pwa-prompt{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:10px;right:10px;z-index:2147483000;display:flex;justify-content:center;pointer-events:none;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
       .bh-pwa-prompt{width:min(560px,100%);display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid rgba(215,173,87,.34);border-radius:16px;background:rgba(10,14,19,.98);box-shadow:0 15px 42px rgba(0,0,0,.44);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);pointer-events:auto;animation:bhPwaIn .28s ease-out}
       .bh-pwa-logo{width:42px;height:42px;flex:0 0 42px;border-radius:12px;object-fit:contain;border:1px solid rgba(215,173,87,.3);background:#080B0F;padding:4px}
@@ -65,8 +84,7 @@
     root.id = 'bithash-pwa-prompt';
     root.innerHTML = `<div class="bh-pwa-prompt" role="dialog" aria-label="Install ${BRAND.name}"><img class="bh-pwa-logo" src="${BRAND.logo}" alt="${BRAND.name} logo"><div class="bh-pwa-copy"><p class="bh-pwa-title">Install ${BRAND.name}</p><p class="bh-pwa-text"></p></div><button class="bh-pwa-install" type="button">Got it</button><button class="bh-pwa-dismiss" type="button" aria-label="Dismiss">×</button></div>`;
     if (!root.parentNode) document.body.appendChild(root);
-    const text = root.querySelector('.bh-pwa-text');
-    text.textContent = isIOS()
+    root.querySelector('.bh-pwa-text').textContent = isIOS()
       ? 'Safari: tap Share, then Add to Home Screen. BitHash will appear like an app.'
       : 'Chrome: open the browser menu and select Install app or Add to home screen.';
     root.querySelector('.bh-pwa-dismiss').onclick = () => root.remove();
@@ -74,6 +92,7 @@
   }
 
   async function triggerPWAInstall() {
+    if (!isMobile() || isStandalone() || isNativeDesktop()) return;
     if (deferredInstallPrompt) {
       try {
         deferredInstallPrompt.prompt();
@@ -94,11 +113,11 @@
     if (!target || !isMobileAppDownload(target) || !isMobile()) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    triggerPWAInstall();
+    void triggerPWAInstall();
   }, true);
 
   async function renderPrompt() {
-    if (rendered || !isMobile() || isDismissed() || isStandalone()) return;
+    if (rendered || !isMobile() || isDismissed() || isStandalone() || isNativeDesktop()) return;
     if (await detectInstalledRelatedApp()) return;
     if (rendered || isStandalone()) return;
     rendered = true;
@@ -128,7 +147,7 @@
   }
 
   function registerServiceWorker() {
-    if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+    if (!('serviceWorker' in navigator) || !window.isSecureContext || isNativeDesktop()) return;
     navigator.serviceWorker.register('/service-worker.js', { scope: '/', updateViaCache: 'none' })
       .then(reg => {
         if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
@@ -137,8 +156,6 @@
       .catch(() => {});
   }
 
-  // Expose stable, auditable public hooks. These names also make the production
-  // artifact contract resilient to JavaScript identifier minification.
   window.BitHashPWA = Object.freeze({
     triggerPWAInstall,
     isMobileAppDownload,
@@ -148,7 +165,7 @@
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     deferredInstallPrompt = event;
-    if (isMobile() && !isStandalone() && !isDismissed()) setTimeout(renderPrompt, 250);
+    if (isMobile() && !isStandalone() && !isDismissed() && !isNativeDesktop()) setTimeout(renderPrompt, 250);
   });
 
   window.addEventListener('appinstalled', () => {
@@ -159,7 +176,10 @@
   });
 
   document.addEventListener('DOMContentLoaded', () => {
+    hideNativeDesktopDownloads();
     registerServiceWorker();
     if (isMobile() && !isStandalone() && !isDismissed()) setTimeout(renderPrompt, 900);
   }, { once: true });
+
+  new MutationObserver(() => hideNativeDesktopDownloads()).observe(document.documentElement, { childList: true, subtree: true });
 })();
