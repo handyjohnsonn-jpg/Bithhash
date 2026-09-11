@@ -2,6 +2,7 @@
   "use strict";
 
   const RELEASE = "https://github.com/william8697/Bithhash/releases/download/app-latest";
+  const DOWNLOADS = "/downloads";
   const INDEX = "/index.html";
   const FOOTER_ID = "bithash-unified-footer";
   const APP_ROW_ID = "bithash-footer-app-downloads";
@@ -16,15 +17,18 @@
   const LOGOS = {
     android: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.2 6.7 5.8 4.3a.6.6 0 1 1 1-.6l1.4 2.4a7.4 7.4 0 0 1 5.6 0l1.4-2.4a.6.6 0 1 1 1 .6l-1.4 2.4A6.8 6.8 0 0 1 18.5 12H5.5a6.8 6.8 0 0 1 1.7-5.3ZM8.2 9.1a.7.7 0 1 0 0-1.4.7.7 0 0 0 0 1.4Zm7.6 0a.7.7 0 1 0 0-1.4.7.7 0 0 0 0 1.4ZM5.5 13h13v5.3a2.2 2.2 0 0 1-2.2 2.2h-.9v-3.1a.6.6 0 1 0-1.2 0v3.1h-4.4v-3.1a.6.6 0 1 0-1.2 0v3.1h-.9a2.2 2.2 0 0 1-2.2-2.2V13Zm-2.2 0a1.7 1.7 0 0 1 1.7 1.7v2.8a1.7 1.7 0 1 1-3.4 0v-2.8A1.7 1.7 0 0 1 3.3 13Zm17.4 0a1.7 1.7 0 0 1 1.7 1.7v2.8a1.7 1.7 0 1 1-3.4 0v-2.8a1.7 1.7 0 0 1 1.7-1.7Z"/></svg>',
     ios: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.9 12.7c0-2.4 2-3.5 2.1-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.2-1.7 2.9-.4 7.1 1.2 9.4.8 1.1 1.7 2.3 2.9 2.2 1.2 0 1.7-.7 3.1-.7 1.4 0 1.8.7 3 .7 1.2 0 2-.1 2.8-1.3.9-1.3 1.3-2.5 1.3-2.5s-2.6-1-2.7-4.6Zm-2.3-6.9c.6-.8 1-1.9.9-3-.9 0-2 .6-2.6 1.3-.6.7-1.1 1.8-1 2.9 1 .1 2-.5 2.7-1.2Z"/></svg>',
-    windows: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m2 4.2 9-1.2v8.3H2V4.2Zm10  -1.4 10-1.3v11.8H12V2.8ZM2 12.3h9v8.7l-9-1.3v-7.4Zm10 0h10v11.2l-10-1.4V12.3Z"/></svg>',
+    windows: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m2 4.2 9-1.2v8.3H2V4.2Zm10-1.4 10-1.3v11.8H12V2.8ZM2 12.3h9v8.7l-9-1.3v-7.4Zm10 0h10v11.2l-10-1.4V12.3Z"/></svg>',
     macos: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.9 12.7c0-2.4 2-3.5 2.1-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.2-1.7 2.9-.4 7.1 1.2 9.4.8 1.1 1.7 2.3 2.9 2.2 1.2 0 1.7-.7 3.1-.7 1.4 0 1.8.7 3 .7 1.2 0 2-.1 2.8-1.3.9-1.3 1.3-2.5 1.3-2.5s-2.6-1-2.7-4.6Zm-2.3-6.9c.6-.8 1-1.9.9-3-.9 0-2 .6-2.6 1.3-.6.7-1.1 1.8-1 2.9 1 .1 2-.5 2.7-1.2Z"/></svg>'
   };
 
+  // All links are same-origin. Vercel rewrites /downloads/* to the native release files,
+  // so the browser never navigates to GitHub just to obtain the installer.
   const APPS = [
-    { key: "android", name: "Android", url: `${RELEASE}/BitHash-Capital-android.apk`, detail: "APK" },
-    { key: "ios", name: "iPhone / iPad", url: `${RELEASE}/BitHash-Capital-ios-unsigned.zip`, detail: "iOS" },
-    { key: "windows", name: "Windows", url: `${RELEASE}/BitHash-Capital-windows.exe`, detail: "EXE" },
-    { key: "macos", name: "MacBook / Mac", url: `${RELEASE}/BitHash-Capital-macos.dmg`, detail: "DMG" }
+    { key: "android", name: "Android", url: `${DOWNLOADS}/BitHash-Capital-android.apk`, detail: "APK — install" },
+    { key: "android-aab", name: "Android App Bundle", url: `${DOWNLOADS}/BitHash-Capital-android.aab`, detail: "AAB — Play distribution" },
+    { key: "ios", name: "iPhone / iPad", url: `${DOWNLOADS}/BitHash-Capital-ios-unsigned.zip`, detail: "Native iOS archive" },
+    { key: "windows", name: "Windows", url: `${DOWNLOADS}/BitHash-Capital-windows.exe`, detail: "EXE — installer" },
+    { key: "macos", name: "MacBook / Mac", url: `${DOWNLOADS}/BitHash-Capital-macos.dmg`, detail: "DMG — installer" }
   ];
 
   function currentPlatform() {
@@ -58,6 +62,8 @@
   }
 
   function startDownload(app) {
+    // The URL is same-origin, so the download starts from BitHash itself.
+    // Do not use window.location or any external-page navigation.
     const link = document.createElement("a");
     link.href = app.url;
     link.download = app.url.split("/").pop();
@@ -74,11 +80,11 @@
 
     const row = document.createElement("div");
     row.id = APP_ROW_ID;
-    row.setAttribute("aria-label", "BitHash Capital app downloads");
+    row.setAttribute("aria-label", "BitHash Capital native application downloads");
 
     const title = document.createElement("div");
     title.className = "bh-download-title";
-    title.textContent = "Download BitHash Capital App";
+    title.textContent = "Download BitHash Capital Native Apps";
     row.appendChild(title);
 
     const platform = currentPlatform();
@@ -89,7 +95,7 @@
       button.setAttribute("download", app.url.split("/").pop());
       button.setAttribute("rel", "noopener");
       button.setAttribute("aria-label", `Download BitHash Capital for ${app.name}`);
-      button.innerHTML = `${LOGOS[app.key]}<span>${app.name}</span><span class="bh-device-note">${app.detail}</span>`;
+      button.innerHTML = `${LOGOS[app.key === "android-aab" ? "android" : app.key]}<span>${app.name}</span><span class="bh-device-note">${app.detail}</span>`;
       button.addEventListener("click", () => startDownload(app));
       row.appendChild(button);
     });
