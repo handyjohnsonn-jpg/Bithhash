@@ -6,7 +6,7 @@
     shortName: 'BitHash',
     logo: '/resources/bithash-logo.png'
   });
-  const DISMISS_KEY = 'bithash_pwa_prompt_dismissed_until_v2';
+  const DISMISS_KEY = 'bithash_pwa_prompt_dismissed_until_v4';
   let deferredInstallPrompt = null;
   let rendered = false;
 
@@ -48,7 +48,6 @@
 
   async function renderPrompt() {
     if (rendered || !isMobile() || isDismissed() || isStandalone() || await isInstalled()) return;
-    if (!deferredInstallPrompt && !isIOS()) return;
 
     rendered = true;
     injectStyles();
@@ -57,33 +56,45 @@
     root.innerHTML = `
       <div class="bh-pwa-prompt" role="dialog" aria-label="Install ${BRAND.name}">
         <img class="bh-pwa-logo" src="${BRAND.logo}" alt="${BRAND.name} logo">
-        <div class="bh-pwa-copy"><p class="bh-pwa-title">Install ${BRAND.name}</p><p class="bh-pwa-text">Install the secure BitHash web app for a premium, app-like experience.</p></div>
-        <button class="bh-pwa-install" type="button">Install</button>
+        <div class="bh-pwa-copy"><p class="bh-pwa-title">Install ${BRAND.name}</p><p class="bh-pwa-text"></p></div>
+        <button class="bh-pwa-install" type="button"></button>
         <button class="bh-pwa-dismiss" type="button" aria-label="Dismiss">×</button>
       </div>`;
     document.body.appendChild(root);
+
+    const text = root.querySelector('.bh-pwa-text');
+    const install = root.querySelector('.bh-pwa-install');
+    if (deferredInstallPrompt) {
+      text.textContent = 'Install the secure BitHash web app for a premium app-like experience.';
+      install.textContent = 'Install';
+    } else if (isIOS()) {
+      text.textContent = 'In Safari, use Share, then Add to Home Screen. The BitHash PWA will then appear like an app.';
+      install.textContent = 'How to install';
+    } else {
+      text.textContent = 'Open your browser menu and choose Install app or Add to Home screen when available.';
+      install.textContent = 'How to install';
+    }
 
     root.querySelector('.bh-pwa-dismiss').onclick = () => {
       try { localStorage.setItem(DISMISS_KEY, String(Date.now() + 7 * 86400000)); } catch (_) {}
       root.remove(); rendered = false;
     };
 
-    root.querySelector('.bh-pwa-install').onclick = async () => {
+    install.onclick = async () => {
       if (deferredInstallPrompt) {
         try {
           deferredInstallPrompt.prompt();
           await deferredInstallPrompt.userChoice;
         } catch (_) {}
         deferredInstallPrompt = null;
-        root.remove();
-        rendered = false;
+        root.remove(); rendered = false;
         return;
       }
-      if (isIOS()) {
-        root.querySelector('.bh-pwa-text').textContent = 'In Safari, tap Share, then Add to Home Screen. This creates the BitHash PWA on your device.';
-        root.querySelector('.bh-pwa-install').textContent = 'Got it';
-        root.querySelector('.bh-pwa-install').onclick = () => root.remove();
-      }
+      text.textContent = isIOS()
+        ? 'Safari: tap Share, then Add to Home Screen.'
+        : 'Chrome: open the browser menu and select Install app or Add to Home screen.';
+      install.textContent = 'Got it';
+      install.onclick = () => root.remove();
     };
   }
 
@@ -91,14 +102,15 @@
     if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
     navigator.serviceWorker.register('/service-worker.js', { scope: '/', updateViaCache: 'none' }).then(registration => {
       if (registration.waiting) registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+      registration.update().catch(() => {});
     }).catch(() => {});
   }
 
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     deferredInstallPrompt = event;
-    if (isMobile() && !isStandalone() && !isDismissed()) setTimeout(renderPrompt, 450);
-  }, { passive: true });
+    if (isMobile() && !isStandalone() && !isDismissed()) setTimeout(renderPrompt, 250);
+  });
 
   window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
@@ -108,6 +120,6 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     registerServiceWorker();
-    if (isMobile() && isIOS() && !isStandalone() && !isDismissed()) setTimeout(renderPrompt, 900);
+    if (isMobile() && !isStandalone() && !isDismissed()) setTimeout(renderPrompt, 900);
   }, { once: true });
 })();
