@@ -66,7 +66,7 @@ jobs:
         run: npm run mobile:prepare
       - name: Build unsigned iOS archive
         run: |
-          xcodebuild -workspace ios/App/App.xcworkspace \
+          xcodebuild -project ios/App/App.xcodeproj \
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
@@ -95,11 +95,17 @@ jobs:
         run: npm install
       - name: Build Windows installer
         run: npm run desktop:win
+      - name: Verify Windows installer
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path dist -Filter *.exe -File
+          if (-not $files) { throw 'No Windows installer was produced in dist.' }
+          $files | ForEach-Object { Write-Host "Found: $($_.FullName)" }
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
           name: bithash-windows-${{ github.sha }}
-          path: release/*.exe
+          path: dist/*.exe
           if-no-files-found: error
 
   macos:
@@ -115,9 +121,12 @@ jobs:
         run: npm install
       - name: Build macOS installer
         run: npm run desktop:mac
+      - name: Verify macOS installer
+        run: |
+          test -n "$(find dist -maxdepth 1 -type f -name '*.dmg' -print -quit)"
       - name: Upload macOS installer
         uses: actions/upload-artifact@v4
         with:
           name: bithash-macos-${{ github.sha }}
-          path: release/*.dmg
+          path: dist/*.dmg
           if-no-files-found: error
