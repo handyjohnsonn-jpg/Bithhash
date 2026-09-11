@@ -3,8 +3,18 @@ name: Build ₿itHash Capital Native Apps
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     tags:
       - 'v*'
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.json'
+      - 'pwa.js'
+      - 'build-security.js'
+      - 'desktop/**'
+      - 'scripts/prepare-native.cjs'
+      - '.github/workflows/native-build.yml'
 
 permissions:
   contents: read
@@ -14,20 +24,19 @@ jobs:
     name: Android APK and AAB
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
       - name: Install dependencies
         run: npm install
       - name: Generate Android native project
-        run: |
-          npm run security-build
-          npx cap add android
-          npx cap sync android
+        run: npm run mobile:prepare
       - name: Build APK and AAB
         working-directory: android
         run: |
@@ -36,50 +45,49 @@ jobs:
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: bithash-android-${{ github.ref_name }}
+          name: bithash-android-${{ github.sha }}
           path: |
             android/app/build/outputs/apk/release/*.apk
             android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
 
   ios:
-    name: iOS native archive
+    name: iOS unsigned archive
     runs-on: macos-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - name: Install dependencies
         run: npm install
       - name: Generate iOS native project
-        run: |
-          npm run security-build
-          npx cap add ios
-          npx cap sync ios
+        run: npm run mobile:prepare
       - name: Build unsigned iOS archive
-        working-directory: ios
         run: |
-          xcodebuild -workspace App/App.xcworkspace -scheme App -configuration Release -sdk iphoneos -archivePath "$RUNNER_TEMP/BitHashCapital.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
-      - name: Package unsigned archive
+          xcodebuild -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath "$RUNNER_TEMP/BitHashCapital.xcarchive" \
+            archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+      - name: Package iOS archive
         run: |
           ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/BitHashCapital.xcarchive" "$RUNNER_TEMP/BitHash-Capital-ios-unsigned.zip"
       - name: Upload iOS artifact
         uses: actions/upload-artifact@v4
         with:
-          name: bithash-ios-${{ github.ref_name }}
+          name: bithash-ios-${{ github.sha }}
           path: ${{ runner.temp }}/BitHash-Capital-ios-unsigned.zip
+          if-no-files-found: error
 
   windows:
     name: Windows EXE
     runs-on: windows-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
@@ -90,17 +98,16 @@ jobs:
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: bithash-windows-${{ github.ref_name }}
-          path: dist/*.exe
+          name: bithash-windows-${{ github.sha }}
+          path: release/*.exe
+          if-no-files-found: error
 
   macos:
     name: macOS DMG
     runs-on: macos-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
@@ -111,5 +118,6 @@ jobs:
       - name: Upload macOS installer
         uses: actions/upload-artifact@v4
         with:
-          name: bithash-macos-${{ github.ref_name }}
-          path: dist/*.dmg
+          name: bithash-macos-${{ github.sha }}
+          path: release/*.dmg
+          if-no-files-found: error
