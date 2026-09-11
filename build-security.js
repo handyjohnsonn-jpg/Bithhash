@@ -97,7 +97,7 @@ async function build() {
     console.log(`JS minified: ${rel}`);
   }
 
-  const outputFiles = new Set([...htmlFiles, ...jsFiles].map(file => toPosix(relative(file)));
+  const outputFiles = new Set([...htmlFiles, ...jsFiles].map(file => toPosix(relative(file))));
   for (const file of files) {
     const rel = toPosix(relative(file));
     if (outputFiles.has(rel) || rel.split("/").some(part => SKIP_DIRS.has(part))) continue;
