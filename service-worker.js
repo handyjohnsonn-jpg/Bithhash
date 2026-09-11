@@ -1,7 +1,7 @@
 /* BitHash Capital production PWA service worker.
  * Authenticated HTML, API responses, wallet traffic and financial data are never cached.
  */
-const VERSION = "bithash-pwa-v4";
+const VERSION = "bithash-pwa-v5";
 const STATIC_CACHE = `${VERSION}-static`;
 const STATIC_ASSETS = ["/manifest.json", "/index.html", "/pwa-ui.js", "/resources/bithash-logo.png"];
 
