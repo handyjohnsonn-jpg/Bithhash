@@ -1,9 +1,20 @@
 const { contextBridge } = require('electron');
 
-contextBridge.exposeInMainWorld('bithashDesktop', Object.freeze({
+const nativeRuntime = Object.freeze({
   appName: '₿itHash Capital',
   appVersion: '1.2.0',
   runtime: 'electron',
   platform: process.platform,
+  architecture: process.arch,
   isNativeDesktop: true
+});
+
+contextBridge.exposeInMainWorld('bithashDesktop', nativeRuntime);
+
+// Existing PWA/native detection must treat the packaged desktop build as
+// already installed so it never displays the browser install prompt inside
+// the real desktop application.
+contextBridge.exposeInMainWorld('Capacitor', Object.freeze({
+  isNativePlatform: () => true,
+  getPlatform: () => process.platform === 'darwin' ? 'ios' : 'android'
 }));
