@@ -2,7 +2,7 @@
   'use strict';
 
   const BRAND = Object.freeze({ name: '₿itHash Capital', shortName: 'BitHash', logo: '/resources/bithash-logo.png' });
-  const DISMISS_KEY = 'bithash_pwa_prompt_dismissed_until_v5';
+  const DISMISS_KEY = 'bithash_pwa_prompt_dismissed_until_v6';
   let deferredInstallPrompt = null;
   let rendered = false;
 
@@ -11,23 +11,10 @@
   const isStandalone = () => Boolean(window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true);
   const isDismissed = () => { try { return Number(localStorage.getItem(DISMISS_KEY) || 0) > Date.now(); } catch (_) { return false; } };
 
-  async function isInstalled() {
-    if (isStandalone()) return true;
-    try {
-      if (typeof navigator.getInstalledRelatedApps === 'function') {
-        const apps = await navigator.getInstalledRelatedApps();
-        return Array.isArray(apps) && apps.length > 0;
-      }
-    } catch (_) {}
-    return false;
-  }
-
   function isMobileAppDownload(el) {
     if (!el || !(el instanceof Element)) return false;
     const platform = String(el.getAttribute('data-platform') || el.getAttribute('data-os') || '').toLowerCase();
     if (['android','ios','iphone','ipad','mobile'].includes(platform)) return true;
-    const href = String(el.getAttribute('href') || '').toLowerCase();
-    if (href.includes('play.google.com') || href.includes('apps.apple.com')) return true;
     const text = String(el.textContent || '').trim().toLowerCase();
     return /^(android|ios|iphone|ipad|android app|ios app|mobile app)$/.test(text);
   }
@@ -73,7 +60,6 @@
     await showInstallInstructions();
   }
 
-  // Android/iOS entries in every Download App menu now mean PWA installation.
   document.addEventListener('click', event => {
     const target = event.target instanceof Element ? event.target.closest('a,button,[role="button"],[data-platform],[data-os]') : null;
     if (!target || !isMobileAppDownload(target) || !isMobile()) return;
