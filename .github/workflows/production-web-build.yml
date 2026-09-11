@@ -43,12 +43,14 @@ jobs:
           test -s dist/pwa-ui.js
           test -s dist/resources/bithash-logo.png
 
-          echo 'Validating manifest JSON and BitHash branding...'
+          echo 'Validating manifest JSON, origin and BitHash branding...'
           node - <<'NODE'
           const fs = require('fs');
           const manifest = JSON.parse(fs.readFileSync('dist/manifest.json', 'utf8'));
           if (manifest.name !== '₿itHash Capital') throw new Error(`Unexpected manifest.name: ${manifest.name}`);
           if (manifest.short_name !== 'BitHash') throw new Error(`Unexpected manifest.short_name: ${manifest.short_name}`);
+          if (manifest.scope !== '/') throw new Error(`Unexpected manifest.scope: ${manifest.scope}`);
+          if (manifest.display !== 'standalone') throw new Error(`Unexpected manifest.display: ${manifest.display}`);
 
           let startUrl;
           try {
@@ -56,7 +58,6 @@ jobs:
           } catch (error) {
             throw new Error(`Malformed manifest.start_url: ${manifest.start_url}`);
           }
-
           if (startUrl.origin !== 'https://bithashcapital.live') {
             throw new Error(`External manifest.start_url is not allowed: ${manifest.start_url}`);
           }
@@ -70,34 +71,38 @@ jobs:
             throw new Error(`Unexpected manifest.start_url query: ${startUrl.search}`);
           }
 
-          if (!Array.isArray(manifest.icons) || !manifest.icons.some(icon => String(icon.src || '').includes('bithash-logo.png'))) {
-            throw new Error('BitHash logo is missing from manifest icons.');
+          if (!Array.isArray(manifest.icons) || manifest.icons.length < 2 || !manifest.icons.every(icon => String(icon.src || '').includes('bithash-logo.png'))) {
+            throw new Error('BitHash official logo is missing from one or more manifest icons.');
           }
           NODE
 
-          echo 'Validating Google sign-in popup contract...'
+          echo 'Validating Google sign-in popup/FedCM contract...'
           grep -qi 'popup' dist/login.html
           grep -qi 'popup' dist/signup.html
+          if grep -Eqi 'data-login_uri=|login_uri["'"']?[[:space:]]*[:=]' dist/login.html dist/signup.html; then
+            echo 'ERROR: production login/signup still contains a login_uri redirect configuration.'
+            exit 1
+          fi
+          grep -qi 'data-use_fedcm_for_button' dist/login.html
+          grep -qi 'data-use_fedcm_for_button' dist/signup.html
 
-          echo 'Validating PWA bootstrap contract...'
+          echo 'Validating PWA bootstrap/install contract...'
           grep -qi 'pwa-ui.js' dist/index.html
           grep -qi 'manifest.json' dist/index.html
           grep -qi 'triggerPWAInstall' dist/pwa-ui.js
           grep -qi 'isMobileAppDownload' dist/pwa-ui.js
+          grep -qi 'BitHashPWA' dist/pwa-ui.js
           grep -qi 'bithash-pwa-prompt' dist/pwa-ui.js
           grep -qi 'serviceWorker.register' dist/pwa-ui.js
           grep -qi 'beforeinstallprompt' dist/pwa-ui.js
           grep -qi 'bithash-logo.png' dist/manifest.json
+          grep -qi 'display.*standalone' dist/manifest.json
 
-          echo 'Validating mobile architecture: PWA only, no native mobile store targets...'
+          echo 'Validating mobile architecture: PWA only, no native Android/iOS store targets...'
           if grep -Fqi 'play.google.com' dist/pwa-ui.js || grep -Fqi 'apps.apple.com' dist/pwa-ui.js; then
             echo 'ERROR: dist/pwa-ui.js contains an Android/iOS native store URL.'
-            echo 'The mobile product is PWA-only; Windows/macOS native builds are handled separately.'
-            echo 'Matching lines:'
-            grep -FinE 'play\.google\.com|apps\.apple\.com' dist/pwa-ui.js || true
             exit 1
           fi
-
           if grep -Eqi 'native-download-header\.js|android[^[:alnum:]]+\.apk|ios[^[:alnum:]]+\.ipa' dist/pwa-ui.js; then
             echo 'ERROR: dist/pwa-ui.js contains a native Android/iOS binary download target.'
             exit 1
