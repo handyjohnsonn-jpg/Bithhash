@@ -12,7 +12,8 @@ const SKIP_FILES = new Set([
   "walletconnect.bundle.js",
   "pwa.js",
   "service-worker.js",
-  "manifest.json"
+  "manifest.json",
+  "app-downloads.js"
 ]);
 
 function walk(dir) {
@@ -33,7 +34,6 @@ function relative(filePath) { return path.relative(ROOT, filePath); }
 function toPosix(filePath) { return filePath.split(path.sep).join("/"); }
 
 function removePwaInstallationCode(output) {
-  // Remove every browser/PWA installation mechanism from production HTML.
   output = output.replace(/<link[^>]+rel=["']manifest["'][^>]*>\s*/gi, "");
   output = output.replace(/<meta[^>]+name=["']apple-mobile-web-app-capable["'][^>]*>\s*/gi, "");
   output = output.replace(/<meta[^>]+name=["']apple-mobile-web-app-status-bar-style["'][^>]*>\s*/gi, "");
@@ -59,11 +59,9 @@ function prepareHtml(source) {
     });
   }
 
-  // Every HTML page gets the native download controller. It adds the OS-aware
-  // Home header download button and removes any legacy dashboard install UI.
-  if (!/<script[^>]+src=["'][^"']*app-downloads\.js[^"']*["']/i.test(output)) {
-    output = output.replace(/<\/body>/i, '<script src="/app-downloads.js" defer></script>\n</body>');
-  }
+  // Native app download UI is provided only by native-download-header.js.
+  // The legacy app-downloads.js file is intentionally excluded from production
+  // builds because it is no longer used and previously caused esbuild failures.
   if (!/<script[^>]+src=["'][^"']*native-download-header\.js[^"']*["']/i.test(output)) {
     output = output.replace(/<\/body>/i, '<script src="/native-download-header.js" defer></script>\n</body>');
   }
