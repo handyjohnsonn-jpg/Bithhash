@@ -1,165 +1,88 @@
-const fs = require("fs");
-const path = require("path");
-const { minify: minifyHtml } = require("html-minifier-terser");
-const { transform } = require("esbuild");
+const fs = require('fs');
+const path = require('path');
+const { minify: minifyHtml } = require('html-minifier-terser');
+const { transform } = require('esbuild');
 
 const ROOT = __dirname;
-const DIST = path.join(ROOT, "dist");
-const SKIP_DIRS = new Set([".git", "node_modules", "dist", "backup"]);
-const SKIP_FILES = new Set(["build-security.js", "build.js", "walletconnect.bundle.js", "pwa.js", "native-download-header.js"]);
-const BRAND_LOGO = "/resources/bithash-logo.png";
-const BRAND_NAME = "₿itHash Capital";
+const DIST = path.join(ROOT, 'dist');
+const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'backup']);
+const SKIP_FILES = new Set(['build-security.js', 'build.js', 'walletconnect.bundle.js', 'pwa.js', 'native-download-header.js']);
+const BRAND_LOGO = '/resources/bithash-logo.png';
+const BRAND_NAME = '₿itHash Capital';
 
 function walk(dir) {
-  const results = [];
+  const out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (!SKIP_DIRS.has(entry.name)) results.push(...walk(fullPath));
-    } else if (entry.isFile()) results.push(fullPath);
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) { if (!SKIP_DIRS.has(entry.name)) out.push(...walk(full)); }
+    else if (entry.isFile()) out.push(full);
   }
-  return results;
+  return out;
 }
-
-function ensureDir(filePath) { fs.mkdirSync(path.dirname(filePath), { recursive: true }); }
-function relative(filePath) { return path.relative(ROOT, filePath); }
-function toPosix(filePath) { return filePath.split(path.sep).join("/"); }
+function rel(file) { return path.relative(ROOT, file); }
+function posix(file) { return file.split(path.sep).join('/'); }
+function ensure(file) { fs.mkdirSync(path.dirname(file), { recursive: true }); }
 
 function prepareHtml(source) {
-  let output = source;
+  let html = source;
   const head = /<head(\s[^>]*)?>/i;
+  html = html.replace(/<link[^>]+rel=["'](?:shortcut )?icon["'][^>]*>\s*/gi, '');
+  html = html.replace(/<link[^>]+rel=["']apple-touch-icon["'][^>]*>\s*/gi, '');
+  html = html.replace(head, m => `${m}\n<meta name="theme-color" content="#080B0F"><meta name="application-name" content="${BRAND_NAME}">`);
+  const manifest = `<link rel="manifest" href="/manifest.json"><link rel="icon" href="${BRAND_LOGO}" type="image/png"><link rel="apple-touch-icon" href="${BRAND_LOGO}"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${BRAND_NAME}"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">`;
+  html = html.replace(head, m => `${m}\n${manifest}`);
+  if (!/src=["'][^"']*pwa-ui\.js[^"']*["']/i.test(html)) html = html.replace(/<\/body>/i, '<script src="/pwa-ui.js" defer></script>\n</body>');
 
-  // The production build always uses the official website logo and company name.
-  output = output.replace(/<link[^>]+rel=["'](?:shortcut )?icon["'][^>]*>\s*/gi, "");
-  output = output.replace(/<link[^>]+rel=["']apple-touch-icon[^>]*>\s*/gi, "");
-
-  if (!/name=["']theme-color["']/i.test(output)) {
-    output = output.replace(head, match => `${match}\n<meta name="theme-color" content="#080B0F">`);
-  }
-
-  const viewport = /<meta[^>]+name=["']viewport["'][^>]*>/i;
-  if (viewport.test(output)) {
-    output = output.replace(viewport, tag => {
-      if (/viewport-fit=cover/i.test(tag)) return tag;
-      return tag.replace(/content=["']([^"']*)["']/i, (_, content) => `content="${content}, viewport-fit=cover"`);
-    });
-  }
-
-  if (!/rel=["']manifest["']/i.test(output)) {
-    output = output.replace(head, match => `${match}\n<link rel="manifest" href="/manifest.json">\n<link rel="icon" href="${BRAND_LOGO}" type="image/png">\n<link rel="apple-touch-icon" href="${BRAND_LOGO}">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="${BRAND_NAME}">`);
-  }
-
-  if (!/src=["'][^"']*pwa-ui\.js[^"']*["']/i.test(output)) {
-    output = output.replace(/<\/body>/i, `<script src="/pwa-ui.js" defer></script>\n</body>`);
-  }
-
-  // Google Identity Services must use popup/FedCM UX, never the full-page redirect UX.
-  output = output.replace(/(<div[^>]+id=["']g_id_onload["'][^>]*)(>)/gi, (full, attrs, close) => {
-    let next = attrs;
-    next = /data-ux_mode=/i.test(next) ? next.replace(/data-ux_mode=["'][^"']*["']/i, 'data-ux_mode="popup"') : next + ' data-ux_mode="popup"';
-    next = /data-auto_prompt=/i.test(next) ? next.replace(/data-auto_prompt=["'][^"']*["']/i, 'data-auto_prompt="false"') : next + ' data-auto_prompt="false"';
-    next = /data-use_fedcm_for_button=/i.test(next) ? next.replace(/data-use_fedcm_for_button=["'][^"']*["']/i, 'data-use_fedcm_for_button="true"') : next + ' data-use_fedcm_for_button="true"';
-    next = /data-itp_support=/i.test(next) ? next.replace(/data-itp_support=["'][^"']*["']/i, 'data-itp_support="true"') : next + ' data-itp_support="true"';
-    next = next.replace(/\sdata-login_uri=["'][^"']*["']/gi, "");
-    return next + close;
+  // Force Google Identity Services to the credential callback/popup UX. login_uri is deliberately removed.
+  html = html.replace(/(<div[^>]+id=["']g_id_onload["'][^>]*)(>)/gi, (full, attrs, close) => {
+    let a = attrs;
+    a = /data-ux_mode=/i.test(a) ? a.replace(/data-ux_mode=["'][^"']*["']/i, 'data-ux_mode="popup"') : `${a} data-ux_mode="popup"`;
+    a = /data-auto_prompt=/i.test(a) ? a.replace(/data-auto_prompt=["'][^"']*["']/i, 'data-auto_prompt="false"') : `${a} data-auto_prompt="false"`;
+    a = /data-use_fedcm_for_button=/i.test(a) ? a.replace(/data-use_fedcm_for_button=["'][^"']*["']/i, 'data-use_fedcm_for_button="true"') : `${a} data-use_fedcm_for_button="true"`;
+    a = /data-itp_support=/i.test(a) ? a.replace(/data-itp_support=["'][^"']*["']/i, 'data-itp_support="true"') : `${a} data-itp_support="true"`;
+    a = a.replace(/\sdata-login_uri=["'][^"']*["']/gi, '');
+    return a + close;
+  });
+  html = html.replace(/(<div[^>]+class=["'][^"']*g_id_signin[^"']*["'][^>]*)(>)/gi, (full, attrs, close) => {
+    let a = attrs;
+    a = /data-ux_mode=/i.test(a) ? a.replace(/data-ux_mode=["'][^"']*["']/i, 'data-ux_mode="popup"') : `${a} data-ux_mode="popup"`;
+    a = /data-use_fedcm_for_button=/i.test(a) ? a.replace(/data-use_fedcm_for_button=["'][^"']*["']/i, 'data-use_fedcm_for_button="true"') : `${a} data-use_fedcm_for_button="true"`;
+    return a + close;
   });
 
-  output = output.replace(/(<div[^>]+class=["'][^"']*g_id_signin[^"']*["'][^>]*)(>)/gi, (full, attrs, close) => {
-    let next = attrs;
-    next = /data-ux_mode=/i.test(next) ? next.replace(/data-ux_mode=["'][^"']*["']/i, 'data-ux_mode="popup"') : next + ' data-ux_mode="popup"';
-    next = /data-use_fedcm_for_button=/i.test(next) ? next.replace(/data-use_fedcm_for_button=["'][^"']*["']/i, 'data-use_fedcm_for_button="true"') : next + ' data-use_fedcm_for_button="true"';
-    return next + close;
-  });
-
-  // Remove legacy native mobile-download injection from the web/PWA build.
-  output = output.replace(/<script[^>]+src=["'][^"']*native-download-header\.js[^"']*["'][^>]*>\s*<\/script>\s*/gi, "");
-
-  // Disable Android/iOS native-download controls. Mobile is intentionally PWA-only.
-  output = output.replace(/<\/body>/i, `<script>(function(){function disableNativeMobileDownloads(){var selectors='[data-platform="android"],[data-platform="ios"],[data-os="android"],[data-os="ios"],a[href*="play.google.com"],a[href*="apps.apple.com"]';document.querySelectorAll(selectors).forEach(function(el){el.setAttribute('aria-disabled','true');el.setAttribute('tabindex','-1');el.dataset.pwaReplacement='true';el.style.pointerEvents='none';el.style.cursor='not-allowed';el.style.opacity='0.55';el.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();},true);});document.querySelectorAll('a,button').forEach(function(el){var text=(el.textContent||'').trim().toLowerCase();if((text==='android'||text==='ios'||text==='iphone' || text==='android app'||text==='ios app') && /download|app|mobile|install/i.test((el.closest('[class*="download"],[class*="app"],[class*="menu"],header,nav')||el.parentElement||el).textContent||'')){el.setAttribute('aria-disabled','true');el.setAttribute('tabindex','-1');el.style.pointerEvents='none';el.style.cursor='not-allowed';el.style.opacity='0.55';el.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();},true);}})}document.addEventListener('DOMContentLoaded',disableNativeMobileDownloads,{once:true});new MutationObserver(disableNativeMobileDownloads).observe(document.documentElement,{subtree:true,childList:true});})();</script>\n</body>`);
-
-  // Full-width desktop shell while preserving the site's existing responsive layout on mobile.
-  output = output.replace(/<\/head>/i, `<style id="bithash-production-shell">
-html,body{width:100%;min-width:0;margin:0;padding:0;overflow-x:hidden}
-body{min-height:100vh;min-height:100dvh}
-@media (min-width:1024px){html,body{width:100vw;max-width:none}.page,.page-container,.app,.app-shell,.site-shell,.main-shell,.content-shell,.container,.main-container{max-width:none}}
-@media (display-mode:standalone){body{min-height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}
-</style></head>`);
-
-  return output;
+  // Never ship the obsolete native mobile download injector. Android/iOS buttons are handled by pwa-ui.js.
+  html = html.replace(/<script[^>]+src=["'][^"']*native-download-header\.js[^"']*["'][^>]*>\s*<\/script>\s*/gi, '');
+  html = html.replace(/<\/head>/i, `<style id="bithash-production-shell">html,body{width:100%;min-width:0;margin:0;padding:0;overflow-x:hidden}body{min-height:100vh;min-height:100dvh}@media(min-width:1024px){html,body{width:100vw;max-width:none}.page,.page-container,.app,.app-shell,.site-shell,.main-shell,.content-shell,.container,.main-container{max-width:none;width:auto}}@media(display-mode:standalone){body{min-height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}</style></head>`);
+  return html;
 }
 
 async function build() {
-  console.log("\n==========================================");
-  console.log(" BITHASH PRODUCTION SECURITY BUILD");
-  console.log("==========================================\n");
-
   if (fs.existsSync(DIST)) fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });
-
   const files = walk(ROOT);
-  const htmlFiles = files.filter(file => file.toLowerCase().endsWith(".html"));
-  const jsFiles = files.filter(file => {
-    if (!file.toLowerCase().endsWith(".js")) return false;
-    const rel = toPosix(relative(file));
-    return !SKIP_FILES.has(rel) && !SKIP_FILES.has(path.basename(rel));
-  });
-
-  console.log(`Found ${htmlFiles.length} HTML files.`);
-  console.log(`Found ${jsFiles.length} application JavaScript files.\n`);
-
+  const htmlFiles = files.filter(f => f.toLowerCase().endsWith('.html'));
+  const jsFiles = files.filter(f => f.toLowerCase().endsWith('.js') && !SKIP_FILES.has(posix(rel(f))) && !SKIP_FILES.has(path.basename(f)));
   for (const file of htmlFiles) {
-    const rel = relative(file);
-    const output = path.join(DIST, rel);
-    ensureDir(output);
-    const result = await minifyHtml(prepareHtml(fs.readFileSync(file, "utf8")), {
-      collapseWhitespace: true,
-      conservativeCollapse: true,
-      removeComments: true,
-      removeRedundantAttributes: true,
-      removeEmptyAttributes: false,
-      removeOptionalTags: false,
-      removeAttributeQuotes: false,
-      useShortDoctype: true,
-      minifyCSS: true,
-      minifyJS: false
-    });
-    fs.writeFileSync(output, result, "utf8");
-    console.log(`HTML minified: ${rel}`);
+    const output = path.join(DIST, rel(file)); ensure(output);
+    const built = await minifyHtml(prepareHtml(fs.readFileSync(file, 'utf8')), { collapseWhitespace:true, conservativeCollapse:true, removeComments:true, removeRedundantAttributes:true, removeEmptyAttributes:false, removeOptionalTags:false, removeAttributeQuotes:false, useShortDoctype:true, minifyCSS:true, minifyJS:false });
+    fs.writeFileSync(output, built, 'utf8');
   }
-
   for (const file of jsFiles) {
-    const rel = relative(file);
-    const output = path.join(DIST, rel);
-    ensureDir(output);
-    const result = await transform(fs.readFileSync(file, "utf8"), { minify: true, legalComments: "none", target: "es2020", sourcemap: false });
-    fs.writeFileSync(output, result.code, "utf8");
-    console.log(`JS minified: ${rel}`);
+    const output = path.join(DIST, rel(file)); ensure(output);
+    const built = await transform(fs.readFileSync(file, 'utf8'), { minify:true, legalComments:'none', target:'es2020', sourcemap:false });
+    fs.writeFileSync(output, built.code, 'utf8');
   }
-
-  const outputFiles = new Set([...htmlFiles, ...jsFiles].map(file => toPosix(relative(file))));
+  const generated = new Set([...htmlFiles, ...jsFiles].map(f => posix(rel(f))));
   for (const file of files) {
-    const rel = toPosix(relative(file));
-    if (outputFiles.has(rel) || rel.split("/").some(part => SKIP_DIRS.has(part))) continue;
-    const basename = path.basename(file);
-    if (SKIP_FILES.has(basename)) continue;
-    const output = path.join(DIST, rel);
-    ensureDir(output);
-    fs.copyFileSync(file, output);
-    console.log(`Copied: ${rel}`);
+    const r = posix(rel(file));
+    if (generated.has(r) || r.split('/').some(p => SKIP_DIRS.has(p)) || SKIP_FILES.has(path.basename(file))) continue;
+    const output = path.join(DIST, rel(file)); ensure(output); fs.copyFileSync(file, output);
   }
-
-  console.log("\n==========================================");
-  console.log(" BUILD COMPLETE");
-  console.log(" Official BitHash website logo is used for favicon, PWA and install identity.");
-  console.log(" Google Identity Services is locked to popup/FedCM button UX, never redirect UX.");
-  console.log(" Android/iOS native download controls are disabled; mobile uses the PWA.");
-  console.log(" Desktop/web production shell uses the full viewport.");
-  console.log(" Authenticated/API/financial traffic remains network-backed.");
-  console.log("==========================================\n");
+  console.log(`Production build complete: ${htmlFiles.length} HTML, ${jsFiles.length} JS files.`);
+  console.log('Brand: ₿itHash Capital / official website logo');
+  console.log('Google: popup/FedCM credential UX; no login_uri redirect UX');
+  console.log('Mobile: Android/iOS download controls use PWA installation');
+  console.log('Desktop/web: full-width production shell');
 }
 
-build().catch(error => {
-  console.error("\nBUILD FAILED\n");
-  console.error(error);
-  process.exit(1);
-});
+build().catch(err => { console.error('BUILD FAILED', err); process.exit(1); });
