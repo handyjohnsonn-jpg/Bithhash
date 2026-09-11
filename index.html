@@ -613,6 +613,200 @@
             }
         }
 
+        /* ===== APP DOWNLOAD HEADER CONTROL ===== */
+        .download-app-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            z-index: 1002;
+            margin-left: 14px;
+        }
+
+        .download-app-btn {
+            border: 1px solid var(--border-strong);
+            background: transparent;
+            color: var(--text-primary);
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+
+        .download-app-btn:hover,
+        .download-app-btn[aria-expanded="true"] {
+            color: var(--accent);
+            border-color: var(--accent);
+            background: rgba(247, 166, 0, 0.08);
+        }
+
+        .download-app-btn .download-chevron {
+            font-size: 0.7rem;
+            transition: transform 0.2s ease;
+        }
+
+        .download-app-btn[aria-expanded="true"] .download-chevron {
+            transform: rotate(180deg);
+        }
+
+        .download-app-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            min-width: 220px;
+            padding: 8px;
+            background: #0D1117;
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            box-shadow: var(--box-shadow-lg);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+        }
+
+        .download-app-dropdown.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .download-app-dropdown-title {
+            padding: 8px 10px 6px;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .download-app-option {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .download-app-option:hover {
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .download-app-option i {
+            width: 22px;
+            text-align: center;
+            font-size: 1.15rem;
+            color: var(--text-primary);
+        }
+
+        .download-app-option .app-copy {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            line-height: 1.2;
+        }
+
+        .download-app-option .app-name {
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: inherit;
+        }
+
+        .download-app-option .app-subtitle {
+            margin-top: 2px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Header navigation icons: navigation only; auth and balance controls remain untouched. */
+        #main-nav a,
+        .mobile-menu-dropdown a,
+        .pc-menu-dropdown a {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        #main-nav a i,
+        .mobile-menu-dropdown a i,
+        .pc-menu-dropdown a i {
+            width: 15px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: currentColor;
+        }
+
+        /* Keep the app control independent from both navigation toggles. */
+        @media (max-width: 1024px) {
+            .download-app-wrapper {
+                margin-left: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                flex-wrap: nowrap;
+                padding: 0 12px;
+                gap: 8px;
+            }
+
+            .logo {
+                min-width: 0;
+                margin-right: auto;
+            }
+
+            .logo-text {
+                font-size: 1.05rem;
+            }
+
+            .download-app-wrapper {
+                order: 2;
+                margin-left: 0;
+            }
+
+            .download-app-btn {
+                width: 40px;
+                height: 40px;
+                padding: 0;
+                border-radius: 50%;
+                font-size: 1rem;
+            }
+
+            .download-app-btn .download-label,
+            .download-app-btn .download-chevron {
+                display: none;
+            }
+
+            .download-app-dropdown {
+                right: 0;
+                min-width: 205px;
+            }
+
+            .mobile-menu-toggle {
+                order: 3;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 40px;
+                height: 40px;
+                padding: 0;
+                flex-shrink: 0;
+            }
+        }
+
+
         /* ===== UPDATED HEADER - Full width, dashboard style ===== */
         header {
             background-color: var(--bg-base);
@@ -941,93 +1135,6 @@
 
         .pc-menu-dropdown a:hover {
             color: var(--text-primary);
-        }
-
-        /* ===== HEADER APP DOWNLOAD - ADDITIVE ONLY ===== */
-        .download-app-wrap {
-            position: relative;
-            flex-shrink: 0;
-            margin-left: 12px;
-            z-index: 1002;
-        }
-
-        .download-app-btn {
-            padding: 7px 12px;
-            font-size: 0.82rem;
-            gap: 7px;
-        }
-
-        .download-app-chevron {
-            font-size: 0.65rem;
-            transition: transform 0.2s ease;
-        }
-
-        .download-app-btn[aria-expanded="true"] .download-app-chevron {
-            transform: rotate(180deg);
-        }
-
-        .download-app-dropdown {
-            position: absolute;
-            top: calc(100% + 10px);
-            right: 0;
-            min-width: 190px;
-            padding: 8px;
-            background: var(--bg-hover);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            box-shadow: var(--box-shadow-lg);
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-8px);
-            transition: var(--transition);
-            pointer-events: none;
-        }
-
-        .download-app-dropdown.active {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-            pointer-events: auto;
-        }
-
-        .download-app-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            width: 100%;
-            padding: 10px 12px;
-            color: var(--text-secondary);
-            text-decoration: none;
-            border-radius: 8px;
-            font-size: 0.88rem;
-            transition: var(--transition);
-        }
-
-        .download-app-item i {
-            width: 20px;
-            text-align: center;
-            font-size: 1.05rem;
-            color: var(--accent);
-        }
-
-        .download-app-item:hover {
-            color: var(--text-primary);
-            background: rgba(247, 166, 0, 0.08);
-        }
-
-        .mobile-menu-dropdown a,
-        .pc-menu-dropdown a {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .mobile-menu-dropdown a i,
-        .pc-menu-dropdown a i {
-            width: 18px;
-            text-align: center;
-            color: var(--accent);
-            flex-shrink: 0;
         }
 
         nav {
@@ -6027,57 +6134,6 @@
         }
 
         @media (max-width: 768px) {
-            /* Keep the download control outside the mobile navigation menu. */
-            .header-container {
-                flex-wrap: nowrap;
-                padding: 0 15px;
-            }
-
-            .logo {
-                min-width: 0;
-            }
-
-            .logo-text {
-                white-space: nowrap;
-            }
-
-            .auth-buttons {
-                order: 2;
-                margin-left: auto;
-            }
-
-            .download-app-wrap {
-                order: 3;
-                margin-left: 8px;
-                margin-right: 8px;
-            }
-
-            .mobile-menu-toggle {
-                order: 4;
-            }
-
-            .download-app-btn {
-                width: 42px;
-                height: 40px;
-                padding: 0;
-                border-radius: 10px;
-                gap: 0;
-            }
-
-            .download-app-btn span,
-            .download-app-chevron {
-                display: none;
-            }
-
-            .download-app-btn > i:first-child {
-                font-size: 1rem;
-            }
-
-            .download-app-dropdown {
-                right: 0;
-                top: calc(100% + 8px);
-            }
-
             .mobile-menu-toggle {
                 display: block;
             }
@@ -6116,32 +6172,15 @@
             }
 
             .auth-buttons {
-                order: initial;
-                width: auto;
-                justify-content: flex-end;
-                margin-top: 0;
-                gap: 6px;
+                order: 3;
+                width: 100%;
+                justify-content: center;
+                margin-top: 15px;
+                display: none;
+            }
+
+            .auth-buttons.active {
                 display: flex;
-            }
-
-            .auth-buttons .btn {
-                width: 40px;
-                height: 40px;
-                padding: 0;
-                border-radius: 10px;
-                gap: 0;
-            }
-
-            .auth-buttons .btn i {
-                margin: 0;
-            }
-
-            .auth-buttons .btn {
-                font-size: 0;
-            }
-
-            .auth-buttons .btn i {
-                font-size: 0.95rem;
             }
 
             .user-balance-container.active {
@@ -7517,76 +7556,90 @@
                 </span>
             </div>
 
-            <div class="download-app-wrap" id="download-app-wrap">
-                <button class="btn btn-outline download-app-btn" id="download-app-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="download-app-dropdown" data-analytics-event="header_download_app_click">
-                    <i class="fas fa-download" aria-hidden="true"></i>
-                    <span>Download App</span>
-                    <i class="fas fa-chevron-down download-app-chevron" aria-hidden="true"></i>
+            <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle navigation" data-analytics-event="mobile_menu_toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <button class="pc-menu-toggle" id="pc-menu-toggle" aria-label="Toggle navigation" data-analytics-event="pc_menu_toggle">
+                <i class="fas fa-ellipsis-v"></i>
+            </button>
+
+            <!-- Download App is intentionally independent of the mobile/PC navigation toggles. -->
+            <div class="download-app-wrapper" id="download-app-wrapper">
+                <button class="download-app-btn" id="download-app-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="download-app-dropdown" data-analytics-event="header_download_app_click">
+                    <i class="fas fa-download"></i>
+                    <span class="download-label">Download App</span>
+                    <i class="fas fa-chevron-down download-chevron" aria-hidden="true"></i>
                 </button>
-                <div class="download-app-dropdown" id="download-app-dropdown" role="menu" aria-label="Download App">
-                    <a href="#" role="menuitem" class="download-app-item" data-platform="ios">
+                <div class="download-app-dropdown" id="download-app-dropdown" role="menu" aria-label="Download BitHash apps">
+                    <div class="download-app-dropdown-title">Choose your platform</div>
+                    <a class="download-app-option" href="#" role="menuitem" data-app-platform="ios" data-download-url="">
                         <i class="fab fa-apple" aria-hidden="true"></i>
-                        <span>iOS</span>
+                        <span class="app-copy">
+                            <span class="app-name">iOS</span>
+                            <span class="app-subtitle">iPhone &amp; iPad</span>
+                        </span>
                     </a>
-                    <a href="#" role="menuitem" class="download-app-item" data-platform="android">
+                    <a class="download-app-option" href="#" role="menuitem" data-app-platform="android" data-download-url="">
                         <i class="fab fa-android" aria-hidden="true"></i>
-                        <span>Android</span>
+                        <span class="app-copy">
+                            <span class="app-name">Android</span>
+                            <span class="app-subtitle">Android phones &amp; tablets</span>
+                        </span>
                     </a>
-                    <a href="#" role="menuitem" class="download-app-item" data-platform="macos">
+                    <a class="download-app-option" href="#" role="menuitem" data-app-platform="mac" data-download-url="">
                         <i class="fab fa-apple" aria-hidden="true"></i>
-                        <span>macOS</span>
+                        <span class="app-copy">
+                            <span class="app-name">macOS</span>
+                            <span class="app-subtitle">Mac desktop app</span>
+                        </span>
                     </a>
-                    <a href="#" role="menuitem" class="download-app-item" data-platform="windows">
+                    <a class="download-app-option" href="#" role="menuitem" data-app-platform="windows" data-download-url="">
                         <i class="fab fa-windows" aria-hidden="true"></i>
-                        <span>Windows</span>
+                        <span class="app-copy">
+                            <span class="app-name">Windows</span>
+                            <span class="app-subtitle">Windows desktop app</span>
+                        </span>
                     </a>
                 </div>
             </div>
 
-            <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle navigation" aria-expanded="false" data-analytics-event="mobile_menu_toggle">
-                <i class="fas fa-bars"></i>
-            </button>
-
-            <button class="pc-menu-toggle" id="pc-menu-toggle" aria-label="Toggle navigation" aria-expanded="false" data-analytics-event="pc_menu_toggle">
-                <i class="fas fa-ellipsis-v"></i>
-            </button>
-
             <div class="mobile-menu-dropdown" id="mobile-menu-dropdown">
                 <ul>
-                    <li><a href="#plans" data-analytics-event="mobile_nav_plans"><i class="fas fa-server" aria-hidden="true"></i> Cloud Mining Contracts</a></li>
-                    <li><a href="#how-it-works" data-analytics-event="mobile_nav_how_it_works"><i class="fas fa-circle-info" aria-hidden="true"></i> How It Works</a></li>
-                    <li><a href="dashboard" data-analytics-event="mobile_nav_dashboard"><i class="fas fa-gauge-high" aria-hidden="true"></i> Dashboard</a></li>
-                    <li><a href="accountsetting" data-analytics-event="mobile_nav_settings"><i class="fas fa-gear" aria-hidden="true"></i> Settings</a></li>
-                    <li><a href="#contact" data-analytics-event="mobile_nav_contact"><i class="fas fa-envelope" aria-hidden="true"></i> Contact</a></li>
+                    <li><a href="#plans" data-analytics-event="mobile_nav_plans"><i class="fas fa-server" aria-hidden="true"></i>Cloud Mining Contracts</a></li>
+                    <li><a href="#how-it-works" data-analytics-event="mobile_nav_how_it_works"><i class="fas fa-circle-play" aria-hidden="true"></i>How It Works</a></li>
+                    <li><a href="dashboard" data-analytics-event="mobile_nav_dashboard"><i class="fas fa-chart-line" aria-hidden="true"></i>Dashboard</a></li>
+                    <li><a href="accountsetting" data-analytics-event="mobile_nav_settings"><i class="fas fa-gear" aria-hidden="true"></i>Settings</a></li>
+                    <li><a href="#contact" data-analytics-event="mobile_nav_contact"><i class="fas fa-headset" aria-hidden="true"></i>Contact</a></li>
                 </ul>
             </div>
 
             <div class="pc-menu-dropdown" id="pc-menu-dropdown">
                 <ul>
-                    <li><a href="#plans" data-analytics-event="pc_nav_plans"><i class="fas fa-server" aria-hidden="true"></i> Mining Contracts</a></li>
-                    <li><a href="#how-it-works" data-analytics-event="pc_nav_how_it_works"><i class="fas fa-circle-info" aria-hidden="true"></i> How It Works</a></li>
-                    <li><a href="dashboard" data-analytics-event="pc_nav_dashboard"><i class="fas fa-gauge-high" aria-hidden="true"></i> Dashboard</a></li>
-                    <li><a href="accountsetting" data-analytics-event="pc_nav_settings"><i class="fas fa-gear" aria-hidden="true"></i> Settings</a></li>
-                    <li><a href="#contact" data-analytics-event="pc_nav_contact"><i class="fas fa-envelope" aria-hidden="true"></i> Contact</a></li>
+                    <li><a href="#plans" data-analytics-event="pc_nav_plans"><i class="fas fa-server" aria-hidden="true"></i>Mining Contracts</a></li>
+                    <li><a href="#how-it-works" data-analytics-event="pc_nav_how_it_works"><i class="fas fa-circle-play" aria-hidden="true"></i>How It Works</a></li>
+                    <li><a href="dashboard" data-analytics-event="pc_nav_dashboard"><i class="fas fa-chart-line" aria-hidden="true"></i>Dashboard</a></li>
+                    <li><a href="accountsetting" data-analytics-event="pc_nav_settings"><i class="fas fa-gear" aria-hidden="true"></i>Settings</a></li>
+                    <li><a href="#contact" data-analytics-event="pc_nav_contact"><i class="fas fa-headset" aria-hidden="true"></i>Contact</a></li>
 
-                    <li><a href="#contact" data-analytics-event="pc_nav_contact_duplicate"><i class="fas fa-headset" aria-hidden="true"></i> Contact Us</a></li>
+                    <li><a href="#contact" data-analytics-event="pc_nav_contact_duplicate"><i class="fas fa-headset" aria-hidden="true"></i>Contact Us</a></li>
                 </ul>
             </div>
 
             <nav id="main-nav">
                 <ul>
-                    <li><a href="#plans" data-analytics-event="nav_plans" data-nav-item="plans"><i class="fas fa-server" aria-hidden="true"></i> Mining Contracts</a></li>
-                    <li><a href="#how-it-works" data-analytics-event="nav_how_it_works" data-nav-item="how-it-works"><i class="fas fa-circle-info" aria-hidden="true"></i> How It Works</a></li>
-                    <li><a href="dashboard" data-analytics-event="nav_dashboard" data-nav-item="dashboard"><i class="fas fa-gauge-high" aria-hidden="true"></i> Dashboard</a></li>
-                    <li><a href="accountsetting" data-analytics-event="nav_settings" data-nav-item="settings"><i class="fas fa-gear" aria-hidden="true"></i> Settings</a></li>
-                    <li><a href="#contact" data-analytics-event="nav_contact" data-nav-item="contact"><i class="fas fa-envelope" aria-hidden="true"></i> Contact Us </a></li>
+                    <li><a href="#plans" data-analytics-event="nav_plans" data-nav-item="plans"><i class="fas fa-server" aria-hidden="true"></i>Mining Contracts</a></li>
+                    <li><a href="#how-it-works" data-analytics-event="nav_how_it_works" data-nav-item="how-it-works"><i class="fas fa-circle-play" aria-hidden="true"></i>How It Works</a></li>
+                    <li><a href="dashboard" data-analytics-event="nav_dashboard" data-nav-item="dashboard"><i class="fas fa-chart-line" aria-hidden="true"></i>Dashboard</a></li>
+                    <li><a href="accountsetting" data-analytics-event="nav_settings" data-nav-item="settings"><i class="fas fa-gear" aria-hidden="true"></i>Settings</a></li>
+                    <li><a href="#contact" data-analytics-event="nav_contact" data-nav-item="contact"><i class="fas fa-headset" aria-hidden="true"></i>Contact Us </a></li>
                 </ul>
             </nav>
 
             <!-- UPDATED: Auth buttons positioned at right end -->
             <div class="auth-buttons" id="auth-buttons">
-                <button class="btn btn-outline" onclick="window.location.href='login'" data-analytics-event="header_login_click"><i class="fas fa-right-to-bracket" aria-hidden="true"></i> Login</button>
-                <button class="btn btn-primary" onclick="window.location.href='signup'" data-analytics-event="header_signup_click"><i class="fas fa-user-plus" aria-hidden="true"></i> Sign Up</button>
+                <button class="btn btn-outline" onclick="window.location.href='login'" data-analytics-event="header_login_click">Login</button>
+                <button class="btn btn-primary" onclick="window.location.href='signup'" data-analytics-event="header_signup_click">Sign Up</button>
             </div>
         </div>
     </header>
@@ -10532,22 +10585,35 @@
 
         document.getElementById('current-year').textContent = new Date().getFullYear();
 
-        // Header app download dropdown (kept independent from mobile/PC navigation toggles).
-        const downloadAppWrap = document.getElementById('download-app-wrap');
+        /* ===== DOWNLOAD APP MENU ===== */
+        const downloadAppWrapper = document.getElementById('download-app-wrapper');
         const downloadAppBtn = document.getElementById('download-app-btn');
         const downloadAppDropdown = document.getElementById('download-app-dropdown');
 
-        if (downloadAppBtn && downloadAppDropdown && downloadAppWrap) {
+        function closeDownloadAppMenu() {
+            if (!downloadAppDropdown || !downloadAppBtn) return;
+            downloadAppDropdown.classList.remove('active');
+            downloadAppBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        if (downloadAppBtn && downloadAppDropdown) {
             downloadAppBtn.addEventListener('click', function(event) {
                 event.stopPropagation();
-                const active = downloadAppDropdown.classList.toggle('active');
-                this.setAttribute('aria-expanded', active ? 'true' : 'false');
+                const isOpen = downloadAppDropdown.classList.toggle('active');
+                downloadAppBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
             });
 
-            downloadAppDropdown.querySelectorAll('.download-app-item').forEach(item => {
-                item.addEventListener('click', function(event) {
-                    // App download URLs can be assigned per platform without changing the header structure.
-                    if (!this.getAttribute('href') || this.getAttribute('href') === '#') event.preventDefault();
+            downloadAppDropdown.querySelectorAll('.download-app-option').forEach(function(option) {
+                option.addEventListener('click', function(event) {
+                    const downloadUrl = this.getAttribute('data-download-url');
+                    if (!downloadUrl) {
+                        event.preventDefault();
+                        const platform = this.getAttribute('data-app-platform') || 'selected platform';
+                        if (typeof showNotification === 'function') {
+                            showNotification('info', 'App Download', `The ${platform} app download link is not configured yet.`);
+                        }
+                    }
+                    closeDownloadAppMenu();
                 });
             });
         }
@@ -10562,6 +10628,12 @@
             this.setAttribute('aria-expanded', mobileMenuDropdown.classList.contains('active'));
         });
 
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeDownloadAppMenu();
+            }
+        });
+
         const pcMenuToggle = document.getElementById('pc-menu-toggle');
         const pcMenuDropdown = document.getElementById('pc-menu-dropdown');
 
@@ -10571,20 +10643,19 @@
         });
 
         document.addEventListener('click', function(event) {
-            if (!mobileMenuToggle.contains(event.target) && !mobileMenuDropdown.contains(event.target)) {
+            if (downloadAppWrapper && !downloadAppWrapper.contains(event.target)) {
+                closeDownloadAppMenu();
+            }
+
+            if (!mobileMenuToggle.contains(event.target)) {
                 mobileMenuDropdown.classList.remove('active');
                 mobileMenuToggle.innerHTML = '<i class="fas fa-bars"></i>';
                 mobileMenuToggle.setAttribute('aria-expanded', 'false');
             }
 
-            if (!pcMenuToggle.contains(event.target) && !pcMenuDropdown.contains(event.target)) {
+            if (!pcMenuToggle.contains(event.target)) {
                 pcMenuDropdown.classList.remove('active');
-                pcMenuToggle.setAttribute('aria-expanded', 'false');
-            }
-
-            if (downloadAppWrap && !downloadAppWrap.contains(event.target)) {
-                downloadAppDropdown.classList.remove('active');
-                downloadAppBtn.setAttribute('aria-expanded', 'false');
+                pcMenuDropdown.setAttribute('aria-expanded', 'false');
             }
 
             const financingPopup = document.getElementById('financing-popup');
