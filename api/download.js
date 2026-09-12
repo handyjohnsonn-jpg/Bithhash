@@ -3,6 +3,7 @@ const FILES = new Set([
   'BitHash-Capital-macos.dmg'
 ]);
 
+
 const DEFAULT_BACKEND = 'https://bithash-backend-hz1a.onrender.com';
 
 function encode(value) {
