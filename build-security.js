@@ -31,14 +31,12 @@ function prepareHtml(source) {
   html = html.replace(head, m => `${m}\n<meta name="theme-color" content="#080B0F"><meta name="application-name" content="${BRAND_NAME}">`);
   const manifest = `<link rel="manifest" href="/manifest.json"><link rel="icon" href="${BRAND_LOGO}" type="image/png"><link rel="apple-touch-icon" href="${BRAND_LOGO}"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${BRAND_NAME}"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">`;
   html = html.replace(head, m => `${m}\n${manifest}`);
-  if (!/src=["'][^"']*pwa-ui\.js[^"']*["']/i.test(html)) {
-    html = html.replace(/<\/body>/i, '<script src="/pwa-ui.js" defer></script>\n</body>');
-  }
+  if (!/src=["'][^"']*pwa-ui\.js[^"']*["']/i.test(html)) html = html.replace(/<\/body>/i, '<script src="/pwa-ui.js" defer></script>\n</body>');
   html = html.replace(/(<div[^>]+id=["']g_id_onload["'][^>]*)(>)/gi, (full, attrs, close) => {
     let a = attrs;
     a = /data-ux_mode=/i.test(a) ? a.replace(/data-ux_mode=["'][^"']*["']/i, 'data-ux_mode="popup"') : `${a} data-ux_mode="popup"`;
     a = /data-auto_prompt=/i.test(a) ? a.replace(/data-auto_prompt=["'][^"']*["']/i, 'data-auto_prompt="false"') : `${a} data-auto_prompt="false"`;
-    a = /data-use_fedcm_for_button=/i.test(a) ? a.replace(/data-use_fedcm_for_button=["'][^"']*["']/i, 'data-use_fedcm_for_button="true"') : `${a} data-use_fedcm_for_button="true"`;
+    a = /data-use_fedcm_for_button=/i.test(a) ? a.replace(/data-use_fedcm_for_button=["'][^"']*["']/i, 'data-use_fedcm_for_button="false"') : `${a} data-use_fedcm_for_button="false"`;
     a = /data-button_auto_select=/i.test(a) ? a.replace(/data-button_auto_select=["'][^"']*["']/i, 'data-button_auto_select="false"') : `${a} data-button_auto_select="false"`;
     a = /data-itp_support=/i.test(a) ? a.replace(/data-itp_support=["'][^"']*["']/i, 'data-itp_support="true"') : `${a} data-itp_support="true"`;
     a = a.replace(/\sdata-login_uri=["'][^"']*["']/gi, '');
@@ -47,7 +45,7 @@ function prepareHtml(source) {
   html = html.replace(/(<div[^>]+class=["'][^"']*g_id_signin[^"']*["'][^>]*)(>)/gi, (full, attrs, close) => {
     let a = attrs;
     a = /data-ux_mode=/i.test(a) ? a.replace(/data-ux_mode=["'][^"']*["']/i, 'data-ux_mode="popup"') : `${a} data-ux_mode="popup"`;
-    a = /data-use_fedcm_for_button=/i.test(a) ? a.replace(/data-use_fedcm_for_button=["'][^"']*["']/i, 'data-use_fedcm_for_button="true"') : `${a} data-use_fedcm_for_button="true"`;
+    a = /data-use_fedcm_for_button=/i.test(a) ? a.replace(/data-use_fedcm_for_button=["'][^"']*["']/i, 'data-use_fedcm_for_button="false"') : `${a} data-use_fedcm_for_button="false"`;
     a = /data-button_auto_select=/i.test(a) ? a.replace(/data-button_auto_select=["'][^"']*["']/i, 'data-button_auto_select="false"') : `${a} data-button_auto_select="false"`;
     return a + close;
   });
@@ -74,7 +72,7 @@ async function build() {
     const built = await transform(fs.readFileSync(file, 'utf8'), options);
     fs.writeFileSync(output, built.code, 'utf8');
   }
-  const generated = new Set([...htmlFiles, ...jsFiles].map(f => posix(rel(f))));
+  const generated = new Set([...htmlFiles, ...jsFiles].map(f => posix(rel(f)));
   for (const file of files) {
     const r = posix(rel(file));
     if (generated.has(r) || r.split('/').some(p => SKIP_DIRS.has(p)) || SKIP_FILES.has(path.basename(file))) continue;
@@ -83,10 +81,9 @@ async function build() {
   const sw = path.join(ROOT, 'service-worker.js');
   if (!fs.existsSync(sw)) throw new Error('Canonical service-worker.js is missing.');
   fs.copyFileSync(sw, path.join(DIST, 'service-worker.js'));
-
   console.log(`Production build complete: ${htmlFiles.length} HTML, ${jsFiles.length} JS files.`);
   console.log('Brand: ₿itHash Capital / official website logo');
-  console.log('Google: popup/FedCM credential UX; no login_uri redirect UX');
+  console.log('Google: in-app popup UX; FedCM disabled for desktop compatibility; no login_uri redirect UX');
   console.log('PWA: browser installation experience');
   console.log('Desktop/web: full-width production shell');
 }
