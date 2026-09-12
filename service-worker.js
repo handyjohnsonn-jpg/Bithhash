@@ -1,5 +1,5 @@
 /* BitHash Capital production PWA service worker. */
-const VERSION = "bithash-pwa-v12";
+const VERSION = "bithash-pwa-v13";
 const STATIC_CACHE = `${VERSION}-static`;
 const STATIC_ASSETS = [
   "/manifest.json",
