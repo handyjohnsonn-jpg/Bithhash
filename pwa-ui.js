@@ -5,6 +5,7 @@
   const PWA_PROMPT_MARKER = 'bithash-pwa-prompt';
   const PWA_BANNER_ID = 'bithash-pwa-install-banner';
   const PWA_GUIDE_ID = 'bithash-pwa-install-guide';
+  const LEGACY_MOBILE_PACKAGE_RE = /BitHash-Capital-(?:ios\.ipa|android\.apk)/i;
   let deferredInstallPrompt = null;
   let lastPlatform = 'android';
 
@@ -126,15 +127,47 @@
 
   function bindInstallControls() {
     document.addEventListener('click', event => {
-      const target = event.target instanceof Element
-        ? event.target.closest('[data-pwa-install], [data-bh-pwa-only], a[href="#bithash-pwa-install"]')
-        : null;
-      if (!target || isStandalone()) return;
+      const element = event.target instanceof Element ? event.target : null;
+      if (!element || isStandalone()) return;
+
+      const target = element.closest(
+        '[data-pwa-install], [data-bh-pwa-only], a[href="#bithash-pwa-install"], a[href*="BitHash-Capital-ios.ipa"], a[href*="BitHash-Capital-android.apk"]'
+      );
+
+      if (!target) return;
+
+      const href = target.getAttribute('href') || '';
+      const legacyMobileUrl = LEGACY_MOBILE_PACKAGE_RE.test(href);
+      const platform = target.getAttribute('data-platform') || (/(ios\.ipa)/i.test(href) ? 'ios' : detectPlatform());
+
       event.preventDefault();
       event.stopPropagation();
-      const platform = target.getAttribute('data-platform') || detectPlatform();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+
+      // Old .ipa/.apk links are retired. Never navigate to the package URL.
+      if (legacyMobileUrl) target.removeAttribute('href');
       void triggerPWAInstall(platform);
     }, { capture: true });
+  }
+
+  function handleLegacyMobileLocation() {
+    const href = window.location.href;
+    if (!LEGACY_MOBILE_PACKAGE_RE.test(href)) return;
+
+    const platform = /ios\.ipa/i.test(href) ? 'ios' : 'android';
+    try {
+      window.history.replaceState({}, '', '/?pwa=1');
+    } catch (_) {}
+    setTimeout(() => void triggerPWAInstall(platform), 0);
+  }
+
+  function handlePwaQuery() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('pwa') !== '1' || isStandalone()) return;
+      window.history.replaceState({}, '', window.location.pathname || '/');
+      setTimeout(() => void triggerPWAInstall(detectPlatform()), 0);
+    } catch (_) {}
   }
 
   window.addEventListener('beforeinstallprompt', event => {
@@ -161,12 +194,16 @@
       createPwaPromptMarker();
       bindInstallControls();
       registerServiceWorker();
+      handleLegacyMobileLocation();
+      handlePwaQuery();
       if (!isStandalone() && isIOS()) setTimeout(() => showInstallBanner('ios'), 900);
     }, { once: true });
   } else {
     createPwaPromptMarker();
     bindInstallControls();
     registerServiceWorker();
+    handleLegacyMobileLocation();
+    handlePwaQuery();
     if (!isStandalone() && isIOS()) setTimeout(() => showInstallBanner('ios'), 900);
   }
 })();
