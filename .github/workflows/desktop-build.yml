@@ -101,6 +101,13 @@ jobs:
         with:
           name: bithash-macos-${{ github.sha }}
           path: releases/macos
+      - name: Build update manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./package.json').version")"
+          mkdir -p releases/manifest
+          node -e "const fs=require('fs'); const version=require('./package.json').version; fs.writeFileSync('releases/manifest/version.json', JSON.stringify({version, product:'BitHash Capital', generatedAt:new Date().toISOString()}, null, 2));"
       - name: Publish desktop releases to Cloudflare R2
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -112,5 +119,6 @@ jobs:
             echo 'Cloudflare R2 credentials are not configured; desktop publishing skipped.'
             exit 0
           fi
-          npx --yes wrangler@latest r2 object put "$R2_BUCKET_NAME/downloads/BitHash-Capital-windows.exe" --file releases/windows/BitHash-Capital-windows.exe --remote
-          npx --yes wrangler@latest r2 object put "$R2_BUCKET_NAME/downloads/BitHash-Capital-macos.dmg" --file releases/macos/BitHash-Capital-macos.dmg --remote
+          npx --yes wrangler@latest r2 object put "$R2_BUCKET_NAME/apps/latest/BitHash-Capital-windows.exe" --file releases/windows/BitHash-Capital-windows.exe --remote
+          npx --yes wrangler@latest r2 object put "$R2_BUCKET_NAME/apps/latest/BitHash-Capital-macos.dmg" --file releases/macos/BitHash-Capital-macos.dmg --remote
+          npx --yes wrangler@latest r2 object put "$R2_BUCKET_NAME/apps/latest/version.json" --file releases/manifest/version.json --remote
