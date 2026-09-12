@@ -1,6 +1,5 @@
 name: BitHash Production Web Build
 
-
 on:
   push:
     branches: [main]
@@ -75,8 +74,8 @@ jobs:
             ['legacy mobile routes absent from Vercel config', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(vercel)],
             ['service worker has current cache version', /bithash-pwa-v14/i.test(sw)],
             ['service worker caches PWA shell', /STATIC_CACHE/i.test(sw)],
-            ['manifest uses official logo', /bithash-logo\.png/i.test(manifest)],
-            ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(manifest)]
+            ['manifest uses official logo', Array.isArray(manifest.icons) && manifest.icons.some(icon => String(icon.src || '').includes('bithash-logo.png'))],
+            ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(JSON.stringify(manifest))]
           ];
           for (const [name, ok] of checks) {
             if (!ok) throw new Error(`PWA contract check failed: ${name}`);
