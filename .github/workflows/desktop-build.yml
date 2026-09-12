@@ -12,6 +12,9 @@ on:
       - '**/*.json'
       - 'desktop/**'
       - 'build/**'
+      - 'resources/**'
+      - 'scripts/prepare-brand-assets.cjs'
+      - 'scripts/generate-update-metadata.cjs'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/desktop-build.yml'
@@ -40,23 +43,30 @@ jobs:
       - run: npm run desktop:win
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - name: Verify Windows installer
+      - name: Verify Windows installers and generate update metadata
         shell: pwsh
         run: |
           $files = Get-ChildItem -Path dist -Filter *.exe -File
           if (-not $files) { throw 'No Windows installer was produced in dist.' }
-          $file = $files | Select-Object -First 1
-          if ($file.Length -lt 100KB) { throw "Windows installer is suspiciously small: $($file.FullName)" }
-          Copy-Item $file.FullName 'BitHash-Capital-windows.exe' -Force
+          foreach ($file in $files) {
+            if ($file.Length -lt 100KB) { throw "Windows installer is suspiciously small: $($file.FullName)" }
+          }
+          node scripts/generate-update-metadata.cjs win dist dist/latest.yml
+          New-Item -ItemType Directory -Force -Path releases | Out-Null
+          Copy-Item dist\*.exe releases\ -Force
+          Copy-Item dist\latest.yml releases\latest.yml -Force
+          $file = $files | Where-Object { $_.Name -match '-win-x64\.exe$' } | Select-Object -First 1
+          if (-not $file) { $file = $files | Select-Object -First 1 }
+          Copy-Item $file.FullName 'releases\BitHash-Capital-windows.exe' -Force
       - uses: actions/upload-artifact@v4
         with:
           name: bithash-windows-${{ github.sha }}
-          path: BitHash-Capital-windows.exe
+          path: releases
           if-no-files-found: error
           retention-days: 14
 
   macos:
-    name: macOS universal DMG
+    name: macOS universal DMG and update ZIP
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -70,24 +80,32 @@ jobs:
       - run: npm run desktop:mac
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - name: Verify macOS DMG
+      - name: Verify macOS artifacts and generate update metadata
         shell: bash
         run: |
           set -euo pipefail
           DMG="$(find dist -maxdepth 1 -type f -name '*.dmg' -print -quit)"
+          ZIP="$(find dist -maxdepth 1 -type f -name '*.zip' -print -quit)"
           test -n "$DMG"
           test -s "$DMG"
+          test -n "$ZIP"
+          test -s "$ZIP"
           hdiutil imageinfo "$DMG" >/dev/null
-          cp "$DMG" BitHash-Capital-macos.dmg
+          node scripts/generate-update-metadata.cjs mac dist dist/latest-mac.yml
+          mkdir -p releases
+          cp dist/*.dmg releases/
+          cp dist/*.zip releases/
+          cp dist/latest-mac.yml releases/latest-mac.yml
+          cp "$DMG" releases/BitHash-Capital-macos.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: bithash-macos-${{ github.sha }}
-          path: BitHash-Capital-macos.dmg
+          path: releases
           if-no-files-found: error
           retention-days: 14
 
   publish:
-    name: Publish desktop downloads
+    name: Publish desktop releases and update metadata
     needs: [windows, macos]
     runs-on: ubuntu-latest
     if: needs.windows.result == 'success' && needs.macos.result == 'success'
@@ -112,5 +130,17 @@ jobs:
             echo 'Cloudflare R2 credentials are not configured; desktop publishing skipped.'
             exit 0
           fi
-          npx --yes wrangler@latest r2 object put "$R2_BUCKET_NAME/downloads/BitHash-Capital-windows.exe" --file releases/windows/BitHash-Capital-windows.exe --remote
-          npx --yes wrangler@latest r2 object put "$R2_BUCKET_NAME/downloads/BitHash-Capital-macos.dmg" --file releases/macos/BitHash-Capital-macos.dmg --remote
+
+          upload() {
+            local file="$1"
+            local key="apps/latest/$(basename "$file")"
+            echo "Uploading $file -> $key"
+            npx --yes wrangler@latest r2 object put "$R2_BUCKET_NAME/$key" --file "$file" --remote
+          }
+
+          find releases/windows -maxdepth 1 -type f -print0 | while IFS= read -r -d '' file; do upload "$file"; done
+          find releases/macos -maxdepth 1 -type f -print0 | while IFS= read -r -d '' file; do upload "$file"; done
+
+          echo 'Desktop update feed:'
+          echo 'https://media.bithashcapital.live/apps/latest/latest.yml'
+          echo 'https://media.bithashcapital.live/apps/latest/latest-mac.yml'
