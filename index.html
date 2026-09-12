@@ -7491,30 +7491,7 @@
         padding: 0 !important;
     }
 
-/* iOS and Android downloads are temporarily disabled. */
-.app-download-item.app-download-disabled {
-  cursor: not-allowed;
-  opacity: 0.48;
-  pointer-events: none;
-  user-select: none;
-}
-.app-download-item.app-download-disabled:hover,
-.app-download-item.app-download-disabled:focus-visible {
-  background: transparent;
-  transform: none;
-  outline: none;
-}
-.app-download-item.app-download-disabled em {
-  margin-left: auto;
-  padding: 3px 7px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--text-muted);
-  font-size: 0.62rem;
-  font-style: normal;
-  font-weight: 600;
-  white-space: nowrap;
-}
+
 </style>
     </style>
 
@@ -7816,11 +7793,23 @@
                 </button>
 
                 <div class="app-download-menu" id="app-download-menu" role="menu" aria-label="Download app">
-                    <button type="button" class="app-download-item app-download-disabled" role="menuitem" aria-disabled="true" disabled data-platform="ios">
+                    <button
+                        type="button"
+                        class="app-download-item"
+                        role="menuitem"
+                        data-pwa-install
+                        data-platform="ios"
+                        aria-label="Install BitHash Capital on iPhone or iPad">
                         <i class="fab fa-apple" aria-hidden="true"></i>
                         <span><strong>iOS</strong><small>iPhone &amp; iPad</small></span>
                     </button>
-                    <button type="button" class="app-download-item app-download-disabled" role="menuitem" aria-disabled="true" disabled data-platform="android">
+                    <button
+                        type="button"
+                        class="app-download-item"
+                        role="menuitem"
+                        data-pwa-install
+                        data-platform="android"
+                        aria-label="Install BitHash Capital on Android">
                         <i class="fab fa-android" aria-hidden="true"></i>
                         <span><strong>Android</strong><small>Phones &amp; tablets</small></span>
                     </button>
@@ -12095,27 +12084,6 @@
     </script>
     <script src="tracker.js"></script>
 
-<script>
-(function () {
-  function disableMobileAppDownloads() {
-    document.querySelectorAll('.app-download-item[data-platform="ios"], .app-download-item[data-platform="android"]').forEach(function (item) {
-      item.setAttribute('aria-disabled', 'true');
-      item.removeAttribute('href');
-      item.setAttribute('tabindex', '-1');
-      item.onclick = function (event) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        return false;
-      };
-      item.addEventListener('click', function (event) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      }, true);
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', disableMobileAppDownloads);
-  else disableMobileAppDownloads();
-})();
-</script>
+
 </body>
 </html>
