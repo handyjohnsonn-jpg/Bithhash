@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   production-build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -21,26 +21,21 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Synchronize dependency lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Prepare official BitHash brand asset
         run: npm run prepare:brand
       - name: Build production web/PWA
         run: npm run security-build
-
       - name: Verify production web/PWA contract
         shell: bash
         run: |
           set -euo pipefail
-          echo 'Validating required production PWA artifacts...'
           test -s dist/manifest.json
           test -s dist/service-worker.js
           test -s dist/pwa-ui.js
           test -s dist/resources/bithash-logo.png
 
-          echo 'Validating manifest JSON, origin and BitHash branding...'
           node - <<'NODE'
           const fs = require('fs');
           const manifest = JSON.parse(fs.readFileSync('dist/manifest.json', 'utf8'));
@@ -52,25 +47,16 @@ jobs:
           if (startUrl.search !== '' && startUrl.search !== '?pwa=1') throw new Error(`Unexpected manifest.start_url query: ${startUrl.search}`);
           if (manifest.display !== 'standalone') throw new Error(`Unexpected manifest.display: ${manifest.display}`);
           if (!Array.isArray(manifest.icons) || manifest.icons.length < 2 || !manifest.icons.every(icon => String(icon.src || '').includes('bithash-logo.png'))) throw new Error('BitHash official logo is missing from one or more manifest icons.');
-          NODE
 
-          echo 'Validating Google sign-in popup/FedCM contract...'
-          node - <<'NODE'
-          const fs = require('fs');
           for (const file of ['dist/login.html', 'dist/signup.html']) {
             const html = fs.readFileSync(file, 'utf8');
             if (!/popup/i.test(html)) throw new Error(`Production ${file} is missing popup configuration.`);
             if (/data-login_uri\s*=|\blogin_uri\s*[:=]/i.test(html)) throw new Error(`Production ${file} still contains a login_uri redirect configuration.`);
             if (!/data-use_fedcm_for_button\s*=\s*["']true["']/i.test(html)) throw new Error(`Production ${file} is missing Google FedCM button configuration.`);
           }
-          NODE
 
-          echo 'Validating PWA runtime and mobile isolation...'
-          node - <<'NODE'
-          const fs = require('fs');
           const index = fs.readFileSync('dist/index.html', 'utf8');
           const pwa = fs.readFileSync('dist/pwa-ui.js', 'utf8');
-          const manifest = fs.readFileSync('dist/manifest.json', 'utf8');
           const sw = fs.readFileSync('dist/service-worker.js', 'utf8');
           const vercel = fs.readFileSync('vercel.json', 'utf8');
           const checks = [
@@ -91,7 +77,9 @@ jobs:
             ['manifest uses official logo', /bithash-logo\.png/i.test(manifest)],
             ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(manifest)]
           ];
-          for (const [name, ok] of checks) { if (!ok) throw new Error(`PWA contract check failed: ${name}`); console.log(`PASS: ${name}`); }
+          for (const [name, ok] of checks) {
+            if (!ok) throw new Error(`PWA contract check failed: ${name}`);
+            console.log(`PASS: ${name}`);
+          }
+          console.log('Production web/PWA checks passed.');
           NODE
-
-          echo 'Production web/PWA checks passed.'
