@@ -1,4 +1,5 @@
-const { app, BrowserWindow, shell, session, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, shell, session, dialog, ipcMain, clipboard, nativeImage } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const path = require('path');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -7,10 +8,18 @@ const APP_NAME = '₿itHash Capital';
 const APP_ID = 'live.bithashcapital.app';
 const APP_VERSION = app.getVersion();
 const APP_URL = 'https://www.bithashcapital.live/';
+const UPDATE_FEED = 'https://media.bithashcapital.live/apps/latest';
 const SITE_ORIGINS = new Set(['https://www.bithashcapital.live', 'https://bithashcapital.live']);
 const BRAND_ICON = path.join(__dirname, '..', 'resources', 'bithash-logo.png');
-const GOOGLE_HOSTS = new Set(['accounts.google.com', 'accounts.googleusercontent.com', 'oauth2.googleapis.com', 'www.google.com', 'google.com']);
+const GOOGLE_HOSTS = new Set([
+  'accounts.google.com',
+  'accounts.googleusercontent.com',
+  'oauth2.googleapis.com',
+  'www.google.com',
+  'google.com'
+]);
 const permissionDecisions = new Map();
+let mainWindow = null;
 
 function isTrustedSiteUrl(rawUrl) {
   try {
@@ -22,11 +31,17 @@ function isTrustedSiteUrl(rawUrl) {
 function isGoogleAuthUrl(rawUrl) {
   try {
     const url = new URL(rawUrl);
-    return url.protocol === 'https:' && (GOOGLE_HOSTS.has(url.hostname) || url.hostname.endsWith('.google.com') || url.hostname.endsWith('.googleusercontent.com'));
+    return url.protocol === 'https:' && (
+      GOOGLE_HOSTS.has(url.hostname) ||
+      url.hostname.endsWith('.google.com') ||
+      url.hostname.endsWith('.googleusercontent.com')
+    );
   } catch (_) { return false; }
 }
 
-function isAllowedRendererUrl(rawUrl) { return isTrustedSiteUrl(rawUrl) || isGoogleAuthUrl(rawUrl); }
+function isAllowedRendererUrl(rawUrl) {
+  return isTrustedSiteUrl(rawUrl) || isGoogleAuthUrl(rawUrl);
+}
 
 function isTrustedSender(event) {
   return Boolean(event.senderFrame && isTrustedSiteUrl(event.senderFrame.url));
@@ -57,7 +72,27 @@ ipcMain.handle('bithash:get-device-security-id', event => {
 
 ipcMain.handle('bithash:get-app-info', event => {
   if (!isTrustedSender(event)) throw new Error('Unauthorized renderer');
-  return Object.freeze({ name: APP_NAME, id: APP_ID, version: APP_VERSION, platform: process.platform, architecture: process.arch });
+  return Object.freeze({
+    name: APP_NAME,
+    id: APP_ID,
+    version: APP_VERSION,
+    platform: process.platform,
+    architecture: process.arch
+  });
+});
+
+// Electron 40+ keeps clipboard access in the main process. Expose only the
+// minimum text operations through the trusted-site preload bridge.
+ipcMain.handle('bithash:clipboard-read-text', event => {
+  if (!isTrustedSender(event)) throw new Error('Unauthorized renderer');
+  return clipboard.readText();
+});
+
+ipcMain.handle('bithash:clipboard-write-text', (event, text) => {
+  if (!isTrustedSender(event)) throw new Error('Unauthorized renderer');
+  if (typeof text !== 'string') throw new TypeError('Clipboard text must be a string');
+  clipboard.writeText(text);
+  return true;
 });
 
 function getPermissionDescription(permission) {
@@ -72,6 +107,14 @@ function getPermissionDescription(permission) {
     default:
       return { message: `${APP_NAME} is requesting additional device access.`, detail: 'Only access required by an active feature should be granted.' };
   }
+}
+
+function applyBranding(window) {
+  if (!fs.existsSync(BRAND_ICON)) return;
+  const icon = nativeImage.createFromPath(BRAND_ICON);
+  if (icon.isEmpty()) return;
+  window.setIcon(icon);
+  if (process.platform === 'darwin' && app.dock) app.dock.setIcon(icon);
 }
 
 function googleWindowOptions() {
@@ -97,7 +140,7 @@ function googleWindowOptions() {
 
 function configureSecureWindow(webContents) {
   webContents.setWindowOpenHandler(({ url }) => {
-    // Google authentication popups stay inside the desktop application.
+    // Keep Google Identity Services and its OAuth popups inside Electron.
     if (isGoogleAuthUrl(url)) return { action: 'allow', overrideBrowserWindowOptions: googleWindowOptions() };
     if (isTrustedSiteUrl(url)) return { action: 'allow' };
     shell.openExternal(url);
@@ -106,7 +149,7 @@ function configureSecureWindow(webContents) {
 
   webContents.on('did-create-window', popupWindow => {
     popupWindow.setTitle(`Google Sign-In — ${APP_NAME}`);
-    if (fs.existsSync(BRAND_ICON)) popupWindow.setIcon(BRAND_ICON);
+    applyBranding(popupWindow);
     popupWindow.setMenuBarVisibility(false);
     popupWindow.setBackgroundColor('#080B0F');
     popupWindow.webContents.setWindowOpenHandler(({ url }) => {
@@ -150,6 +193,8 @@ function createWindow() {
     }
   });
 
+  applyBranding(win);
+  mainWindow = win;
   configureSecureWindow(win.webContents);
   win.webContents.on('will-navigate', (event, url) => {
     if (!isAllowedRendererUrl(url)) {
@@ -166,9 +211,50 @@ function createWindow() {
   win.webContents.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL) => {
     if (validatedURL && isTrustedSiteUrl(validatedURL)) console.error(`[${APP_NAME}] Renderer load failed: ${errorCode} ${errorDescription}`);
   });
+  win.once('closed', () => {
+    if (mainWindow === win) mainWindow = null;
+  });
   win.once('ready-to-show', () => win.show());
   win.loadURL(APP_URL, { extraHeaders: 'Cache-Control: no-cache\n' });
   return win;
+}
+
+function configureAutoUpdater() {
+  if (!app.isPackaged) return;
+
+  autoUpdater.setFeedURL({ provider: 'generic', url: UPDATE_FEED });
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.logger = console;
+
+  autoUpdater.on('checking-for-update', () => console.log(`[${APP_NAME}] Checking for updates from ${UPDATE_FEED}`));
+  autoUpdater.on('update-available', info => {
+    console.log(`[${APP_NAME}] Update available: ${info.version}`);
+  });
+  autoUpdater.on('update-not-available', info => {
+    console.log(`[${APP_NAME}] Up to date: ${info.version}`);
+  });
+  autoUpdater.on('download-progress', progress => {
+    console.log(`[${APP_NAME}] Update download ${Math.round(progress.percent)}%`);
+  });
+  autoUpdater.on('update-downloaded', async info => {
+    const result = await dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      buttons: ['Restart and Update', 'Later'],
+      defaultId: 0,
+      cancelId: 1,
+      title: `${APP_NAME} Update Ready`,
+      message: `${APP_NAME} ${info.version} is ready to install.`,
+      detail: 'The update has been downloaded and verified. Restart the application now to finish the update, or install it automatically the next time the app closes.'
+    });
+    if (result.response === 0) autoUpdater.quitAndInstall(false, true);
+  });
+  autoUpdater.on('error', error => console.error(`[${APP_NAME}] Auto-update error:`, error));
+
+  // Check shortly after launch, then periodically while online. Failed checks
+  // are non-fatal so the desktop app remains fully usable offline.
+  setTimeout(() => autoUpdater.checkForUpdates().catch(() => {}), 5000);
+  setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 30 * 60 * 1000);
 }
 
 app.setName(APP_NAME);
@@ -203,6 +289,7 @@ else {
       callback(allowed);
     });
     createWindow();
+    configureAutoUpdater();
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
   });
 }
