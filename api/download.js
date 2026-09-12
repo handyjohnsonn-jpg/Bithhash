@@ -1,4 +1,6 @@
-const FILES = new Set([
+// Only desktop packages are served through the R2/backend download flow.
+// iOS and Android are PWA-only and must never reach this endpoint.
+const DESKTOP_R2_FILES = new Set([
   'BitHash-Capital-windows.exe',
   'BitHash-Capital-macos.dmg'
 ]);
@@ -18,7 +20,8 @@ module.exports = async function handler(req, res) {
   }
 
   const file = typeof req.query?.file === 'string' ? req.query.file : '';
-  if (!FILES.has(file)) {
+  if (!DESKTOP_R2_FILES.has(file)) {
+    // This deliberately returns 404 for retired iOS/Android APK/IPA requests.
     return res.status(404).json({ error: 'Download not found' });
   }
 
