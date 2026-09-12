@@ -71,7 +71,7 @@
   }
 
   function nativeDownloadCopy(platform) {
-    if (platform === 'windows') return 'Windows 10 version 1809 or later (64-bit x64 or ARM64).';
+    if (platform === 'windows') return 'Windows 10 (64-bit) or Windows 11 (64-bit). Windows on ARM requires Windows 10 version 1903 or later.';
     if (platform === 'macos') return 'macOS 13 Ventura or later. Universal Intel + Apple silicon build.';
     return '';
   }
@@ -152,7 +152,8 @@
     document.addEventListener('click', event => {
       const element = event.target instanceof Element ? event.target : null;
       if (!element || isStandalone()) return;
-      const nativePlatform = nativeDownloadPlatform(element.closest('a[href],button,[data-download-platform],[data-native-download]') || element);
+      const nativeTarget = element.closest('a[href],button,[data-download-platform],[data-native-download]') || element;
+      const nativePlatform = nativeDownloadPlatform(nativeTarget);
       if (nativePlatform && nativePlatform !== detectPlatform()) {
         event.preventDefault();
         event.stopPropagation();
