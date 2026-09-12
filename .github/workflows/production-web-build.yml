@@ -1,6 +1,5 @@
 name: BitHash Production Web Build
 
-
 on:
   push:
     branches: [main]
@@ -53,7 +52,7 @@ jobs:
             const html = fs.readFileSync(file, 'utf8');
             if (!/popup/i.test(html)) throw new Error(`Production ${file} is missing popup configuration.`);
             if (/data-login_uri\s*=|\blogin_uri\s*[:=]/i.test(html)) throw new Error(`Production ${file} still contains a login_uri redirect configuration.`);
-            if (!/data-use_fedcm_for_button\s*=\s*["']true["']/i.test(html)) throw new Error(`Production ${file} is missing Google FedCM button configuration.`);
+            if (!/data-use_fedcm_for_button\s*=\s*["']false["']/i.test(html)) throw new Error(`Production ${file} is missing the desktop-compatible Google FedCM configuration.`);
           }
 
           const index = fs.readFileSync('dist/index.html', 'utf8');
