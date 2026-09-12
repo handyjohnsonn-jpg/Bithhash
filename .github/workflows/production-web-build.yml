@@ -78,12 +78,15 @@ jobs:
             ['PWA exposes triggerPWAInstall', /triggerPWAInstall/i.test(pwa)],
             ['PWA exposes BitHashPWA', /BitHashPWA/i.test(pwa)],
             ['PWA install prompt exists', /bithash-pwa-prompt/i.test(pwa)],
+            ['PWA install banner exists', /bithash-pwa-install-banner/i.test(pwa)],
             ['PWA registers service worker', /serviceWorker\.register/i.test(pwa)],
             ['PWA handles beforeinstallprompt', /beforeinstallprompt/i.test(pwa)],
-            ['service worker has current cache version', /bithash-pwa-v12/i.test(sw)],
+            ['service worker has current cache version', /bithash-pwa-v13/i.test(sw)],
             ['service worker caches PWA shell', /STATIC_CACHE/i.test(sw)],
             ['manifest uses official logo', /bithash-logo\.png/i.test(manifest)],
-            ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(manifest)]
+            ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(manifest)],
+            ['mobile install buttons use PWA controls', /data-pwa-install/i.test(index)],
+            ['legacy mobile package URLs are absent', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(index)]
           ];
           for (const [name, ok] of checks) { if (!ok) throw new Error(`PWA contract check failed: ${name}`); console.log(`PASS: ${name}`); }
           NODE
