@@ -38,7 +38,9 @@ function prepareHtml(source) {
     let a = attrs;
     a = /data-ux_mode=/i.test(a) ? a.replace(/data-ux_mode=["'][^"']*["']/i, 'data-ux_mode="popup"') : `${a} data-ux_mode="popup"`;
     a = /data-auto_prompt=/i.test(a) ? a.replace(/data-auto_prompt=["'][^"']*["']/i, 'data-auto_prompt="false"') : `${a} data-auto_prompt="false"`;
-    a = /data-use_fedcm_for_button=/i.test(a) ? a.replace(/data-use_fedcm_for_button=["'][^"']*["']/i, 'data-use_fedcm_for_button="true"') : `${a} data-use_fedcm_for_button="true"`;
+    // Electron desktop builds must use Google's popup UX. FedCM is browser-mediated
+    // and can move the authentication surface outside the Electron window.
+    a = /data-use_fedcm_for_button=/i.test(a) ? a.replace(/data-use_fedcm_for_button=["'][^"']*["']/i, 'data-use_fedcm_for_button="false"') : `${a} data-use_fedcm_for_button="false"`;
     a = /data-button_auto_select=/i.test(a) ? a.replace(/data-button_auto_select=["'][^"']*["']/i, 'data-button_auto_select="false"') : `${a} data-button_auto_select="false"`;
     a = /data-itp_support=/i.test(a) ? a.replace(/data-itp_support=["'][^"']*["']/i, 'data-itp_support="true"') : `${a} data-itp_support="true"`;
     a = a.replace(/\sdata-login_uri=["'][^"']*["']/gi, '');
@@ -47,7 +49,7 @@ function prepareHtml(source) {
   html = html.replace(/(<div[^>]+class=["'][^"']*g_id_signin[^"']*["'][^>]*)(>)/gi, (full, attrs, close) => {
     let a = attrs;
     a = /data-ux_mode=/i.test(a) ? a.replace(/data-ux_mode=["'][^"']*["']/i, 'data-ux_mode="popup"') : `${a} data-ux_mode="popup"`;
-    a = /data-use_fedcm_for_button=/i.test(a) ? a.replace(/data-use_fedcm_for_button=["'][^"']*["']/i, 'data-use_fedcm_for_button="true"') : `${a} data-use_fedcm_for_button="true"`;
+    a = /data-use_fedcm_for_button=/i.test(a) ? a.replace(/data-use_fedcm_for_button=["'][^"']*["']/i, 'data-use_fedcm_for_button="false"') : `${a} data-use_fedcm_for_button="false"`;
     a = /data-button_auto_select=/i.test(a) ? a.replace(/data-button_auto_select=["'][^"']*["']/i, 'data-button_auto_select="false"') : `${a} data-button_auto_select="false"`;
     return a + close;
   });
@@ -86,7 +88,7 @@ async function build() {
 
   console.log(`Production build complete: ${htmlFiles.length} HTML, ${jsFiles.length} JS files.`);
   console.log('Brand: ₿itHash Capital / official website logo');
-  console.log('Google: popup/FedCM credential UX; no login_uri redirect UX');
+  console.log('Google: popup UX; FedCM disabled for desktop compatibility; no login_uri redirect UX');
   console.log('PWA: browser installation experience');
   console.log('Desktop/web: full-width production shell');
 }
