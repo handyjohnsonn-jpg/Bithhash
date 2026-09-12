@@ -65,13 +65,14 @@ jobs:
           }
           NODE
 
-          echo 'Validating PWA runtime...'
+          echo 'Validating PWA runtime and mobile isolation...'
           node - <<'NODE'
           const fs = require('fs');
           const index = fs.readFileSync('dist/index.html', 'utf8');
           const pwa = fs.readFileSync('dist/pwa-ui.js', 'utf8');
           const manifest = fs.readFileSync('dist/manifest.json', 'utf8');
           const sw = fs.readFileSync('dist/service-worker.js', 'utf8');
+          const vercel = fs.readFileSync('vercel.json', 'utf8');
           const checks = [
             ['index includes pwa-ui.js', /pwa-ui\.js/i.test(index)],
             ['index includes manifest.json', /manifest\.json/i.test(index)],
@@ -81,14 +82,14 @@ jobs:
             ['PWA install banner exists', /bithash-pwa-install-banner/i.test(pwa)],
             ['PWA registers service worker', /serviceWorker\.register/i.test(pwa)],
             ['PWA handles beforeinstallprompt', /beforeinstallprompt/i.test(pwa)],
-            ['PWA intercepts legacy mobile package links', /BitHash-Capital-\(\?:ios\\\.ipa\|android\\\.apk\)/i.test(pwa)],
-            ['PWA handles pwa install query', /pwa=1/i.test(pwa)],
+            ['PWA install controls exist', /data-pwa-install/i.test(index)],
+            ['legacy mobile package URLs absent from index', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(index)],
+            ['legacy mobile package URLs absent from PWA script', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(pwa)],
+            ['legacy mobile routes absent from Vercel config', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(vercel)],
             ['service worker has current cache version', /bithash-pwa-v14/i.test(sw)],
             ['service worker caches PWA shell', /STATIC_CACHE/i.test(sw)],
             ['manifest uses official logo', /bithash-logo\.png/i.test(manifest)],
-            ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(manifest)],
-            ['mobile install buttons use PWA controls', /data-pwa-install/i.test(index)],
-            ['legacy mobile package URLs are absent', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(index)]
+            ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(manifest)]
           ];
           for (const [name, ok] of checks) { if (!ok) throw new Error(`PWA contract check failed: ${name}`); console.log(`PASS: ${name}`); }
           NODE
