@@ -145,29 +145,6 @@ function applyBranding(window) {
   if (process.platform === 'darwin' && app.dock) app.dock.setIcon(icon);
 }
 
-function googleWindowOptions() {
-  return {
-    width: 520,
-    height: 760,
-    minWidth: 420,
-    minHeight: 620,
-    title: `Google Sign-In — ${APP_NAME}`,
-    icon: fs.existsSync(BRAND_ICON) ? BRAND_ICON : undefined,
-    autoHideMenuBar: true,
-    backgroundColor: '#080B0F',
-    resizable: true,
-    webPreferences: {
-      contextIsolation: true,
-      nodeIntegration: false,
-      // Do not sandbox the Google GIS child. GIS popup authentication relies
-      // on the normal Chromium popup/opener environment used by its callback.
-      sandbox: false,
-      webSecurity: true,
-      devTools: false
-    }
-  };
-}
-
 function configurePopupSecurity(popupWindow) {
   popupWindow.setTitle(`Google Sign-In — ${APP_NAME}`);
   applyBranding(popupWindow);
@@ -175,10 +152,9 @@ function configurePopupSecurity(popupWindow) {
   popupWindow.setBackgroundColor('#080B0F');
 
   popupWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (isGoogleAuthUrl(url) || isTrustedSiteUrl(url)) {
-      // Do not override the browser window options for Google. Electron must
-      // inherit the opener's Chromium environment so GIS can complete its
-      // popup handshake and post the credential back to login.html.
+    // Google GIS can create a transient about:blank child before navigating it
+    // to the Google auth surface. Keep that child inside Electron.
+    if (url === 'about:blank' || isGoogleAuthUrl(url) || isTrustedSiteUrl(url)) {
       return { action: 'allow', outlivesOpener: true };
     }
     if (isWeb3ExternalUrl(url)) {
@@ -189,13 +165,12 @@ function configurePopupSecurity(popupWindow) {
   });
 
   popupWindow.webContents.on('will-navigate', (event, url) => {
-    if (isAllowedRendererUrl(url)) return;
+    if (url === 'about:blank' || isAllowedRendererUrl(url)) return;
     if (isWeb3ExternalUrl(url)) {
       event.preventDefault();
       shell.openExternal(url);
       return;
     }
-    // Never hand an authentication callback to Chrome/Safari.
     event.preventDefault();
     setImmediate(() => {
       if (!popupWindow.isDestroyed()) popupWindow.close();
@@ -203,7 +178,7 @@ function configurePopupSecurity(popupWindow) {
   });
 
   popupWindow.webContents.on('will-redirect', (event, url) => {
-    if (isAllowedRendererUrl(url)) return;
+    if (url === 'about:blank' || isAllowedRendererUrl(url)) return;
     if (isWeb3ExternalUrl(url)) {
       event.preventDefault();
       shell.openExternal(url);
@@ -220,9 +195,7 @@ function configurePopupSecurity(popupWindow) {
 
 function configureSecureWindow(webContents) {
   webContents.setWindowOpenHandler(({ url }) => {
-    if (isGoogleAuthUrl(url)) {
-      // Let Google GIS create its own child window. Forcing a second set of
-      // BrowserWindow webPreferences was the source of the broken popup path.
+    if (url === 'about:blank' || isGoogleAuthUrl(url)) {
       return { action: 'allow', outlivesOpener: true };
     }
     if (isWeb3ExternalUrl(url)) {
