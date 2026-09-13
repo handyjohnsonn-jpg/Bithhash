@@ -1,6 +1,5 @@
 name: Build ₿itHash Capital Desktop Apps
 
-
 on:
   workflow_dispatch:
   push:
@@ -22,7 +21,7 @@ on:
       - 'vercel.json'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: desktop-build-${{ github.ref }}
@@ -120,34 +119,40 @@ jobs:
         with:
           name: bithash-macos-${{ github.sha }}
           path: releases/macos
-      - name: Validate Cloudflare R2 publishing configuration
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+      - name: Verify desktop release payload
+        shell: bash
         run: |
           set -euo pipefail
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo 'Missing CLOUDFLARE_API_TOKEN'; exit 1; }
-          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo 'Missing CLOUDFLARE_ACCOUNT_ID'; exit 1; }
-          test -n "$R2_BUCKET_NAME" || { echo 'Missing R2_BUCKET_NAME'; exit 1; }
-      - name: Publish desktop releases to Cloudflare R2
+          test -s releases/windows/BitHash-Capital-windows.exe
+          test -s releases/windows/latest.yml
+          test -s releases/macos/BitHash-Capital-macos.dmg
+          test -s releases/macos/latest-mac.yml
+      - name: Publish desktop releases to GitHub Releases
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
           set -euo pipefail
+          TAG='desktop-latest'
+          TITLE='₿itHash Capital Desktop - Latest'
 
-          upload() {
-            local file="$1"
-            local key="apps/latest/$(basename "$file")"
-            echo "Uploading $file -> $key"
-            npx --yes wrangler@latest r2 object put "$R2_BUCKET_NAME/$key" --file "$file" --remote
-          }
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --target "$GITHUB_SHA" \
+              --title "$TITLE" \
+              --notes "Automatically published desktop installers and update metadata for the latest successful main build."
+          fi
 
-          find releases/windows -maxdepth 1 -type f -print0 | while IFS= read -r -d '' file; do upload "$file"; done
-          find releases/macos -maxdepth 1 -type f -print0 | while IFS= read -r -d '' file; do upload "$file"; done
+          find releases/windows -maxdepth 1 -type f -print0 | while IFS= read -r -d '' file; do
+            gh release upload "$TAG" "$file" --clobber
+          done
+          find releases/macos -maxdepth 1 -type f -print0 | while IFS= read -r -d '' file; do
+            gh release upload "$TAG" "$file" --clobber
+          done
 
-          echo 'Desktop update feed:'
-          echo 'https://media.bithashcapital.live/apps/latest/latest.yml'
-          echo 'https://media.bithashcapital.live/apps/latest/latest-mac.yml'
+          echo 'Desktop releases:'
+          echo 'https://github.com/mekitariansalinacoria8-lgtm/Bithhash/releases/tag/desktop-latest'
+          echo 'Windows:'
+          echo 'https://github.com/mekitariansalinacoria8-lgtm/Bithhash/releases/download/desktop-latest/BitHash-Capital-windows.exe'
+          echo 'macOS:'
+          echo 'https://github.com/mekitariansalinacoria8-lgtm/Bithhash/releases/download/desktop-latest/BitHash-Capital-macos.dmg'
