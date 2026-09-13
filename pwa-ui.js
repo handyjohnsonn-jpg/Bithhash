@@ -4,7 +4,11 @@
   const DESKTOP_RUNTIME_MARKER = 'bithash-native-desktop';
   const PLATFORM_STYLE_ID = 'bithash-platform-gating-style';
   const ua = () => navigator.userAgent || '';
-  const isDesktopRuntime = () => /Electron/i.test(ua());
+  // The desktop shell intentionally removes the Electron token from its
+  // user-agent for Google authentication compatibility. Detect the native
+  // runtime through the preload bridge first, with Electron UA as a fallback
+  // for development builds.
+  const isDesktopRuntime = () => Boolean(window.bithashDesktop?.isNativeDesktop) || /Electron/i.test(ua());
   const isAndroid = () => /Android/i.test(ua());
   const isIOS = () => /iPhone|iPad|iPod/i.test(ua()) || (/Macintosh/i.test(ua()) && navigator.maxTouchPoints > 1);
   const isWindows = () => /Windows NT/i.test(ua());
@@ -66,8 +70,8 @@
 
   // Native desktop builds are already installed. Do not expose any download,
   // install, APK/EXE/DMG, or download-icon controls inside the Electron app.
-  // This intentionally runs only in Electron so normal website visitors still
-  // receive the platform download/install UI.
+  // This intentionally runs only in the native desktop runtime so normal
+  // website visitors keep the download UI.
   function hideDesktopDownloadControls() {
     if (!isDesktopRuntime()) return;
     const selector = [

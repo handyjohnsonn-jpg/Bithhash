@@ -37,7 +37,6 @@ const installDesktopWeb3Bridge = () => {
     // standard navigator.clipboard API without changing every paste button.
     try {
       const nativeClipboard = window.bithashDesktop.clipboard;
-      const currentClipboard = navigator.clipboard || {};
       const desktopClipboard = Object.freeze({
         readText: () => nativeClipboard.readText(),
         writeText: text => nativeClipboard.writeText(String(text ?? ''))
@@ -73,22 +72,56 @@ const installDesktopWeb3Bridge = () => {
       icons: ['https://media.bithashcapital.live/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png']
     };
 
+    const waitForWalletConnectSdk = async (timeoutMs = 15000) => {
+      const getProviderClass = () => window.WalletConnectProvider?.EthereumProvider || window.WalletConnect?.EthereumProvider;
+      let ProviderClass = getProviderClass();
+      if (ProviderClass?.init) return ProviderClass;
+
+      // The page normally loads walletconnect.bundle.js itself. In Electron,
+      // preload code can run before that script has finished. Load it in the
+      // page's main world when necessary and wait for its global export.
+      try {
+        await new Promise((resolve, reject) => {
+          const existing = document.querySelector('script[data-bithash-walletconnect-loader="true"]');
+          if (existing) {
+            if (getProviderClass()?.init) return resolve();
+            existing.addEventListener('load', resolve, { once: true });
+            existing.addEventListener('error', reject, { once: true });
+            return;
+          }
+          const script = document.createElement('script');
+          script.src = '/walletconnect.bundle.js';
+          script.async = false;
+          script.dataset.bithashWalletconnectLoader = 'true';
+          script.onload = resolve;
+          script.onerror = () => reject(new Error('Unable to load /walletconnect.bundle.js'));
+          (document.head || document.documentElement).appendChild(script);
+        });
+      } catch (_) {}
+
+      const started = Date.now();
+      while (Date.now() - started < timeoutMs) {
+        ProviderClass = getProviderClass();
+        if (ProviderClass?.init) return ProviderClass;
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      return null;
+    };
+
     const getPageWalletConnectProvider = async walletType => {
       const fn = window.getWalletConnectProvider;
       if (typeof fn === 'function') {
         try {
           const provider = await fn(walletType);
           if (provider) return provider;
-        } catch (_) {}
+        } catch (error) {
+          console.warn('[BitHash Desktop] page WalletConnect provider failed:', error);
+        }
       }
 
-      // The desktop renderer does not have browser wallet extensions. If the
-      // page-level provider is unavailable, initialize WalletConnect directly
-      // from the bundled SDK instead of returning null and throwing the old
-      // "WalletConnect is unavailable" error.
       if (providerPromises.has(walletType)) return providerPromises.get(walletType);
       const promise = (async () => {
-        const EthereumProvider = window.WalletConnectProvider?.EthereumProvider || window.WalletConnect?.EthereumProvider;
+        const EthereumProvider = await waitForWalletConnectSdk();
         if (!EthereumProvider?.init) return null;
         try {
           return await EthereumProvider.init({
@@ -96,10 +129,10 @@ const installDesktopWeb3Bridge = () => {
             chains: [1],
             optionalChains: [10, 56, 137, 42161, 43114, 8453],
             showQrModal: false,
-            metadata: WALLETCONNECT_METADATA,
-            relayUrl: 'wss://relay.walletconnect.com'
+            metadata: WALLETCONNECT_METADATA
           });
-        } catch (_) {
+        } catch (error) {
+          console.error('[BitHash Desktop] WalletConnect initialization failed:', error);
           return null;
         }
       })();
@@ -111,7 +144,9 @@ const installDesktopWeb3Bridge = () => {
 
     async function ensureConnected(walletType) {
       const provider = await getPageWalletConnectProvider(walletType);
-      if (!provider) throw new Error('Unable to initialize WalletConnect in the desktop app. Please restart the app and try again.');
+      if (!provider) {
+        throw new Error('Wallet connection could not be initialized. Please check your internet connection and try again.');
+      }
       if (provider.session) return provider;
 
       let uriHandled = false;
@@ -212,7 +247,9 @@ const installDesktopWeb3Bridge = () => {
     }, 500);
   })();`;
 
-  webFrame.executeJavaScriptInIsolatedWorld(0, [{ code }]).catch(() => {});
+  webFrame.executeJavaScriptInIsolatedWorld(0, [{ code }]).catch(error => {
+    console.error('[BitHash Desktop] Web3 bridge installation failed:', error);
+  });
 };
 
 installDesktopWeb3Bridge();
