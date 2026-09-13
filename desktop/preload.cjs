@@ -7,9 +7,12 @@ const nativeRuntime = Object.freeze({
   platform: process.platform,
   architecture: process.arch,
   isNativeDesktop: true,
+  isWindows: process.platform === 'win32',
+  isMacOS: process.platform === 'darwin',
   isPackaged: process.mainModule ? process.mainModule.filename.includes('app.asar') : true,
   getDeviceSecurityId: () => ipcRenderer.invoke('bithash:get-device-security-id'),
   getAppInfo: () => ipcRenderer.invoke('bithash:get-app-info'),
+  openWeb3Link: url => ipcRenderer.invoke('bithash:open-web3-link', url),
   clipboard: Object.freeze({
     readText: () => ipcRenderer.invoke('bithash:clipboard-read-text'),
     writeText: text => ipcRenderer.invoke('bithash:clipboard-write-text', text)
