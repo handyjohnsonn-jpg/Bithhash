@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
 const nativeRuntime = Object.freeze({
   appName: '₿itHash Capital',
-  appVersion: '1.3.1',
+  appVersion: '1.3.2',
   runtime: 'electron',
   platform: process.platform,
   architecture: process.arch,
@@ -26,11 +26,6 @@ contextBridge.exposeInMainWorld('Capacitor', Object.freeze({
   getPlatform: () => process.platform === 'darwin' ? 'macos' : 'windows'
 }));
 
-// The web UI intentionally keeps its normal EIP-6963/injected-wallet path.
-// Electron cannot host Chrome extensions, so on Windows/macOS the desktop
-// runtime supplies a WalletConnect-backed EIP-1193 provider only when an
-// injected extension is absent. The existing deposit/linking code therefore
-// stays unchanged and receives a normal provider object.
 const installDesktopWeb3Bridge = () => {
   const code = `(() => {
     if (!window.bithashDesktop?.isNativeDesktop || window.__bithashDesktopWeb3Installed) return;
@@ -42,7 +37,6 @@ const installDesktopWeb3Bridge = () => {
       'app.phantom': 'phantom',
       'me.rainbow': 'rainbow'
     };
-
     const providers = new Map();
 
     const openWalletUri = async (walletType, uri) => {
@@ -54,8 +48,7 @@ const installDesktopWeb3Bridge = () => {
         phantom: 'https://phantom.app/ul/browse/connect?uri=' + encoded,
         rainbow: 'https://rainbow.me/wc?uri=' + encoded
       };
-      const link = links[walletType] || 'https://walletconnect.com/wc?uri=' + encoded;
-      await window.bithashDesktop.openWeb3Link(link);
+      await window.bithashDesktop.openWeb3Link(links[walletType] || 'https://walletconnect.com/wc?uri=' + encoded);
     };
 
     const ensureSession = async walletType => {
@@ -65,14 +58,13 @@ const installDesktopWeb3Bridge = () => {
       if (!provider) throw new Error('Unable to initialize ' + walletType + '.');
       if (provider.session) return provider;
 
-      let uri = null;
       let resolveUri;
       const uriPromise = new Promise(resolve => { resolveUri = resolve; });
-      const onUri = value => { uri = value; resolveUri(value); };
+      const onUri = value => resolveUri(value);
       provider.once?.('display_uri', onUri);
       try {
         const connectPromise = provider.connect();
-        await Promise.race([
+        const uri = await Promise.race([
           uriPromise,
           new Promise((_, reject) => setTimeout(() => reject(new Error('Wallet connection timed out.')), 15000))
         ]);
