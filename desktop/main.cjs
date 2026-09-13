@@ -4,6 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 const fs = require('fs');
 
+
 // Google GIS is configured for popup UX. Disable FedCM so Electron uses the
 // normal popup/callback flow rather than a browser-mediated credential flow.
 app.commandLine.appendSwitch('disable-features', 'FedCm');
