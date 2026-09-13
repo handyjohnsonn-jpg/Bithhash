@@ -1,7 +1,6 @@
 (() => {
   'use strict';
 
-  
   const DESKTOP_RUNTIME_MARKER = 'bithash-native-desktop';
   const PLATFORM_STYLE_ID = 'bithash-platform-gating-style';
   const ua = () => navigator.userAgent || '';
@@ -53,7 +52,6 @@
 
   function hideMobileDownloadControls() {
     if (!isMobileWebsite()) return;
-
     const selector = [
       'a[data-download]', 'button[data-download]', '[data-download-platform]', '[data-native-download]',
       'a[href*="/download"]', 'a[href*="download."]', 'a[href$=".exe"]', 'a[href$=".dmg"]',
@@ -63,12 +61,26 @@
       '.fa-download', '.fas.fa-download', '.far.fa-download', '.fab.fa-download',
       '.icon-download', '.download-icon', '.lucide-download', '[data-icon="download"]'
     ].join(',');
+    document.querySelectorAll(selector).forEach(element => hideElement(element.closest('a,button,[role="button"]') || element));
+  }
 
-    document.querySelectorAll(selector).forEach(element => {
-      const interactive = element.closest('a,button,[role="button"]');
-      const target = interactive || element;
-      hideElement(target);
-    });
+  // Native desktop builds are already installed. Do not expose any download,
+  // install, APK/EXE/DMG, or download-icon controls inside the Electron app.
+  // This intentionally runs only in Electron so normal website visitors still
+  // receive the platform download/install UI.
+  function hideDesktopDownloadControls() {
+    if (!isDesktopRuntime()) return;
+    const selector = [
+      'a[data-download]', 'button[data-download]', '[data-download-platform]', '[data-native-download]',
+      '[data-pwa-install]', '[data-bh-pwa-only]',
+      'a[href*="/download"]', 'a[href*="download."]', 'a[href$=".exe"]', 'a[href$=".dmg"]',
+      'a[href$=".apk"]', 'a[href$=".ipa"]',
+      '[id*="download" i]', '[class*="download" i]', '[title*="download" i]', '[aria-label*="download" i]',
+      '[data-testid*="download" i]', '[data-action*="download" i]',
+      '.fa-download', '.fas.fa-download', '.far.fa-download', '.fab.fa-download',
+      '.icon-download', '.download-icon', '.lucide-download', '[data-icon="download"]'
+    ].join(',');
+    document.querySelectorAll(selector).forEach(element => hideElement(element.closest('a,button,[role="button"]') || element));
   }
 
   function applyPlatformGating() {
@@ -86,6 +98,7 @@
     });
     hideMobileInstallControls();
     hideMobileDownloadControls();
+    hideDesktopDownloadControls();
   }
 
   function bindInstallControls() {
@@ -98,6 +111,16 @@
         event.stopPropagation();
         event.stopImmediatePropagation?.();
         return;
+      }
+      if (isDesktopRuntime()) {
+        const desktopDownloadTarget = element.closest('a[data-download],button[data-download],[data-pwa-install],[data-bh-pwa-only],a[href*="/download"],a[href*="download."],a[href$=".exe"],a[href$=".dmg"],a[href$=".apk"],a[href$=".ipa"],[id*="download" i],[class*="download" i],[title*="download" i],[aria-label*="download" i],[data-testid*="download" i],[data-action*="download" i]');
+        if (desktopDownloadTarget) {
+          event.preventDefault();
+          event.stopPropagation();
+          event.stopImmediatePropagation?.();
+          hideElement(desktopDownloadTarget);
+          return;
+        }
       }
       const mobileTarget = element.closest('[data-pwa-install],[data-bh-pwa-only],a[href="#bithash-pwa-install"]');
       if (mobileTarget) {
