@@ -159,8 +159,6 @@ function googleWindowOptions() {
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
-      // Do not sandbox the Google GIS child. GIS popup authentication relies
-      // on the normal Chromium popup/opener environment used by its callback.
       sandbox: false,
       webSecurity: true,
       devTools: false
@@ -176,9 +174,6 @@ function configurePopupSecurity(popupWindow) {
 
   popupWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (isGoogleAuthUrl(url) || isTrustedSiteUrl(url)) {
-      // Do not override the browser window options for Google. Electron must
-      // inherit the opener's Chromium environment so GIS can complete its
-      // popup handshake and post the credential back to login.html.
       return { action: 'allow', outlivesOpener: true };
     }
     if (isWeb3ExternalUrl(url)) {
@@ -195,7 +190,6 @@ function configurePopupSecurity(popupWindow) {
       shell.openExternal(url);
       return;
     }
-    // Never hand an authentication callback to Chrome/Safari.
     event.preventDefault();
     setImmediate(() => {
       if (!popupWindow.isDestroyed()) popupWindow.close();
@@ -221,8 +215,6 @@ function configurePopupSecurity(popupWindow) {
 function configureSecureWindow(webContents) {
   webContents.setWindowOpenHandler(({ url }) => {
     if (isGoogleAuthUrl(url)) {
-      // Let Google GIS create its own child window. Forcing a second set of
-      // BrowserWindow webPreferences was the source of the broken popup path.
       return { action: 'allow', outlivesOpener: true };
     }
     if (isWeb3ExternalUrl(url)) {
@@ -337,6 +329,16 @@ else {
   app.whenReady().then(() => {
     const trustedOrigins = SITE_ORIGINS;
     const ses = session.defaultSession;
+
+    // Google Identity Services can reject Electron's default user-agent during
+    // account switching. Keep Chromium's real version while removing the
+    // Electron token so Google sees a normal supported Chrome browser.
+    const chromeVersion = process.versions.chrome || '140.0.0.0';
+    const desktopUA = process.platform === 'darwin'
+      ? `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeVersion} Safari/537.36`
+      : `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeVersion} Safari/537.36`;
+    ses.setUserAgent(desktopUA);
+
     const supportedPermissions = new Set(['geolocation', 'geolocation-approximate', 'notifications', 'media']);
     ses.setPermissionCheckHandler((_webContents, permission, requestingOrigin) => trustedOrigins.has(requestingOrigin) && supportedPermissions.has(permission) && permissionDecisions.get(permission) === true);
     ses.setPermissionRequestHandler(async (webContents, permission, callback) => {
