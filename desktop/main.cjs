@@ -18,25 +18,42 @@ const GOOGLE_HOSTS = new Set([
   'www.google.com',
   'google.com'
 ]);
+const WEB3_HOSTS = new Set([
+  'metamask.app.link',
+  'link.trustwallet.com',
+  'phantom.app',
+  'rainbow.me',
+  'walletconnect.com',
+  'app.walletconnect.com',
+  'reown.com'
+]);
+const WEB3_PROTOCOLS = new Set(['wc:', 'ethereum:', 'solana:', 'aptos:', 'sui:', 'bitcoin:', 'bithash:']);
 const permissionDecisions = new Map();
 let mainWindow = null;
 
+function parseUrl(rawUrl) {
+  try { return new URL(rawUrl); } catch (_) { return null; }
+}
+
 function isTrustedSiteUrl(rawUrl) {
-  try {
-    const url = new URL(rawUrl);
-    return url.protocol === 'https:' && SITE_ORIGINS.has(url.origin);
-  } catch (_) { return false; }
+  const url = parseUrl(rawUrl);
+  return Boolean(url && url.protocol === 'https:' && SITE_ORIGINS.has(url.origin));
 }
 
 function isGoogleAuthUrl(rawUrl) {
-  try {
-    const url = new URL(rawUrl);
-    return url.protocol === 'https:' && (
-      GOOGLE_HOSTS.has(url.hostname) ||
-      url.hostname.endsWith('.google.com') ||
-      url.hostname.endsWith('.googleusercontent.com')
-    );
-  } catch (_) { return false; }
+  const url = parseUrl(rawUrl);
+  return Boolean(url && url.protocol === 'https:' && (
+    GOOGLE_HOSTS.has(url.hostname) ||
+    url.hostname.endsWith('.google.com') ||
+    url.hostname.endsWith('.googleusercontent.com')
+  ));
+}
+
+function isWeb3ExternalUrl(rawUrl) {
+  const url = parseUrl(rawUrl);
+  if (!url) return false;
+  if (WEB3_PROTOCOLS.has(url.protocol.toLowerCase())) return true;
+  return url.protocol === 'https:' && WEB3_HOSTS.has(url.hostname.toLowerCase());
 }
 
 function isAllowedRendererUrl(rawUrl) {
@@ -81,8 +98,15 @@ ipcMain.handle('bithash:get-app-info', event => {
   });
 });
 
-// Electron 40+ keeps clipboard access in the main process. Expose only the
-// minimum text operations through the trusted-site preload bridge.
+ipcMain.handle('bithash:open-web3-link', async (event, rawUrl) => {
+  if (!isTrustedSender(event)) throw new Error('Unauthorized renderer');
+  if (typeof rawUrl !== 'string' || rawUrl.length > 8192 || !isWeb3ExternalUrl(rawUrl)) {
+    throw new Error('Blocked Web3 external URL');
+  }
+  await shell.openExternal(rawUrl);
+  return true;
+});
+
 ipcMain.handle('bithash:clipboard-read-text', event => {
   if (!isTrustedSender(event)) throw new Error('Unauthorized renderer');
   return clipboard.readText();
@@ -138,37 +162,51 @@ function googleWindowOptions() {
   };
 }
 
+function configurePopupSecurity(popupWindow) {
+  popupWindow.setTitle(`Google Sign-In — ${APP_NAME}`);
+  applyBranding(popupWindow);
+  popupWindow.setMenuBarVisibility(false);
+  popupWindow.setBackgroundColor('#080B0F');
+  popupWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (isGoogleAuthUrl(url) || isTrustedSiteUrl(url)) return { action: 'allow', overrideBrowserWindowOptions: googleWindowOptions() };
+    if (isWeb3ExternalUrl(url)) {
+      setImmediate(() => shell.openExternal(url));
+      return { action: 'deny' };
+    }
+    shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  popupWindow.webContents.on('will-navigate', (event, url) => {
+    if (isAllowedRendererUrl(url)) return;
+    event.preventDefault();
+    if (isWeb3ExternalUrl(url)) shell.openExternal(url);
+    else shell.openExternal(url);
+  });
+  popupWindow.webContents.on('will-redirect', (event, url) => {
+    if (isAllowedRendererUrl(url)) return;
+    event.preventDefault();
+    if (isWeb3ExternalUrl(url)) shell.openExternal(url);
+    else shell.openExternal(url);
+  });
+  popupWindow.once('ready-to-show', () => popupWindow.show());
+}
+
 function configureSecureWindow(webContents) {
   webContents.setWindowOpenHandler(({ url }) => {
-    // Keep Google Identity Services and its OAuth popups inside Electron.
-    if (isGoogleAuthUrl(url)) return { action: 'allow', overrideBrowserWindowOptions: googleWindowOptions() };
+    // Google Identity Services OAuth windows remain native Electron windows.
+    if (isGoogleAuthUrl(url)) return { action: 'allow', overrideBrowserWindowOptions: googleWindowOptions(), outlivesOpener: true };
+    // Web3 wallet/deep-link URLs are deliberately handed to the user's OS.
+    // This lets Windows/macOS route them to the default browser or installed wallet.
+    if (isWeb3ExternalUrl(url)) {
+      setImmediate(() => shell.openExternal(url));
+      return { action: 'deny' };
+    }
     if (isTrustedSiteUrl(url)) return { action: 'allow' };
     shell.openExternal(url);
     return { action: 'deny' };
   });
 
-  webContents.on('did-create-window', popupWindow => {
-    popupWindow.setTitle(`Google Sign-In — ${APP_NAME}`);
-    applyBranding(popupWindow);
-    popupWindow.setMenuBarVisibility(false);
-    popupWindow.setBackgroundColor('#080B0F');
-    popupWindow.webContents.setWindowOpenHandler(({ url }) => {
-      if (isGoogleAuthUrl(url) || isTrustedSiteUrl(url)) return { action: 'allow' };
-      shell.openExternal(url);
-      return { action: 'deny' };
-    });
-    popupWindow.webContents.on('will-navigate', (event, url) => {
-      if (isAllowedRendererUrl(url)) return;
-      event.preventDefault();
-      shell.openExternal(url);
-    });
-    popupWindow.webContents.on('will-redirect', (event, url) => {
-      if (isAllowedRendererUrl(url)) return;
-      event.preventDefault();
-      shell.openExternal(url);
-    });
-    popupWindow.once('ready-to-show', () => popupWindow.show());
-  });
+  webContents.on('did-create-window', popupWindow => configurePopupSecurity(popupWindow));
 }
 
 function createWindow() {
@@ -197,10 +235,9 @@ function createWindow() {
   mainWindow = win;
   configureSecureWindow(win.webContents);
   win.webContents.on('will-navigate', (event, url) => {
-    if (!isAllowedRendererUrl(url)) {
-      event.preventDefault();
-      shell.openExternal(url);
-    }
+    if (isAllowedRendererUrl(url)) return;
+    event.preventDefault();
+    shell.openExternal(url);
   });
   win.webContents.on('will-redirect', (event, url) => {
     if (!isAllowedRendererUrl(url)) {
@@ -224,20 +261,20 @@ function configureAutoUpdater() {
 
   autoUpdater.setFeedURL({ provider: 'generic', url: UPDATE_FEED });
   autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = true;
+  // Install downloaded updates automatically on the next normal launch.
+  // This is more reliable than installing while Windows/macOS is ending a session.
+  autoUpdater.autoInstallEvent = 'onNextLaunch';
   autoUpdater.logger = console;
 
   autoUpdater.on('checking-for-update', () => console.log(`[${APP_NAME}] Checking for updates from ${UPDATE_FEED}`));
-  autoUpdater.on('update-available', info => {
-    console.log(`[${APP_NAME}] Update available: ${info.version}`);
-  });
-  autoUpdater.on('update-not-available', info => {
-    console.log(`[${APP_NAME}] Up to date: ${info.version}`);
-  });
-  autoUpdater.on('download-progress', progress => {
-    console.log(`[${APP_NAME}] Update download ${Math.round(progress.percent)}%`);
-  });
+  autoUpdater.on('update-available', info => console.log(`[${APP_NAME}] Update available: ${info.version}`));
+  autoUpdater.on('update-not-available', info => console.log(`[${APP_NAME}] Up to date: ${info.version}`));
+  autoUpdater.on('download-progress', progress => console.log(`[${APP_NAME}] Update download ${Math.round(progress.percent)}%`));
   autoUpdater.on('update-downloaded', async info => {
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      autoUpdater.quitAndInstall({ isSilent: true, isForceRunAfter: true });
+      return;
+    }
     const result = await dialog.showMessageBox(mainWindow, {
       type: 'info',
       buttons: ['Restart and Update', 'Later'],
@@ -245,16 +282,15 @@ function configureAutoUpdater() {
       cancelId: 1,
       title: `${APP_NAME} Update Ready`,
       message: `${APP_NAME} ${info.version} is ready to install.`,
-      detail: 'The update has been downloaded and verified. Restart the application now to finish the update, or install it automatically the next time the app closes.'
+      detail: 'The update was downloaded automatically. Restart now to install it, or choose Later; it will be installed automatically on the next normal app launch.'
     });
-    if (result.response === 0) autoUpdater.quitAndInstall(false, true);
+    if (result.response === 0) autoUpdater.quitAndInstall({ isSilent: false, isForceRunAfter: true });
   });
   autoUpdater.on('error', error => console.error(`[${APP_NAME}] Auto-update error:`, error));
 
-  // Check shortly after launch, then periodically while online. Failed checks
-  // are non-fatal so the desktop app remains fully usable offline.
-  setTimeout(() => autoUpdater.checkForUpdates().catch(() => {}), 5000);
-  setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 30 * 60 * 1000);
+  const check = () => autoUpdater.checkForUpdates().catch(error => console.warn(`[${APP_NAME}] Update check skipped:`, error?.message || error));
+  setTimeout(check, 5000);
+  setInterval(check, 30 * 60 * 1000);
 }
 
 app.setName(APP_NAME);
