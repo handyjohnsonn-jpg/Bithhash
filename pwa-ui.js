@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  
   const DESKTOP_RUNTIME_MARKER = 'bithash-native-desktop';
   const PLATFORM_STYLE_ID = 'bithash-platform-gating-style';
   const ua = () => navigator.userAgent || '';
