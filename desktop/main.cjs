@@ -4,6 +4,11 @@ const path = require('path');
 const crypto = require('crypto');
 const fs = require('fs');
 
+// Electron's FedCM implementation can hand authentication UI to the host
+// browser. BitHash already uses Google's popup UX, so keep the desktop build
+// on the popup path and let the Electron window own the entire auth flow.
+app.commandLine.appendSwitch('disable-features', 'FedCm');
+
 const APP_NAME = '₿itHash Capital';
 const APP_ID = 'live.bithashcapital.app';
 const APP_VERSION = app.getVersion();
@@ -167,36 +172,56 @@ function configurePopupSecurity(popupWindow) {
   applyBranding(popupWindow);
   popupWindow.setMenuBarVisibility(false);
   popupWindow.setBackgroundColor('#080B0F');
+
   popupWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (isGoogleAuthUrl(url) || isTrustedSiteUrl(url)) return { action: 'allow', overrideBrowserWindowOptions: googleWindowOptions() };
+    if (isGoogleAuthUrl(url) || isTrustedSiteUrl(url)) {
+      return { action: 'allow', overrideBrowserWindowOptions: googleWindowOptions(), outlivesOpener: true };
+    }
     if (isWeb3ExternalUrl(url)) {
       setImmediate(() => shell.openExternal(url));
       return { action: 'deny' };
     }
-    shell.openExternal(url);
+    // Never hand a Google-auth child window to the host browser. The child is
+    // an authentication surface and must stay inside Electron.
     return { action: 'deny' };
   });
+
   popupWindow.webContents.on('will-navigate', (event, url) => {
     if (isAllowedRendererUrl(url)) return;
+    if (isWeb3ExternalUrl(url)) {
+      event.preventDefault();
+      shell.openExternal(url);
+      return;
+    }
+    // Google may finish a popup by navigating to a callback/landing URL. Do
+    // not open that URL in Chrome/Safari; close the native auth surface instead.
     event.preventDefault();
-    if (isWeb3ExternalUrl(url)) shell.openExternal(url);
-    else shell.openExternal(url);
+    setImmediate(() => {
+      if (!popupWindow.isDestroyed()) popupWindow.close();
+    });
   });
+
   popupWindow.webContents.on('will-redirect', (event, url) => {
     if (isAllowedRendererUrl(url)) return;
+    if (isWeb3ExternalUrl(url)) {
+      event.preventDefault();
+      shell.openExternal(url);
+      return;
+    }
     event.preventDefault();
-    if (isWeb3ExternalUrl(url)) shell.openExternal(url);
-    else shell.openExternal(url);
+    setImmediate(() => {
+      if (!popupWindow.isDestroyed()) popupWindow.close();
+    });
   });
+
   popupWindow.once('ready-to-show', () => popupWindow.show());
 }
 
 function configureSecureWindow(webContents) {
   webContents.setWindowOpenHandler(({ url }) => {
-    // Google Identity Services OAuth windows remain native Electron windows.
-    if (isGoogleAuthUrl(url)) return { action: 'allow', overrideBrowserWindowOptions: googleWindowOptions(), outlivesOpener: true };
-    // Web3 wallet/deep-link URLs are deliberately handed to the user's OS.
-    // This lets Windows/macOS route them to the default browser or installed wallet.
+    if (isGoogleAuthUrl(url)) {
+      return { action: 'allow', overrideBrowserWindowOptions: googleWindowOptions(), outlivesOpener: true };
+    }
     if (isWeb3ExternalUrl(url)) {
       setImmediate(() => shell.openExternal(url));
       return { action: 'deny' };
@@ -261,9 +286,7 @@ function configureAutoUpdater() {
 
   autoUpdater.setFeedURL({ provider: 'generic', url: UPDATE_FEED });
   autoUpdater.autoDownload = true;
-  // Install downloaded updates automatically on the next normal launch.
-  // This is more reliable than installing while Windows/macOS is ending a session.
-  autoUpdater.autoInstallEvent = 'onNextLaunch';
+  autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.logger = console;
 
   autoUpdater.on('checking-for-update', () => console.log(`[${APP_NAME}] Checking for updates from ${UPDATE_FEED}`));
