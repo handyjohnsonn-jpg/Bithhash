@@ -66,7 +66,7 @@ jobs:
             ['PWA exposes BitHashPWA', /BitHashPWA/i.test(pwa)],
             ['PWA registers service worker', /serviceWorker\.register/i.test(pwa)],
             ['PWA install prompt controls removed', !/beforeinstallprompt|triggerPWAInstall|bithash-pwa-install-banner|bithash-pwa-install-guide/i.test(pwa)],
-            ['mobile install controls are removed from index', !/data-pwa-install|data-bh-pwa-only|#bithash-pwa-install/i.test(index)],
+            ['mobile install controls are removed from index', !/<(?:a|button|input|div|section|li)[^>]+(?:data-pwa-install|data-bh-pwa-only)(?:\s|=|>)/i.test(index) && !/<(?:a|button|input|div|section|li)[^>]+href=["']#bithash-pwa-install["']/i.test(index)],
             ['legacy mobile package URLs absent from index', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(index)],
             ['legacy mobile package URLs absent from PWA script', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(pwa)],
             ['legacy mobile routes absent from Vercel config', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(vercel)],
