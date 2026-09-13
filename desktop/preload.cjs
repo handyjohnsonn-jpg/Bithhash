@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
 const nativeRuntime = Object.freeze({
   appName: '₿itHash Capital',
-  appVersion: '1.3.2',
+  appVersion: '1.3.3',
   runtime: 'electron',
   platform: process.platform,
   architecture: process.arch,
@@ -26,57 +26,77 @@ contextBridge.exposeInMainWorld('Capacitor', Object.freeze({
   getPlatform: () => process.platform === 'darwin' ? 'macos' : 'windows'
 }));
 
+// The web application already contains the complete WalletConnect provider
+// implementation. The desktop runtime only supplies the missing transport:
+// when no browser extension exists, announce EIP-6963 providers that delegate
+// requests to the page's existing WalletConnect provider and open the wallet's
+// approval deep link. This leaves the normal browser extension path untouched.
 const installDesktopWeb3Bridge = () => {
   const code = `(() => {
     if (!window.bithashDesktop?.isNativeDesktop || window.__bithashDesktopWeb3Installed) return;
     window.__bithashDesktopWeb3Installed = true;
 
-    const walletByRdns = {
-      'io.metamask': 'metamask',
-      'com.trustwallet.app': 'trust',
-      'app.phantom': 'phantom',
-      'me.rainbow': 'rainbow'
+    const walletDefinitions = [
+      { rdns: 'io.metamask', name: 'MetaMask', type: 'metamask', icon: 'https://metamask.io/images/metamask-fox.svg' },
+      { rdns: 'com.trustwallet.app', name: 'Trust Wallet', type: 'trust', icon: 'https://trustwallet.com/assets/images/favicon.png' },
+      { rdns: 'app.phantom', name: 'Phantom', type: 'phantom', icon: 'https://phantom.app/img/phantom-logo.png' },
+      { rdns: 'me.rainbow', name: 'Rainbow', type: 'rainbow', icon: 'https://rainbow.me/favicon.ico' }
+    ];
+
+    const deepLinks = {
+      metamask: uri => 'https://metamask.app.link/wc?uri=' + encodeURIComponent(uri),
+      trust: uri => 'https://link.trustwallet.com/wc?uri=' + encodeURIComponent(uri),
+      phantom: uri => 'https://phantom.app/ul/browse/connect?uri=' + encodeURIComponent(uri),
+      rainbow: uri => 'https://rainbow.me/wc?uri=' + encodeURIComponent(uri)
     };
+
     const providers = new Map();
+    const originalGetWalletConnectProvider = () => window.getWalletConnectProvider;
 
-    const openWalletUri = async (walletType, uri) => {
-      if (!uri) throw new Error('WalletConnect did not provide a connection URI.');
-      const encoded = encodeURIComponent(uri);
-      const links = {
-        metamask: 'https://metamask.app.link/wc?uri=' + encoded,
-        trust: 'https://link.trustwallet.com/wc?uri=' + encoded,
-        phantom: 'https://phantom.app/ul/browse/connect?uri=' + encoded,
-        rainbow: 'https://rainbow.me/wc?uri=' + encoded
-      };
-      await window.bithashDesktop.openWeb3Link(links[walletType] || 'https://walletconnect.com/wc?uri=' + encoded);
-    };
-
-    const ensureSession = async walletType => {
-      const getProvider = window.getWalletConnectProvider;
-      if (typeof getProvider !== 'function') throw new Error('WalletConnect is unavailable.');
-      let provider = await getProvider(walletType);
+    async function connectWallet(walletType) {
+      const getProvider = originalGetWalletConnectProvider();
+      if (typeof getProvider !== 'function') {
+        throw new Error('WalletConnect is unavailable in the desktop app.');
+      }
+      const provider = await getProvider(walletType);
       if (!provider) throw new Error('Unable to initialize ' + walletType + '.');
       if (provider.session) return provider;
 
+      let opened = false;
       let resolveUri;
-      const uriPromise = new Promise(resolve => { resolveUri = resolve; });
-      const onUri = value => resolveUri(value);
-      provider.once?.('display_uri', onUri);
+      let rejectUri;
+      const uriPromise = new Promise((resolve, reject) => { resolveUri = resolve; rejectUri = reject; });
+      const onUri = async uri => {
+        if (!uri || opened) return;
+        opened = true;
+        try {
+          const builder = deepLinks[walletType];
+          if (!builder) throw new Error('Unsupported desktop wallet: ' + walletType);
+          await window.bithashDesktop.openWeb3Link(builder(uri));
+          resolveUri(uri);
+        } catch (error) {
+          rejectUri(error);
+        }
+      };
+
+      provider.on?.('display_uri', onUri);
       try {
         const connectPromise = provider.connect();
-        const uri = await Promise.race([
+        // Some WalletConnect versions emit display_uri synchronously and
+        // others asynchronously. Give the event enough time for the OS to
+        // hand the URI to the selected wallet, then wait for approval.
+        await Promise.race([
           uriPromise,
-          new Promise((_, reject) => setTimeout(() => reject(new Error('Wallet connection timed out.')), 15000))
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Wallet approval timed out. Please approve the connection in your wallet.')), 120000))
         ]);
-        await openWalletUri(walletType, uri);
         await connectPromise;
         return provider;
       } finally {
         provider.off?.('display_uri', onUri);
       }
-    };
+    }
 
-    const makeProvider = walletType => {
+    function makeProvider(walletType) {
       if (providers.has(walletType)) return providers.get(walletType);
       const provider = {
         __bithashDesktopWallet: true,
@@ -87,35 +107,53 @@ const installDesktopWeb3Bridge = () => {
         isPhantom: walletType === 'phantom',
         isRainbow: walletType === 'rainbow',
         request: async args => {
-          let target = await window.getWalletConnectProvider(walletType);
-          if (!target) throw new Error('Unable to initialize ' + walletType + '.');
           const method = args?.method;
-          if (!target.session && ['eth_requestAccounts','eth_sendTransaction','personal_sign','eth_signTypedData','eth_signTypedData_v4'].includes(method)) {
-            target = await ensureSession(walletType);
-          }
+          const target = await connectWallet(walletType);
           return target.request(args);
         },
-        on: (event, handler) => { window.getWalletConnectProvider(walletType).then(p => p?.on?.(event, handler)); return provider; },
-        once: (event, handler) => { window.getWalletConnectProvider(walletType).then(p => p?.once?.(event, handler)); return provider; },
-        off: (event, handler) => { window.getWalletConnectProvider(walletType).then(p => p?.off?.(event, handler)); return provider; }
+        on: (event, handler) => {
+          originalGetWalletConnectProvider()?.then?.(p => p?.on?.(event, handler));
+          return provider;
+        },
+        once: (event, handler) => {
+          originalGetWalletConnectProvider()?.then?.(p => p?.once?.(event, handler));
+          return provider;
+        },
+        off: (event, handler) => {
+          originalGetWalletConnectProvider()?.then?.(p => p?.off?.(event, handler));
+          return provider;
+        }
       };
       providers.set(walletType, provider);
       return provider;
-    };
+    }
 
-    const original = window.getProviderByRDNS;
-    window.getProviderByRDNS = function(targetRdns) {
-      const existing = typeof original === 'function' ? original(targetRdns) : null;
-      if (existing) return existing;
-      const walletType = walletByRdns[targetRdns];
-      if (!walletType) return null;
-      return { provider: makeProvider(walletType), info: { rdns: targetRdns, name: walletType } };
-    };
+    function announceProviders() {
+      for (const wallet of walletDefinitions) {
+        const provider = makeProvider(wallet.type);
+        window.dispatchEvent(new CustomEvent('eip6963:announceProvider', {
+          detail: { info: { uuid: 'bithash-desktop-' + wallet.type, name: wallet.name, icon: wallet.icon, rdns: wallet.rdns }, provider }
+        }));
+      }
+    }
+
+    // EIP-6963 discovery is event based. Announce repeatedly during startup so
+    // the fallback also works when the page's listener is registered later.
+    window.addEventListener('eip6963:requestProvider', announceProviders);
+    announceProviders();
+    let attempts = 0;
+    const timer = setInterval(() => {
+      announceProviders();
+      if (++attempts >= 20) clearInterval(timer);
+    }, 500);
   })();`;
 
   webFrame.executeJavaScriptInIsolatedWorld(0, [{ code }]).catch(() => {});
 };
 
+// Preload runs before page JavaScript. Install immediately, then retry after
+// DOMContentLoaded for pages that replace globals during startup.
+installDesktopWeb3Bridge();
 if (typeof window !== 'undefined') {
   window.addEventListener('DOMContentLoaded', installDesktopWeb3Bridge, { once: true });
 }
