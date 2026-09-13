@@ -1,5 +1,4 @@
-const { contextBridge, ipcRenderer, webFrame } = require('electron');
-
+const { contextBridge, ipcRenderer } = require('electron');
 
 const nativeRuntime = Object.freeze({
   appName: '₿itHash Capital',
@@ -21,33 +20,23 @@ const nativeRuntime = Object.freeze({
 });
 
 contextBridge.exposeInMainWorld('bithashDesktop', nativeRuntime);
-
 contextBridge.exposeInMainWorld('Capacitor', Object.freeze({
   isNativePlatform: () => true,
   getPlatform: () => process.platform === 'darwin' ? 'macos' : 'windows'
 }));
 
+// IMPORTANT: page JavaScript runs in Electron's main world, while contextBridge
+// APIs live in the isolated world. The old implementation injected its Web3
+// bridge into the main world and then tried to read window.bithashDesktop,
+// which is not exposed there. That made every desktop WalletConnect provider
+// disappear and produced the generic "Unable to initialize WalletConnect..."
+// error. The page-world bridge below is intentionally independent of the
+// contextBridge object. External wallet URLs are opened by normal anchor
+// navigation and are intercepted by desktop/main.cjs -> shell.openExternal().
 const installDesktopWeb3Bridge = () => {
   const code = `(() => {
-    if (!window.bithashDesktop?.isNativeDesktop || window.__bithashDesktopWeb3Installed) return;
+    if (window.__bithashDesktopWeb3Installed) return;
     window.__bithashDesktopWeb3Installed = true;
-
-    // Electron can expose navigator.clipboard but Chromium may deny the
-    // renderer read permission. Route clipboard reads/writes through Electron's
-    // native clipboard IPC instead. Existing page code can keep using the
-    // standard navigator.clipboard API without changing every paste button.
-    try {
-      const nativeClipboard = window.bithashDesktop.clipboard;
-      const desktopClipboard = Object.freeze({
-        readText: () => nativeClipboard.readText(),
-        writeText: text => nativeClipboard.writeText(String(text ?? ''))
-      });
-      Object.defineProperty(navigator, 'clipboard', {
-        configurable: true,
-        enumerable: true,
-        get: () => desktopClipboard
-      });
-    } catch (_) {}
 
     const wallets = [
       { rdns: 'io.metamask', name: 'MetaMask', type: 'metamask', icon: 'https://metamask.io/images/metamask-fox.svg' },
@@ -73,32 +62,28 @@ const installDesktopWeb3Bridge = () => {
       icons: ['https://media.bithashcapital.live/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png']
     };
 
-    const waitForWalletConnectSdk = async (timeoutMs = 15000) => {
+    const waitForWalletConnectSdk = async (timeoutMs = 20000) => {
       const getProviderClass = () => window.WalletConnectProvider?.EthereumProvider || window.WalletConnect?.EthereumProvider;
       let ProviderClass = getProviderClass();
       if (ProviderClass?.init) return ProviderClass;
 
-      // The page normally loads walletconnect.bundle.js itself. In Electron,
-      // preload code can run before that script has finished. Load it in the
-      // page's main world when necessary and wait for its global export.
       try {
-        await new Promise((resolve, reject) => {
-          const existing = document.querySelector('script[data-bithash-walletconnect-loader="true"]');
-          if (existing) {
-            if (getProviderClass()?.init) return resolve();
-            existing.addEventListener('load', resolve, { once: true });
-            existing.addEventListener('error', reject, { once: true });
-            return;
-          }
-          const script = document.createElement('script');
-          script.src = '/walletconnect.bundle.js';
+        let script = document.querySelector('script[data-bithash-walletconnect-loader="true"]');
+        if (!script) {
+          script = document.createElement('script');
+          script.src = new URL('/walletconnect.bundle.js', window.location.origin).href;
           script.async = false;
           script.dataset.bithashWalletconnectLoader = 'true';
-          script.onload = resolve;
-          script.onerror = () => reject(new Error('Unable to load /walletconnect.bundle.js'));
           (document.head || document.documentElement).appendChild(script);
+        }
+        await new Promise((resolve, reject) => {
+          if (getProviderClass()?.init) return resolve();
+          script.addEventListener('load', resolve, { once: true });
+          script.addEventListener('error', () => reject(new Error('Unable to load WalletConnect bundle')), { once: true });
         });
-      } catch (_) {}
+      } catch (error) {
+        console.warn('[BitHash Desktop] WalletConnect bundle load failed:', error);
+      }
 
       const started = Date.now();
       while (Date.now() - started < timeoutMs) {
@@ -109,12 +94,31 @@ const installDesktopWeb3Bridge = () => {
       return null;
     };
 
+    const openExternalWalletLink = url => new Promise((resolve, reject) => {
+      try {
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.target = '_self';
+        anchor.rel = 'noreferrer noopener';
+        anchor.style.display = 'none';
+        document.documentElement.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        resolve(true);
+      } catch (error) {
+        reject(error);
+      }
+    });
+
     const getPageWalletConnectProvider = async walletType => {
       const fn = window.getWalletConnectProvider;
       if (typeof fn === 'function') {
         try {
           const provider = await fn(walletType);
-          if (provider) return provider;
+          if (provider) {
+            providers.set(walletType, provider);
+            return provider;
+          }
         } catch (error) {
           console.warn('[BitHash Desktop] page WalletConnect provider failed:', error);
         }
@@ -160,7 +164,7 @@ const installDesktopWeb3Bridge = () => {
         try {
           const buildLink = deepLinks[walletType];
           if (!buildLink) throw new Error('Unsupported desktop wallet: ' + walletType);
-          await window.bithashDesktop.openWeb3Link(buildLink(uri));
+          await openExternalWalletLink(buildLink(uri));
           resolveUri(uri);
         } catch (error) {
           rejectUri(error);
@@ -248,12 +252,15 @@ const installDesktopWeb3Bridge = () => {
     }, 500);
   })();`;
 
-  webFrame.executeJavaScriptInIsolatedWorld(0, [{ code }]).catch(error => {
+  try {
+    const script = document.createElement('script');
+    script.textContent = code;
+    (document.documentElement || document.head || document.body).appendChild(script);
+    script.remove();
+  } catch (error) {
     console.error('[BitHash Desktop] Web3 bridge installation failed:', error);
-  });
+  }
 };
 
 installDesktopWeb3Bridge();
-if (typeof window !== 'undefined') {
-  window.addEventListener('DOMContentLoaded', installDesktopWeb3Bridge, { once: true });
-}
+window.addEventListener('DOMContentLoaded', installDesktopWeb3Bridge, { once: true });
