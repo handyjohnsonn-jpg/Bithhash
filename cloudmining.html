@@ -86,9 +86,6 @@
             --blue: #003366;
             --blue-dark: #002244;
             --blue-light: #004488;
-            --gradient: linear-gradient(135deg, var(--accent) 0%, var(--primary-dark) 100%);
-            --gold-gradient: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
-            --blue-gradient: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
             --border-radius: 8px;
             --border-radius-lg: 12px;
             --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
@@ -135,7 +132,7 @@
         .page-wrapper {
             width: 100%;
             min-height: 100vh;
-            background: radial-gradient(circle at 50% 50%, rgba(247, 166, 0, 0.02) 0%, transparent 50%);
+            background: var(--bg-base);
             position: relative;
         }
         
@@ -274,14 +271,14 @@
         }
         
         .btn-primary {
-            background: var(--gradient);
+            background: var(--accent);
             color: #000000;
             box-shadow: none;
             font-weight: 600;
         }
         
         .btn-primary:hover:not(:disabled) {
-            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+            background: var(--accent-hover);
             transform: translateY(-2px);
             box-shadow: none;
         }
@@ -1111,415 +1108,107 @@
                 margin-bottom: var(--space-xl);
             }
         }
+
+        /* =============================================
+           BITHASH PREMIUM SHARED SHELL — SOLID SURFACES
+           No gradients • No sidebar • No security badge
+           ============================================= */
+        .site-header {
+            position: fixed;
+            inset: 0 0 auto 0;
+            height: 72px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            background: var(--bg-base);
+            border-bottom: 1px solid var(--border);
+        }
+        .site-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-family: 'Rowdies', sans-serif;
+            font-size: 1.18rem;
+            font-weight: 700;
+            letter-spacing: .2px;
+        }
+        .site-logo img { width: 28px; height: 28px; object-fit: contain; }
+        .site-logo b { font-weight: 700; }
+        .site-nav { display: flex; align-items: center; gap: 8px; }
+        .site-nav a {
+            min-height: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 13px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            background: transparent;
+            text-decoration: none;
+            font-size: .78rem;
+            font-weight: 600;
+            transition: color .2s ease, border-color .2s ease, background-color .2s ease, transform .2s ease;
+        }
+        .site-nav a:hover {
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+            background: var(--bg-hover);
+            transform: translateY(-1px);
+        }
+        .site-nav i { font-size: .82rem; }
+        .page-wrapper { padding-top: 72px; }
+        .content-flow { padding-top: 34px; }
+        .investment-section, .referral-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            box-shadow: var(--box-shadow);
+        }
+        .investment-section { border-radius: 16px; padding: 22px; }
+        .specs-section, .miner-detail-section {
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--bg-card);
+        }
+        .specs-section + .miner-detail-section { margin-top: 16px; }
+        .spec-item { padding: 12px 0; }
+        .spec-item + .spec-item { border-top: 1px solid var(--border); }
+        .miner-image-container { background: var(--bg-surface); border: 1px solid var(--border); }
+        .wallet-toggle { background: var(--bg-surface); border: 1px solid var(--border); }
+        .balance-option, .action-card { background: var(--bg-surface); border-color: var(--border); }
+        .return-calculation { background: rgba(34,139,34,.045); border: 1px solid rgba(34,139,34,.15); }
+        .btn-primary { background: var(--accent); }
+        .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+        .percentage-buttons-group .percent-btn:hover { background: var(--accent); }
+        @media (max-width: 768px) {
+            .site-header { height: 56px; padding: 0 14px; }
+            .site-logo { font-size: .94rem; gap: 7px; }
+            .site-logo img { width: 22px; height: 22px; }
+            .site-nav { gap: 5px; }
+            .site-nav a { min-height: 34px; width: 34px; padding: 0; justify-content: center; border-radius: 9px; }
+            .site-nav span { display: none; }
+            .page-wrapper { padding-top: 56px; }
+            .content-flow { padding-top: 22px; }
+        }
     </style>
-
-<style id="premium-cloud-mining-overrides">
-/* ============================================================
-   BitHash Cloud Mining — Premium dashboard sister-page layer
-   Visual-only refactor: existing IDs, endpoints and purchase
-   logic remain untouched.
-   ============================================================ */
-:root{
-  --cloud-bg:#080b0f;
-  --cloud-surface:#0d1218;
-  --cloud-card:#111820;
-  --cloud-card-2:#151c25;
-  --cloud-line:rgba(255,255,255,.075);
-  --cloud-line-strong:rgba(255,255,255,.13);
-  --cloud-text:#f7f8fa;
-  --cloud-muted:#8e98a7;
-  --cloud-accent:#f7a600;
-  --cloud-accent-2:#ffb11a;
-  --cloud-green:#22c55e;
-  --cloud-radius:16px;
-  --cloud-shadow:0 20px 60px rgba(0,0,0,.28);
-}
-[data-theme="light"]{
-  --cloud-bg:#f5f7fa;
-  --cloud-surface:#ffffff;
-  --cloud-card:#ffffff;
-  --cloud-card-2:#f8fafc;
-  --cloud-line:rgba(15,23,42,.09);
-  --cloud-line-strong:rgba(15,23,42,.15);
-  --cloud-text:#111827;
-  --cloud-muted:#667085;
-  --cloud-shadow:0 18px 45px rgba(15,23,42,.08);
-}
-html,body{background:var(--cloud-bg)!important;color:var(--cloud-text);}
-body{font-family:'Inter',sans-serif;}
-.site-header{
-  height:72px!important; position:fixed!important; inset:0 0 auto 0!important;
-  z-index:1400!important; background:color-mix(in srgb,var(--cloud-bg) 86%,transparent)!important;
-  border-bottom:1px solid var(--cloud-line)!important;
-  backdrop-filter:blur(22px)!important; -webkit-backdrop-filter:blur(22px)!important;
-}
-.site-header::after{
-  content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(247,166,0,.22),transparent);
-}
-.header-container{
-  width:100%!important;max-width:none!important;height:100%!important;
-  padding:0 28px!important;display:flex!important;align-items:center!important;
-}
-.logo{margin-right:auto!important;gap:9px!important;text-decoration:none!important;}
-.logo img{height:29px!important;}
-.logo-text{font-family:'Rowdies',sans-serif!important;font-size:1.18rem!important;
-  color:var(--cloud-text)!important;letter-spacing:.2px!important;}
-.btc-mark{color:var(--cloud-text)!important;}
-.header-controls{display:flex!important;align-items:center!important;gap:8px!important;margin-left:auto!important;}
-.header-nav-btn,.settings-btn,.theme-toggle-btn{
-  height:38px!important;border:1px solid var(--cloud-line)!important;
-  background:rgba(255,255,255,.015)!important;color:var(--cloud-muted)!important;
-  transition:all .2s ease!important;
-}
-.header-nav-btn{
-  display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:10px;
-  text-decoration:none;font-size:.75rem;font-weight:600;
-}
-.header-nav-btn:hover,.settings-btn:hover,.theme-toggle-btn:hover{
-  color:var(--cloud-text)!important;background:rgba(247,166,0,.055)!important;
-  border-color:rgba(247,166,0,.34)!important;transform:translateY(-1px);
-}
-.theme-toggle-btn{width:38px!important;border-radius:10px!important;}
-.settings-btn{padding:0 14px!important;border-radius:10px!important;}
-.app-layout{display:flex!important;margin-top:72px!important;min-height:calc(100vh - 72px)!important;}
-.sidebar{
-  width:240px!important;flex:0 0 240px!important;position:sticky!important;top:72px!important;
-  height:calc(100vh - 72px)!important;padding:20px 0!important;
-  background:var(--cloud-bg)!important;border-right:1px solid var(--cloud-line)!important;
-  z-index:1200!important;
-}
-.sidebar .sidebar-nav{padding:0 12px!important;}
-.sidebar .nav-section{margin-bottom:20px!important;}
-.sidebar .section-label{
-  padding:0 12px!important;margin:0 0 7px!important;color:var(--cloud-muted)!important;
-  font-size:.59rem!important;font-weight:700!important;letter-spacing:.8px!important;text-transform:uppercase;
-}
-.sidebar .nav-item,.sidebar .sidebar-bottom .nav-item{
-  height:43px!important;padding:8px 12px!important;border-radius:9px!important;
-  display:flex!important;align-items:center!important;gap:12px!important;
-  color:var(--cloud-muted)!important;font-size:.82rem!important;font-weight:550!important;
-  text-decoration:none!important;border-left:2px solid transparent!important;
-  transition:all .16s ease!important;
-}
-.sidebar .nav-item:hover,.sidebar .sidebar-bottom .nav-item:hover{
-  color:var(--cloud-text)!important;background:rgba(255,255,255,.035)!important;
-}
-.sidebar .nav-item.active{
-  color:var(--cloud-text)!important;background:rgba(247,166,0,.065)!important;
-  border-left-color:var(--cloud-accent)!important;
-}
-.sidebar .nav-item.active i{color:var(--cloud-accent)!important;}
-.sidebar .nav-item i{width:20px!important;text-align:center!important;font-size:.88rem!important;}
-.sidebar-bottom{padding:12px!important;border-top:1px solid var(--cloud-line)!important;margin-top:auto!important;}
-.sidebar-backdrop{display:none;}
-
-.main-content{
-  flex:1!important;min-width:0!important;width:100%!important;
-  padding:0!important;background:var(--cloud-bg)!important;
-}
-.cloud-page-shell{width:100%;min-height:calc(100vh - 72px);background:
-  radial-gradient(circle at 75% 0%,rgba(247,166,0,.065),transparent 30%),
-  radial-gradient(circle at 10% 35%,rgba(59,130,246,.025),transparent 28%);}
-.page-wrapper{min-height:calc(100vh - 72px)!important;background:transparent!important;}
-.content-flow{
-  max-width:1440px!important;margin:0 auto!important;padding:38px clamp(22px,3vw,48px) 64px!important;
-}
-.back-link{
-  margin:0 0 24px!important;padding:0!important;height:38px;
-  display:inline-flex!important;align-items:center!important;gap:8px!important;
-  color:var(--cloud-muted)!important;font-size:.78rem!important;font-weight:600!important;
-}
-.back-link:hover{color:var(--cloud-accent)!important;}
-.loading-state{
-  min-height:520px!important;gap:16px!important;
-  background:linear-gradient(180deg,rgba(255,255,255,.025),transparent)!important;
-  border:1px solid var(--cloud-line)!important;border-radius:20px!important;
-}
-.loading-spinner{width:38px!important;height:38px!important;border-width:3px!important;}
-#loading-state p{color:var(--cloud-muted)!important;}
-#main-content{animation:cloudFade .35s ease both;}
-@keyframes cloudFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-
-.plan-header-section{
-  position:relative!important;margin:0 0 26px!important;padding:28px 30px 26px!important;
-  border:1px solid var(--cloud-line)!important;border-radius:20px!important;
-  background:linear-gradient(135deg,rgba(255,255,255,.035),rgba(255,255,255,.012))!important;
-  box-shadow:var(--cloud-shadow)!important;overflow:hidden;
-}
-.plan-header-section::before{
-  content:"";position:absolute;inset:0 0 auto 0;height:2px;
-  background:linear-gradient(90deg,var(--cloud-accent),rgba(247,166,0,.1),transparent);
-}
-.plan-title-area{gap:18px!important;margin-bottom:14px!important;}
-.plan-icon{
-  width:54px!important;height:54px!important;border-radius:15px!important;
-  background:linear-gradient(135deg,rgba(247,166,0,.16),rgba(247,166,0,.035))!important;
-  border:1px solid rgba(247,166,0,.2)!important;box-shadow:0 10px 30px rgba(247,166,0,.08);
-}
-.plan-icon i{font-size:1.45rem!important;color:var(--cloud-accent)!important;}
-.plan-header-section h1{
-  font-size:clamp(1.45rem,2vw,2rem)!important;font-weight:700!important;
-  letter-spacing:-.04em!important;color:var(--cloud-text)!important;
-}
-.miner-badge{
-  background:rgba(255,255,255,.035)!important;border:1px solid var(--cloud-line)!important;
-  padding:6px 10px!important;border-radius:999px!important;color:var(--cloud-muted)!important;
-  font-size:.68rem!important;font-weight:600!important;
-}
-.miner-badge i{color:var(--cloud-accent)!important;}
-#plan-description{max-width:760px!important;margin:0!important;color:var(--cloud-muted)!important;font-size:.86rem!important;}
-
-.grid-2{grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr)!important;gap:22px!important;}
-.specs-section,.miner-detail-section{margin-bottom:22px!important;padding:22px 24px!important;
-  border:1px solid var(--cloud-line)!important;border-radius:18px!important;
-  background:rgba(255,255,255,.018)!important;}
-.specs-section h2,.miner-detail-section h2,.investment-section h2{
-  color:var(--cloud-text)!important;font-size:.82rem!important;font-weight:700!important;
-  text-transform:none!important;letter-spacing:-.01em!important;margin-bottom:18px!important;
-}
-.specs-section h2 i,.miner-detail-section h2 i,.investment-section h2 i{color:var(--cloud-accent)!important;}
-.specs-grid{gap:0!important;margin-top:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;}
-.spec-item{padding:16px 0!important;border-top:1px solid var(--cloud-line)!important;}
-.spec-item:nth-child(-n+2){border-top:0!important;}
-.spec-label{font-size:.62rem!important;color:var(--cloud-muted)!important;letter-spacing:.7px!important;}
-.spec-value{font-size:1rem!important;color:var(--cloud-text)!important;font-weight:700!important;}
-.text-success{color:var(--cloud-green)!important;}
-
-.miner-image-container{
-  max-width:none!important;height:245px!important;margin:0 0 16px!important;
-  border-radius:14px!important;border:1px solid var(--cloud-line)!important;
-  background:radial-gradient(circle at 50% 50%,rgba(247,166,0,.06),rgba(0,0,0,.12) 65%)!important;
-}
-.miner-image-container img{max-height:205px!important;filter:drop-shadow(0 18px 28px rgba(0,0,0,.28));}
-.miner-specs{gap:0!important;margin-top:0!important;border-top:1px solid var(--cloud-line)!important;padding-top:14px!important;}
-.miner-spec{padding:0 10px;border-right:1px solid var(--cloud-line);}
-.miner-spec:last-child{border-right:0;}
-.miner-spec-label{font-size:.58rem!important;color:var(--cloud-muted)!important;}
-.miner-spec-value{font-size:.88rem!important;color:var(--cloud-text)!important;}
-
-.investment-section{
-  margin:0!important;padding:24px!important;border-radius:20px!important;
-  background:linear-gradient(180deg,rgba(255,255,255,.042),rgba(255,255,255,.018))!important;
-  border:1px solid var(--cloud-line-strong)!important;box-shadow:var(--cloud-shadow)!important;
-  position:sticky;top:94px;
-}
-.wallet-toggle{
-  margin-bottom:14px!important;padding:4px!important;gap:4px!important;
-  border:1px solid var(--cloud-line)!important;background:rgba(0,0,0,.14)!important;
-}
-.wallet-option{padding:9px 12px!important;font-size:.74rem!important;font-weight:650!important;}
-.wallet-option.active{background:var(--cloud-accent)!important;color:#000!important;box-shadow:0 4px 15px rgba(247,166,0,.16);}
-.balance-option{
-  padding:14px!important;margin-bottom:10px!important;border-radius:14px!important;
-  background:rgba(255,255,255,.025)!important;border:1px solid var(--cloud-line)!important;
-}
-.balance-option:hover:not(.disabled){background:rgba(247,166,0,.045)!important;border-color:rgba(247,166,0,.28)!important;}
-.balance-option.selected{background:rgba(247,166,0,.07)!important;border-color:rgba(247,166,0,.55)!important;}
-.balance-label{font-size:.78rem!important;font-weight:650!important;color:var(--cloud-text)!important;}
-.balance-asset{font-size:.67rem!important;color:var(--cloud-muted)!important;}
-.balance-fiat{font-size:1rem!important;color:var(--cloud-text)!important;}
-.balance-crypto{font-size:.66rem!important;color:var(--cloud-muted)!important;}
-.investment-form{margin-top:14px!important;}
-.form-group label{font-size:.68rem!important;color:var(--cloud-muted)!important;font-weight:600!important;}
-.input-wrapper input{
-  padding:12px 14px 12px 36px!important;background:rgba(0,0,0,.18)!important;
-  border:1px solid var(--cloud-line)!important;border-radius:12px!important;color:var(--cloud-text)!important;
-}
-.input-wrapper input:focus{border-color:rgba(247,166,0,.55)!important;box-shadow:0 0 0 3px rgba(247,166,0,.07)!important;}
-.percentage-buttons-group{gap:6px!important;margin-top:8px!important;}
-.percent-btn{
-  padding:7px 0!important;border-radius:9px!important;background:rgba(255,255,255,.025)!important;
-  border:1px solid var(--cloud-line)!important;font-size:.7rem!important;
-}
-.percent-btn:hover{background:rgba(247,166,0,.12)!important;color:var(--cloud-accent)!important;border-color:rgba(247,166,0,.32)!important;}
-.input-hint{font-size:.62rem!important;color:var(--cloud-muted)!important;}
-.return-calculation{
-  margin:16px 0!important;padding:16px!important;border-radius:15px!important;
-  background:linear-gradient(135deg,rgba(34,197,94,.065),rgba(255,255,255,.02))!important;
-  border:1px solid rgba(34,197,94,.12)!important;
-}
-.return-label{font-size:.62rem!important;color:var(--cloud-muted)!important;}
-.return-amount{font-size:1.75rem!important;color:var(--cloud-green)!important;}
-.fee-breakdown{padding:12px!important;margin:10px 0!important;border-radius:12px!important;background:rgba(0,0,0,.14)!important;}
-.fee-row{font-size:.7rem!important;margin-bottom:7px!important;}
-.fee-row.total{padding-top:8px!important;}
-.fee-row.total .value{color:var(--cloud-accent)!important;}
-.fee-note{font-size:.61rem!important;color:var(--cloud-muted)!important;}
-.btn-primary{
-  background:linear-gradient(135deg,var(--cloud-accent),var(--cloud-accent-2))!important;
-  color:#090b0f!important;border-radius:12px!important;box-shadow:0 10px 28px rgba(247,166,0,.13)!important;
-}
-.btn-primary:hover:not(:disabled){transform:translateY(-1px)!important;box-shadow:0 14px 32px rgba(247,166,0,.18)!important;}
-.btn-large{padding:13px 16px!important;font-size:.78rem!important;}
-.action-card{
-  background:rgba(255,255,255,.025)!important;border:1px solid rgba(247,166,0,.16)!important;
-  border-radius:13px!important;padding:13px!important;
-}
-.action-card i{font-size:1.25rem!important;}
-.action-card h4{font-size:.76rem!important;}
-.action-card p{font-size:.61rem!important;}
-.feature-item{font-size:.73rem!important;color:var(--cloud-muted)!important;}
-.feature-item i{color:var(--cloud-green)!important;}
-#insufficient-actions{margin-top:12px!important;}
-
-.theme-menu-overlay{z-index:2500!important;}
-.theme-menu{
-  background:var(--cloud-card)!important;border:1px solid var(--cloud-line-strong)!important;
-  border-radius:16px!important;box-shadow:var(--cloud-shadow)!important;
-}
-.theme-menu button{color:var(--cloud-muted)!important;}
-.theme-menu button:hover{background:rgba(255,255,255,.04)!important;color:var(--cloud-text)!important;}
-.theme-menu button.active{background:rgba(247,166,0,.08)!important;color:var(--cloud-accent)!important;}
-
-.notification-center{top:88px!important;right:22px!important;max-width:360px!important;z-index:2600!important;}
-.notification{
-  border-radius:13px!important;background:rgba(17,24,32,.94)!important;
-  border:1px solid var(--cloud-line-strong)!important;box-shadow:var(--cloud-shadow)!important;
-}
-[data-theme="light"] .notification{background:rgba(255,255,255,.96)!important;}
-
-@media (max-width:1100px){
-  .grid-2{grid-template-columns:1fr!important;}
-  .investment-section{position:relative;top:auto;}
-}
-@media (max-width:900px){
-  .sidebar{
-    position:fixed!important;left:0;top:72px;bottom:0;height:auto!important;
-    transform:translateX(-102%);transition:transform .24s ease!important;
-    box-shadow:20px 0 45px rgba(0,0,0,.25);
-  }
-  .sidebar.open{transform:translateX(0);}
-  .sidebar-backdrop{display:block;position:fixed;inset:72px 0 0 0;z-index:1100;
-    background:rgba(0,0,0,.48);opacity:0;visibility:hidden;transition:.22s ease;
-    backdrop-filter:blur(3px);}
-  .sidebar-backdrop.active{opacity:1;visibility:visible;}
-  .mobile-menu-toggle{display:flex!important;}
-  .header-nav-btn span,.settings-btn span{display:none;}
-  .header-nav-btn,.settings-btn{width:38px!important;padding:0!important;justify-content:center;}
-  .content-flow{padding:28px 18px 50px!important;}
-}
-@media (max-width:700px){
-  .site-header .header-container{padding:0 16px!important;}
-  .logo-text{font-size:1.03rem!important;}
-  .logo img{height:26px!important;}
-  .plan-header-section{padding:22px 18px!important;}
-  .plan-title-area{flex-direction:row!important;align-items:center!important;}
-  .plan-icon{width:46px!important;height:46px!important;flex:0 0 46px!important;}
-  .plan-icon i{font-size:1.25rem!important;}
-  .plan-header-section h1{font-size:1.25rem!important;}
-  .miner-badge{font-size:.61rem!important;padding:5px 8px!important;}
-  #plan-description{font-size:.76rem!important;line-height:1.55!important;}
-  .specs-section,.miner-detail-section,.investment-section{padding:18px!important;border-radius:16px!important;}
-  .specs-grid{grid-template-columns:1fr!important;}
-  .spec-item:nth-child(2){border-top:1px solid var(--cloud-line)!important;}
-  .miner-image-container{height:205px!important;}
-  .miner-image-container img{max-height:170px!important;}
-  .miner-specs{grid-template-columns:repeat(3,1fr)!important;}
-  .miner-spec{display:block!important;text-align:center!important;padding:0 5px!important;}
-  .miner-spec-label{font-size:.52rem!important;}
-  .miner-spec-value{font-size:.72rem!important;}
-  .wallet-toggle{flex-direction:row!important;border-radius:12px!important;}
-  .wallet-option{border-radius:9px!important;padding:8px 5px!important;font-size:.66rem!important;}
-  .balance-option{flex-direction:row!important;align-items:center!important;}
-  .balance-amounts{width:auto!important;text-align:right!important;}
-  .balance-crypto{justify-content:flex-end!important;}
-  .action-buttons-group{gap:7px!important;}
-  .action-card{padding:10px 7px!important;}
-}
-@media (max-width:430px){
-  .header-nav-btn,.settings-btn,.theme-toggle-btn,.mobile-menu-toggle{width:34px!important;height:34px!important;}
-  .header-controls{gap:5px!important;}
-  .content-flow{padding-left:12px!important;padding-right:12px!important;}
-  .plan-title-area{gap:12px!important;}
-  .plan-header-section h1{font-size:1.1rem!important;}
-  .miner-badge{display:none!important;}
-  .miner-spec-value{font-size:.68rem!important;}
-  .return-amount{font-size:1.55rem!important;}
-}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
-}
-</style>
-
 </head>
 <body>
-
-<header id="main-header" class="site-header">
-  <div class="header-container">
-    <a href="index.html" class="logo" aria-label="BitHash home">
-      <img src="https://media.bithashcapital.live/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png" alt="BitHash Logo">
-      <span class="logo-text"><span class="btc-mark">₿</span>itHash</span>
-    </a>
-
-    <div class="header-controls">
-      <a href="dashboard.html" class="header-nav-btn">
-        <i class="fas fa-chart-pie"></i><span>Dashboard</span>
-      </a>
-      <button class="theme-toggle-btn" id="theme-toggle-btn" type="button"
-              aria-label="Change theme" title="Change theme" onclick="toggleThemeMenu()">
-        <i class="fas fa-moon"></i>
-      </button>
-      <a href="accountsetting.html" class="settings-btn">
-        <i class="fas fa-sliders"></i><span>Settings</span>
-      </a>
-      <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button"
-              aria-label="Toggle navigation" aria-expanded="false">
-        <i class="fas fa-bars"></i>
-      </button>
-    </div>
-  </div>
-</header>
-
-<div class="theme-menu-overlay" id="theme-menu-overlay" onclick="closeThemeMenu(event)">
-  <div class="backdrop"></div>
-  <div class="theme-menu" id="theme-menu" onclick="event.stopPropagation()">
-    <div class="theme-menu-title">Appearance</div>
-    <button type="button" data-theme="dark" onclick="selectTheme('dark')">
-      <i class="fas fa-moon"></i><span>Dark</span><span class="check"><i class="fas fa-check"></i></span>
-    </button>
-    <button type="button" data-theme="light" onclick="selectTheme('light')">
-      <i class="fas fa-sun"></i><span>Light</span><span class="check"><i class="fas fa-check"></i></span>
-    </button>
-    <button type="button" data-theme="system" onclick="selectTheme('system')">
-      <i class="fas fa-desktop"></i><span>System</span><span class="check"><i class="fas fa-check"></i></span>
-    </button>
-  </div>
-</div>
-
-<div class="app-layout">
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-nav">
-      <div class="nav-section">
-        <div class="section-label">Overview</div>
-        <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
-        <a href="dashboard.html#assets-section" class="nav-item"><i class="fas fa-coins"></i><span>Assets</span></a>
-        <a href="dashboard.html#web3-wallet-section" class="nav-item"><i class="fas fa-wallet"></i><span>Wallets</span></a>
-      </div>
-      <div class="nav-section">
-        <div class="section-label">Activity</div>
-        <a href="dashboard.html#investments-section" class="nav-item"><i class="fas fa-arrow-trend-up"></i><span>Investments</span></a>
-        <a href="dashboard.html#transactions-section" class="nav-item"><i class="fas fa-exchange-alt"></i><span>Transactions</span></a>
-      </div>
-      <div class="nav-section">
-        <div class="section-label">Services</div>
-        <a href="index.html" class="nav-item active"><i class="fas fa-cloud"></i><span>Cloud Mining</span></a>
-        <a href="dashboard.html#loan-section" class="nav-item"><i class="fas fa-hand-holding-usd"></i><span>Financing</span></a>
-      </div>
-      <div class="nav-section">
-        <div class="section-label">Account</div>
-        <a href="accountsetting.html" class="nav-item"><i class="fas fa-sliders"></i><span>Settings</span></a>
-      </div>
-    </div>
-    <div class="sidebar-bottom">
-      <a href="dashboard.html" class="nav-item"><i class="fas fa-arrow-left"></i><span>Back to Dashboard</span></a>
-    </div>
-  </aside>
-  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
-
-  <main class="main-content">
-    <div class="cloud-page-shell">
-      <div class="page-wrapper">
+    <header class="site-header">
+        <a class="site-logo" href="dashboard.html" aria-label="BitHash Dashboard">
+            <img src="https://media.bithashcapital.live/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png" alt="BitHash">
+            <span><b>₿</b>itHash</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary navigation">
+            <a href="dashboard.html"><i class="fas fa-grid-2"></i><span>Dashboard</span></a>
+            <a href="accountsetting.html"><i class="fas fa-sliders"></i><span>Settings</span></a>
+        </nav>
+    </header>
+    <div class="page-wrapper">
         <!-- Notification Center -->
         <div class="notification-center" id="notification-center"></div>
         
@@ -1713,10 +1402,6 @@ body{font-family:'Inter',sans-serif;}
                                     </div>
                                 </div>
                                 
-                                <div style="margin-top: var(--space-lg); text-align: center; font-size: 0.75rem; color: var(--text-secondary);">
-                                    <i class="fas fa-shield-alt" style="margin-right: var(--space-xs);"></i>
-                                    Secured with 256-bit encryption
-                                </div>
                             </div>
                         </div>
                         
@@ -1743,9 +1428,6 @@ body{font-family:'Inter',sans-serif;}
             </div>
         </div>
     </div>
-    </div>
-  </main>
-</div>
 
     <script>
         // =============================================
@@ -2394,52 +2076,6 @@ body{font-family:'Inter',sans-serif;}
             }
         });
     </script>
-    
-<script>
-/* Premium shell controls — does not alter cloud-mining purchase logic. */
-(function(){
-  const root=document.documentElement;
-  const saved=localStorage.getItem('bithash-theme') || 'dark';
-  function applyTheme(theme){
-    root.setAttribute('data-theme',theme);
-    document.querySelectorAll('#theme-menu button[data-theme]').forEach(b=>{
-      b.classList.toggle('active',b.dataset.theme===theme);
-    });
-    const icon=document.querySelector('#theme-toggle-btn i');
-    if(icon) icon.className=theme==='light'?'fas fa-sun':theme==='system'?'fas fa-desktop':'fas fa-moon';
-  }
-  window.selectTheme=function(theme){
-    localStorage.setItem('bithash-theme',theme);
-    applyTheme(theme);
-    document.getElementById('theme-menu-overlay')?.classList.remove('active');
-  };
-  window.toggleThemeMenu=function(){
-    document.getElementById('theme-menu-overlay')?.classList.toggle('active');
-  };
-  window.closeThemeMenu=function(e){
-    if(e.target.classList.contains('backdrop')) document.getElementById('theme-menu-overlay')?.classList.remove('active');
-  };
-  applyTheme(saved);
-
-  const toggle=document.getElementById('mobile-menu-toggle');
-  const sidebar=document.getElementById('sidebar');
-  const backdrop=document.getElementById('sidebar-backdrop');
-  function closeNav(){
-    sidebar?.classList.remove('open'); backdrop?.classList.remove('active');
-    toggle?.setAttribute('aria-expanded','false');
-  }
-  toggle?.addEventListener('click',()=>{
-    const open=sidebar.classList.toggle('open');
-    backdrop.classList.toggle('active',open);
-    toggle.setAttribute('aria-expanded',String(open));
-  });
-  backdrop?.addEventListener('click',closeNav);
-  sidebar?.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeNav));
-  window.addEventListener('resize',()=>{if(window.innerWidth>900) closeNav();});
-})();
-</script>
-
     <script src="tracker.js"></script>
-
 </body>
 </html>
