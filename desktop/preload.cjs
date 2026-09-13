@@ -1,6 +1,5 @@
 const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
-
 const nativeRuntime = Object.freeze({
   appName: '₿itHash Capital',
   appVersion: '1.3.4',
@@ -32,6 +31,24 @@ const installDesktopWeb3Bridge = () => {
     if (!window.bithashDesktop?.isNativeDesktop || window.__bithashDesktopWeb3Installed) return;
     window.__bithashDesktopWeb3Installed = true;
 
+    // Electron can expose navigator.clipboard but Chromium may deny the
+    // renderer read permission. Route clipboard reads/writes through Electron's
+    // native clipboard IPC instead. Existing page code can keep using the
+    // standard navigator.clipboard API without changing every paste button.
+    try {
+      const nativeClipboard = window.bithashDesktop.clipboard;
+      const currentClipboard = navigator.clipboard || {};
+      const desktopClipboard = Object.freeze({
+        readText: () => nativeClipboard.readText(),
+        writeText: text => nativeClipboard.writeText(String(text ?? ''))
+      });
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        enumerable: true,
+        get: () => desktopClipboard
+      });
+    } catch (_) {}
+
     const wallets = [
       { rdns: 'io.metamask', name: 'MetaMask', type: 'metamask', icon: 'https://metamask.io/images/metamask-fox.svg' },
       { rdns: 'com.trustwallet.app', name: 'Trust Wallet', type: 'trust', icon: 'https://trustwallet.com/assets/images/favicon.png' },
@@ -47,14 +64,54 @@ const installDesktopWeb3Bridge = () => {
     };
 
     const providers = new Map();
-    const getPageWalletConnectProvider = walletType => {
+    const providerPromises = new Map();
+    const WALLETCONNECT_PROJECT_ID = '3f054c15e97b05dda5a4dcfd652bc753';
+    const WALLETCONNECT_METADATA = {
+      name: '₿itHash Capital',
+      description: '₿itHash Capital desktop wallet connection',
+      url: 'https://www.bithashcapital.live',
+      icons: ['https://media.bithashcapital.live/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png']
+    };
+
+    const getPageWalletConnectProvider = async walletType => {
       const fn = window.getWalletConnectProvider;
-      return typeof fn === 'function' ? fn(walletType) : Promise.resolve(null);
+      if (typeof fn === 'function') {
+        try {
+          const provider = await fn(walletType);
+          if (provider) return provider;
+        } catch (_) {}
+      }
+
+      // The desktop renderer does not have browser wallet extensions. If the
+      // page-level provider is unavailable, initialize WalletConnect directly
+      // from the bundled SDK instead of returning null and throwing the old
+      // "WalletConnect is unavailable" error.
+      if (providerPromises.has(walletType)) return providerPromises.get(walletType);
+      const promise = (async () => {
+        const EthereumProvider = window.WalletConnectProvider?.EthereumProvider || window.WalletConnect?.EthereumProvider;
+        if (!EthereumProvider?.init) return null;
+        try {
+          return await EthereumProvider.init({
+            projectId: WALLETCONNECT_PROJECT_ID,
+            chains: [1],
+            optionalChains: [10, 56, 137, 42161, 43114, 8453],
+            showQrModal: false,
+            metadata: WALLETCONNECT_METADATA,
+            relayUrl: 'wss://relay.walletconnect.com'
+          });
+        } catch (_) {
+          return null;
+        }
+      })();
+      providerPromises.set(walletType, promise);
+      const provider = await promise;
+      if (provider) providers.set(walletType, provider);
+      return provider;
     };
 
     async function ensureConnected(walletType) {
       const provider = await getPageWalletConnectProvider(walletType);
-      if (!provider) throw new Error('WalletConnect is unavailable in the desktop app.');
+      if (!provider) throw new Error('Unable to initialize WalletConnect in the desktop app. Please restart the app and try again.');
       if (provider.session) return provider;
 
       let uriHandled = false;
@@ -119,10 +176,6 @@ const installDesktopWeb3Bridge = () => {
       return provider;
     }
 
-    // Electron does not receive Chrome/Firefox wallet extensions. Expose an
-    // EIP-1193-compatible fallback so the existing web3 code continues to
-    // use window.ethereum. Requests are routed through WalletConnect and the
-    // wallet's deep link opens the installed wallet for connection/approval.
     const defaultDesktopEthereum = makeProvider('metamask');
     try {
       if (!window.ethereum) {
