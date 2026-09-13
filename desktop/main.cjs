@@ -4,7 +4,6 @@ const path = require('path');
 const crypto = require('crypto');
 const fs = require('fs');
 
-// Electron's FedCM implementation can hand authentication UI to the host
 // browser. BitHash already uses Google's popup UX, so keep the desktop build
 // on the popup path and let the Electron window own the entire auth flow.
 app.commandLine.appendSwitch('disable-features', 'FedCm');
