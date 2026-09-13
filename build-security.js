@@ -35,12 +35,17 @@ function prepareHtml(source) {
   if (!/src=["'][^"']*pwa-ui\.js[^"']*["']/i.test(html)) {
     html = html.replace(/<\/body>/i, '<script src="/pwa-ui.js" defer></script>\n</body>');
   }
+
+  // A native desktop build is already installed and running, so never expose
+  // Windows/macOS download controls inside Electron. Likewise, a standalone
+  // mobile PWA is already installed and must not show another install/download CTA.
+  const downloadRuntimeGuard = `<script>(function(){'use strict';var u=navigator.userAgent||'',electron=/Electron/i.test(u),standalone=!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;if(!electron&&!standalone)return;function hide(){document.querySelectorAll('a[href],button,[data-download-platform],[data-native-download],[data-pwa-install],[data-bh-pwa-only]').forEach(function(e){var p=(e.getAttribute('data-platform')||e.getAttribute('data-download-platform')||'').toLowerCase(),h=(e.getAttribute('href')||'').toLowerCase(),native=p==='windows'||p==='win'||p==='macos'||p==='mac'||p==='darwin'||h.indexOf('windows.exe')>=0||h.indexOf('win-x64')>=0||h.indexOf('win-arm64')>=0||h.indexOf('macos.dmg')>=0||h.indexOf('darwin')>=0||/\\.dmg(?:$|[?#])/.test(h),pwa=e.hasAttribute('data-pwa-install')||e.hasAttribute('data-bh-pwa-only')||h==='#bithash-pwa-install';if(native||pwa){e.hidden=true;e.setAttribute('aria-hidden','true');e.style.setProperty('display','none','important');}});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hide,{once:true});else hide();new MutationObserver(hide).observe(document.documentElement,{childList:true,subtree:true});})();</script>`;
+  html = html.replace(/<\/body>/i, `${downloadRuntimeGuard}\n</body>`);
+
   html = html.replace(/(<div[^>]+id=["']g_id_onload["'][^>]*)(>)/gi, (full, attrs, close) => {
     let a = attrs;
     a = /data-ux_mode=/i.test(a) ? a.replace(/data-ux_mode=["'][^"']*["']/i, 'data-ux_mode="popup"') : `${a} data-ux_mode="popup"`;
     a = /data-auto_prompt=/i.test(a) ? a.replace(/data-auto_prompt=["'][^"']*["']/i, 'data-auto_prompt="false"') : `${a} data-auto_prompt="false"`;
-    // Electron desktop builds must use Google's popup UX. FedCM is browser-mediated
-    // and can move the authentication surface outside the Electron window.
     a = /data-use_fedcm_for_button=/i.test(a) ? a.replace(/data-use_fedcm_for_button=["'][^"']*["']/i, 'data-use_fedcm_for_button="false"') : `${a} data-use_fedcm_for_button="false"`;
     a = /data-button_auto_select=/i.test(a) ? a.replace(/data-button_auto_select=["'][^"']*["']/i, 'data-button_auto_select="false"') : `${a} data-button_auto_select="false"`;
     a = /data-itp_support=/i.test(a) ? a.replace(/data-itp_support=["'][^"']*["']/i, 'data-itp_support="true"') : `${a} data-itp_support="true"`;
