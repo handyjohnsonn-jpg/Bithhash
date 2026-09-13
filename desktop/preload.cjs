@@ -118,6 +118,21 @@ const installDesktopWeb3Bridge = () => {
       return provider;
     }
 
+    // Electron does not receive Chrome/Firefox wallet extensions. Expose an
+    // EIP-1193-compatible fallback so the existing web3 code continues to
+    // use window.ethereum. Requests are routed through WalletConnect and the
+    // wallet's deep link opens the installed wallet for connection/approval.
+    const defaultDesktopEthereum = makeProvider('metamask');
+    try {
+      if (!window.ethereum) {
+        Object.defineProperty(window, 'ethereum', {
+          configurable: true,
+          enumerable: true,
+          get: () => defaultDesktopEthereum
+        });
+      }
+    } catch (_) {}
+
     function announceProviders() {
       for (const wallet of wallets) {
         window.dispatchEvent(new CustomEvent('eip6963:announceProvider', {
