@@ -1,5 +1,6 @@
 const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
+
 const nativeRuntime = Object.freeze({
   appName: '₿itHash Capital',
   appVersion: '1.3.4',
