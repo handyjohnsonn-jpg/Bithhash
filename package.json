@@ -1,5 +1,3 @@
-
-
 {
   "name": "bithhash",
   "version": "1.3.5",
@@ -8,8 +6,9 @@
   "scripts": {
     "test": "echo \"No tests configured\"",
     "prepare:brand": "node scripts/prepare-brand-assets.cjs",
+    "build:web3": "node build.js",
     "build": "npm run security-build",
-    "security-build": "node build-security.js",
+    "security-build": "npm run build:web3 && node build-security.js",
     "desktop:win": "npm run build && npm run prepare:brand && electron-builder --win nsis --publish never",
     "desktop:mac": "npm run build && npm run prepare:brand && electron-builder --mac dmg zip --publish never"
   },
@@ -23,7 +22,7 @@
   "allowScripts": {"@reown/appkit": true, "esbuild": true, "electron": true, "electron-winstaller": true},
   "dependencies": {
     "@walletconnect/ethereum-provider": "^2.23.10",
-    "@walletconnect/sign-client": "^2.23.10",
+    "@walletconnect/sign-client": "2.23.10",
     "electron-updater": "^6.8.9"
   },
   "devDependencies": {
