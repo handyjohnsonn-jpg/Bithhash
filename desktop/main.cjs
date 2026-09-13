@@ -4,8 +4,8 @@ const path = require('path');
 const crypto = require('crypto');
 const fs = require('fs');
 
-// browser. BitHash already uses Google's popup UX, so keep the desktop build
-// on the popup path and let the Electron window own the entire auth flow.
+// Google GIS is configured for popup UX. Disable FedCM so Electron uses the
+// normal popup/callback flow rather than a browser-mediated credential flow.
 app.commandLine.appendSwitch('disable-features', 'FedCm');
 
 const APP_NAME = '₿itHash Capital';
@@ -159,7 +159,9 @@ function googleWindowOptions() {
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true,
+      // Do not sandbox the Google GIS child. GIS popup authentication relies
+      // on the normal Chromium popup/opener environment used by its callback.
+      sandbox: false,
       webSecurity: true,
       devTools: false
     }
@@ -174,14 +176,15 @@ function configurePopupSecurity(popupWindow) {
 
   popupWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (isGoogleAuthUrl(url) || isTrustedSiteUrl(url)) {
-      return { action: 'allow', overrideBrowserWindowOptions: googleWindowOptions(), outlivesOpener: true };
+      // Do not override the browser window options for Google. Electron must
+      // inherit the opener's Chromium environment so GIS can complete its
+      // popup handshake and post the credential back to login.html.
+      return { action: 'allow', outlivesOpener: true };
     }
     if (isWeb3ExternalUrl(url)) {
       setImmediate(() => shell.openExternal(url));
       return { action: 'deny' };
     }
-    // Never hand a Google-auth child window to the host browser. The child is
-    // an authentication surface and must stay inside Electron.
     return { action: 'deny' };
   });
 
@@ -192,8 +195,7 @@ function configurePopupSecurity(popupWindow) {
       shell.openExternal(url);
       return;
     }
-    // Google may finish a popup by navigating to a callback/landing URL. Do
-    // not open that URL in Chrome/Safari; close the native auth surface instead.
+    // Never hand an authentication callback to Chrome/Safari.
     event.preventDefault();
     setImmediate(() => {
       if (!popupWindow.isDestroyed()) popupWindow.close();
@@ -219,7 +221,9 @@ function configurePopupSecurity(popupWindow) {
 function configureSecureWindow(webContents) {
   webContents.setWindowOpenHandler(({ url }) => {
     if (isGoogleAuthUrl(url)) {
-      return { action: 'allow', overrideBrowserWindowOptions: googleWindowOptions(), outlivesOpener: true };
+      // Let Google GIS create its own child window. Forcing a second set of
+      // BrowserWindow webPreferences was the source of the broken popup path.
+      return { action: 'allow', outlivesOpener: true };
     }
     if (isWeb3ExternalUrl(url)) {
       setImmediate(() => shell.openExternal(url));
