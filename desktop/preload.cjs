@@ -31,6 +31,38 @@ const installDesktopWeb3Bridge = () => {
     if (!window.bithashDesktop?.isNativeDesktop || window.__bithashDesktopWeb3Installed) return;
     window.__bithashDesktopWeb3Installed = true;
 
+    try {
+      const nativeClipboard = window.bithashDesktop.clipboard;
+      const existingClipboard = navigator.clipboard || {};
+      const clipboardFacade = {
+        readText: () => nativeClipboard.readText(),
+        writeText: text => nativeClipboard.writeText(String(text)),
+        read: typeof existingClipboard.read === 'function' ? existingClipboard.read.bind(existingClipboard) : undefined,
+        write: typeof existingClipboard.write === 'function' ? existingClipboard.write.bind(existingClipboard) : undefined
+      };
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        enumerable: true,
+        get: () => clipboardFacade
+      });
+    } catch (_) {}
+
+    const hideNativeDownloadControls = () => {
+      try {
+        const candidates = document.querySelectorAll('a,button,[role="button"]');
+        for (const element of candidates) {
+          const text = (element.textContent || '').replace(/\\s+/g, ' ').trim().toLowerCase();
+          const href = (element.getAttribute('href') || '').toLowerCase();
+          if (text === 'download app' || text.includes('download app') || href.includes('/downloads/')) {
+            element.style.setProperty('display', 'none', 'important');
+            element.setAttribute('aria-hidden', 'true');
+          }
+        }
+      } catch (_) {}
+    };
+    hideNativeDownloadControls();
+    if (document.documentElement) new MutationObserver(hideNativeDownloadControls).observe(document.documentElement, { childList: true, subtree: true });
+
     const wallets = [
       { rdns: 'io.metamask', name: 'MetaMask', type: 'metamask', icon: 'https://metamask.io/images/metamask-fox.svg' },
       { rdns: 'com.trustwallet.app', name: 'Trust Wallet', type: 'trust', icon: 'https://trustwallet.com/assets/images/favicon.png' },
@@ -118,10 +150,6 @@ const installDesktopWeb3Bridge = () => {
       return provider;
     }
 
-    // Electron does not receive Chrome/Firefox wallet extensions. Expose an
-    // EIP-1193-compatible fallback so the existing web3 code continues to
-    // use window.ethereum. Requests are routed through WalletConnect and the
-    // wallet's deep link opens the installed wallet for connection/approval.
     const defaultDesktopEthereum = makeProvider('metamask');
     try {
       if (!window.ethereum) {
