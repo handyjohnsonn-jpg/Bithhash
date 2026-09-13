@@ -24,6 +24,17 @@ function rel(file) { return path.relative(ROOT, file); }
 function posix(file) { return file.split(path.sep).join('/'); }
 function ensure(file) { fs.mkdirSync(path.dirname(file), { recursive: true }); }
 
+function removeLegacyMobileInstallControls(html) {
+  // Production web must not ship the old mobile PWA install controls.
+  // Keep the PWA runtime itself intact; only remove legacy UI elements that
+  // the production contract explicitly forbids in index.html.
+  html = html.replace(/<(a|button|input|div|section|li)\b[^>]*(?:data-pwa-install|data-bh-pwa-only)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+  html = html.replace(/<(a|button|input|div|section|li)\b[^>]*(?:data-pwa-install|data-bh-pwa-only)\b[^>]*\/?>/gi, '');
+  html = html.replace(/<(a|button|input|div|section|li)\b[^>]*href=["']#bithash-pwa-install["'][^>]*>[\s\S]*?<\/\1>/gi, '');
+  html = html.replace(/<(a|button|input|div|section|li)\b[^>]*href=["']#bithash-pwa-install["'][^>]*\/?>/gi, '');
+  return html;
+}
+
 function prepareHtml(source) {
   let html = source;
   const head = /<head(\s[^>]*)?>/i;
@@ -35,6 +46,8 @@ function prepareHtml(source) {
   if (!/src=["'][^"']*pwa-ui\.js[^"']*["']/i.test(html)) {
     html = html.replace(/<\/body>/i, '<script src="/pwa-ui.js" defer></script>\n</body>');
   }
+
+  html = removeLegacyMobileInstallControls(html);
 
   // A native desktop build is already installed and running, so never expose
   // Windows/macOS download controls inside Electron. Likewise, a standalone
