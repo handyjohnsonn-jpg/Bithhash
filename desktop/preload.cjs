@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
 const nativeRuntime = Object.freeze({
   appName: '₿itHash Capital',
-  appVersion: '1.3.3',
+  appVersion: '1.3.4',
   runtime: 'electron',
   platform: process.platform,
   architecture: process.arch,
