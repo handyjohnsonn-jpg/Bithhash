@@ -9,6 +9,7 @@
   const isIOS = () => /iPhone|iPad|iPod/i.test(ua()) || (/Macintosh/i.test(ua()) && navigator.maxTouchPoints > 1);
   const isWindows = () => /Windows NT/i.test(ua());
   const isMacOS = () => /Macintosh|Mac OS X/i.test(ua()) && !isIOS();
+  const isMobileWebsite = () => !isDesktopRuntime() && (isAndroid() || isIOS());
   const detectPlatform = () => isIOS() ? 'ios' : isAndroid() ? 'android' : isWindows() ? 'windows' : isMacOS() ? 'macos' : 'other';
 
   function registerServiceWorker() {
@@ -38,12 +39,34 @@
     return null;
   }
 
+  function hideElement(element) {
+    element.hidden = true;
+    element.classList.add('bithash-platform-hidden');
+    element.setAttribute('data-bithash-platform-hidden', 'true');
+    element.setAttribute('aria-hidden', 'true');
+  }
+
   function hideMobileInstallControls() {
-    document.querySelectorAll('[data-pwa-install],[data-bh-pwa-only],a[href="#bithash-pwa-install"]').forEach(element => {
-      element.hidden = true;
-      element.classList.add('bithash-platform-hidden');
-      element.setAttribute('data-bithash-platform-hidden', 'true');
-      element.setAttribute('aria-hidden', 'true');
+    document.querySelectorAll('[data-pwa-install],[data-bh-pwa-only],a[href="#bithash-pwa-install"]').forEach(hideElement);
+  }
+
+  function hideMobileDownloadControls() {
+    if (!isMobileWebsite()) return;
+
+    const selector = [
+      'a[data-download]', 'button[data-download]', '[data-download-platform]', '[data-native-download]',
+      'a[href*="/download"]', 'a[href*="download."]', 'a[href$=".exe"]', 'a[href$=".dmg"]',
+      'a[href$=".apk"]', 'a[href$=".ipa"]',
+      '[id*="download" i]', '[class*="download" i]', '[title*="download" i]', '[aria-label*="download" i]',
+      '[data-testid*="download" i]', '[data-action*="download" i]',
+      '.fa-download', '.fas.fa-download', '.far.fa-download', '.fab.fa-download',
+      '.icon-download', '.download-icon', '.lucide-download', '[data-icon="download"]'
+    ].join(',');
+
+    document.querySelectorAll(selector).forEach(element => {
+      const interactive = element.closest('a,button,[role="button"]');
+      const target = interactive || element;
+      hideElement(target);
     });
   }
 
@@ -61,6 +84,7 @@
       else element.removeAttribute('aria-hidden');
     });
     hideMobileInstallControls();
+    hideMobileDownloadControls();
   }
 
   function bindInstallControls() {
