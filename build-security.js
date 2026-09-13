@@ -6,7 +6,7 @@ const { transform } = require('esbuild');
 const ROOT = __dirname;
 const DIST = path.join(ROOT, 'dist');
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'backup']);
-const SKIP_FILES = new Set(['build-security.js', 'build.js', 'walletconnect.bundle.js']);
+const SKIP_FILES = new Set(['build-security.js', 'build.js']);
 const BRAND_LOGO = '/resources/bithash-logo.png';
 const BRAND_NAME = '₿itHash Capital';
 
@@ -94,7 +94,7 @@ async function build() {
     const built = await transform(fs.readFileSync(file, 'utf8'), options);
     fs.writeFileSync(output, built.code, 'utf8');
   }
-  const generated = new Set([...htmlFiles, ...jsFiles].map(f => posix(rel(f))));
+  const generated = new Set([...htmlFiles, ...jsFiles].map(f => posix(rel(f)));
   for (const file of files) {
     const r = posix(rel(file));
     if (generated.has(r) || r.split('/').some(p => SKIP_DIRS.has(p)) || SKIP_FILES.has(path.basename(file))) continue;
