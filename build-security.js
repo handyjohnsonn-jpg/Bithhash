@@ -92,7 +92,7 @@ async function build() {
     const built = await transform(fs.readFileSync(file, 'utf8'), options);
     fs.writeFileSync(output, built.code, 'utf8');
   }
-  const generated = new Set([...htmlFiles, ...jsFiles].map(f => posix(rel(f)));
+  const generated = new Set([...htmlFiles, ...jsFiles].map(f => posix(rel(f))));
   for (const file of files) {
     const r = posix(rel(file));
     if (generated.has(r) || r.split('/').some(p => SKIP_DIRS.has(p)) || SKIP_FILES.has(path.basename(file))) continue;
