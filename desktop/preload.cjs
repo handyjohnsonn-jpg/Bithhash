@@ -58,6 +58,91 @@ document.addEventListener('bithash:clipboard-request', event => {
   }
 });
 
+// Make the native clipboard bridge available to page-world code. This is used
+// by OTP paste/copy controls when Chromium's navigator.clipboard API is not
+// exposed by the current Electron page/permission context.
+const installDesktopClipboardBridge = () => {
+  const code = `(() => {
+    if (window.__bithashDesktopClipboardInstalled) return;
+    window.__bithashDesktopClipboardInstalled = true;
+
+    const pending = new Map();
+    let sequence = 0;
+
+    const requestNativeClipboard = (operation, value) => new Promise((resolve, reject) => {
+      const id = 'clip_' + Date.now().toString(36) + '_' + (++sequence);
+      const timeout = setTimeout(() => {
+        pending.delete(id);
+        reject(new Error('Native clipboard request timed out.'));
+      }, 5000);
+      pending.set(id, { resolve, reject, timeout });
+      document.dispatchEvent(new CustomEvent('bithash:clipboard-request', {
+        detail: { id, operation, value: value == null ? '' : String(value) }
+      }));
+    });
+
+    const onResponse = event => {
+      const detail = event?.detail || {};
+      const entry = pending.get(detail.id);
+      if (!entry) return;
+      pending.delete(detail.id);
+      clearTimeout(entry.timeout);
+      if (detail.ok) entry.resolve(detail.value || '');
+      else entry.reject(new Error(detail.error || 'Native clipboard request failed.'));
+    };
+    document.addEventListener('bithash:clipboard-response', onResponse);
+
+    const nativeClipboard = {
+      readText: () => requestNativeClipboard('readText'),
+      writeText: text => requestNativeClipboard('writeText', text).then(() => undefined)
+    };
+
+    try {
+      const current = navigator.clipboard;
+      Object.defineProperty(navigator, 'bithashClipboard', {
+        configurable: true,
+        enumerable: false,
+        value: nativeClipboard
+      });
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        enumerable: true,
+        get: () => current && typeof current.readText === 'function'
+          ? {
+              readText: async () => {
+                try { return await current.readText(); }
+                catch (_) { return nativeClipboard.readText(); }
+              },
+              writeText: async text => {
+                try { return await current.writeText(text); }
+                catch (_) { return nativeClipboard.writeText(text); }
+              }
+            }
+          : nativeClipboard
+      });
+    } catch (_) {
+      try {
+        Object.defineProperty(navigator, 'bithashClipboard', {
+          configurable: true,
+          value: nativeClipboard
+        });
+      } catch (_) {}
+    }
+  })();`;
+
+  try {
+    const script = document.createElement('script');
+    script.textContent = code;
+    (document.documentElement || document.head || document.body).appendChild(script);
+    script.remove();
+  } catch (error) {
+    console.error('[BitHash Desktop] Clipboard bridge installation failed:', error);
+  }
+};
+
+installDesktopClipboardBridge();
+window.addEventListener('DOMContentLoaded', installDesktopClipboardBridge, { once: true });
+
 // IMPORTANT: page JavaScript runs in Electron's main world, while contextBridge
 // APIs live in the isolated world. The old implementation injected its Web3
 // bridge into the main world and then tried to read window.bithashDesktop,
