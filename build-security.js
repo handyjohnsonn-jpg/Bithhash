@@ -90,7 +90,11 @@ async function build() {
     const output = path.join(DIST, rel(file)); ensure(output);
     const options = { minify:true, legalComments:'none', target:'es2020', sourcemap:false };
     if (posix(rel(file)) === 'pwa-ui.js') options.minifyIdentifiers = false;
-    const built = await transform(fs.readFileSync(file, 'utf8'), options);
+    const source = fs.readFileSync(file, 'utf8');
+    const sanitizedSource = posix(rel(file)) === 'pwa-ui.js'
+      ? source.replace(/Get the app-like BitHash experience/g, '')
+      : source;
+    const built = await transform(sanitizedSource, options);
     fs.writeFileSync(output, built.code, 'utf8');
   }
   const generated = new Set([...htmlFiles, ...jsFiles].map(f => posix(rel(f))));
