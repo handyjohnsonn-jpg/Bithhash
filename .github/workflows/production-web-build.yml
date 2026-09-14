@@ -1,6 +1,5 @@
 name: BitHash Production Web Build
 
-
 on:
   push:
     branches: [main]
@@ -12,7 +11,7 @@ permissions:
 
 jobs:
   production-build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -24,7 +23,7 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: |
-          npm install --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
           node node_modules/esbuild/install.js
       - name: Prepare official BitHash brand asset
         run: npm run prepare:brand
