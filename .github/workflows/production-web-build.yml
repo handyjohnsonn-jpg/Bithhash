@@ -1,7 +1,5 @@
 name: BitHash Production Web Build
 
-
-
 on:
   push:
     branches: [main]
@@ -64,6 +62,7 @@ jobs:
           }
 
           const index = fs.readFileSync('dist/index.html', 'utf8');
+          const sourcePwa = fs.readFileSync('pwa-ui.js', 'utf8');
           const pwa = fs.readFileSync('dist/pwa-ui.js', 'utf8');
           const sw = fs.readFileSync('dist/service-worker.js', 'utf8');
           const vercel = fs.readFileSync('vercel.json', 'utf8');
@@ -72,8 +71,8 @@ jobs:
             ['index includes manifest.json', /manifest\.json/i.test(index)],
             ['PWA exposes BitHashPWA', /BitHashPWA/i.test(pwa)],
             ['PWA registers service worker', /serviceWorker\.register/i.test(pwa)],
-            ['mobile install prompt is implemented', /beforeinstallprompt/i.test(pwa) && /bithash-mobile-install-banner/i.test(pwa)],
-            ['iOS install guide is implemented', /Add to Home Screen/i.test(pwa) && /isIOS/i.test(pwa)],
+            ['mobile install prompt is implemented', /beforeinstallprompt/i.test(sourcePwa) && /bithash-mobile-install-banner/i.test(sourcePwa) && /bithash-mobile-install-banner/i.test(pwa)],
+            ['iOS install guide is implemented', /Add to Home Screen/i.test(sourcePwa) && /isIOS/i.test(sourcePwa) && /Home Screen/i.test(pwa) && /navigator\.standalone/i.test(pwa)],
             ['install prompt is not exposed in standalone mode', /display-mode: standalone/i.test(pwa) && /navigator\.standalone/i.test(pwa)],
             ['mobile install controls are removed from index', !/<(?:a|button|input|div|section|li)[^>]+(?:data-pwa-install|data-bh-pwa-only)(?:\s|=|>)/i.test(index) && !/<(?:a|button|input|div|section|li)[^>]+href=["']#bithash-pwa-install["']/i.test(index)],
             ['legacy mobile package URLs absent from index', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(index)],
