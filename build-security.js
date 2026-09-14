@@ -24,9 +24,6 @@ function posix(file) { return file.split(path.sep).join('/'); }
 function ensure(file) { fs.mkdirSync(path.dirname(file), { recursive: true }); }
 
 function removeLegacyMobileInstallControls(html) {
-  // Production web must not ship the old mobile PWA install controls.
-  // Keep the PWA runtime itself intact; only remove legacy UI elements that
-  // the production contract explicitly forbids in index.html.
   html = html.replace(/<(a|button|input|div|section|li)\b[^>]*(?:data-pwa-install|data-bh-pwa-only)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
   html = html.replace(/<(a|button|input|div|section|li)\b[^>]*(?:data-pwa-install|data-bh-pwa-only)\b[^>]*\/?>/gi, '');
   html = html.replace(/<(a|button|input|div|section|li)\b[^>]*href=["']#bithash-pwa-install["'][^>]*>[\s\S]*?<\/\1>/gi, '');
@@ -45,12 +42,12 @@ function prepareHtml(source) {
   if (!/src=["'][^"']*pwa-ui\.js[^"']*["']/i.test(html)) {
     html = html.replace(/<\/body>/i, '<script src="/pwa-ui.js" defer></script>\n</body>');
   }
+  if (!/src=["'][^"']*desktop-wallet-bridge\.js[^"']*["']/i.test(html)) {
+    html = html.replace(/<\/body>/i, '<script src="/desktop-wallet-bridge.js" defer></script>\n</body>');
+  }
 
   html = removeLegacyMobileInstallControls(html);
 
-  // A native desktop build is already installed and running, so never expose
-  // Windows/macOS download controls inside Electron. Likewise, a standalone
-  // mobile PWA is already installed and must not show another install/download CTA.
   const downloadRuntimeGuard = `<script>(function(){'use strict';var u=navigator.userAgent||'',electron=/Electron/i.test(u),standalone=!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;if(!electron&&!standalone)return;function hide(){document.querySelectorAll('a[href],button,[data-download-platform],[data-native-download],[data-pwa-install],[data-bh-pwa-only]').forEach(function(e){var p=(e.getAttribute('data-platform')||e.getAttribute('data-download-platform')||'').toLowerCase(),h=(e.getAttribute('href')||'').toLowerCase(),native=p==='windows'||p==='win'||p==='macos'||p==='mac'||p==='darwin'||h.indexOf('windows.exe')>=0||h.indexOf('win-x64')>=0||h.indexOf('win-arm64')>=0||h.indexOf('macos.dmg')>=0||h.indexOf('darwin')>=0||/\\.dmg(?:$|[?#])/.test(h),pwa=e.hasAttribute('data-pwa-install')||e.hasAttribute('data-bh-pwa-only')||h==='#bithash-pwa-install';if(native||pwa){e.hidden=true;e.setAttribute('aria-hidden','true');e.style.setProperty('display','none','important');}});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hide,{once:true});else hide();new MutationObserver(hide).observe(document.documentElement,{childList:true,subtree:true});})();</script>`;
   html = html.replace(/<\/body>/i, `${downloadRuntimeGuard}\n</body>`);
 
