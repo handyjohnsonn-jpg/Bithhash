@@ -12288,14 +12288,22 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             }
         }
 
-        function copyReferralLink() {
-            const referralLink = document.getElementById('referral-link-text').textContent;
+        async function copyReferralLink() {
+            const referralLinkElement = document.getElementById('referral-link-text');
+            if (!referralLinkElement) return;
+            let referralLink = referralLinkElement.textContent.trim();
             if (!referralLink || referralLink === 'Loading referral link...' || referralLink === 'Not available') {
-                showNotification('error', 'Link Not Available', 'Referral link is still loading or unavailable.');
+                try {
+                    if (typeof loadUserData === 'function') await loadUserData();
+                } catch (_) {}
+                referralLink = referralLinkElement.textContent.trim();
+            }
+            if (!referralLink || referralLink === 'Loading referral link...' || referralLink === 'Not available') {
+                showNotification('error', 'Link Not Available', 'Your referral link could not be loaded. Please try again in a moment.');
                 return;
             }
             if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(referralLink).then(() => showCopySuccess()).catch(err => fallbackCopyText(referralLink));
+                navigator.clipboard.writeText(referralLink).then(() => showCopySuccess()).catch(() => fallbackCopyText(referralLink));
             } else {
                 fallbackCopyText(referralLink);
             }
@@ -13401,12 +13409,17 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                     })
                 });
                 
-                if (response.status === 401 || response.status === 403) {
+                const data = await response.json().catch(() => ({}));
+                if (response.status === 401) {
+                    if (data.requires2FA) {
+                        throw new Error(data.message || 'Two-factor authentication is required for this conversion.');
+                    }
                     handleSessionExpired();
                     throw new Error('Session expired. Please log in again.');
                 }
-                
-                const data = await response.json();
+                if (response.status === 403) {
+                    throw new Error(data.message || 'Conversion is not authorized.');
+                }
                 
                 if (!response.ok) {
                     throw new Error(data.message || 'Conversion failed. Please try again.');
