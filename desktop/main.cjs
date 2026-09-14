@@ -4,7 +4,6 @@ const path = require('path');
 const crypto = require('crypto');
 const fs = require('fs');
 
-
 // Google GIS is configured for popup UX. Disable FedCM so Electron uses the
 // normal popup/callback flow rather than a browser-mediated credential flow.
 app.commandLine.appendSwitch('disable-features', 'FedCm');
@@ -15,6 +14,7 @@ const APP_VERSION = app.getVersion();
 const APP_URL = 'https://www.bithashcapital.live/';
 const UPDATE_FEED = 'https://media.bithashcapital.live/apps/latest';
 const SITE_ORIGINS = new Set(['https://www.bithashcapital.live', 'https://bithashcapital.live']);
+const DESKTOP_PROTOCOL = 'bithash';
 const BRAND_ICON = path.join(__dirname, '..', 'resources', 'bithash-logo.png');
 const GOOGLE_HOSTS = new Set([
   'accounts.google.com',
@@ -33,7 +33,10 @@ const WEB3_HOSTS = new Set([
   'reown.com'
 ]);
 const WEB3_PROTOCOLS = new Set(['wc:', 'ethereum:', 'solana:', 'aptos:', 'sui:', 'bitcoin:', 'bithash:']);
+const DESKTOP_WALLET_PAGES = new Set(['deposit.html', 'withdrawal.html', 'login.html', 'signup.html']);
+const DESKTOP_WALLET_ACTIONS = new Set(['connect', 'transaction']);
 const permissionDecisions = new Map();
+const pendingDesktopWalletFlows = new Map();
 let mainWindow = null;
 
 function parseUrl(rawUrl) {
@@ -85,7 +88,49 @@ function getDeviceSecurityId() {
   return value;
 }
 
+function registerDesktopProtocol() {
+  if (process.defaultApp) {
+    if (process.argv.length >= 2) {
+      app.setAsDefaultProtocolClient(DESKTOP_PROTOCOL, process.execPath, [path.resolve(process.argv[1])]);
+    }
+  } else {
+    app.setAsDefaultProtocolClient(DESKTOP_PROTOCOL);
+  }
+}
+
+function extractDesktopProtocolUrl(argv = []) {
+  return argv.find(value => typeof value === 'string' && value.toLowerCase().startsWith(`${DESKTOP_PROTOCOL}://`)) || null;
+}
+
+function handleDesktopWalletReturn(rawUrl) {
+  const url = parseUrl(rawUrl);
+  if (!url || url.protocol !== `${DESKTOP_PROTOCOL}:` || url.hostname !== 'wallet-return') return false;
+
+  const state = url.searchParams.get('state') || '';
+  const status = url.searchParams.get('status') || 'cancelled';
+  const flow = pendingDesktopWalletFlows.get(state);
+  if (!flow) {
+    console.warn(`[${APP_NAME}] Ignoring unknown desktop wallet callback.`);
+    return false;
+  }
+
+  pendingDesktopWalletFlows.delete(state);
+  if (!mainWindow || mainWindow.isDestroyed()) return true;
+
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+
+  // The external website is authoritative for the wallet/transaction result.
+  // Reload the current authenticated app page so the persisted backend state is
+  // reflected instead of trusting arbitrary callback data as a transaction result.
+  mainWindow.webContents.reload();
+  console.log(`[${APP_NAME}] Desktop wallet flow returned: ${flow.action}/${flow.page} (${status})`);
+  return true;
+}
+
 const DEVICE_SECURITY_ID = getDeviceSecurityId();
+registerDesktopProtocol();
 
 ipcMain.handle('bithash:get-device-security-id', event => {
   if (isTrustedSender(event)) return DEVICE_SECURITY_ID;
@@ -110,6 +155,31 @@ ipcMain.handle('bithash:open-web3-link', async (event, rawUrl) => {
   }
   await shell.openExternal(rawUrl);
   return true;
+});
+
+ipcMain.handle('bithash:open-desktop-wallet-flow', async (event, payload = {}) => {
+  if (!isTrustedSender(event)) throw new Error('Unauthorized renderer');
+
+  const page = typeof payload.page === 'string' ? payload.page.replace(/^\/+/, '') : '';
+  const action = typeof payload.action === 'string' ? payload.action : '';
+  if (!DESKTOP_WALLET_PAGES.has(page) || !DESKTOP_WALLET_ACTIONS.has(action)) {
+    throw new Error('Invalid desktop wallet flow');
+  }
+
+  const state = crypto.randomBytes(32).toString('base64url');
+  pendingDesktopWalletFlows.set(state, { page, action, createdAt: Date.now() });
+
+  // Expire abandoned intents so a stale callback cannot be reused later.
+  setTimeout(() => pendingDesktopWalletFlows.delete(state), 10 * 60 * 1000);
+
+  const websiteUrl = new URL(page, APP_URL);
+  websiteUrl.searchParams.set('desktop', '1');
+  websiteUrl.searchParams.set('desktop_action', action);
+  websiteUrl.searchParams.set('desktop_return', `${DESKTOP_PROTOCOL}://wallet-return`);
+  websiteUrl.searchParams.set('desktop_state', state);
+
+  await shell.openExternal(websiteUrl.toString());
+  return { state, url: websiteUrl.toString() };
 });
 
 ipcMain.handle('bithash:clipboard-read-text', event => {
@@ -316,10 +386,14 @@ app.setName(APP_NAME);
 app.setAppUserModelId(APP_ID);
 app.setAboutPanelOptions({ applicationName: APP_NAME, applicationVersion: APP_VERSION, version: APP_VERSION, copyright: `Copyright © 2026 ${APP_NAME} Team` });
 
+const initialDesktopProtocolUrl = extractDesktopProtocolUrl(process.argv);
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
 if (!gotSingleInstanceLock) app.quit();
 else {
-  app.on('second-instance', () => {
+  app.on('second-instance', (_event, commandLine) => {
+    const deepLink = extractDesktopProtocolUrl(commandLine);
+    if (deepLink) handleDesktopWalletReturn(deepLink);
+
     const existing = BrowserWindow.getAllWindows()[0];
     if (!existing) return;
     if (existing.isMinimized()) existing.restore();
@@ -327,13 +401,17 @@ else {
     existing.focus();
   });
 
+  // macOS delivers custom protocol links through open-url instead of the
+  // Windows/Linux second-instance command-line path.
+  app.on('open-url', (event, url) => {
+    event.preventDefault();
+    handleDesktopWalletReturn(url);
+  });
+
   app.whenReady().then(() => {
     const trustedOrigins = SITE_ORIGINS;
     const ses = session.defaultSession;
 
-    // Google Identity Services can reject Electron's default user-agent during
-    // account switching. Keep Chromium's real version while removing the
-    // Electron token so Google sees a normal supported Chrome browser.
     const chromeVersion = process.versions.chrome || '140.0.0.0';
     const desktopUA = process.platform === 'darwin'
       ? `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeVersion} Safari/537.36`
@@ -353,8 +431,14 @@ else {
       permissionDecisions.set(permission, allowed);
       callback(allowed);
     });
+
     createWindow();
     configureAutoUpdater();
+
+    if (initialDesktopProtocolUrl) {
+      setImmediate(() => handleDesktopWalletReturn(initialDesktopProtocolUrl));
+    }
+
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
   });
 }
