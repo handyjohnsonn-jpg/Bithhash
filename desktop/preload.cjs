@@ -13,7 +13,7 @@ const nativeRuntime = Object.freeze({
   getDeviceSecurityId: () => ipcRenderer.invoke('bithash:get-device-security-id'),
   getAppInfo: () => ipcRenderer.invoke('bithash:get-app-info'),
   openWeb3Link: url => ipcRenderer.invoke('bithash:open-web3-link', url),
-  openDesktopWalletFlow: (page, action) => ipcRenderer.invoke('bithash:open-desktop-wallet-flow', { page, action }),
+  openDesktopWalletFlow: (page, action, context = '') => ipcRenderer.invoke('bithash:open-desktop-wallet-flow', { page, action, context }),
   clipboard: Object.freeze({
     readText: () => ipcRenderer.invoke('bithash:clipboard-read-text'),
     writeText: text => ipcRenderer.invoke('bithash:clipboard-write-text', text)
@@ -26,9 +26,6 @@ contextBridge.exposeInMainWorld('Capacitor', Object.freeze({
   getPlatform: () => process.platform === 'darwin' ? 'macos' : 'windows'
 }));
 
-// Page-world requests are transported through DOM CustomEvents because the
-// site's JavaScript executes in Chromium's main world while this preload runs
-// in Electron's isolated world.
 const respond = (eventName, id, ok, value = '', error = '') => {
   try {
     document.dispatchEvent(new CustomEvent(eventName, {
@@ -57,13 +54,39 @@ document.addEventListener('bithash:clipboard-request', async event => {
   }
 });
 
+const collectDesktopWalletContext = () => {
+  const fields = [];
+  try {
+    document.querySelectorAll('input, select, textarea').forEach(el => {
+      if (fields.length >= 24 || !el.id || el.disabled) return;
+      const id = String(el.id);
+      if (/password|token|secret|cvv|cvc|otp|pin|card-number|card-expiry|card-cvv/i.test(id)) return;
+      if (el.type === 'hidden' || el.type === 'file') return;
+      const value = String(el.value ?? '');
+      if (!value) return;
+      fields.push({ id, value: value.slice(0, 256) });
+    });
+  } catch (_) {}
+  try {
+    const assetText = document.querySelector('.asset-name-display, #selected-asset-symbol, #asset-symbol, #withdraw-asset-symbol')?.textContent?.trim() || '';
+    const walletText = document.querySelector('#evm-wallet-select, #wallet-select')?.value || '';
+    return btoa(unescape(encodeURIComponent(JSON.stringify({
+      page: (location.pathname.split('/').pop() || 'index.html').toLowerCase(),
+      assetText: assetText.slice(0, 64),
+      walletText: String(walletText).slice(0, 128),
+      fields
+    }))));
+  } catch (_) { return ''; }
+};
+
 document.addEventListener('bithash:desktop-wallet-request', async event => {
   const detail = event?.detail || {};
   if (!detail.id) return;
   try {
     const result = await ipcRenderer.invoke('bithash:open-desktop-wallet-flow', {
-      page: String(detail.page || ''),
-      action: String(detail.action || '')
+      page: 'dashboard.html',
+      action: String(detail.action || ''),
+      context: collectDesktopWalletContext()
     });
     respond('bithash:desktop-wallet-response', detail.id, true, JSON.stringify(result), '');
   } catch (error) {
@@ -129,11 +152,11 @@ const installPageBridge = () => {
     } catch (_) {}
 
     const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    const pageMap = { 'deposit.html': 'deposit.html', 'withdrawal.html': 'withdrawal.html', 'login.html': 'login.html', 'signup.html': 'signup.html' };
+    const pageMap = { 'deposit.html': 'deposit.html', 'withdrawal.html': 'withdrawal.html', 'dashboard.html': 'dashboard.html', 'login.html': 'login.html', 'signup.html': 'signup.html' };
     const allowedPage = pageMap[page] || 'deposit.html';
 
     const route = action => {
-      window.__bithashOpenDesktopWalletFlow(allowedPage, action).catch(error => {
+      window.__bithashOpenDesktopWalletFlow('dashboard.html', action).catch(error => {
         console.error('[BitHash Desktop] Browser wallet handoff failed:', error);
       });
     };
