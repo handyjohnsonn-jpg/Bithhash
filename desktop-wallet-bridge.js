@@ -8,7 +8,6 @@
   const desktopState = params.get('desktop_state') || '';
   const desktopSourcePage = params.get('desktop_source_page') || '';
   const desktopContextRaw = params.get('desktop_context') || '';
-  const validReturn = /^bithash:\/\/wallet-return$/i.test(desktopReturn);
   const HANDOFF_KEY = 'bithash.desktop.wallet.handoff.v2';
   const SOURCE_PAGES = new Set(['deposit.html', 'withdrawal.html', 'dashboard.html']);
 
@@ -61,7 +60,9 @@
     try { return Boolean(localStorage.getItem('jwtToken')); } catch (_) { return false; }
   };
   const pageName = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-  const targetPage = SOURCE_PAGES.has(handoff.sourcePage) ? handoff.sourcePage : 'deposit.html';
+  const isDashboardPage = pageName === 'dashboard.html' || pageName === 'dashboard';
+  const requestedTargetPage = SOURCE_PAGES.has(handoff.sourcePage) ? handoff.sourcePage : 'dashboard.html';
+  const targetPage = requestedTargetPage === 'dashboard.html' && handoff.action === 'connect' ? 'deposit.html' : requestedTargetPage;
   const queryFor = page => {
     const q = new URLSearchParams();
     q.set('desktop', '1');
@@ -134,7 +135,7 @@
     inspectText(document.querySelector('#notification-center')?.innerText || '');
   }
 
-  if (pageName === 'dashboard.html' && targetPage !== 'dashboard.html') {
+  if (isDashboardPage && targetPage !== 'dashboard.html') {
     setTimeout(() => window.location.replace(queryFor(targetPage)), 250);
     return;
   }
@@ -153,28 +154,43 @@
       else document.querySelector('#wallet-link-btn, .wallet-link-btn')?.click();
     } catch (_) {}
   };
-  const executeTransaction = () => {
+
+  const restoreContextFields = () => {
     try {
-      const context = (() => { try { return JSON.parse(atob(handoff.context || '')); } catch (_) { return null; } })();
-      if (context?.fields) {
-        for (const field of context.fields) {
-          if (!field?.id || field.value == null) continue;
-          const el = document.getElementById(field.id);
-          if (!el || /password|token|secret|cvv|cvc|otp|pin/i.test(field.id)) continue;
-          el.value = String(field.value);
-          el.dispatchEvent(new Event('input', { bubbles: true }));
-          el.dispatchEvent(new Event('change', { bubbles: true }));
-        }
+      const context = JSON.parse(decodeURIComponent(escape(atob(handoff.context || ''))));
+      for (const field of context?.fields || []) {
+        if (!field?.id || field.value == null) continue;
+        const el = document.getElementById(field.id);
+        if (!el || /password|token|secret|cvv|cvc|otp|pin/i.test(field.id)) continue;
+        el.value = String(field.value);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
       }
-      const button = document.querySelector('#evm-deposit-btn, #crypto-withdraw-btn');
-      if (button) { button.click(); return true; }
-      return false;
-    } catch (_) { return false; }
+    } catch (_) {}
+  };
+
+  const executeTransaction = () => {
+    restoreContextFields();
+    const button = document.querySelector('#evm-deposit-btn, #crypto-withdraw-btn');
+    if (!button || button.disabled) return false;
+    const amount = document.querySelector('#evm-amount-usd, #withdraw-amount, #crypto-amount');
+    if (amount && !String(amount.value || '').trim()) return false;
+    button.click();
+    return true;
   };
 
   const open = () => {
-    if (handoff.action === 'connect') openWallet();
-    else if (handoff.action === 'transaction') executeTransaction();
+    if (handoff.action === 'connect') {
+      openWallet();
+      return;
+    }
+    if (handoff.action === 'transaction') {
+      let attempts = 0;
+      const retry = setInterval(() => {
+        attempts += 1;
+        if (executeTransaction() || attempts >= 40) clearInterval(retry);
+      }, 500);
+    }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(open, 500), { once: true });
   else setTimeout(open, 500);
