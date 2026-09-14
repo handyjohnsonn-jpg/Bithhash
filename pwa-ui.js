@@ -16,6 +16,75 @@
   const isMobileWebsite = () => !isDesktopRuntime() && (isAndroid() || isIOS());
   const detectPlatform = () => isIOS() ? 'ios' : isAndroid() ? 'android' : isWindows() ? 'windows' : isMacOS() ? 'macos' : 'other';
 
+  // Electron's contextBridge APIs are intentionally isolated from page code.
+  // The native preload exposes a DOM-event clipboard transport for trusted
+  // BitHash pages, allowing existing navigator.clipboard callers to work even
+  // when Chromium denies clipboard-read permission in the desktop shell.
+  function installDesktopClipboardFallback() {
+    if (!isDesktopRuntime() || !document?.dispatchEvent) return;
+    if (window.__bithashClipboardFallbackInstalled) return;
+    window.__bithashClipboardFallbackInstalled = true;
+
+    const nativeClipboard = navigator.clipboard;
+    const requestNativeClipboard = (operation, value) => new Promise((resolve, reject) => {
+      const id = `bithash-clipboard-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const eventName = 'bithash:clipboard-response';
+      const timeout = setTimeout(() => {
+        document.removeEventListener(eventName, onResponse);
+        reject(new Error('Native clipboard request timed out.'));
+      }, 5000);
+      const onResponse = event => {
+        const detail = event?.detail || {};
+        if (detail.id !== id) return;
+        clearTimeout(timeout);
+        document.removeEventListener(eventName, onResponse);
+        if (detail.ok) resolve(detail.value || '');
+        else reject(new Error(detail.error || 'Native clipboard request failed.'));
+      };
+      document.addEventListener(eventName, onResponse);
+      document.dispatchEvent(new CustomEvent('bithash:clipboard-request', {
+        detail: { id, operation, value: value == null ? '' : String(value) }
+      }));
+    });
+
+    const clipboardFacade = {
+      readText: async () => {
+        try {
+          if (nativeClipboard?.readText && window.isSecureContext) {
+            return await nativeClipboard.readText();
+          }
+        } catch (_) {}
+        return requestNativeClipboard('readText');
+      },
+      writeText: async text => {
+        try {
+          if (nativeClipboard?.writeText && window.isSecureContext) {
+            await nativeClipboard.writeText(String(text));
+            return;
+          }
+        } catch (_) {}
+        await requestNativeClipboard('writeText', text);
+      }
+    };
+
+    try {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        enumerable: true,
+        get: () => clipboardFacade
+      });
+    } catch (_) {
+      // If Chromium exposes a non-configurable clipboard object, replace only
+      // its methods when possible instead of breaking the native API entirely.
+      try {
+        if (nativeClipboard) {
+          nativeClipboard.readText = clipboardFacade.readText;
+          nativeClipboard.writeText = clipboardFacade.writeText;
+        }
+      } catch (_) {}
+    }
+  }
+
   function registerServiceWorker() {
     if (isDesktopRuntime()) return;
     if (!isAndroid() && !isIOS()) return;
@@ -143,6 +212,7 @@
   });
 
   function init() {
+    installDesktopClipboardFallback();
     bindInstallControls();
     applyPlatformGating();
     registerServiceWorker();
