@@ -83,7 +83,8 @@ jobs:
             ['service worker caches PWA shell', /STATIC_CACHE/i.test(sw)],
             ['service worker cache is versioned', /bithash-pwa-v15/i.test(sw)],
             ['manifest uses official logo', Array.isArray(manifest.icons) && manifest.icons.some(icon => String(icon.src || '').includes('bithash-logo.png'))],
-            ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(JSON.stringify(manifest))]
+            ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(JSON.stringify(manifest))],
+            ['unprofessional PWA subtitle is absent from production bundle', !/Get the app-like BitHash experience/i.test(pwa)]
           ];
           for (const [name, ok] of checks) {
             if (!ok) throw new Error(`PWA contract check failed: ${name}`);
