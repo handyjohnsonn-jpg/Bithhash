@@ -22,7 +22,12 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install dependencies
-        run: npm install --ignore-scripts --no-audit --no-fund
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          # npm --ignore-scripts intentionally skips esbuild's native binary setup.
+          # Install only esbuild's required binary; keep the other package install
+          # scripts disabled for the production web build.
+          node node_modules/esbuild/install.js
       - name: Prepare official BitHash brand asset
         run: npm run prepare:brand
       - name: Build production web/PWA
@@ -68,7 +73,7 @@ jobs:
             ['mobile install controls are removed from index', !/<(?:a|button|input|div|section|li)[^>]+(?:data-pwa-install|data-bh-pwa-only)(?:\s|=|>)/i.test(index) && !/<(?:a|button|input|div|section|li)[^>]+href=["']#bithash-pwa-install["']/i.test(index)],
             ['legacy mobile package URLs absent from index', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(index)],
             ['legacy mobile package URLs absent from PWA script', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(pwa)],
-            ['legacy mobile routes absent from Vercel config', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(vercel)],
+            ['legacy mobile package URLs absent from Vercel config', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(vercel)],
             ['desktop runtime gating is present', /isDesktopRuntime|Electron/i.test(pwa)],
             ['service worker caches PWA shell', /STATIC_CACHE/i.test(sw)],
             ['manifest uses official logo', Array.isArray(manifest.icons) && manifest.icons.some(icon => String(icon.src || '').includes('bithash-logo.png'))],
