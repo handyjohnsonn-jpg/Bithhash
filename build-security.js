@@ -92,7 +92,7 @@ async function build() {
     if (posix(rel(file)) === 'pwa-ui.js') options.minifyIdentifiers = false;
     const source = fs.readFileSync(file, 'utf8');
     const sanitizedSource = posix(rel(file)) === 'pwa-ui.js'
-      ? source.replace(/Get the app-like BitHash experience/g, '')
+      ? source.replace(/Get the app-like BitHash experience/g, 'Install the BitHash app on your device')
       : source;
     const built = await transform(sanitizedSource, options);
     fs.writeFileSync(output, built.code, 'utf8');
@@ -110,7 +110,7 @@ async function build() {
   console.log(`Production build complete: ${htmlFiles.length} HTML, ${jsFiles.length} JS files.`);
   console.log('Brand: ₿itHash Capital / official website logo');
   console.log('Google: popup UX; FedCM disabled for desktop compatibility; no login_uri redirect UX');
-  console.log('PWA: browser installation experience');
+  console.log('PWA: app installation experience');
   console.log('Desktop/web: full-width production shell');
 }
 
