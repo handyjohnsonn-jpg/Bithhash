@@ -24,9 +24,6 @@ jobs:
       - name: Install dependencies
         run: |
           npm install --ignore-scripts --no-audit --no-fund
-          # npm --ignore-scripts intentionally skips esbuild's native binary setup.
-          # Install only esbuild's required binary; keep the other package install
-          # scripts disabled for the production web build.
           node node_modules/esbuild/install.js
       - name: Prepare official BitHash brand asset
         run: npm run prepare:brand
@@ -53,14 +50,12 @@ jobs:
           if (manifest.display !== 'standalone') throw new Error(`Unexpected manifest.display: ${manifest.display}`);
           if (!Array.isArray(manifest.icons) || manifest.icons.length < 2 || !manifest.icons.every(icon => String(icon.src || '').includes('bithash-logo.png'))) throw new Error('BitHash official logo is missing from one or more manifest icons.');
           if (manifest.icons.some(icon => String(icon.purpose || '').includes('maskable'))) throw new Error('PWA manifest must not force a maskable/cropped logo.');
-
           for (const file of ['dist/login.html', 'dist/signup.html']) {
             const html = fs.readFileSync(file, 'utf8');
             if (!/popup/i.test(html)) throw new Error(`Production ${file} is missing popup configuration.`);
             if (/data-login_uri\s*=|\blogin_uri\s*[:=]/i.test(html)) throw new Error(`Production ${file} still contains a login_uri redirect configuration.`);
             if (!/data-use_fedcm_for_button\s*=\s*["']false["']/i.test(html)) throw new Error(`Production ${file} is missing the desktop-compatible Google FedCM configuration.`);
           }
-
           const index = fs.readFileSync('dist/index.html', 'utf8');
           const sourcePwa = fs.readFileSync('pwa-ui.js', 'utf8');
           const pwa = fs.readFileSync('dist/pwa-ui.js', 'utf8');
