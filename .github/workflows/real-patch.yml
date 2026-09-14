@@ -14,78 +14,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Patch dashboard source
-        shell: bash
+        run: python3 .github/scripts/patch_dashboard_bugs.py
+      - name: Commit dashboard patch
         run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('dashboard.html')
-          s = p.read_text(encoding='utf-8')
-
-          old_copy = '''        function copyReferralLink() {
-            const referralLink = document.getElementById('referral-link-text').textContent;
-            if (!referralLink || referralLink === 'Loading referral link...' || referralLink === 'Not available') {
-                showNotification('error', 'Link Not Available', 'Referral link is still loading or unavailable.');
-                return;
-            }
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(referralLink).then(() => showCopySuccess()).catch(err => fallbackCopyText(referralLink));
-            } else {
-                fallbackCopyText(referralLink);
-            }
-        }'''
-          new_copy = '''        async function copyReferralLink() {
-            const referralLinkElement = document.getElementById('referral-link-text');
-            if (!referralLinkElement) return;
-            let referralLink = referralLinkElement.textContent.trim();
-            if (!referralLink || referralLink === 'Loading referral link...' || referralLink === 'Not available') {
-                try {
-                    if (typeof loadUserData === 'function') await loadUserData();
-                } catch (_) {}
-                referralLink = referralLinkElement.textContent.trim();
-            }
-            if (!referralLink || referralLink === 'Loading referral link...' || referralLink === 'Not available') {
-                showNotification('error', 'Link Not Available', 'Your referral link could not be loaded. Please try again in a moment.');
-                return;
-            }
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(referralLink).then(() => showCopySuccess()).catch(() => fallbackCopyText(referralLink));
-            } else {
-                fallbackCopyText(referralLink);
-            }
-        }'''
-          if old_copy not in s:
-              raise SystemExit('copyReferralLink block not found')
-          s = s.replace(old_copy, new_copy, 1)
-
-          marker = "                const response = await fetch('https://bithash-backend-hz1a.onrender.com/api/convert', {"
-          start = s.find(marker)
-          if start < 0:
-              raise SystemExit('conversion fetch block not found')
-          response_end = s.find("                const data = await response.json();", start)
-          if response_end < 0:
-              raise SystemExit('conversion response parsing block not found')
-          guard_start = s.rfind("                if (response.status === 401 || response.status === 403)", start, response_end)
-          if guard_start < 0:
-              raise SystemExit('conversion session guard not found')
-          old_end = response_end + len("                const data = await response.json();")
-          replacement = """                const data = await response.json().catch(() => ({}));
-                if (response.status === 401) {
-                    if (data.requires2FA) {
-                        throw new Error(data.message || 'Two-factor authentication is required for this conversion.');
-                    }
-                    handleSessionExpired();
-                    throw new Error('Session expired. Please log in again.');
-                }
-                if (response.status === 403) {
-                    throw new Error(data.message || 'Conversion is not authorized.');
-                }"""
-          s = s[:guard_start] + replacement + s[old_end:]
-          p.write_text(s, encoding='utf-8')
-          PY
-          git diff --check
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add dashboard.html
-          git commit -m "fix dashboard referral copy and conversion logout [dashboard-bugfix]"
-          git push
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo "Dashboard patch already applied."
+          else
+            git commit -m "fix dashboard referral copy and conversion logout [dashboard-bugfix]"
+            git push
+          fi
