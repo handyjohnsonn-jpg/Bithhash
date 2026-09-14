@@ -1,6 +1,5 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-
 const nativeRuntime = Object.freeze({
   appName: '₿itHash Capital',
   appVersion: '1.3.4',
@@ -14,6 +13,7 @@ const nativeRuntime = Object.freeze({
   getDeviceSecurityId: () => ipcRenderer.invoke('bithash:get-device-security-id'),
   getAppInfo: () => ipcRenderer.invoke('bithash:get-app-info'),
   openWeb3Link: url => ipcRenderer.invoke('bithash:open-web3-link', url),
+  openDesktopWalletFlow: (page, action) => ipcRenderer.invoke('bithash:open-desktop-wallet-flow', { page, action }),
   clipboard: Object.freeze({
     readText: () => ipcRenderer.invoke('bithash:clipboard-read-text'),
     writeText: text => ipcRenderer.invoke('bithash:clipboard-write-text', text)
@@ -27,8 +27,8 @@ contextBridge.exposeInMainWorld('Capacitor', Object.freeze({
 }));
 
 // Page scripts run in Electron's main world, while contextBridge APIs live in
-// the isolated world. The DOM-event transport below gives trusted BitHash page
-// code a narrow clipboard bridge without exposing ipcRenderer to the page.
+// the isolated world. The DOM-event transport gives trusted BitHash page code
+// a narrow native clipboard bridge without exposing ipcRenderer to the page.
 const clipboardEventResponse = (id, ok, value, error) => {
   try {
     document.dispatchEvent(new CustomEvent('bithash:clipboard-response', {
@@ -37,18 +37,19 @@ const clipboardEventResponse = (id, ok, value, error) => {
   } catch (_) {}
 };
 
-document.addEventListener('bithash:clipboard-request', event => {
+document.addEventListener('bithash:clipboard-request', async event => {
   const detail = event?.detail || {};
   const id = detail.id;
   if (!id) return;
 
   try {
     if (detail.operation === 'readText') {
-      clipboardEventResponse(id, true, require('electron').clipboard.readText(), '');
+      const value = await ipcRenderer.invoke('bithash:clipboard-read-text');
+      clipboardEventResponse(id, true, value, '');
       return;
     }
     if (detail.operation === 'writeText') {
-      require('electron').clipboard.writeText(String(detail.value || ''));
+      await ipcRenderer.invoke('bithash:clipboard-write-text', String(detail.value || ''));
       clipboardEventResponse(id, true, '', '');
       return;
     }
@@ -57,6 +58,158 @@ document.addEventListener('bithash:clipboard-request', event => {
     clipboardEventResponse(id, false, '', error?.message || 'Native clipboard request failed.');
   }
 });
+
+// Expose a tiny page-world clipboard API. The production web bridge uses this
+// when Chromium rejects navigator.clipboard.readText/writeText inside Electron.
+const installClipboardPageBridge = () => {
+  const code = `(() => {
+    if (window.__bithashDesktopClipboardInstalled) return;
+    window.__bithashDesktopClipboardInstalled = true;
+
+    const pending = new Map();
+    let sequence = 0;
+
+    document.addEventListener('bithash:clipboard-response', event => {
+      const detail = event?.detail || {};
+      const request = pending.get(detail.id);
+      if (!request) return;
+      pending.delete(detail.id);
+      if (detail.ok) request.resolve(detail.value || '');
+      else request.reject(new Error(detail.error || 'Native clipboard request failed.'));
+    });
+
+    const nativeClipboardRead = () => new Promise((resolve, reject) => {
+      const id = 'clip_' + Date.now().toString(36) + '_' + (++sequence);
+      pending.set(id, { resolve, reject });
+      document.dispatchEvent(new CustomEvent('bithash:clipboard-request', {
+        detail: { id, operation: 'readText' }
+      }));
+      setTimeout(() => {
+        if (!pending.has(id)) return;
+        pending.delete(id);
+        reject(new Error('Native clipboard request timed out.'));
+      }, 2500);
+    });
+
+    const nativeClipboardWrite = value => new Promise((resolve, reject) => {
+      const id = 'clip_' + Date.now().toString(36) + '_' + (++sequence);
+      pending.set(id, { resolve, reject });
+      document.dispatchEvent(new CustomEvent('bithash:clipboard-request', {
+        detail: { id, operation: 'writeText', value: String(value ?? '') }
+      }));
+      setTimeout(() => {
+        if (!pending.has(id)) return;
+        pending.delete(id);
+        reject(new Error('Native clipboard request timed out.'));
+      }, 2500);
+    });
+
+    window.__bithashReadClipboardText = nativeClipboardRead;
+    window.__bithashWriteClipboardText = nativeClipboardWrite;
+
+    try {
+      if (navigator.clipboard) {
+        const clipboard = navigator.clipboard;
+        const originalRead = typeof clipboard.readText === 'function' ? clipboard.readText.bind(clipboard) : null;
+        const originalWrite = typeof clipboard.writeText === 'function' ? clipboard.writeText.bind(clipboard) : null;
+        if (originalRead) clipboard.readText = async () => {
+          try { return await originalRead(); } catch (_) { return nativeClipboardRead(); }
+        };
+        if (originalWrite) clipboard.writeText = async value => {
+          try { return await originalWrite(value); } catch (_) { return nativeClipboardWrite(value); }
+        };
+      }
+    } catch (_) {}
+  })();`;
+
+  try {
+    const script = document.createElement('script');
+    script.textContent = code;
+    (document.documentElement || document.head || document.body).appendChild(script);
+    script.remove();
+  } catch (error) {
+    console.error('[BitHash Desktop] Clipboard bridge installation failed:', error);
+  }
+};
+
+// Page-world desktop wallet routing. The actual implementation is also
+// shipped by the production web build, but this small runtime hook lets the
+// native desktop app route wallet actions before the site's normal handlers run.
+const installDesktopWalletRouter = () => {
+  const code = `(() => {
+    if (window.__bithashDesktopWalletRouterInstalled) return;
+    window.__bithashDesktopWalletRouterInstalled = true;
+
+    const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const pageMap = {
+      'deposit.html': 'deposit.html',
+      'withdrawal.html': 'withdrawal.html',
+      'login.html': 'login.html',
+      'signup.html': 'signup.html'
+    };
+    const allowedPage = pageMap[page] || 'deposit.html';
+
+    const route = action => {
+      try {
+        const api = window.bithashDesktop;
+        if (api?.openDesktopWalletFlow) {
+          api.openDesktopWalletFlow(allowedPage, action).catch(error => {
+            console.error('[BitHash Desktop] Unable to open browser wallet flow:', error);
+          });
+          return true;
+        }
+      } catch (error) {
+        console.error('[BitHash Desktop] Wallet handoff failed:', error);
+      }
+      return false;
+    };
+
+    const isTransactionButton = element => {
+      if (!element) return false;
+      const id = String(element.id || '').toLowerCase();
+      if (id === 'evm-deposit-btn' || id === 'crypto-withdraw-btn') return true;
+      const text = String(element.textContent || '').trim().toLowerCase();
+      return /^(send|submit|confirm|continue) (transaction|withdrawal|deposit)$/i.test(text) ||
+        /^(continue withdrawal|deposit with wallet|send|submit transaction)$/i.test(text);
+    };
+
+    const isWalletLinkButton = element => {
+      if (!element) return false;
+      const id = String(element.id || '').toLowerCase();
+      if (id === 'wallet-link-btn' || id === 'modal-link-wallet-btn') return true;
+      const text = String(element.textContent || '').trim().toLowerCase();
+      return text.includes('link wallet') || text === 'connect wallet';
+    };
+
+    document.addEventListener('click', event => {
+      if (!window.bithashDesktop?.isNativeDesktop) return;
+      const element = event.target?.closest?.('button,a,[role="button"]');
+      if (!element) return;
+
+      if (isTransactionButton(element)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        route('transaction');
+        return;
+      }
+
+      if (isWalletLinkButton(element)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        route('connect');
+      }
+    }, true);
+  })();`;
+
+  try {
+    const script = document.createElement('script');
+    script.textContent = code;
+    (document.documentElement || document.head || document.body).appendChild(script);
+    script.remove();
+  } catch (error) {
+    console.error('[BitHash Desktop] Wallet router installation failed:', error);
+  }
+};
 
 // IMPORTANT: page JavaScript runs in Electron's main world, while contextBridge
 // APIs live in the isolated world. The old implementation injected its Web3
@@ -295,5 +448,11 @@ const installDesktopWeb3Bridge = () => {
   }
 };
 
+installClipboardPageBridge();
+installDesktopWalletRouter();
 installDesktopWeb3Bridge();
-window.addEventListener('DOMContentLoaded', installDesktopWeb3Bridge, { once: true });
+window.addEventListener('DOMContentLoaded', () => {
+  installClipboardPageBridge();
+  installDesktopWalletRouter();
+  installDesktopWeb3Bridge();
+}, { once: true });
