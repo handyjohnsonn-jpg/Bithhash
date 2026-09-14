@@ -4,8 +4,9 @@ const path = require('path');
 const crypto = require('crypto');
 const fs = require('fs');
 
-// Google GIS is configured for popup UX. Disable FedCM so Electron uses the
-// normal popup/callback flow rather than a browser-mediated credential flow.
+// Do not spoof Chrome's user-agent in Electron. Google Identity Services can
+// generate an invalid popup/storage-relay request when Electron identifies as
+// a different Chrome version than the embedded Chromium runtime.
 app.commandLine.appendSwitch('disable-features', 'FedCm');
 
 const APP_NAME = '₿itHash Capital';
@@ -40,6 +41,9 @@ function getDeviceSecurityId() {
 }
 function registerDesktopProtocol() { if (process.defaultApp) { if (process.argv.length >= 2) app.setAsDefaultProtocolClient(DESKTOP_PROTOCOL, process.execPath, [path.resolve(process.argv[1])]); } else app.setAsDefaultProtocolClient(DESKTOP_PROTOCOL); }
 function extractDesktopProtocolUrl(argv = []) { return argv.find(value => typeof value === 'string' && value.toLowerCase().startsWith(`${DESKTOP_PROTOCOL}://`)) || null; }
+function decodeDesktopContext(context) {
+  try { return JSON.parse(decodeURIComponent(escape(Buffer.from(context, 'base64').toString('utf8')))); } catch (_) { return {}; }
+}
 function handleDesktopWalletReturn(rawUrl) {
   const url = parseUrl(rawUrl);
   if (!url || url.protocol !== `${DESKTOP_PROTOCOL}:` || url.hostname !== 'wallet-return') return false;
@@ -52,8 +56,13 @@ function handleDesktopWalletReturn(rawUrl) {
   if (mainWindow.isMinimized()) mainWindow.restore();
   mainWindow.show();
   mainWindow.focus();
-  mainWindow.webContents.reload();
-  console.log(`[${APP_NAME}] Desktop wallet flow returned: ${flow.action}/${flow.page} (${status})`);
+  const returnPage = flow.returnPage || 'dashboard.html';
+  const returnUrl = new URL(returnPage, APP_URL);
+  returnUrl.searchParams.set('desktop_return_status', status);
+  returnUrl.searchParams.set('desktop_return_action', flow.action);
+  if (url.searchParams.get('reason')) returnUrl.searchParams.set('desktop_return_reason', url.searchParams.get('reason'));
+  mainWindow.loadURL(returnUrl.toString(), { extraHeaders: 'Cache-Control: no-cache\n' });
+  console.log(`[${APP_NAME}] Desktop wallet flow returned: ${flow.action}/${flow.page} -> ${returnPage} (${status})`);
   return true;
 }
 const DEVICE_SECURITY_ID = getDeviceSecurityId();
@@ -68,18 +77,19 @@ ipcMain.handle('bithash:open-desktop-wallet-flow', async (event, payload = {}) =
   const context = typeof payload.context === 'string' ? payload.context.slice(0, 12000) : '';
   if (!DESKTOP_WALLET_PAGES.has(page) || !DESKTOP_WALLET_ACTIONS.has(action)) throw new Error('Invalid desktop wallet flow');
   const state = crypto.randomBytes(32).toString('base64url');
-  pendingDesktopWalletFlows.set(state, { page, action, context, createdAt: Date.now() });
-  setTimeout(() => pendingDesktopWalletFlows.delete(state), 10 * 60 * 1000);
+  const decodedContext = decodeDesktopContext(context);
+  const sourcePage = /^(deposit|withdrawal|dashboard)\.html$/i.test(decodedContext.page || '') ? String(decodedContext.page).toLowerCase() : 'dashboard.html';
+  pendingDesktopWalletFlows.set(state, { page, action, context, returnPage: sourcePage, createdAt: Date.now() });
+  setTimeout(() => pendingDesktopWalletFlows.delete(state), 30 * 60 * 1000);
   const websiteUrl = new URL(page, APP_URL);
   websiteUrl.searchParams.set('desktop', '1');
   websiteUrl.searchParams.set('desktop_action', action);
   websiteUrl.searchParams.set('desktop_return', `${DESKTOP_PROTOCOL}://wallet-return`);
   websiteUrl.searchParams.set('desktop_state', state);
   if (context) websiteUrl.searchParams.set('desktop_context', context);
-  const sourcePage = context ? (() => { try { return JSON.parse(decodeURIComponent(escape(atob(context)))).page || ''; } catch (_) { return ''; } })() : '';
-  if (/^(deposit|withdrawal|dashboard)\.html$/i.test(sourcePage)) websiteUrl.searchParams.set('desktop_source_page', sourcePage.toLowerCase()); else websiteUrl.searchParams.set('desktop_source_page', 'dashboard.html');
+  websiteUrl.searchParams.set('desktop_source_page', 'dashboard.html');
   await shell.openExternal(websiteUrl.toString());
-  return { state, url: websiteUrl.toString() };
+  return { state, url: websiteUrl.toString(), returnPage: sourcePage };
 });
 ipcMain.handle('bithash:clipboard-read-text', event => { if (!isTrustedSender(event)) throw new Error('Unauthorized renderer'); return clipboard.readText(); });
 ipcMain.handle('bithash:clipboard-write-text', (event, text) => { if (!isTrustedSender(event)) throw new Error('Unauthorized renderer'); if (typeof text !== 'string') throw new TypeError('Clipboard text must be a string'); clipboard.writeText(text); return true; });
@@ -124,9 +134,7 @@ if (!gotSingleInstanceLock) app.quit(); else {
   app.on('second-instance', (_event, commandLine) => { const deepLink = extractDesktopProtocolUrl(commandLine); if (deepLink) handleDesktopWalletReturn(deepLink); const existing = BrowserWindow.getAllWindows()[0]; if (!existing) return; if (existing.isMinimized()) existing.restore(); existing.show(); existing.focus(); });
   app.on('open-url', (event, url) => { event.preventDefault(); handleDesktopWalletReturn(url); });
   app.whenReady().then(() => {
-    const trustedOrigins = SITE_ORIGINS; const ses = session.defaultSession; const chromeVersion = process.versions.chrome || '140.0.0.0';
-    const desktopUA = process.platform === 'darwin' ? `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeVersion} Safari/537.36` : `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeVersion} Safari/537.36`;
-    ses.setUserAgent(desktopUA);
+    const trustedOrigins = SITE_ORIGINS; const ses = session.defaultSession;
     const supportedPermissions = new Set(['geolocation', 'geolocation-approximate', 'notifications', 'media']);
     ses.setPermissionCheckHandler((_webContents, permission, requestingOrigin) => trustedOrigins.has(requestingOrigin) && supportedPermissions.has(permission) && permissionDecisions.get(permission) === true);
     ses.setPermissionRequestHandler(async (webContents, permission, callback) => { let requestingOrigin = ''; try { requestingOrigin = new URL(webContents?.getURL() || '').origin; } catch (_) {} if (!trustedOrigins.has(requestingOrigin) || !supportedPermissions.has(permission)) { callback(false); return; } if (permissionDecisions.has(permission)) { callback(permissionDecisions.get(permission)); return; } const copy = getPermissionDescription(permission); const result = await dialog.showMessageBox({ type: 'question', buttons: ['Allow', 'Not now'], defaultId: 0, cancelId: 1, title: APP_NAME, message: copy.message, detail: copy.detail }); const allowed = result.response === 0; permissionDecisions.set(permission, allowed); callback(allowed); });
