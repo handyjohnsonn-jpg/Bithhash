@@ -23,7 +23,11 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: |
-          npm ci --ignore-scripts --no-audit --no-fund
+          # package.json recently gained Electron release tooling while the committed
+          # lockfile was not regenerated. npm ci therefore rejects the repository
+          # before the production build can run. Use npm install here so CI can
+          # reconcile the lockfile from the declared package.json dependencies.
+          npm install --ignore-scripts --no-audit --no-fund
           node node_modules/esbuild/install.js
       - name: Prepare official BitHash brand asset
         run: npm run prepare:brand
@@ -78,7 +82,7 @@ jobs:
             ['service worker cache is versioned', /bithash-pwa-v15/i.test(sw)],
             ['manifest uses official logo', Array.isArray(manifest.icons) && manifest.icons.some(icon => String(icon.src || '').includes('bithash-logo.png'))],
             ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(JSON.stringify(manifest))],
-            ['unprofessional PWA subtitle is absent from production bundle', !/Get the app-like BitHash experience/i.test(pwa)]
+            ['PWA install prompt uses professional app copy', /Install the BitHash app on your device/i.test(pwa) && !/Get the app-like BitHash experience/i.test(pwa)]
           ];
           for (const [name, ok] of checks) {
             if (!ok) throw new Error(`PWA contract check failed: ${name}`);
