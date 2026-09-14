@@ -26,6 +26,38 @@ contextBridge.exposeInMainWorld('Capacitor', Object.freeze({
   getPlatform: () => process.platform === 'darwin' ? 'macos' : 'windows'
 }));
 
+// Page scripts run in Electron's main world, while contextBridge APIs live in
+// the isolated world. The DOM-event transport below gives trusted BitHash page
+// code a narrow clipboard bridge without exposing ipcRenderer to the page.
+const clipboardEventResponse = (id, ok, value, error) => {
+  try {
+    document.dispatchEvent(new CustomEvent('bithash:clipboard-response', {
+      detail: { id, ok, value: value == null ? '' : String(value), error: error || '' }
+    }));
+  } catch (_) {}
+};
+
+document.addEventListener('bithash:clipboard-request', event => {
+  const detail = event?.detail || {};
+  const id = detail.id;
+  if (!id) return;
+
+  try {
+    if (detail.operation === 'readText') {
+      clipboardEventResponse(id, true, require('electron').clipboard.readText(), '');
+      return;
+    }
+    if (detail.operation === 'writeText') {
+      require('electron').clipboard.writeText(String(detail.value || ''));
+      clipboardEventResponse(id, true, '', '');
+      return;
+    }
+    clipboardEventResponse(id, false, '', 'Unsupported clipboard operation.');
+  } catch (error) {
+    clipboardEventResponse(id, false, '', error?.message || 'Native clipboard request failed.');
+  }
+});
+
 // IMPORTANT: page JavaScript runs in Electron's main world, while contextBridge
 // APIs live in the isolated world. The old implementation injected its Web3
 // bridge into the main world and then tried to read window.bithashDesktop,
