@@ -121,11 +121,6 @@
       if (!frame) frame = requestAnimationFrame(render);
     };
 
-    const scrollToRatio = ratio => {
-      metrics ||= getMetrics();
-      window.scrollTo({ top: Math.max(0, Math.min(1, ratio)) * metrics.maxScroll, behavior: 'auto' });
-    };
-
     const onPointerDown = event => {
       if (event.button !== 0) return;
       metrics = getMetrics();
@@ -204,7 +199,7 @@
     resizeObserver?.observe(document.body);
 
     const mutationObserver = typeof MutationObserver === 'function' ? new MutationObserver(scheduleRender) : null;
-    mutationObserver?.observe(document.body, { childList: true, subtree: true, attributes: true });
+    mutationObserver?.observe(document.body, { childList: true, subtree: true });
 
     window.addEventListener('beforeunload', () => {
       resizeObserver?.disconnect();
