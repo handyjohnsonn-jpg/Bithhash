@@ -41,9 +41,6 @@
     document.head.appendChild(style);
   }
   function hideElement(element) { if (!element) return; element.hidden = true; element.classList.add('bithash-platform-hidden'); element.setAttribute('data-bithash-platform-hidden', 'true'); element.setAttribute('aria-hidden', 'true'); element.style?.setProperty('display', 'none', 'important'); }
-  function hideLegacyMobileInstallUi() {
-    document.querySelectorAll('#bithash-mobile-install-banner,#bithash-mobile-install-guide,.bithash-mobile-install-banner,.bithash-mobile-install-guide,[data-bithash-install-banner],[data-bithash-install-guide]').forEach(hideElement);
-  }
   function nativeDownloadPlatform(element) {
     const declared = (element.getAttribute('data-platform') || element.getAttribute('data-download-platform') || '').toLowerCase();
     if (declared === 'windows' || declared === 'win') return 'windows';
@@ -66,7 +63,6 @@
   }
   function applyPlatformGating() {
     ensureStyles();
-    hideLegacyMobileInstallUi();
     const platform = detectPlatform();
     document.querySelectorAll('a[href],button,[data-download-platform],[data-native-download]').forEach(element => {
       const nativePlatform = nativeDownloadPlatform(element); if (!nativePlatform) return;
