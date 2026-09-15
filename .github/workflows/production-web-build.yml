@@ -82,7 +82,7 @@ jobs:
             ['legacy mobile package URLs absent from Vercel config', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(vercel)],
             ['desktop runtime gating is present', /isDesktopRuntime|Electron/i.test(pwa)],
             ['service worker caches PWA shell', /STATIC_CACHE/i.test(sw)],
-            ['service worker cache is versioned', /bithash-pwa-v16/i.test(sw)],
+            ['service worker cache is versioned', /bithash-pwa-v\d+(?:-[a-z0-9-]+)?/i.test(sw)],
             ['manifest uses official logo', Array.isArray(manifest.icons) && manifest.icons.some(icon => String(icon.src || '').includes('bithash-logo.png'))],
             ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(JSON.stringify(manifest))],
             ['PWA is positioned as an app', /official.*app|app.*official/i.test(String(manifest.description || '')) && !/app-like/i.test(String(manifest.description || ''))]
