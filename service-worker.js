@@ -1,10 +1,11 @@
 /* BitHash Capital production PWA service worker. */
-const VERSION = "bithash-pwa-v16";
+const VERSION = "bithash-pwa-v17";
 const STATIC_CACHE = `${VERSION}-static`;
 const STATIC_ASSETS = [
   "/manifest.json",
   "/index.html",
   "/pwa-ui.js",
+  "/app-controls.js",
   "/resources/bithash-logo.png"
 ];
 
@@ -43,7 +44,7 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  if (["/manifest.json", "/pwa-ui.js", "/service-worker.js", "/resources/bithash-logo.png"].includes(url.pathname)) {
+  if (["/manifest.json", "/pwa-ui.js", "/app-controls.js", "/service-worker.js", "/resources/bithash-logo.png"].includes(url.pathname)) {
     event.respondWith(fetch(request, { cache: "no-store" }).catch(() => caches.match(request)));
   }
 });
