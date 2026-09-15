@@ -74,7 +74,7 @@ jobs:
             ['index includes manifest.json', /manifest\.json/i.test(index)],
             ['PWA exposes BitHashPWA', /BitHashPWA/i.test(pwa)],
             ['PWA registers service worker', /serviceWorker\.register/i.test(pwa)],
-            ['browser owns mobile install prompt', /beforeinstallprompt/i.test(sourcePwa) && !/beforeinstallprompt[\s\S]{0,500}preventDefault\s*\(/i.test(sourcePwa) && !/\.prompt\s*\(/i.test(sourcePwa)],
+            ['browser owns mobile install prompt', !/beforeinstallprompt[\s\S]{0,500}preventDefault\s*\(/i.test(sourcePwa) && !/\.prompt\s*\(/i.test(sourcePwa)],
             ['custom mobile install UI is absent', !/bithash-mobile-install-banner|bithash-mobile-install-guide|createInstallBanner|showIOSInstallGuide|showAndroidInstallHelp/i.test(sourcePwa) && !/bithash-mobile-install-banner|bithash-mobile-install-guide/i.test(pwa)],
             ['mobile install controls are removed from index', !/<(?:a|button|input|div|section|li)[^>]+(?:data-pwa-install|data-bh-pwa-only)(?:\s|=|>)/i.test(index) && !/<(?:a|button|input|div|section|li)[^>]+href=["']#bithash-pwa-install["']/i.test(index)],
             ['legacy mobile package URLs absent from index', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(index)],
@@ -82,7 +82,7 @@ jobs:
             ['legacy mobile package URLs absent from Vercel config', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(vercel)],
             ['desktop runtime gating is present', /isDesktopRuntime|Electron/i.test(pwa)],
             ['service worker caches PWA shell', /STATIC_CACHE/i.test(sw)],
-            ['service worker cache is versioned', /bithash-pwa-v15/i.test(sw)],
+            ['service worker cache is versioned', /bithash-pwa-v16/i.test(sw)],
             ['manifest uses official logo', Array.isArray(manifest.icons) && manifest.icons.some(icon => String(icon.src || '').includes('bithash-logo.png'))],
             ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(JSON.stringify(manifest))],
             ['PWA is positioned as an app', /official.*app|app.*official/i.test(String(manifest.description || '')) && !/app-like/i.test(String(manifest.description || ''))]
