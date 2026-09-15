@@ -44,6 +44,9 @@ function prepareHtml(source) {
   if (!/src=["'][^"']*pwa-ui\.js[^"']*["']/i.test(html)) {
     html = html.replace(/<\/body>/i, '<script src="/pwa-ui.js" defer></script>\n</body>');
   }
+  if (!/src=["'][^"']*app-controls\.js[^"']*["']/i.test(html)) {
+    html = html.replace(/<\/body>/i, '<script src="/app-controls.js" defer></script>\n</body>');
+  }
   if (!/src=["'][^"']*desktop-wallet-bridge\.js[^"']*["']/i.test(html)) {
     html = html.replace(/<\/body>/i, '<script src="/desktop-wallet-bridge.js" defer></script>\n</body>');
   }
