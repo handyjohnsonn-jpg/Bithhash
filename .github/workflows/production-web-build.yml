@@ -55,6 +55,7 @@ jobs:
           if (manifest.display !== 'standalone') throw new Error(`Unexpected manifest.display: ${manifest.display}`);
           if (!Array.isArray(manifest.icons) || manifest.icons.length < 2 || !manifest.icons.every(icon => String(icon.src || '').includes('bithash-logo.png'))) throw new Error('BitHash official logo is missing from one or more manifest icons.');
           if (manifest.icons.some(icon => String(icon.purpose || '').includes('maskable'))) throw new Error('PWA manifest must not force a maskable/cropped logo.');
+          if (!/official.*app|app.*official/i.test(String(manifest.description || ''))) throw new Error('PWA manifest must describe BitHash as an app.');
 
           for (const file of ['dist/login.html', 'dist/signup.html']) {
             const html = fs.readFileSync(file, 'utf8');
@@ -73,9 +74,8 @@ jobs:
             ['index includes manifest.json', /manifest\.json/i.test(index)],
             ['PWA exposes BitHashPWA', /BitHashPWA/i.test(pwa)],
             ['PWA registers service worker', /serviceWorker\.register/i.test(pwa)],
-            ['mobile install prompt is implemented', /beforeinstallprompt/i.test(sourcePwa) && /bithash-mobile-install-banner/i.test(sourcePwa) && /bithash-mobile-install-banner/i.test(pwa)],
-            ['iOS install guide is implemented', /Add to Home Screen/i.test(sourcePwa) && /isIOS/i.test(sourcePwa) && /Home Screen/i.test(pwa) && /navigator\.standalone/i.test(pwa)],
-            ['install prompt is not exposed in standalone mode', /display-mode: standalone/i.test(pwa) && /navigator\.standalone/i.test(pwa)],
+            ['browser owns mobile install prompt', /beforeinstallprompt/i.test(sourcePwa) && !/beforeinstallprompt[\s\S]{0,500}preventDefault\s*\(/i.test(sourcePwa) && !/\.prompt\s*\(/i.test(sourcePwa)],
+            ['custom mobile install UI is absent', !/bithash-mobile-install-banner|bithash-mobile-install-guide|createInstallBanner|showIOSInstallGuide|showAndroidInstallHelp/i.test(sourcePwa) && !/bithash-mobile-install-banner|bithash-mobile-install-guide/i.test(pwa)],
             ['mobile install controls are removed from index', !/<(?:a|button|input|div|section|li)[^>]+(?:data-pwa-install|data-bh-pwa-only)(?:\s|=|>)/i.test(index) && !/<(?:a|button|input|div|section|li)[^>]+href=["']#bithash-pwa-install["']/i.test(index)],
             ['legacy mobile package URLs absent from index', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(index)],
             ['legacy mobile package URLs absent from PWA script', !/BitHash-Capital-(ios\.ipa|android\.apk)/i.test(pwa)],
@@ -85,7 +85,7 @@ jobs:
             ['service worker cache is versioned', /bithash-pwa-v15/i.test(sw)],
             ['manifest uses official logo', Array.isArray(manifest.icons) && manifest.icons.some(icon => String(icon.src || '').includes('bithash-logo.png'))],
             ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(JSON.stringify(manifest))],
-            ['PWA install prompt uses professional app copy', /Install the BitHash app on your device/i.test(pwa) && !/Get the app-like BitHash experience/i.test(pwa)]
+            ['PWA is positioned as an app', /official.*app|app.*official/i.test(String(manifest.description || '')) && !/app-like/i.test(String(manifest.description || ''))]
           ];
           for (const [name, ok] of checks) {
             if (!ok) throw new Error(`PWA contract check failed: ${name}`);
