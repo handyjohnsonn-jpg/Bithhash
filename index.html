@@ -626,7 +626,7 @@
             z-index: 1000;
             padding: 0;
             transition: background-color 0.2s ease;
-            border-bottom: 1px solid var(--border);
+            border-bottom: none;
             height: 72px;
             box-shadow: none;
         }
@@ -7548,6 +7548,106 @@
         })();
     </script>
 
+
+<style id="layout-spacing-and-border-patch">
+/* =========================================================
+   FINAL LAYOUT PATCH
+   - One consistent clearance between header controls/banners/hero
+   - Balance controls never overlap promotional banners
+   - Removing the banner keeps the same safe content flow
+   - Header + hero have no visible border line
+   ========================================================= */
+
+header,
+header.scrolled {
+    border-bottom: none !important;
+}
+
+.hero-section {
+    border: none !important;
+}
+
+/*
+ * The balance strip is fixed below the 72px header. Keep it in its
+ * own fixed layer and give the page-flow content a matching clearance.
+ */
+:root {
+    --site-header-height: 72px;
+    --banner-control-gap: 20px;
+}
+
+.user-balance-container {
+    top: var(--site-header-height);
+    border-bottom: none !important;
+}
+
+/*
+ * The promo section starts below header + balance strip. Its bottom
+ * spacing is the same on desktop and mobile, so hero content cannot
+ * slide underneath the balance controls or banner.
+ */
+.promo-banner-section {
+    margin-top: var(--site-header-height) !important;
+    margin-bottom: var(--banner-control-gap) !important;
+    border-bottom: none !important;
+}
+
+/*
+ * When the promo is dismissed/hidden, remove only the banner itself.
+ * The hero remains in normal document flow; it is never positioned
+ * upward with negative margins or fixed offsets.
+ */
+.promo-banner-section[hidden],
+.promo-banner-section.is-hidden,
+.promo-banner-section.hidden {
+    display: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/*
+ * Hero owns the final separation after the banner. This is deliberately
+ * applied through padding rather than a fixed position, so it remains
+ * correct whether the banner exists or has been removed.
+ */
+.hero-section {
+    padding-top: var(--banner-control-gap) !important;
+}
+
+/* Auth state: same clearance when no balance strip is present. */
+body:has(#auth-buttons[style*="display: flex"]) .promo-banner-section,
+body:has(#auth-buttons.active) .promo-banner-section {
+    margin-top: var(--site-header-height) !important;
+}
+
+/* Mobile: preserve the exact same visual gap, without extra whitespace. */
+@media (max-width: 768px) {
+    .promo-banner-section {
+        margin-top: var(--site-header-height) !important;
+        margin-bottom: var(--banner-control-gap) !important;
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+    }
+
+    .hero-section {
+        padding-top: var(--banner-control-gap) !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .promo-banner-section {
+        margin-top: var(--site-header-height) !important;
+        margin-bottom: var(--banner-control-gap) !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+    }
+
+    .hero-section {
+        padding-top: var(--banner-control-gap) !important;
+    }
+}
+</style>
+
 </head>
 <body>
 
@@ -11427,8 +11527,12 @@
             const promoSection = document.getElementById('promoBannerSection');
 
             if (bannerDismissed === 'true') {
+                promoSection.classList.add('is-hidden');
+                promoSection.hidden = true;
                 promoSection.style.display = 'none';
             } else {
+                promoSection.classList.remove('is-hidden');
+                promoSection.hidden = false;
                 promoSection.style.display = 'block';
             }
         }
@@ -11436,7 +11540,14 @@
         function dismissPromoBanner() {
             localStorage.setItem('promoBannerDismissed', 'true');
             const promoSection = document.getElementById('promoBannerSection');
-            promoSection.style.display = 'none';
+
+            if (promoSection) {
+                promoSection.classList.add('is-hidden');
+                promoSection.hidden = true;
+                promoSection.style.display = 'none';
+                promoSection.style.margin = '0';
+                promoSection.style.padding = '0';
+            }
 
             showNotification('info', 'Banner Hidden', 'You can re-enable promotional banners from settings.');
         }
