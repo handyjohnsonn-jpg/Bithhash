@@ -703,10 +703,9 @@
             background-color: var(--bg-surface);
             padding: 10px 0 5px 0;
             position: fixed;
-            top: var(--fixed-header-height, 72px);
+            top: 72px;
             z-index: 999;
-            border-bottom: none;
-            border-top: none;
+            border-bottom: 1px solid var(--border);
             display: none;
         }
 
@@ -5975,17 +5974,14 @@
 
             .header-container {
                 flex-wrap: wrap;
-                height: auto;
-                min-height: 72px;
-                padding: 10px 15px 12px;
-                align-content: center;
+                padding: 10px 15px;
             }
 
             .auth-buttons {
                 order: 3;
                 width: 100%;
                 justify-content: center;
-                margin-top: 12px;
+                margin-top: 15px;
                 display: none;
             }
 
@@ -6844,10 +6840,11 @@
         }
 
         /* ============================================= */
-        /* MOBILE LAYOUT */
+        /* MOBILE FIXES: Remove spacing between banners and title */
         /* ============================================= */
         @media (max-width: 768px) {
             .promo-banner-section {
+                margin-top: 72px;
                 padding: 8px 0;
             }
             .hero-section {
@@ -6922,6 +6919,7 @@
 
         @media (max-width: 480px) {
             .promo-banner-section {
+                margin-top: 72px;
                 padding: 6px 0;
             }
             .hero-section {
@@ -7496,9 +7494,9 @@
     /* =========================================================
        FINAL TOP-STACK LAYOUT PATCH
        Header is fixed, balance bar is fixed, promo is in normal flow.
-       The real rendered header/balance heights are reserved so the
-       promo can NEVER sit underneath auth or balance controls.
-       When the promo is dismissed, the hero receives the same clearance.
+       Reserve the real rendered heights so the promo can NEVER sit
+       underneath the balance buttons. If promo is dismissed, reserve
+       the same stack height above the hero/content instead.
        ========================================================= */
     :root {
         --fixed-header-height: 72px;
@@ -7506,13 +7504,10 @@
         --top-content-gap: 20px;
     }
 
-    /* Completely remove visible dividers from the header and hero.
-       Also remove the balance-strip divider so the whole top stack reads
-       as one clean surface. */
+    /* Header and hero must have no visible divider/border. */
     #main-header,
     #main-header.scrolled,
-    .hero-section,
-    .user-balance-container {
+    .hero-section {
         border: none !important;
         border-top: none !important;
         border-right: none !important;
@@ -7521,25 +7516,20 @@
         box-shadow: none !important;
     }
 
-    /* The balance bar sits immediately below the ACTUAL header height. */
-    .user-balance-container {
-        top: var(--fixed-header-height) !important;
-    }
-
-    /* The promo starts after:
-       header + balance (if visible) + one consistent 20px gap. */
+    /* The balance bar remains fixed, but its actual height is reserved
+       by the promo/content stack through the CSS variables above. */
     .promo-banner-section {
         margin-top: calc(
             var(--fixed-header-height) +
             var(--fixed-balance-height) +
             var(--top-content-gap)
         ) !important;
-        border: none !important;
         border-top: none !important;
     }
 
-    /* If the promo is dismissed, the hero receives that same top-stack
-       clearance so fixed auth/balance controls cannot cover the content. */
+    /* When the user dismisses the banner, the hero becomes the first
+       content after the fixed header/balance stack. Keep the exact same
+       clearance so balance buttons can never cover the hero. */
     body.promo-is-hidden .hero-section {
         margin-top: calc(
             var(--fixed-header-height) +
@@ -7548,30 +7538,13 @@
         ) !important;
     }
 
-    /* With a visible promo, its own normal-flow height handles the space
-       between the promo and the hero. */
+    /* A visible promo owns the spacing above the hero naturally. */
     body.promo-is-visible .hero-section {
         margin-top: 0 !important;
     }
 
-    /* Mobile auth buttons live in a second header row. The header is allowed
-       to grow to that row's real height; syncTopStackLayout() then feeds that
-       height into --fixed-header-height, and the balance/promo move with it. */
+    /* Do not let older mobile/desktop spacing overrides win. */
     @media (max-width: 768px) {
-        #main-header {
-            height: auto !important;
-            min-height: 72px;
-        }
-
-        #main-header .header-container {
-            height: auto !important;
-            min-height: 72px;
-        }
-
-        .user-balance-container {
-            top: var(--fixed-header-height) !important;
-        }
-
         .promo-banner-section {
             margin-top: calc(
                 var(--fixed-header-height) +
@@ -7606,6 +7579,7 @@
             ) !important;
         }
     }
+
 
 </style>
     </style>
@@ -11548,30 +11522,16 @@
             const balance = document.getElementById('user-balance-container');
             const promo = document.getElementById('promoBannerSection');
 
-            /*
-             * The mobile header can contain a second row for Login/Sign Up.
-             * Measure the rendered header instead of assuming it is always 72px.
-             * This prevents the promo from entering the header/auth area.
-             */
             const headerHeight = header
-                ? Math.max(72, Math.ceil(header.getBoundingClientRect().height))
+                ? Math.ceil(header.getBoundingClientRect().height)
                 : 72;
-
-            root.style.setProperty('--fixed-header-height', `${headerHeight}px`);
-
-            /*
-             * The balance strip is fixed immediately below the measured header.
-             * Its own rendered height is then reserved before the promo/hero.
-             */
-            if (balance) {
-                balance.style.setProperty('top', `${headerHeight}px`);
-            }
 
             const balanceVisible = balance && getComputedStyle(balance).display !== 'none';
             const balanceHeight = balanceVisible
                 ? Math.ceil(balance.getBoundingClientRect().height)
                 : 0;
 
+            root.style.setProperty('--fixed-header-height', `${headerHeight}px`);
             root.style.setProperty('--fixed-balance-height', `${balanceHeight}px`);
 
             if (promo) {
@@ -11599,20 +11559,6 @@
                     attributes: true,
                     attributeFilter: ['style', 'class', 'hidden']
                 });
-            }
-
-            /*
-             * ResizeObserver catches mobile auth-row/header height changes
-             * without requiring a window resize.
-             */
-            if (typeof ResizeObserver !== 'undefined') {
-                const header = document.getElementById('main-header');
-                if (header) {
-                    new ResizeObserver(syncTopStackLayout).observe(header);
-                }
-                if (balance) {
-                    new ResizeObserver(syncTopStackLayout).observe(balance);
-                }
             }
 
             window.addEventListener('resize', syncTopStackLayout, { passive: true });
@@ -12294,6 +12240,138 @@
     </script>
     <script src="tracker.js"></script>
 
+
+
+    <!-- FINAL TOP STACK + BORDER CLEANUP PATCH -->
+    <style id="final-top-stack-layout-patch">
+        :root {
+            --top-stack-gap: 20px;
+            --top-stack-offset: 92px;
+        }
+
+        /* Completely remove visible lines from the actual page header and hero. */
+        #main-header,
+        #main-header.scrolled,
+        #main-header::before,
+        #main-header::after,
+        #main-header .header-container,
+        .hero-section,
+        .hero-section::before,
+        .hero-section::after {
+            border: 0 !important;
+            border-top: 0 !important;
+            border-right: 0 !important;
+            border-bottom: 0 !important;
+            border-left: 0 !important;
+            outline: 0 !important;
+            box-shadow: none !important;
+        }
+
+        /* The balance strip is fixed below the 72px header.
+           The promo is pushed BELOW the complete fixed stack, not merely below the header. */
+        .promo-banner-section {
+            margin-top: var(--top-stack-offset) !important;
+            border-top: 0 !important;
+            border-bottom: 0 !important;
+        }
+
+        /* If the banner is dismissed, preserve exactly the same clearance before the hero. */
+        body.promo-is-hidden .hero-section {
+            margin-top: var(--top-stack-offset) !important;
+        }
+
+        /* A visible banner already occupies the space before the hero. */
+        body.promo-is-visible .hero-section {
+            margin-top: 0 !important;
+        }
+
+        /* Keep the same 20px visual gap at every viewport width. */
+        @media (max-width: 768px) {
+            .promo-banner-section {
+                margin-top: var(--top-stack-offset) !important;
+            }
+
+            body.promo-is-hidden .hero-section {
+                margin-top: var(--top-stack-offset) !important;
+            }
+        }
+    </style>
+
+
+    <script id="final-top-stack-layout-script">
+        (function () {
+            'use strict';
+
+            function applyFinalTopStackLayout() {
+                const root = document.documentElement;
+                const header = document.getElementById('main-header');
+                const balance = document.getElementById('user-balance-container');
+                const promo = document.getElementById('promoBannerSection');
+
+                const headerHeight = header
+                    ? Math.ceil(header.getBoundingClientRect().height)
+                    : 72;
+
+                const balanceVisible = balance
+                    ? getComputedStyle(balance).display !== 'none'
+                    : false;
+
+                const balanceHeight = balanceVisible
+                    ? Math.ceil(balance.getBoundingClientRect().height)
+                    : 0;
+
+                const gap = 20;
+                const totalOffset = headerHeight + balanceHeight + gap;
+
+                root.style.setProperty('--top-stack-gap', `${gap}px`);
+                root.style.setProperty('--top-stack-offset', `${totalOffset}px`);
+
+                if (promo) {
+                    const promoVisible = getComputedStyle(promo).display !== 'none';
+                    document.body.classList.toggle('promo-is-visible', promoVisible);
+                    document.body.classList.toggle('promo-is-hidden', !promoVisible);
+                }
+            }
+
+            function installFinalTopStackObserver() {
+                const balance = document.getElementById('user-balance-container');
+                const promo = document.getElementById('promoBannerSection');
+
+                applyFinalTopStackLayout();
+
+                if (balance) {
+                    new MutationObserver(applyFinalTopStackLayout).observe(balance, {
+                        attributes: true,
+                        attributeFilter: ['style', 'class', 'hidden']
+                    });
+
+                    if (window.ResizeObserver) {
+                        new ResizeObserver(applyFinalTopStackLayout).observe(balance);
+                    }
+                }
+
+                if (promo) {
+                    new MutationObserver(applyFinalTopStackLayout).observe(promo, {
+                        attributes: true,
+                        attributeFilter: ['style', 'class', 'hidden']
+                    });
+                }
+
+                if (header && window.ResizeObserver) {
+                    new ResizeObserver(applyFinalTopStackLayout).observe(header);
+                }
+
+                window.addEventListener('resize', applyFinalTopStackLayout, { passive: true });
+                window.addEventListener('load', applyFinalTopStackLayout, { once: true });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', installFinalTopStackObserver, { once: true });
+            } else {
+                installFinalTopStackObserver();
+            }
+        })();
+    </script>
 
 </body>
 </html>
