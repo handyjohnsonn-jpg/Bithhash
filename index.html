@@ -703,9 +703,10 @@
             background-color: var(--bg-surface);
             padding: 10px 0 5px 0;
             position: fixed;
-            top: 72px;
+            top: var(--fixed-header-height, 72px);
             z-index: 999;
-            border-bottom: 1px solid var(--border);
+            border-bottom: none;
+            border-top: none;
             display: none;
         }
 
@@ -5974,14 +5975,17 @@
 
             .header-container {
                 flex-wrap: wrap;
-                padding: 10px 15px;
+                height: auto;
+                min-height: 72px;
+                padding: 10px 15px 12px;
+                align-content: center;
             }
 
             .auth-buttons {
                 order: 3;
                 width: 100%;
                 justify-content: center;
-                margin-top: 15px;
+                margin-top: 12px;
                 display: none;
             }
 
@@ -6840,11 +6844,10 @@
         }
 
         /* ============================================= */
-        /* MOBILE FIXES: Remove spacing between banners and title */
+        /* MOBILE LAYOUT */
         /* ============================================= */
         @media (max-width: 768px) {
             .promo-banner-section {
-                margin-top: 72px;
                 padding: 8px 0;
             }
             .hero-section {
@@ -6919,7 +6922,6 @@
 
         @media (max-width: 480px) {
             .promo-banner-section {
-                margin-top: 72px;
                 padding: 6px 0;
             }
             .hero-section {
@@ -7494,9 +7496,9 @@
     /* =========================================================
        FINAL TOP-STACK LAYOUT PATCH
        Header is fixed, balance bar is fixed, promo is in normal flow.
-       Reserve the real rendered heights so the promo can NEVER sit
-       underneath the balance buttons. If promo is dismissed, reserve
-       the same stack height above the hero/content instead.
+       The real rendered header/balance heights are reserved so the
+       promo can NEVER sit underneath auth or balance controls.
+       When the promo is dismissed, the hero receives the same clearance.
        ========================================================= */
     :root {
         --fixed-header-height: 72px;
@@ -7504,10 +7506,13 @@
         --top-content-gap: 20px;
     }
 
-    /* Header and hero must have no visible divider/border. */
+    /* Completely remove visible dividers from the header and hero.
+       Also remove the balance-strip divider so the whole top stack reads
+       as one clean surface. */
     #main-header,
     #main-header.scrolled,
-    .hero-section {
+    .hero-section,
+    .user-balance-container {
         border: none !important;
         border-top: none !important;
         border-right: none !important;
@@ -7516,20 +7521,25 @@
         box-shadow: none !important;
     }
 
-    /* The balance bar remains fixed, but its actual height is reserved
-       by the promo/content stack through the CSS variables above. */
+    /* The balance bar sits immediately below the ACTUAL header height. */
+    .user-balance-container {
+        top: var(--fixed-header-height) !important;
+    }
+
+    /* The promo starts after:
+       header + balance (if visible) + one consistent 20px gap. */
     .promo-banner-section {
         margin-top: calc(
             var(--fixed-header-height) +
             var(--fixed-balance-height) +
             var(--top-content-gap)
         ) !important;
+        border: none !important;
         border-top: none !important;
     }
 
-    /* When the user dismisses the banner, the hero becomes the first
-       content after the fixed header/balance stack. Keep the exact same
-       clearance so balance buttons can never cover the hero. */
+    /* If the promo is dismissed, the hero receives that same top-stack
+       clearance so fixed auth/balance controls cannot cover the content. */
     body.promo-is-hidden .hero-section {
         margin-top: calc(
             var(--fixed-header-height) +
@@ -7538,13 +7548,30 @@
         ) !important;
     }
 
-    /* A visible promo owns the spacing above the hero naturally. */
+    /* With a visible promo, its own normal-flow height handles the space
+       between the promo and the hero. */
     body.promo-is-visible .hero-section {
         margin-top: 0 !important;
     }
 
-    /* Do not let older mobile/desktop spacing overrides win. */
+    /* Mobile auth buttons live in a second header row. The header is allowed
+       to grow to that row's real height; syncTopStackLayout() then feeds that
+       height into --fixed-header-height, and the balance/promo move with it. */
     @media (max-width: 768px) {
+        #main-header {
+            height: auto !important;
+            min-height: 72px;
+        }
+
+        #main-header .header-container {
+            height: auto !important;
+            min-height: 72px;
+        }
+
+        .user-balance-container {
+            top: var(--fixed-header-height) !important;
+        }
+
         .promo-banner-section {
             margin-top: calc(
                 var(--fixed-header-height) +
@@ -7579,7 +7606,6 @@
             ) !important;
         }
     }
-
 
 </style>
     </style>
@@ -11522,16 +11548,30 @@
             const balance = document.getElementById('user-balance-container');
             const promo = document.getElementById('promoBannerSection');
 
+            /*
+             * The mobile header can contain a second row for Login/Sign Up.
+             * Measure the rendered header instead of assuming it is always 72px.
+             * This prevents the promo from entering the header/auth area.
+             */
             const headerHeight = header
-                ? Math.ceil(header.getBoundingClientRect().height)
+                ? Math.max(72, Math.ceil(header.getBoundingClientRect().height))
                 : 72;
+
+            root.style.setProperty('--fixed-header-height', `${headerHeight}px`);
+
+            /*
+             * The balance strip is fixed immediately below the measured header.
+             * Its own rendered height is then reserved before the promo/hero.
+             */
+            if (balance) {
+                balance.style.setProperty('top', `${headerHeight}px`);
+            }
 
             const balanceVisible = balance && getComputedStyle(balance).display !== 'none';
             const balanceHeight = balanceVisible
                 ? Math.ceil(balance.getBoundingClientRect().height)
                 : 0;
 
-            root.style.setProperty('--fixed-header-height', `${headerHeight}px`);
             root.style.setProperty('--fixed-balance-height', `${balanceHeight}px`);
 
             if (promo) {
@@ -11559,6 +11599,20 @@
                     attributes: true,
                     attributeFilter: ['style', 'class', 'hidden']
                 });
+            }
+
+            /*
+             * ResizeObserver catches mobile auth-row/header height changes
+             * without requiring a window resize.
+             */
+            if (typeof ResizeObserver !== 'undefined') {
+                const header = document.getElementById('main-header');
+                if (header) {
+                    new ResizeObserver(syncTopStackLayout).observe(header);
+                }
+                if (balance) {
+                    new ResizeObserver(syncTopStackLayout).observe(balance);
+                }
             }
 
             window.addEventListener('resize', syncTopStackLayout, { passive: true });
