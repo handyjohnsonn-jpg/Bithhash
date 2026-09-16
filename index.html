@@ -7551,13 +7551,9 @@
 
 <style id="layout-spacing-and-border-patch">
 /* =========================================================
-   FINAL LAYOUT PATCH
-   - One consistent clearance between header controls/banners/hero
-   - Balance controls never overlap promotional banners
-   - Removing the banner keeps the same safe content flow
-   - Header + hero have no visible border line
+   FINAL LAYOUT PATCH — DESKTOP ONLY FOR BANNER CLEARANCE
+   Mobile spacing rules are intentionally left untouched.
    ========================================================= */
-
 header,
 header.scrolled {
     border-bottom: none !important;
@@ -7567,10 +7563,6 @@ header.scrolled {
     border: none !important;
 }
 
-/*
- * The balance strip is fixed below the 72px header. Keep it in its
- * own fixed layer and give the page-flow content a matching clearance.
- */
 :root {
     --site-header-height: 72px;
     --banner-control-gap: 20px;
@@ -7582,21 +7574,24 @@ header.scrolled {
 }
 
 /*
- * The promo section starts below header + balance strip. Its bottom
- * spacing is the same on desktop and mobile, so hero content cannot
- * slide underneath the balance controls or banner.
+ * DESKTOP ONLY:
+ * The balance strip is fixed and therefore does not occupy document flow.
+ * The banner must start below the actual balance-strip height, not merely
+ * below the 72px header. This prevents the balance buttons from sitting
+ * on top of the banner on PC screens.
  */
-.promo-banner-section {
-    margin-top: var(--site-header-height) !important;
-    margin-bottom: var(--banner-control-gap) !important;
-    border-bottom: none !important;
+@media (min-width: 769px) {
+    .promo-banner-section {
+        margin-top: var(--desktop-banner-top-clearance, 136px) !important;
+        margin-bottom: var(--banner-control-gap) !important;
+        border-bottom: none !important;
+    }
+
+    .hero-section {
+        padding-top: var(--banner-control-gap) !important;
+    }
 }
 
-/*
- * When the promo is dismissed/hidden, remove only the banner itself.
- * The hero remains in normal document flow; it is never positioned
- * upward with negative margins or fixed offsets.
- */
 .promo-banner-section[hidden],
 .promo-banner-section.is-hidden,
 .promo-banner-section.hidden {
@@ -7604,83 +7599,61 @@ header.scrolled {
     margin: 0 !important;
     padding: 0 !important;
 }
-
-/*
- * Hero owns the final separation after the banner. This is deliberately
- * applied through padding rather than a fixed position, so it remains
- * correct whether the banner exists or has been removed.
- */
-.hero-section {
-    padding-top: var(--banner-control-gap) !important;
-}
-
-/* Auth state: same clearance when no balance strip is present. */
-body:has(#auth-buttons[style*="display: flex"]) .promo-banner-section,
-body:has(#auth-buttons.active) .promo-banner-section {
-    margin-top: var(--site-header-height) !important;
-}
-
-/* Mobile: preserve the exact same visual gap, without extra whitespace. */
-@media (max-width: 768px) {
-    .promo-banner-section {
-        margin-top: var(--site-header-height) !important;
-        margin-bottom: var(--banner-control-gap) !important;
-        padding-top: 10px !important;
-        padding-bottom: 10px !important;
-    }
-
-    .hero-section {
-        padding-top: var(--banner-control-gap) !important;
-    }
-}
-
-@media (max-width: 480px) {
-    .promo-banner-section {
-        margin-top: var(--site-header-height) !important;
-        margin-bottom: var(--banner-control-gap) !important;
-        padding-top: 8px !important;
-        padding-bottom: 8px !important;
-    }
-
-    .hero-section {
-        padding-top: var(--banner-control-gap) !important;
-    }
-}
 </style>
 
+<script id="desktop-banner-balance-clearance">
+(function () {
+    'use strict';
 
-<style id="layout-overlap-fix">
-/* Prevent fixed header, banners and balance controls from covering page content. */
-:root { --header-height: 72px; --balance-gap: 18px; --banner-gap: 18px; }
-header { height: var(--header-height) !important; border: 0 !important; border-bottom: 0 !important; outline: 0 !important; box-shadow: none !important; }
-header, header *, .hero, .hero *, .hero-section, .hero-section * { border-bottom-color: transparent !important; }
-.user-balance-container {
-  position: relative !important;
-  top: auto !important;
-  z-index: 10 !important;
-  display: none;
-  margin-top: var(--balance-gap) !important;
-  margin-bottom: var(--balance-gap) !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
-.user-balance-container[style*="display: block"],
-.user-balance-container.active,
-.user-balance-container.visible { display: block; }
-.user-balances { position: relative !important; z-index: 11 !important; }
-/* Keep the hero and all banner content in normal document flow. */
-.hero, .hero-section, .banner, .promo-image-section, .banners, .swiper, .carousel-container {
-  position: relative;
-  z-index: 1;
-}
-.promo-image-section, .banner, .banners { margin-bottom: var(--banner-gap) !important; }
-/* A stable spacer is inserted/updated by JS whenever banners or balances change. */
-#layout-flow-spacer { display:block; width:100%; height:var(--balance-gap); pointer-events:none; }
-@media (max-width:768px) {
-  :root { --balance-gap: 18px; --banner-gap: 18px; }
-  .user-balance-container { margin-top: var(--balance-gap) !important; margin-bottom: var(--balance-gap) !important; }
-}
-</style>
+    /* Desktop only. Nothing in this script runs at <= 768px. */
+    function updateDesktopBannerClearance() {
+        if (window.innerWidth < 769) return;
+
+        var balance = document.querySelector('.user-balance-container');
+        if (!balance) return;
+
+        var isVisible = balance.classList.contains('active') &&
+            getComputedStyle(balance).display !== 'none';
+
+        if (!isVisible) {
+            /* Header height + a small visual breathing room when balance is absent. */
+            document.documentElement.style.setProperty(
+                '--desktop-banner-top-clearance', '96px'
+            );
+            return;
+        }
+
+        var headerHeight = 72;
+        var balanceHeight = balance.getBoundingClientRect().height;
+        var breathingRoom = 10;
+        var clearance = Math.ceil(headerHeight + balanceHeight + breathingRoom);
+
+        document.documentElement.style.setProperty(
+            '--desktop-banner-top-clearance', clearance + 'px'
+        );
+    }
+
+    function initDesktopBannerClearance() {
+        updateDesktopBannerClearance();
+
+        var balance = document.querySelector('.user-balance-container');
+        if (balance && window.MutationObserver) {
+            new MutationObserver(updateDesktopBannerClearance).observe(balance, {
+                attributes: true,
+                attributeFilter: ['class', 'style']
+            });
+        }
+
+        window.addEventListener('resize', updateDesktopBannerClearance);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initDesktopBannerClearance);
+    } else {
+        initDesktopBannerClearance();
+    }
+})();
+</script>
 
 </head>
 <body>
@@ -12229,29 +12202,6 @@ header, header *, .hero, .hero *, .hero-section, .hero-section * { border-bottom
     </script>
     <script src="tracker.js"></script>
 
-
-
-<script id="layout-overlap-fix-js">
-(function(){
-  function syncLayout(){
-    const header=document.querySelector('header');
-    const balance=document.querySelector('.user-balance-container');
-    if(!balance) return;
-    const bannerCandidates=[...document.querySelectorAll('.promo-image-section, .banner, .banners, [class*="banner"]')]
-      .filter(el=>el!==balance && el.offsetParent!==null && getComputedStyle(el).display!=='none');
-    const lastBanner=bannerCandidates.sort((a,b)=>a.getBoundingClientRect().bottom-b.getBoundingClientRect().bottom).pop();
-    const gap=window.matchMedia('(max-width: 768px)').matches?18:18;
-    balance.style.marginTop=gap+'px';
-    balance.style.marginBottom=gap+'px';
-    if(lastBanner){ lastBanner.style.marginBottom=gap+'px'; }
-    if(header){ document.body.style.paddingTop='0px'; }
-  }
-  ['DOMContentLoaded','load','resize'].forEach(e=>window.addEventListener(e,syncLayout,{passive:true}));
-  const observer=new MutationObserver(syncLayout);
-  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class']});
-  syncLayout();
-})();
-</script>
 
 </body>
 </html>
