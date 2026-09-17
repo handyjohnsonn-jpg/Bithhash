@@ -7649,317 +7649,66 @@ body:has(#auth-buttons.active) .promo-banner-section {
 </style>
 
 
-<style id="final-banner-control-spacing-patch">
-/* ============================================================
-   FINAL HEADER / AUTH / BALANCE / PROMO LAYOUT PATCH
-   - Header has no visible border
-   - Hero has no visible border
-   - Banner is NOT positioned with margin-top:72px
-   - Banner is dynamically placed below the actual fixed controls
-   - Same control-to-banner gap on desktop and mobile
-   - Balance buttons can never sit over the banner
-   - Dismissing the banner leaves a safe gap before the hero
-   - Does not change backend/API/auth/business logic
-   ============================================================ */
+    <!-- BALANCE DISPLAY MOVED FROM HEADER TO PLANS SECTION -->
+    <style id="plans-balance-layout">
+        .plans-section .user-balance-container {
+            width: 100%;
+            background: transparent;
+            padding: 8px 0 14px;
+            position: static;
+            top: auto;
+            z-index: auto;
+            border: 0;
+            display: none;
+        }
 
-:root {
-    --layout-control-gap: 20px;
-    --layout-header-height: 72px;
-    --layout-balance-height: 0px;
-}
+        .plans-section .user-balances {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
 
-/* Absolutely no visible separator on header/hero. */
-header,
-header.scrolled,
-.hero-section {
-    border-top: none !important;
-    border-right: none !important;
-    border-bottom: none !important;
-    border-left: none !important;
-}
+        .plans-section .user-balance {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: none;
+        }
 
-/* The fixed header remains the only header layer. */
-header {
-    height: var(--layout-header-height) !important;
-}
+        .plans-section .user-balance:hover {
+            background: var(--bg-surface);
+            border-color: var(--border-strong);
+            transform: translateY(-1px);
+        }
 
-/* The balance strip remains fixed, but its position is measured
-   from the real header height rather than hard-coded assumptions. */
-.user-balance-container {
-    top: var(--layout-header-height) !important;
-    border: none !important;
-}
+        @media (max-width: 768px) {
+            .plans-section .user-balance-container {
+                padding: 6px 0 12px;
+            }
 
-/*
- * IMPORTANT:
- * promo-banner-section is in normal document flow.
- * Its top margin is calculated by JS as:
- *
- * header height + visible balance height + control gap
- *
- * Therefore it is never allowed to start at 72px by itself.
- */
-.promo-banner-section {
-    position: relative !important;
-    top: auto !important;
-    margin-top: calc(
-        var(--layout-header-height) +
-        var(--layout-balance-height) +
-        var(--layout-control-gap)
-    ) !important;
-    margin-bottom: 0 !important;
-    border: none !important;
-}
+            .plans-section .user-balances {
+                gap: 10px;
+            }
 
-/* The hero follows the banner naturally. */
-.hero-section {
-    position: relative !important;
-    border: none !important;
-}
-
-/*
- * When the user dismisses the promo, the banner is removed from layout.
- * Replace its lost height with exactly the same control-to-content gap.
- */
-body.promo-is-hidden .hero-section {
-    margin-top: var(--layout-control-gap) !important;
-}
-
-/* The hidden banner must not retain any accidental layout space. */
-.promo-banner-section[hidden],
-.promo-banner-section.is-hidden,
-.promo-banner-section.hidden {
-    display: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    height: 0 !important;
-}
-
-/*
- * Mobile header:
- * The existing CSS puts auth buttons into a second row while the header
- * itself stays 72px tall. That is the source of the overlap. Let the
- * header grow to contain the auth row, then measure that real height.
- */
-@media (max-width: 768px) {
-    header {
-        height: auto !important;
-        min-height: 72px !important;
-    }
-
-    .header-container {
-        height: auto !important;
-        min-height: 72px !important;
-        flex-wrap: wrap !important;
-        align-content: center !important;
-        padding: 10px 15px !important;
-    }
-
-    .auth-buttons {
-        order: 3 !important;
-        width: 100% !important;
-        justify-content: center !important;
-        margin-top: 15px !important;
-        margin-bottom: 0 !important;
-    }
-
-    .user-balance-container {
-        top: var(--layout-header-height) !important;
-    }
-
-    .promo-banner-section {
-        margin-top: calc(
-            var(--layout-header-height) +
-            var(--layout-balance-height) +
-            var(--layout-control-gap)
-        ) !important;
-        padding-top: 10px !important;
-        padding-bottom: 10px !important;
-    }
-
-    .hero-section {
-        padding-top: 0 !important;
-    }
-
-    body.promo-is-hidden .hero-section {
-        margin-top: var(--layout-control-gap) !important;
-    }
-}
-
-@media (max-width: 480px) {
-    .promo-banner-section {
-        margin-top: calc(
-            var(--layout-header-height) +
-            var(--layout-balance-height) +
-            var(--layout-control-gap)
-        ) !important;
-        padding-top: 8px !important;
-        padding-bottom: 8px !important;
-    }
-}
-
-/*
- * Keep the mobile menu itself independent of the layout calculation.
- * It is an overlay and must not affect the banner's document position.
- */
-.mobile-menu-dropdown,
-.pc-menu-dropdown,
-.app-download-menu {
-    z-index: 1100 !important;
-}
-</style>
-
-<script id="final-banner-control-spacing-script">
-(function () {
-    'use strict';
-
-    /*
-     * This patch only measures existing DOM elements and updates CSS
-     * variables/classes. It does not touch API endpoints, auth logic,
-     * balance fetching, banner data, or existing functionality.
-     */
-    function updatePageLayoutSpacing() {
-        const root = document.documentElement;
-        const header = document.querySelector('header');
-        const balance = document.getElementById('user-balance-container');
-        const promo = document.getElementById('promoBannerSection');
-
-        if (!header) return;
-
-        /*
-         * getBoundingClientRect() gives the actual rendered header height,
-         * including the mobile auth row when it is visible.
-         */
-        const headerHeight = Math.ceil(header.getBoundingClientRect().height || 72);
-        root.style.setProperty('--layout-header-height', headerHeight + 'px');
-
-        /*
-         * Balance is fixed and may be display:none, block, or otherwise
-         * changed by the existing auth state code.
-         */
-        let balanceHeight = 0;
-
-        if (balance) {
-            const balanceStyle = window.getComputedStyle(balance);
-            const visible =
-                balanceStyle.display !== 'none' &&
-                balanceStyle.visibility !== 'hidden' &&
-                balance.getAttribute('hidden') === null;
-
-            if (visible) {
-                balanceHeight = Math.ceil(balance.getBoundingClientRect().height || 0);
+            .plans-section .user-balance {
+                flex: 1 1 calc(50% - 5px);
+                min-width: 0;
+                max-width: none;
+                justify-content: center;
             }
         }
 
-        root.style.setProperty('--layout-balance-height', balanceHeight + 'px');
-
-        /*
-         * The promo is considered hidden using the same mechanisms already
-         * used by dismissPromoBanner(): hidden attribute, is-hidden/hidden
-         * class, or inline display:none.
-         */
-        const promoHidden = !promo ||
-            promo.hidden ||
-            promo.classList.contains('is-hidden') ||
-            promo.classList.contains('hidden') ||
-            window.getComputedStyle(promo).display === 'none';
-
-        document.body.classList.toggle('promo-is-hidden', promoHidden);
-    }
-
-    /*
-     * Run after the page has rendered, then keep the variables synchronized
-     * with responsive resizing and existing auth/balance DOM changes.
-     */
-    function initLayoutSpacingPatch() {
-        updatePageLayoutSpacing();
-
-        window.addEventListener('resize', updatePageLayoutSpacing, { passive: true });
-        window.addEventListener('orientationchange', updatePageLayoutSpacing, { passive: true });
-
-        if (window.ResizeObserver) {
-            const observer = new ResizeObserver(updatePageLayoutSpacing);
-
-            const header = document.querySelector('header');
-            const balance = document.getElementById('user-balance-container');
-
-            if (header) observer.observe(header);
-            if (balance) observer.observe(balance);
-        }
-
-        /*
-         * Existing checkAuthState() changes display on the balance/auth
-         * controls. Observe those changes without replacing that function.
-         */
-        const balance = document.getElementById('user-balance-container');
-        const auth = document.getElementById('auth-buttons');
-
-        if (window.MutationObserver) {
-            const observer = new MutationObserver(updatePageLayoutSpacing);
-
-            if (balance) {
-                observer.observe(balance, {
-                    attributes: true,
-                    attributeFilter: ['style', 'class', 'hidden']
-                });
-            }
-
-            if (auth) {
-                observer.observe(auth, {
-                    attributes: true,
-                    attributeFilter: ['style', 'class', 'hidden']
-                });
-            }
-
-            const promo = document.getElementById('promoBannerSection');
-            if (promo) {
-                observer.observe(promo, {
-                    attributes: true,
-                    attributeFilter: ['style', 'class', 'hidden']
-                });
+        @media (max-width: 480px) {
+            .plans-section .user-balance {
+                padding: 6px 9px;
+                gap: 7px;
+                font-size: 0.78rem;
             }
         }
-
-        /*
-         * Recalculate once more after fonts/images/layout settle.
-         */
-        requestAnimationFrame(updatePageLayoutSpacing);
-        setTimeout(updatePageLayoutSpacing, 100);
-        setTimeout(updatePageLayoutSpacing, 500);
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initLayoutSpacingPatch, { once: true });
-    } else {
-        initLayoutSpacingPatch();
-    }
-
-    /*
-     * dismissPromoBanner() already hides the banner correctly.
-     * This wrapper only asks the layout calculator to recalculate after the
-     * existing function has finished. The original function is preserved.
-     */
-    const waitForDismissFunction = setInterval(function () {
-        if (typeof window.dismissPromoBanner === 'function') {
-            clearInterval(waitForDismissFunction);
-
-            const originalDismiss = window.dismissPromoBanner;
-
-            window.dismissPromoBanner = function () {
-                const result = originalDismiss.apply(this, arguments);
-                requestAnimationFrame(updatePageLayoutSpacing);
-                setTimeout(updatePageLayoutSpacing, 50);
-                return result;
-            };
-        }
-    }, 50);
-
-    setTimeout(function () {
-        clearInterval(waitForDismissFunction);
-    }, 10000);
-})();
-</script>
-
+    </style>
 </head>
 <body>
 
@@ -8250,30 +7999,6 @@ body.promo-is-hidden .hero-section {
         </div>
     </header>
 
-    <!-- ENHANCED USER BALANCE CONTAINER - FIAT ONLY WITH LOGO (FETCHED FROM /api/users/balances) -->
-    <div class="user-balance-container" id="user-balance-container" data-analytics-section="user-balance">
-        <div class="container">
-            <div class="user-balances">
-                <div class="user-balance" id="main-balance" onclick="redirectToDashboard()" data-analytics-event="main_balance_click">
-                    <i class="fas fa-wallet"></i>
-                    <div class="balance-asset-row" id="main-balance-asset" style="display: flex;">
-                        <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="main-asset-logo">
-                        <span id="main-asset-amount">$0.00</span>
-                        <span id="main-asset-symbol">USD</span>
-                    </div>
-                </div>
-                <div class="user-balance" id="matured-balance" onclick="redirectToDashboard()" data-analytics-event="matured_balance_click">
-                    <i class="fas fa-piggy-bank"></i>
-                    <div class="balance-asset-row" id="matured-balance-asset" style="display: flex;">
-                        <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="matured-asset-logo">
-                        <span id="matured-asset-amount">$0.00</span>
-                        <span id="matured-asset-symbol">USD</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- ENHANCED PROFESSIONAL PROMOTIONAL BANNER SECTION - UPDATED margin-top -->
     <div class="promo-banner-section" id="promoBannerSection" data-analytics-section="promo-banner">
         <div class="promo-carousel-container">
@@ -8461,10 +8186,29 @@ body.promo-is-hidden .hero-section {
             <div class="section-title" data-aos="fade-up">
                 <h2>Bitcoin Cloud Mining Contracts</h2>
                 <p>Each cloud mining contract operates under a distinct contract hash, tied to live ASIC miner deployments.</p>
-                <div class="cloud-mining-icon">
-                    <i class="fas fa-cloud"></i>
-                    <span>Cloud Mining Contracts</span>
+    <!-- ENHANCED USER BALANCE CONTAINER - FIAT ONLY WITH LOGO (FETCHED FROM /api/users/balances) -->
+    <div class="user-balance-container" id="user-balance-container" data-analytics-section="user-balance">
+        <div class="container">
+            <div class="user-balances">
+                <div class="user-balance" id="main-balance" onclick="redirectToDashboard()" data-analytics-event="main_balance_click">
+                    <i class="fas fa-wallet"></i>
+                    <div class="balance-asset-row" id="main-balance-asset" style="display: flex;">
+                        <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="main-asset-logo">
+                        <span id="main-asset-amount">$0.00</span>
+                        <span id="main-asset-symbol">USD</span>
+                    </div>
                 </div>
+                <div class="user-balance" id="matured-balance" onclick="redirectToDashboard()" data-analytics-event="matured_balance_click">
+                    <i class="fas fa-piggy-bank"></i>
+                    <div class="balance-asset-row" id="matured-balance-asset" style="display: flex;">
+                        <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="matured-asset-logo">
+                        <span id="matured-asset-amount">$0.00</span>
+                        <span id="matured-asset-symbol">USD</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
             </div>
 
             <!-- Desktop Grid -->
