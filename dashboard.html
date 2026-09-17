@@ -1,3 +1,5 @@
+[file name]: !DOCTYPE html.txt
+[file content begin]
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9116,97 +9118,6 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
   footer .social-icon { width: 32px; height: 32px; border-radius: 9px; flex-basis: 32px; }
 }
 </style>
-
-<style id="bithash-top-stack-spacing-patch">
-/*
- * TOP STACK PATCH
- * - Moves the announcement/banner below the fixed header instead of using
- *   a hard-coded 72px margin.
- * - Dynamically reserves the banner's real rendered height so Deposit/
- *   Withdraw controls can never sit underneath it.
- * - The reserved space disappears automatically when the banner is closed.
- * - Removes the visible divider from the header and hero (if present).
- */
-:root {
-    --announcement-top-gap: 20px;
-    --announcement-content-gap: 20px;
-    --announcement-clearance: 0px;
-}
-
-/* Header: completely remove the visible border/divider. */
-header,
-header.scrolled,
-#main-header,
-#main-header.scrolled {
-    border: none !important;
-    border-top: none !important;
-    border-right: none !important;
-    border-bottom: none !important;
-    border-left: none !important;
-    box-shadow: none !important;
-}
-
-/* Hero: safe no-op on this dashboard, but also covers a hero if one exists. */
-.hero-section,
-.hero,
-#hero-section {
-    border: none !important;
-    border-top: none !important;
-    border-right: none !important;
-    border-bottom: none !important;
-    border-left: none !important;
-    box-shadow: none !important;
-}
-
-/*
- * Announcement/banner position.
- * Do NOT use margin-top: 72px here. The header height is already represented
- * by the fixed header, so the banner is explicitly placed below it.
- */
-#announcement-center {
-    top: calc(var(--header-height) + var(--announcement-top-gap)) !important;
-}
-
-/*
- * The dashboard content remains in normal document flow. JS calculates
- * only the additional amount required to clear the fixed banner.
- */
-.main-content {
-    padding-top: calc(28px + var(--announcement-clearance)) !important;
-}
-
-@media (max-width: 1199px) {
-    .main-content {
-        padding-top: calc(16px + var(--announcement-clearance)) !important;
-    }
-}
-
-@media (max-width: 768px) {
-    :root {
-        --announcement-top-gap: 16px;
-    }
-
-    .main-content {
-        padding-top: calc(12px + var(--announcement-clearance)) !important;
-    }
-
-    /*
-     * Keep the same visual gap between the banner and the Deposit/Withdraw
-     * controls on phones as on desktop.
-     */
-    .dashboard-header {
-        margin-bottom: 16px;
-    }
-}
-
-@media (max-width: 480px) {
-    :root {
-        --announcement-top-gap: 14px;
-        --announcement-content-gap: 20px;
-    }
-}
-</style>
-
 </head>
 <body>
     
@@ -13127,7 +13038,7 @@ header.scrolled,
             pageItems.forEach(fiat => {
                 const selectedClass = fiat.code === userPreferences.fiatCurrency ? 'selected' : '';
                 newHtml += `
-                    <div class="currency-selector-item ${selectedClass}" onclick="selectFiatCurrencyAndSave({code:'${fiat.code}',name:'${fiat.name}',flag:'${fiat.flag}',exchangeRate:${fiat.exchangeRate}})">
+                    <div class="currency-selector-item ${selectedClass}" onclick="selectFiatCurrencyAndSave({code:'${fiat.code}',name:'${fiat.name}',flag:'${fiat.flag}',exchangeRate:${fiat.exchangeRate}})')">
                         <img src="${fiat.flag}" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;">
                         <div class="currency-selector-item-info">
                             <div class="currency-selector-item-name">${fiat.name}</div>
@@ -14104,7 +14015,6 @@ header.scrolled,
             const envelopeIcon = iconMap[typeClass] || 'fa-envelope';
             envelopeDiv.innerHTML = `<div class="envelope" id="envelope-animated"><div class="envelope-closed"><i class="fas ${envelopeIcon} envelope-icon"></i><div class="envelope-text"><h4>${announcement.title || 'Message from BitHash Support'}</h4><p>Click to open your message</p></div><span class="envelope-badge">NEW</span></div><div class="envelope-open"><div class="paper-card ${typeClass}"><div class="paper-header"><div class="paper-title"><i class="fas ${announcement.type === 'error' ? 'fa-exclamation-circle' : announcement.type === 'warning' ? 'fa-exclamation-triangle' : announcement.type === 'success' ? 'fa-check-circle' : 'fa-bullhorn'}"></i> ${announcement.title || 'Announcement'}</div><div class="paper-sender">${announcement.sender || 'BitHash Support'}</div></div><div class="paper-body"><div class="paper-message">${announcement.message || ''}</div></div><div class="paper-footer"><span>${announcement.createdAt ? new Date(announcement.createdAt).toLocaleDateString() : ''}</span><button class="paper-close" onclick="dismissEnvelopeNotification('${announcement.id}')"><i class="fas fa-times"></i></button></div></div></div></div>`;
             center.appendChild(envelopeDiv);
-            if (typeof window.updateAnnouncementLayout === 'function') requestAnimationFrame(window.updateAnnouncementLayout);
             const envelope = envelopeDiv.querySelector('#envelope-animated');
             const closedPart = envelope.querySelector('.envelope-closed');
             const openPart = envelope.querySelector('.envelope-open');
@@ -14130,7 +14040,6 @@ header.scrolled,
             if (envelopeTimeout) { clearInterval(envelopeTimeout); envelopeTimeout = null; }
             const envelope = document.querySelector('.envelope-container');
             if (envelope) envelope.remove();
-            if (typeof window.updateAnnouncementLayout === 'function') requestAnimationFrame(window.updateAnnouncementLayout);
             isEnvelopeVisible = false;
             currentEnvelopeAnnouncement = null;
         }
@@ -15610,111 +15519,5 @@ header.scrolled,
         </a>
     </nav>
     <script src="pwa.js"></script>
-
-<script id="bithash-top-stack-spacing-js">
-(function () {
-    const GAP_FALLBACK = 20;
-
-    function getMainContentBasePadding() {
-        if (window.innerWidth <= 768) return 12;
-        if (window.innerWidth <= 1199) return 16;
-        return 28;
-    }
-
-    function updateAnnouncementLayout() {
-        const root = document.documentElement;
-        const center = document.getElementById('announcement-center');
-
-        if (!center) {
-            root.style.setProperty('--announcement-clearance', '0px');
-            return;
-        }
-
-        const banner = center.querySelector('.envelope-container');
-
-        /*
-         * No banner = no reserved space.
-         * This is important after the user dismisses the announcement:
-         * the dashboard controls return to normal document flow rather
-         * than retaining a stale fixed offset.
-         */
-        if (!banner || !banner.isConnected) {
-            root.style.setProperty('--announcement-clearance', '0px');
-            return;
-        }
-
-        const rect = banner.getBoundingClientRect();
-        const headerHeight = parseFloat(
-            getComputedStyle(root).getPropertyValue('--header-height')
-        ) || (window.innerWidth <= 768 ? 60 : 72);
-
-        const topGap = parseFloat(
-            getComputedStyle(root).getPropertyValue('--announcement-top-gap')
-        ) || 20;
-
-        const contentGap = parseFloat(
-            getComputedStyle(root).getPropertyValue('--announcement-content-gap')
-        ) || GAP_FALLBACK;
-
-        /*
-         * app-layout already starts below the fixed header. Therefore we
-         * reserve only the extra amount needed to place the dashboard's
-         * first controls after the banner + the requested visual gap.
-         */
-        const bannerBottom = rect.bottom;
-        const normalContentTop = headerHeight + getMainContentBasePadding();
-        const requiredContentTop = bannerBottom + contentGap;
-        const clearance = Math.max(0, requiredContentTop - normalContentTop);
-
-        root.style.setProperty('--announcement-clearance', `${Math.ceil(clearance)}px`);
-    }
-
-    /*
-     * Expose a tiny layout hook for the existing announcement functions.
-     * No existing API, endpoint, polling, dismissal, or announcement logic
-     * is changed.
-     */
-    window.updateAnnouncementLayout = updateAnnouncementLayout;
-
-    window.addEventListener('load', function () {
-        updateAnnouncementLayout();
-        requestAnimationFrame(updateAnnouncementLayout);
-        setTimeout(updateAnnouncementLayout, 700);
-    });
-
-    window.addEventListener('resize', updateAnnouncementLayout);
-
-    /*
-     * Observe the announcement container so the layout follows:
-     * - banner insertion
-     * - opening/closing animation
-     * - banner removal
-     */
-    function attachAnnouncementObserver() {
-        const center = document.getElementById('announcement-center');
-        if (!center) return;
-
-        const observer = new MutationObserver(function () {
-            requestAnimationFrame(updateAnnouncementLayout);
-        });
-
-        observer.observe(center, {
-            childList: true,
-            subtree: true,
-            attributes: true,
-            attributeFilter: ['style', 'class']
-        });
-
-        requestAnimationFrame(updateAnnouncementLayout);
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', attachAnnouncementObserver);
-    } else {
-        attachAnnouncementObserver();
-    }
-})();
-</script>
-
 </body>
 </html>
