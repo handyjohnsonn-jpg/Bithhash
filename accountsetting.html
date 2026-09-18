@@ -4192,6 +4192,44 @@
   </style>
 </head>
 <body>
+<script>
+(function () {
+  'use strict';
+
+  // Authentication guard: unauthenticated visitors are sent to the login page.
+  function isAuthenticated() {
+    try {
+      const tokenKeys = [
+        'token',
+        'accessToken',
+        'access_token',
+        'authToken',
+        'jwt',
+        'sessionToken'
+      ];
+
+      const hasToken = tokenKeys.some(function (key) {
+        return !!localStorage.getItem(key) || !!sessionStorage.getItem(key);
+      });
+
+      const authKeys = ['isAuthenticated', 'authenticated', 'loggedIn', 'isLoggedIn'];
+      const hasAuthFlag = authKeys.some(function (key) {
+        const value = localStorage.getItem(key) || sessionStorage.getItem(key);
+        return value === 'true' || value === '1';
+      });
+
+      return hasToken || hasAuthFlag;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  if (!isAuthenticated()) {
+    window.location.replace('/login');
+  }
+})();
+</script>
+
 
   <!-- Loading Overlay -->
   <div class="loading-overlay" id="loading-overlay">
