@@ -626,7 +626,7 @@
             z-index: 1000;
             padding: 0;
             transition: background-color 0.2s ease;
-            border-bottom: none;
+            border-bottom: 1px solid var(--border);
             height: 72px;
             box-shadow: none;
         }
@@ -3047,116 +3047,15 @@
         }
 
         .plan-metric-value {
-            font-size: clamp(0.78rem, 1.2vw, 1rem);
+            font-size: 1rem;
             font-weight: 600;
             color: var(--text-primary);
             margin-top: 2px;
-            min-width: 0;
-            white-space: nowrap;
-            font-variant-numeric: tabular-nums;
-        }
-
-        /* Backend-driven plan hashpower video */
-        .plan-hashpower-video {
-            width: 100%;
-            height: 92px;
-            margin-top: 8px;
-            display: block;
-            object-fit: cover;
-            object-position: center;
-            border-radius: 12px;
-            border: 1px solid rgba(247, 166, 0, 0.14);
-            background: #0b0e12;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.055), 0 6px 18px rgba(0,0,0,0.16);
-        }
-
-        .plan-hashpower-video-wrap {
-            position: relative;
-            width: 100%;
-            height: 92px;
-            margin-top: 8px;
-            overflow: hidden;
-            border-radius: 12px;
-        }
-
-        .plan-hashpower-video-wrap .plan-hashpower-video {
-            margin-top: 0;
-            height: 100%;
-        }
-
-        /* The ready class is toggled by the media loader after the endpoint
-           supplied source has produced usable video data. */
-        .plan-hashpower-video-wrap .plan-hashpower-video.is-ready ~ .plan-hashpower-video-fallback {
-            display: none;
-        }
-
-        /* Per-plan hashrate badge pinned to the top edge of the video. */
-        .plan-hashrate-edge-label {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            z-index: 3;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            max-width: calc(100% - 16px);
-            padding: 4px 8px;
-            border: 1px solid rgba(247, 166, 0, 0.32);
-            border-radius: 999px;
-            background: rgba(8, 11, 15, 0.82);
-            color: #FFFFFF;
-            font-size: 0.62rem;
-            font-weight: 700;
-            line-height: 1.2;
-            letter-spacing: 0.1px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            backdrop-filter: blur(7px);
-            -webkit-backdrop-filter: blur(7px);
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
-            pointer-events: none;
-        }
-
-        .plan-hashrate-edge-label i {
-            color: var(--accent);
-            font-size: 0.62rem;
-            flex-shrink: 0;
-        }
-
-        @media (max-width: 480px) {
-            .plan-hashrate-edge-label {
-                top: 6px;
-                right: 6px;
-                padding: 3px 7px;
-                font-size: 0.58rem;
-            }
-        }
-
-        .plan-hashpower-video-fallback {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-muted);
-            font-size: 0.72rem;
-            background: #0b0e12;
-            pointer-events: none;
-        }
-
-        .plan-hashpower-video.is-ready + .plan-hashrate-edge-label + .plan-hashpower-video-fallback {
-            display: none;
-        }
-
-        .plan-hashpower-video-wrap:has(.plan-hashpower-video.is-ready) .plan-hashpower-video-fallback {
-            display: none;
         }
 
         /* Green color for return percentages - CHANGED */
-        /* Return percentage: the class is on the value element itself. */
-        .plan-metric-value.highlight-positive {
-            color: #228B22 !important;
+        .plan-metric-value .highlight-positive {
+            color: #228B22;
         }
 
         .plan-metric-value .highlight-accent {
@@ -3348,183 +3247,89 @@
 
             .plans-scroll-container {
                 display: block;
-                overflow: hidden;
-                width: 100%;
-                padding: 10px 0 12px;
-                margin: 0;
             }
 
             .plans-scroll-container .plans-grid {
                 display: flex;
-                gap: 0;
-                flex-wrap: nowrap;
-                min-width: 0;
-                width: 100%;
-                padding: 0;
-                margin: 0;
-                transition: transform 0.35s ease;
             }
 
-            .plans-scroll-container .plan-card-premium {
-                width: 100%;
-                min-width: 100%;
-                max-width: 100%;
-                flex: 0 0 100%;
-                margin: 0;
-                min-height: 0;
-                height: auto;
-                overflow: visible;
+            .plan-card-premium {
+                min-width: 300px;
+                max-width: 320px;
+                min-height: 420px;
             }
 
             .plan-header-premium {
-                padding: 20px 18px 16px;
-                min-height: 108px;
+                padding: 20px 20px 16px 20px;
+                min-height: 100px;
             }
 
             .plan-header-premium .plan-name {
-                font-size: clamp(1.05rem, 4.5vw, 1.2rem);
-            }
-
-            .plan-header-premium .plan-subtitle {
-                font-size: clamp(0.68rem, 2.8vw, 0.8rem);
+                font-size: 1.2rem;
             }
 
             .plan-body-premium {
-                padding: 15px 16px 18px;
-                gap: 11px;
+                padding: 16px 20px 20px 20px;
+                gap: 12px;
             }
 
-            /* One metric per row on narrow screens keeps every value complete. */
             .plan-metrics {
-                grid-template-columns: 1fr;
                 gap: 8px;
             }
 
             .plan-metric {
-                min-width: 0;
-                padding: 9px 11px;
-            }
-
-            .plan-metric-label {
-                font-size: clamp(0.58rem, 2.2vw, 0.65rem);
+                padding: 10px 12px;
             }
 
             .plan-metric-value {
-                min-width: 0;
-                white-space: nowrap;
-                overflow: visible;
-                text-overflow: clip;
-                font-size: clamp(0.72rem, 3.1vw, 0.92rem);
-                line-height: 1.25;
-                letter-spacing: -0.01em;
-            }
-
-            .plan-btc-value {
-                white-space: nowrap !important;
-                display: inline-block;
-                font-variant-numeric: tabular-nums;
+                font-size: 0.9rem;
             }
 
             .plan-returns-value {
-                white-space: nowrap;
-                font-size: clamp(0.82rem, 3.5vw, 1rem);
-            }
-
-            .plan-feature {
-                font-size: clamp(0.68rem, 2.7vw, 0.78rem);
+                font-size: 1rem;
             }
 
             .plan-button-premium {
-                padding: 11px 14px;
-                font-size: clamp(0.76rem, 3vw, 0.85rem);
+                padding: 12px 16px;
+                font-size: 0.85rem;
             }
 
             .plan-tier-badge {
-                font-size: clamp(0.5rem, 2vw, 0.6rem);
-                padding: 3px 9px;
-                top: 11px;
-                right: 11px;
+                font-size: 0.6rem;
+                padding: 3px 12px;
+                top: 12px;
+                right: 12px;
             }
 
             .best-value-badge {
-                font-size: clamp(0.48rem, 1.9vw, 0.55rem);
-                padding: 2px 8px;
-                top: 11px;
-                left: 11px;
-            }
-
-            .plans-pagination {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 10px;
-                margin: 4px auto 0;
-                padding: 0 8px;
-            }
-
-            .plans-pagination button {
-                width: 34px;
-                height: 34px;
-                border-radius: 50%;
-                border: 1px solid var(--border);
-                background: var(--bg-hover);
-                color: var(--text-primary);
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                cursor: pointer;
-            }
-
-            .plans-pagination button:disabled {
-                opacity: 0.35;
-                cursor: not-allowed;
-            }
-
-            .plans-pagination-dots {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 6px;
-            }
-
-            .plans-pagination-dot {
-                width: 6px;
-                height: 6px;
-                border-radius: 50%;
-                background: var(--text-muted);
-                transition: transform 0.2s ease, background 0.2s ease;
-            }
-
-            .plans-pagination-dot.active {
-                background: var(--accent);
-                transform: scale(1.45);
+                font-size: 0.55rem;
+                padding: 2px 10px;
+                top: 12px;
+                left: 12px;
             }
         }
 
-        @media (min-width: 769px) {
-            .plans-pagination {
-                display: none;
-            }
-        }
-
-        @media (max-width: 380px) {
-            .plan-body-premium {
-                padding-left: 12px;
-                padding-right: 12px;
+        @media (max-width: 480px) {
+            .plans-scroll-container .plan-card-premium {
+                min-width: 280px;
+                max-width: 300px;
+                min-height: 400px;
             }
 
-            .plan-metric {
-                padding-left: 9px;
-                padding-right: 9px;
+            .plan-header-premium .plan-name {
+                font-size: 1.1rem;
             }
 
             .plan-metric-value {
-                font-size: clamp(0.66rem, 3vw, 0.82rem);
+                font-size: 0.8rem;
             }
 
-            .plan-header-premium {
-                padding-left: 14px;
-                padding-right: 14px;
+            .plan-feature {
+                font-size: 0.7rem;
+            }
+
+            .plan-returns-value {
+                font-size: 0.9rem;
             }
         }
 
@@ -7038,616 +6843,6 @@
     }
 }
 </style>
-
-    <style id="plan-responsive-final-patch">
-        /* Final plan-card containment rules */
-        .plans-scroll-container {
-            max-width: 100%;
-        }
-
-        .plans-scroll-container .plans-grid {
-            box-sizing: border-box;
-        }
-
-        .plan-card-premium,
-        .plan-card-premium * {
-            box-sizing: border-box;
-        }
-
-        .plan-metric-value,
-        .plan-btc-value,
-        .plan-returns-value {
-            overflow-wrap: normal;
-            word-break: normal;
-        }
-
-        @media (max-width: 768px) {
-            .plans-scroll-container {
-                touch-action: pan-y;
-            }
-
-            .plans-scroll-container .plan-card-premium {
-                width: 100%;
-                max-width: 100%;
-            }
-
-            .plan-metric-value {
-                white-space: nowrap !important;
-            }
-
-        }
-    </style>
-
-
-    <style id="plan-card-overflow-fix">
-        /* Prevent CSS Grid's automatic min-content width from pushing metric cards outside the plan card. */
-        .plan-metrics {
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            width: 100%;
-            min-width: 0;
-        }
-
-        .plan-metric {
-            min-width: 0 !important;
-            max-width: 100%;
-            overflow: hidden;
-        }
-
-        .plan-metric-label {
-            min-width: 0;
-            max-width: 100%;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .plan-metric-value {
-            min-width: 0 !important;
-            max-width: 100%;
-            overflow: hidden;
-            text-overflow: clip;
-        }
-
-        /* Long monetary/BTC ranges get the full card width instead of overflowing a half-width grid cell. */
-        .plan-metric-wide {
-            grid-column: 1 / -1;
-        }
-
-        @media (min-width: 769px) {
-            .plans-grid .plan-card-premium {
-                min-width: 0;
-                width: 100%;
-                max-width: 360px;
-            }
-
-            .plans-grid .plan-metric-value {
-                font-size: clamp(0.68rem, 0.85vw, 0.92rem);
-                letter-spacing: -0.02em;
-            }
-
-            .plans-grid .plan-btc-value {
-                font-size: clamp(0.78rem, 0.95vw, 0.98rem);
-            }
-        }
-
-        @media (max-width: 768px) {
-            .plans-scroll-container .plan-metrics {
-                grid-template-columns: minmax(0, 1fr);
-            }
-
-            .plans-scroll-container .plan-metric-wide {
-                grid-column: auto;
-            }
-
-            .plans-scroll-container .plan-metric {
-                overflow: hidden;
-            }
-        }
-    </style>
-
-
-
-    <style id="plan-hashpower-pc-width-final-patch">
-        /* PC FIX: Hashpower media card must span the full plan-card content width.
-           Mobile remains unchanged because its existing responsive rules collapse
-           .plan-metric-wide back to the normal single-column flow. */
-        @media (min-width: 769px) {
-            .plans-grid .plan-hashpower-metric {
-                grid-column: 1 / -1;
-                width: 100%;
-                min-width: 0;
-                max-width: 100%;
-            }
-
-            .plans-grid .plan-hashpower-metric .plan-hashpower-video-wrap {
-                width: 100%;
-                max-width: 100%;
-            }
-
-            .plans-grid .plan-hashpower-metric .plan-hashpower-video {
-                width: 100%;
-                max-width: 100%;
-                height: 100%;
-                object-fit: cover;
-            }
-        }
-    </style>
-
-
-
-    <!-- =========================================================
-         HEADER APP DOWNLOAD PATCH
-         Scope: header only. Linux intentionally unsupported.
-         ========================================================= -->
-    <style id="header-app-download-patch">
-        .header-container {
-            position: relative;
-        }
-
-        /* Download button sits immediately inside the auth buttons on PC. */
-        .app-download-wrapper {
-            position: relative;
-            flex: 0 0 auto;
-            margin-left: 12px;
-            z-index: 1002;
-        }
-
-        .app-download-toggle {
-            min-height: 38px;
-            padding: 7px 12px;
-            gap: 7px;
-        }
-
-        .app-download-toggle .app-download-chevron {
-            font-size: 0.68rem;
-            margin-left: 2px;
-            transition: transform 0.2s ease;
-        }
-
-        .app-download-wrapper.open .app-download-chevron {
-            transform: rotate(180deg);
-        }
-
-        /* Opaque dropdown: content must remain readable over the page. */
-        .app-download-menu {
-            position: absolute;
-            top: calc(100% + 10px);
-            right: 0;
-            min-width: 230px;
-            padding: 7px;
-            background: #0D1117;
-            border: 1px solid var(--border-strong);
-            border-radius: 14px;
-            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-7px);
-            pointer-events: none;
-            transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
-        }
-
-        .app-download-wrapper.open .app-download-menu {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-            pointer-events: auto;
-        }
-
-        .app-download-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            width: 100%;
-            padding: 11px 12px;
-            color: var(--text-primary);
-            text-decoration: none;
-            border-radius: 10px;
-            background: transparent;
-            transition: background-color 0.18s ease, transform 0.18s ease;
-        }
-
-        .app-download-item:hover,
-        .app-download-item:focus-visible {
-            background: rgba(247, 166, 0, 0.10);
-            outline: none;
-            transform: translateX(2px);
-        }
-
-        .app-download-item > i {
-            width: 24px;
-            text-align: center;
-            font-size: 1.25rem;
-            color: var(--accent);
-            flex: 0 0 24px;
-        }
-
-        .app-download-item span {
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-            line-height: 1.25;
-        }
-
-        .app-download-item strong {
-            font-size: 0.88rem;
-            font-weight: 700;
-        }
-
-        .app-download-item small {
-            margin-top: 2px;
-            color: var(--text-muted);
-            font-size: 0.72rem;
-        }
-
-        /* Preserve the existing PC right-edge auth positioning. */
-        @media (min-width: 769px) {
-            .app-download-wrapper {
-                order: 998;
-            }
-
-            .auth-buttons {
-                order: 999;
-                margin-left: 12px;
-            }
-
-            .pc-menu-toggle {
-                order: 997;
-            }
-        }
-
-        /* At tablet/PC widths where the PC menu toggle is active, the independent
-           download button remains outside the PC menu and directly inside auth. */
-        @media (min-width: 769px) and (max-width: 1024px) {
-            .app-download-toggle span {
-                display: inline;
-            }
-
-            .app-download-menu {
-                right: 0;
-            }
-        }
-
-        /* Mobile: keep auth/balance behavior intact; place Download App immediately
-           inside the mobile menu toggle, with the toggle remaining at the edge. */
-        @media (max-width: 768px) {
-            .header-container {
-                position: relative;
-            }
-
-            .mobile-menu-toggle {
-                position: relative;
-                z-index: 1003;
-                order: 2;
-                margin-left: 6px;
-                flex: 0 0 auto;
-            }
-
-            .app-download-wrapper {
-                order: 1;
-                margin-left: auto;
-                margin-right: 2px;
-                flex: 0 0 auto;
-            }
-
-            .app-download-toggle {
-                width: 40px;
-                min-width: 40px;
-                height: 40px;
-                padding: 0;
-                border-radius: 10px;
-            }
-
-            .app-download-toggle span,
-            .app-download-toggle .app-download-chevron {
-                display: none;
-            }
-
-            .app-download-menu {
-                position: fixed;
-                top: 62px;
-                right: 12px;
-                min-width: 220px;
-                max-width: calc(100vw - 24px);
-                z-index: 1100;
-            }
-
-            /* Keep auth buttons readable if they are displayed inline by auth state. */
-            .auth-buttons .btn {
-                gap: 5px;
-            }
-
-            .auth-buttons .btn i {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .app-download-menu {
-                right: 10px;
-                min-width: 210px;
-            }
-
-            .app-download-item {
-                padding: 10px;
-            }
-
-            .app-download-item strong {
-                font-size: 0.84rem;
-            }
-        }
-
-        /* Prevent accidental clipping by header controls. */
-        header,
-        .header-container {
-            overflow: visible;
-        }
-
-<style id="header-navigation-mobile-spacing-patch">
-    /* =========================================================
-       HEADER NAVIGATION ICON + MOBILE VISIBILITY PATCH
-       Scope: header navigation and small-screen banner spacing.
-       ========================================================= */
-
-    /* Desktop/tablet navigation items */
-    #main-nav ul li a,
-    .pc-menu-dropdown ul li a,
-    .mobile-menu-dropdown ul li a {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-    }
-
-    #main-nav ul li a i,
-    .pc-menu-dropdown ul li a i,
-    .mobile-menu-dropdown ul li a i {
-        width: 16px;
-        min-width: 16px;
-        text-align: center;
-        font-size: 0.82rem;
-        line-height: 1;
-    }
-
-    #main-nav ul li a span,
-    .pc-menu-dropdown ul li a span,
-    .mobile-menu-dropdown ul li a span {
-        display: inline-block;
-    }
-
-    /* The mobile menu must be fully opaque.  Do not use var(--bg-hover)
-       here because it is intentionally translucent. */
-    @media (max-width: 768px) {
-        .mobile-menu-dropdown {
-            background: #0D1117 !important;
-            background-color: #0D1117 !important;
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-            border: 1px solid var(--border-strong) !important;
-            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65) !important;
-            padding: 8px !important;
-            min-width: 220px;
-        }
-
-        .mobile-menu-dropdown li {
-            padding: 0 !important;
-        }
-
-        .mobile-menu-dropdown a {
-            width: 100%;
-            min-height: 44px;
-            padding: 10px 12px !important;
-            border-radius: 9px;
-            color: var(--text-primary) !important;
-            background: transparent;
-            font-size: 0.9rem;
-        }
-
-        .mobile-menu-dropdown a i {
-            color: var(--accent);
-            font-size: 0.9rem;
-        }
-
-        .mobile-menu-dropdown a:hover,
-        .mobile-menu-dropdown a:focus-visible {
-            color: #FFFFFF !important;
-            background: rgba(247, 166, 0, 0.10);
-            outline: none;
-        }
-
-        /* Move the banner down only slightly on small screens so it
-           clears the fixed header + balance strip without changing
-           the position of the auth/balance controls themselves. */
-        .promo-banner-section {
-            margin-top: 104px !important;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .mobile-menu-dropdown {
-            min-width: 210px;
-            right: 10px;
-        }
-
-        .mobile-menu-dropdown a {
-            min-height: 42px;
-            padding: 9px 11px !important;
-            font-size: 0.86rem;
-        }
-
-        /* Slightly tighter on very small screens; still clears the
-           72px header and the balance row without excessive whitespace. */
-        .promo-banner-section {
-            margin-top: 100px !important;
-        }
-    }
-
-    /* If the banner is actually hidden/cancelled, it must contribute
-       zero layout space. */
-    .promo-banner-section[hidden],
-    .promo-banner-section.is-hidden,
-    .promo-banner-section.hidden {
-        display: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-
-</style>
-    </style>
-
-    <script>
-        (function () {
-            'use strict';
-
-            function initHeaderAppDownload() {
-                const wrapper = document.getElementById('app-download-wrapper');
-                const toggle = document.getElementById('app-download-toggle');
-                const menu = document.getElementById('app-download-menu');
-
-                if (!wrapper || !toggle || !menu) return;
-
-                const closeMenu = function () {
-                    wrapper.classList.remove('open');
-                    toggle.setAttribute('aria-expanded', 'false');
-                };
-
-                toggle.addEventListener('click', function (event) {
-                    event.stopPropagation();
-                    const isOpen = wrapper.classList.toggle('open');
-                    toggle.setAttribute('aria-expanded', String(isOpen));
-                });
-
-                menu.addEventListener('click', function (event) {
-                    const item = event.target.closest('.app-download-item');
-                    if (!item) return;
-
-                    /*
-                     * Each platform has its own backend GET endpoint.
-                     * The backend should return the platform installer/binary or
-                     * a redirect to the current signed download URL.
-                     */
-                    closeMenu();
-                });
-
-                document.addEventListener('click', function (event) {
-                    if (!wrapper.contains(event.target)) closeMenu();
-                });
-
-                document.addEventListener('keydown', function (event) {
-                    if (event.key === 'Escape') closeMenu();
-                });
-
-                window.addEventListener('resize', closeMenu);
-            }
-
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', initHeaderAppDownload);
-            } else {
-                initHeaderAppDownload();
-            }
-        })();
-    </script>
-
-
-<style id="layout-spacing-and-border-patch">
-/* =========================================================
-   FINAL LAYOUT PATCH
-   - One consistent clearance between header controls/banners/hero
-   - Balance controls never overlap promotional banners
-   - Removing the banner keeps the same safe content flow
-   - Header + hero have no visible border line
-   ========================================================= */
-
-header,
-header.scrolled {
-    border-bottom: none !important;
-}
-
-.hero-section {
-    border: none !important;
-}
-
-/*
- * The balance strip is fixed below the 72px header. Keep it in its
- * own fixed layer and give the page-flow content a matching clearance.
- */
-:root {
-    --site-header-height: 72px;
-    --banner-control-gap: 20px;
-}
-
-.user-balance-container {
-    top: var(--site-header-height);
-    border-bottom: none !important;
-}
-
-/*
- * The promo section starts below header + balance strip. Its bottom
- * spacing is the same on desktop and mobile, so hero content cannot
- * slide underneath the balance controls or banner.
- */
-.promo-banner-section {
-    margin-top: var(--site-header-height) !important;
-    margin-bottom: var(--banner-control-gap) !important;
-    border-bottom: none !important;
-}
-
-/*
- * When the promo is dismissed/hidden, remove only the banner itself.
- * The hero remains in normal document flow; it is never positioned
- * upward with negative margins or fixed offsets.
- */
-.promo-banner-section[hidden],
-.promo-banner-section.is-hidden,
-.promo-banner-section.hidden {
-    display: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-}
-
-/*
- * Hero owns the final separation after the banner. This is deliberately
- * applied through padding rather than a fixed position, so it remains
- * correct whether the banner exists or has been removed.
- */
-.hero-section {
-    padding-top: var(--banner-control-gap) !important;
-}
-
-/* Auth state: same clearance when no balance strip is present. */
-body:has(#auth-buttons[style*="display: flex"]) .promo-banner-section,
-body:has(#auth-buttons.active) .promo-banner-section {
-    margin-top: var(--site-header-height) !important;
-}
-
-/* Mobile: preserve the exact same visual gap, without extra whitespace. */
-@media (max-width: 768px) {
-    .promo-banner-section {
-        margin-top: var(--site-header-height) !important;
-        margin-bottom: var(--banner-control-gap) !important;
-        padding-top: 10px !important;
-        padding-bottom: 10px !important;
-    }
-
-    .hero-section {
-        padding-top: var(--banner-control-gap) !important;
-    }
-}
-
-@media (max-width: 480px) {
-    .promo-banner-section {
-        margin-top: var(--site-header-height) !important;
-        margin-bottom: var(--banner-control-gap) !important;
-        padding-top: 8px !important;
-        padding-bottom: 8px !important;
-    }
-
-    .hero-section {
-        padding-top: var(--banner-control-gap) !important;
-    }
-}
-</style>
-
 </head>
 <body>
 
@@ -7848,95 +7043,65 @@ body:has(#auth-buttons.active) .promo-banner-section {
 
             <div class="mobile-menu-dropdown" id="mobile-menu-dropdown">
                 <ul>
-                    <li><a href="#plans" data-analytics-event="mobile_nav_plans"><i class="fas fa-microchip" aria-hidden="true"></i><span>Mining Contracts</span></a></li>
-                    <li><a href="#how-it-works" data-analytics-event="mobile_nav_how_it_works"><i class="fas fa-circle-play" aria-hidden="true"></i><span>How It Works</span></a></li>
-                    <li><a href="/dashboard" data-analytics-event="mobile_nav_dashboard"><i class="fas fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span></a></li>
-                    <li><a href="/accountsetting" data-analytics-event="mobile_nav_settings"><i class="fas fa-gear" aria-hidden="true"></i><span>Settings</span></a></li>
-                    <li><a href="#contact" data-analytics-event="mobile_nav_contact"><i class="fas fa-headset" aria-hidden="true"></i><span>Contact Us</span></a></li>
+                    <li><a href="#plans" data-analytics-event="mobile_nav_plans">Cloud Mining Contracts</a></li>
+                    <li><a href="#how-it-works" data-analytics-event="mobile_nav_how_it_works">How It Works</a></li>
+                    <li><a href="dashboard" data-analytics-event="mobile_nav_dashboard">Dashboard</a></li>
+                    <li><a href="accountsetting" data-analytics-event="mobile_nav_settings">Settings</a></li>
+                    <li><a href="#contact" data-analytics-event="mobile_nav_contact">Contact</a></li>
                 </ul>
             </div>
 
             <div class="pc-menu-dropdown" id="pc-menu-dropdown">
                 <ul>
-                    <li><a href="#plans" data-analytics-event="pc_nav_plans"><i class="fas fa-microchip" aria-hidden="true"></i><span>Mining Contracts</span></a></li>
-                    <li><a href="#how-it-works" data-analytics-event="pc_nav_how_it_works"><i class="fas fa-circle-play" aria-hidden="true"></i><span>How It Works</span></a></li>
-                    <li><a href="/dashboard" data-analytics-event="pc_nav_dashboard"><i class="fas fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span></a></li>
-                    <li><a href="/accountsetting" data-analytics-event="pc_nav_settings"><i class="fas fa-gear" aria-hidden="true"></i><span>Settings</span></a></li>
-                    <li><a href="#contact" data-analytics-event="pc_nav_contact"><i class="fas fa-headset" aria-hidden="true"></i><span>Contact Us</span></a></li>
+                    <li><a href="#plans" data-analytics-event="pc_nav_plans">Mining Contracts</a></li>
+                    <li><a href="#how-it-works" data-analytics-event="pc_nav_how_it_works">How It Works</a></li>
+                    <li><a href="dashboard" data-analytics-event="pc_nav_dashboard">Dashboard</a></li>
+                    <li><a href="accountsetting" data-analytics-event="pc_nav_settings">Settings</a></li>
+                    <li><a href="#contact" data-analytics-event="pc_nav_contact">Contact</a></li>
 
+                    <li><a href="#contact" data-analytics-event="pc_nav_contact_duplicate">Contact Us</a></li>
                 </ul>
             </div>
 
             <nav id="main-nav">
                 <ul>
-                    <li><a href="#plans" data-analytics-event="nav_plans" data-nav-item="plans"><i class="fas fa-microchip" aria-hidden="true"></i><span>Mining Contracts</span></a></li>
-                    <li><a href="#how-it-works" data-analytics-event="nav_how_it_works" data-nav-item="how-it-works"><i class="fas fa-circle-play" aria-hidden="true"></i><span>How It Works</span></a></li>
-                    <li><a href="/dashboard" data-analytics-event="nav_dashboard" data-nav-item="dashboard"><i class="fas fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span></a></li>
-                    <li><a href="/accountsetting" data-analytics-event="nav_settings" data-nav-item="settings"><i class="fas fa-gear" aria-hidden="true"></i><span>Settings</span></a></li>
-                    <li><a href="#contact" data-analytics-event="nav_contact" data-nav-item="contact"><i class="fas fa-headset" aria-hidden="true"></i><span>Contact Us</span></a></li>
+                    <li><a href="#plans" data-analytics-event="nav_plans" data-nav-item="plans">Mining Contracts</a></li>
+                    <li><a href="#how-it-works" data-analytics-event="nav_how_it_works" data-nav-item="how-it-works">How It Works</a></li>
+                    <li><a href="dashboard" data-analytics-event="nav_dashboard" data-nav-item="dashboard">Dashboard</a></li>
+                    <li><a href="accountsetting" data-analytics-event="nav_settings" data-nav-item="settings">Settings</a></li>
+                    <li><a href="#contact" data-analytics-event="nav_contact" data-nav-item="contact">Contact Us </a></li>
                 </ul>
             </nav>
 
-            <!-- APP DOWNLOAD: intentionally independent from PC/mobile menu toggles -->
-            <div class="app-download-wrapper" id="app-download-wrapper">
-                <button
-                    class="btn btn-outline app-download-toggle"
-                    id="app-download-toggle"
-                    type="button"
-                    aria-haspopup="true"
-                    aria-expanded="false"
-                    aria-controls="app-download-menu"
-                    data-analytics-event="header_download_app_click">
-                    <i class="fas fa-download" aria-hidden="true"></i>
-                    <span>Download App</span>
-                    <i class="fas fa-chevron-down app-download-chevron" aria-hidden="true"></i>
-                </button>
-
-                <div class="app-download-menu" id="app-download-menu" role="menu" aria-label="Download app">
-                    <button
-                        type="button"
-                        class="app-download-item"
-                        role="menuitem"
-                        data-pwa-install
-                        data-platform="ios"
-                        aria-label="Install BitHash Capital on iPhone or iPad">
-                        <i class="fab fa-apple" aria-hidden="true"></i>
-                        <span><strong>iOS</strong><small>iPhone &amp; iPad</small></span>
-                    </button>
-                    <button
-                        type="button"
-                        class="app-download-item"
-                        role="menuitem"
-                        data-pwa-install
-                        data-platform="android"
-                        aria-label="Install BitHash Capital on Android">
-                        <i class="fab fa-android" aria-hidden="true"></i>
-                        <span><strong>Android</strong><small>Phones &amp; tablets</small></span>
-                    </button>
-                    <a class="app-download-item" href="https://bithash-backend-hz1a.onrender.com/api/apps/download/macos" role="menuitem" data-platform="macos" data-analytics-event="app_download_macos">
-                        <i class="fab fa-apple" aria-hidden="true"></i>
-                        <span><strong>macOS</strong><small>Mac computers</small></span>
-                    </a>
-                    <a class="app-download-item" href="https://bithash-backend-hz1a.onrender.com/api/apps/download/windows" role="menuitem" data-platform="windows" data-analytics-event="app_download_windows">
-                        <i class="fab fa-windows" aria-hidden="true"></i>
-                        <span><strong>Windows</strong><small>Windows PC</small></span>
-                    </a>
-                </div>
-            </div>
-
             <!-- UPDATED: Auth buttons positioned at right end -->
             <div class="auth-buttons" id="auth-buttons">
-                <button class="btn btn-outline" onclick="window.location.href='login'" data-analytics-event="header_login_click">
-                    <i class="fas fa-right-to-bracket" aria-hidden="true"></i>
-                    <span>Login</span>
-                </button>
-                <button class="btn btn-primary" onclick="window.location.href='signup'" data-analytics-event="header_signup_click">
-                    <i class="fas fa-user-plus" aria-hidden="true"></i>
-                    <span>Sign Up</span>
-                </button>
+                <button class="btn btn-outline" onclick="window.location.href='login'" data-analytics-event="header_login_click">Login</button>
+                <button class="btn btn-primary" onclick="window.location.href='signup'" data-analytics-event="header_signup_click">Sign Up</button>
             </div>
         </div>
     </header>
+
+    <!-- ENHANCED USER BALANCE CONTAINER - FIAT ONLY WITH LOGO (FETCHED FROM /api/users/balances) -->
+    <div class="user-balance-container" id="user-balance-container" data-analytics-section="user-balance">
+        <div class="container">
+            <div class="user-balances">
+                <div class="user-balance" id="main-balance" onclick="redirectToDashboard()" data-analytics-event="main_balance_click">
+                    <i class="fas fa-wallet"></i>
+                    <div class="balance-asset-row" id="main-balance-asset" style="display: flex;">
+                        <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="main-asset-logo">
+                        <span id="main-asset-amount">$0.00</span>
+                        <span id="main-asset-symbol">USD</span>
+                    </div>
+                </div>
+                <div class="user-balance" id="matured-balance" onclick="redirectToDashboard()" data-analytics-event="matured_balance_click">
+                    <i class="fas fa-piggy-bank"></i>
+                    <div class="balance-asset-row" id="matured-balance-asset" style="display: flex;">
+                        <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="matured-asset-logo">
+                        <span id="matured-asset-amount">$0.00</span>
+                        <span id="matured-asset-symbol">USD</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -7960,10 +7125,10 @@ body:has(#auth-buttons.active) .promo-banner-section {
                         <div class="promo-slide-content">
                             <span class="promo-slide-badge"><i class="fas fa-coins"></i> Bitcoin Financing</span>
                             <div class="promo-slide-title">
-                                 Access Bitcoin financing to help you scale up.
+                                 Access Bitcoin financing to help you scale up your operations and secure more cloud mining capacity.
                             </div>
                             <div class="promo-slide-subtitle">
-                              Turn mining into funding. Rent more hashrate. Maximize daily returns.
+                               Turn your consistent mining activity into immediate funding to rent additional hashrate and maximize your daily mining returns.
                             </div>
                             <div class="promo-slide-features">
                                 <span class="promo-feature-item"><i class="fas fa-check-circle"></i> Hashrate funding </span>
@@ -7999,7 +7164,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
                         </button>
                     </div>
 
-                    <!-- Banner 3: Start Cloud Mining from $50 - COMPLIANT -->
+                    <!-- Banner 3: Start Cloud Mining from $30 - COMPLIANT -->
                     <div class="promo-slide background-media" data-index="2" data-analytics-section="promo-slide-2">
                         <div class="promo-slide-media">
                             <video autoplay loop muted playsinline disablePictureInPicture>
@@ -8010,7 +7175,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
                         <div class="promo-slide-content">
                             <span class="promo-slide-badge"><i class="fas fa-cloud"></i> CLOUD MINING</span>
                             <div class="promo-slide-title">
-                                Start Renting hashpower from as low as <span class="highlight">$50</span>
+                                Start Renting hashpower from as low as <span class="highlight">$30</span>
                             </div>
                             <div class="promo-slide-subtitle">
                                  Rent hashpower and start mining Bitcoin Remotely.
@@ -8034,7 +7199,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
                         <div class="promo-slide-content">
                             <span class="promo-slide-badge"><i class="fas fa-chart-line"></i> TRADE CRYPTO</span>
                             <div class="promo-slide-title">
-                                 Buy & Sell Crypto <span class="highlight">with just one click</span>
+                                 Buy & Sell Crypto on a <span class="highlight">Reliable Platform</span>
                             </div>
                             <div class="promo-slide-subtitle">
                                 Access top cryptocurrencies with fast execution and competitive spreads.
@@ -8071,7 +7236,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
             <div class="hero-container">
                 <div class="hero-content" data-aos="fade-up">
                     <h1>The only Bitcoin Mining and Crypto platform you need</h1>
-                    <p>Seamlessly rent hashrate, access Bitcoin financing, and grow your crypto portfolio</p>
+                    <p>Seamlessly Rent Hashrate, Access Bitcoin Financing, and grow your crypto portfolio with one unified platform.</p>
 
                     <div class="total-cloud-miners-display">
                         <div class="cloud-miners-text" id="total-cloud-miners">0</div>
@@ -8125,28 +7290,12 @@ body:has(#auth-buttons.active) .promo-banner-section {
     <section class="plans-section" id="plans" data-analytics-section="plans">
         <div class="container">
             <div class="section-title" data-aos="fade-up">
-                <!-- ENHANCED USER BALANCE CONTAINER - FIAT ONLY WITH LOGO (FETCHED FROM /api/users/balances) -->
-    <div class="user-balance-container" id="user-balance-container" data-analytics-section="user-balance">
-        <div class="container">
-            <div class="user-balances">
-                <div class="user-balance" id="main-balance" onclick="redirectToDashboard()" data-analytics-event="main_balance_click">
-                    <i class="fas fa-wallet"></i>
-                    <div class="balance-asset-row" id="main-balance-asset" style="display: flex;">
-                        <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="main-asset-logo">
-                        <span id="main-asset-amount">$0.00</span>
-                        <span id="main-asset-symbol">USD</span>
-                    </div>
-                </div>
-                <div class="user-balance" id="matured-balance" onclick="redirectToDashboard()" data-analytics-event="matured_balance_click">
-                    <i class="fas fa-piggy-bank"></i>
-                    <div class="balance-asset-row" id="matured-balance-asset" style="display: flex;">
-                        <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="matured-asset-logo">
-                        <span id="matured-asset-amount">$0.00</span>
-                        <span id="matured-asset-symbol">USD</span>
-                    </div>
-                </div>
-            </div>
+                <h2>Bitcoin Cloud Mining Contracts</h2>
                 <p>Each cloud mining contract operates under a distinct contract hash, tied to live ASIC miner deployments.</p>
+                <div class="cloud-mining-icon">
+                    <i class="fas fa-cloud"></i>
+                    <span>Cloud Mining Contracts</span>
+                </div>
             </div>
 
             <!-- Desktop Grid -->
@@ -8157,18 +7306,8 @@ body:has(#auth-buttons.active) .promo-banner-section {
             <!-- Mobile Scrollable Container -->
             <div class="plans-scroll-container" id="plans-scroll-container">
                 <div class="plans-grid" id="plans-scroll-inner">
-                    <!-- Plans will be dynamically loaded here for mobile pagination -->
+                    <!-- Plans will be dynamically loaded here for mobile scrolling -->
                 </div>
-            </div>
-
-            <div class="plans-pagination" id="plans-pagination" aria-label="Mining plan pagination">
-                <button type="button" id="plans-prev" aria-label="Previous plan" disabled>
-                    <i class="fas fa-chevron-left"></i>
-                </button>
-                <div class="plans-pagination-dots" id="plans-pagination-dots"></div>
-                <button type="button" id="plans-next" aria-label="Next plan" disabled>
-                    <i class="fas fa-chevron-right"></i>
-                </button>
             </div>
 
             <div class="security-features-grid">
@@ -8201,7 +7340,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
                     <div class="dash-card-label"><i class="fas fa-file-contract" style="color: #4A90D9;"></i> Active Contracts</div>
                     <div class="dash-card-value" id="dash-contracts">--</div>
                     <div class="dashboard-preview-status">
-                                      </div>
+                        <span class="status-dot"></span> Operations Active                    </div>
                 </div>
                 <div class="dashboard-preview-chart">
                     <div class="dash-card-label" style="margin-bottom:8px;"><i class="fas fa-chart-line" style="color: var(--gold-light);"></i> Mining Performance (7d)</div>
@@ -8249,7 +7388,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
 
             <div class="about-container">
                 <div class="about-image" data-aos="fade-right">
-                    <img src="https://media.bithashcapital.live/mobile-screenshot-2026-09-14T03-48-03.png">
+                    <img src="https://media.bithashcapital.live/ChatGPT%20Image%20Mar%2030%2C%202026%2C%2006_25_59%20PM.png">
                 </div>
                 <div class="about-content" data-aos="fade-left">
                     <h3> Cloud Mining Infrastructure</h3>
@@ -8501,7 +7640,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
         <div class="container">
             <div class="cta-container" data-aos="fade-up">
                 <h2>Ready to Start Mining Bitcoin?</h2>
-                <p>Start with a minimum Capital of $50 and begin earning from mining today.</p>
+                <p>Start with a minimum Capital of $30 and begin earning from mining today.</p>
                 <button class="btn btn-gold" onclick="window.location.href='signup'" data-analytics-event="cta_start_cloud_mining">Start Mining Now</button>
             </div>
         </div>
@@ -9678,7 +8817,16 @@ body:has(#auth-buttons.active) .promo-banner-section {
             statsElement.innerText = 'Loading...';
         }
 
-   
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            setTimeout(addLiveIndicator, 1000);
+
+            const investorElement = document.getElementById('total-cloud-miners');
+            if (investorElement && !investorElement.innerText) {
+                investorElement.innerText = 'Connecting...';
+            }
+        });
+
         // Expose for debugging
         window.getCurrentInvestorCount = () => currentInvestorCount;
 
@@ -10146,17 +9294,6 @@ body:has(#auth-buttons.active) .promo-banner-section {
                 const token = localStorage.getItem('jwtToken');
                 const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
 
-                // API contract:
-                // - every plan may include videoUrl/video_url;
-                // - every plan should include its own estimated daily RETURN RANGE.
-                // The backend must calculate that range using the plan's actual
-                // investment range and contract period. The frontend deliberately
-                // does not calculate or reuse a global daily return.
-                // Recommended response:
-                // estimatedReturns: {
-                //   daily: { range: { display: "0.00010 - 0.00025 BTC" } }
-                // }
-                // Keep media and return economics in the backend.
                 const response = await fetch('https://bithash-backend-hz1a.onrender.com/api/plans', {
                     headers: headers
                 });
@@ -10169,9 +9306,6 @@ body:has(#auth-buttons.active) .promo-banner-section {
 
                 if (data.status === 'success' && data.data && data.data.plans) {
                     renderPremiumPlans(data.data);
-                    requestAnimationFrame(() => {
-                        initPlanVideoObserver();
-                    });
                 } else {
                     throw new Error('Invalid plans data received');
                 }
@@ -10195,161 +9329,8 @@ body:has(#auth-buttons.active) .promo-banner-section {
         }
 
         // =============================================
-        // buildPlanCard - users can rent hashrate when authenticated and the selected plan is fully covered by balance
+        // buildPlanCard - FIXED: users can rent hashrate if they have balance and meet KYC (removed KYC check)
         // =============================================
-        // ============================================================
-        // RESPONSIVE PLAN FORMATTERS
-        // BTC values in plan cards are always rendered to exactly 5 decimals.
-        // This intentionally only targets BTC-number strings and does not
-        // change USD, percentage, duration, or TH/s formatting.
-        // ============================================================
-        function formatBTC5(value) {
-            const n = Number(value);
-            return Number.isFinite(n) ? n.toFixed(5) : '--';
-        }
-
-        function formatBTCText5(value) {
-            if (value === undefined || value === null) return '--';
-
-            const text = String(value);
-            return text.replace(
-                /(\d+(?:\.\d+)?)(?=\s*(?:BTC|bitcoin)\b)/gi,
-                (match) => formatBTC5(match)
-            );
-        }
-
-        // Backend-driven plan media.
-        // The /api/plans endpoint returns the media as:
-        //   plan.videoUrl: "<absolute .mp4 URL>"
-        // Keep the browser markup aligned with that response: one <video>
-        // element containing one <source>. No hardcoded frontend video URL.
-        // The source is attached only when the card approaches the viewport.
-        function buildHashpowerVideo(plan) {
-            const videoUrl = typeof plan?.videoUrl === 'string'
-                ? plan.videoUrl.trim()
-                : '';
-
-            if (!videoUrl) return '';
-
-            // Use the hashrate belonging to THIS plan.
-            const hashrateValue = Number(plan?.hashrate);
-            const hashrateText = Number.isFinite(hashrateValue)
-                ? `${formatNumberWithCommas(hashrateValue)} TH/s`
-                : 'Hashrate unavailable';
-
-            return `
-                <div class="plan-hashpower-video-wrap" data-plan-video="${escapeHtmlAttribute(videoUrl)}">
-                    <video
-                        class="plan-hashpower-video"
-                        autoplay
-                        loop
-                        muted
-                        playsinline
-                        disablePictureInPicture
-                        disableRemotePlayback
-                        preload="metadata"
-                        aria-label="${escapeHtmlAttribute(plan?.name || 'Plan')} hashpower video"
-                        data-video-src="${escapeHtmlAttribute(videoUrl)}">
-                        <source data-video-source="${escapeHtmlAttribute(videoUrl)}" type="video/mp4">
-                        Your browser does not support HTML5 video.
-                    </video>
-                    <span class="plan-hashrate-edge-label" aria-label="${escapeHtmlAttribute(hashrateText)}">
-                        <i class="fas fa-microchip" aria-hidden="true"></i>
-                        ${escapeHtmlAttribute(hashrateText)}
-                    </span>
-                    <div class="plan-hashpower-video-fallback" aria-hidden="true">Hashpower video unavailable</div>
-                </div>
-            `;
-        }
-
-        function escapeHtmlAttribute(value) {
-            return String(value)
-                .replace(/&/g, '&amp;')
-                .replace(/"/g, '&quot;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/'/g, '&#39;');
-        }
-
-        let planVideoObserver = null;
-
-        function initPlanVideoObserver() {
-            if (planVideoObserver) planVideoObserver.disconnect();
-
-            const videos = document.querySelectorAll('.plan-hashpower-video[data-video-src]');
-            if (!videos.length) return;
-
-            const activateVideo = (video) => {
-                if (video.dataset.loaded === 'true') return;
-
-                const src = video.dataset.videoSrc;
-                if (!src) return;
-
-                const source = video.querySelector('source[data-video-source]');
-                const fallback = video.parentElement?.querySelector('.plan-hashpower-video-fallback');
-
-                // The endpoint supplies a direct MP4 URL in plan.videoUrl.
-                // Put that exact URL into the <source> element, then explicitly
-                // call load() before play(). This is more reliable than assigning
-                // video.src and immediately calling play() on a still-empty element.
-                if (source) {
-                    source.src = src;
-                } else {
-                    video.src = src;
-                }
-
-                video.dataset.loaded = 'true';
-
-                const markReady = () => {
-                    video.classList.add('is-ready');
-                    if (fallback) fallback.setAttribute('aria-hidden', 'true');
-                };
-
-                const markFailed = () => {
-                    video.classList.remove('is-ready');
-                    if (fallback) {
-                        fallback.textContent = 'Hashpower video unavailable';
-                        fallback.setAttribute('aria-hidden', 'false');
-                    }
-                    console.warn('Plan hashpower video failed to load:', src);
-                };
-
-                video.addEventListener('loadeddata', markReady, { once: true });
-                video.addEventListener('canplay', markReady, { once: true });
-                video.addEventListener('error', markFailed, { once: true });
-
-                try {
-                    video.load();
-                    const playPromise = video.play();
-                    if (playPromise && typeof playPromise.catch === 'function') {
-                        playPromise.catch(() => {
-                            // Autoplay can be blocked by a browser policy. The
-                            // video remains muted/inline and will play when the
-                            // browser permits it; do not treat this as a source error.
-                        });
-                    }
-                } catch (error) {
-                    markFailed();
-                }
-            };
-
-            if (!('IntersectionObserver' in window)) {
-                videos.forEach(activateVideo);
-                return;
-            }
-
-            planVideoObserver = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        activateVideo(entry.target);
-                        planVideoObserver.unobserve(entry.target);
-                    }
-                });
-            }, { rootMargin: '300px 0px', threshold: 0.01 });
-
-            videos.forEach(video => planVideoObserver.observe(video));
-        }
-
         function buildPlanCard(plan, index, marketContext, userContext) {
             const isPopular = plan.isPopular || plan.tier === 'gold';
             const isBestValue = plan.isBestValue || plan.tier === 'standard';
@@ -10359,29 +9340,11 @@ body:has(#auth-buttons.active) .promo-banner-section {
             const bestValueBadge = isBestValue ? '<span class="best-value-badge">Best Value</span>' : '';
 
             // Build metrics HTML with icons
-            const investmentRange = `$${Number(plan.minAmount?.usd || 0).toLocaleString()} - $${Number(plan.maxAmount?.usd || 0).toLocaleString()}`;
-            const btcRange = plan.btcRange
-                || plan.investmentBTC
-                || plan.investmentBtc
-                || plan.amountBTC
-                || plan.amountBtc
-                || '';
-
-            const btcRangeHtml = btcRange ? `
-                        <div class="plan-metric plan-metric-wide">
-                            <div class="plan-metric-label">
-                                <i class="fab fa-bitcoin" style="color:#F7931A;"></i> Bitcoin
-                            </div>
-                            <div class="plan-metric-value plan-btc-value">${formatBTCText5(btcRange)}</div>
-                        </div>
-                    ` : '';
-
             const metricsHtml = `
                     <div class="plan-metrics">
-                        ${btcRangeHtml}
-                        <div class="plan-metric plan-metric-wide">
+                        <div class="plan-metric">
                             <div class="plan-metric-label"><i class="fas fa-coins" style="color: #F7A600;"></i> Investment</div>
-                            <div class="plan-metric-value">${investmentRange}</div>
+                            <div class="plan-metric-value">$${plan.minAmount.usd.toLocaleString()} - $${plan.maxAmount.usd.toLocaleString()}</div>
                         </div>
                         <div class="plan-metric">
                             <div class="plan-metric-label"><i class="fas fa-arrow-up" style="color: #228B22;"></i> Return</div>
@@ -10391,10 +9354,9 @@ body:has(#auth-buttons.active) .promo-banner-section {
                             <div class="plan-metric-label"><i class="fas fa-clock" style="color: #4A90D9;"></i> Duration</div>
                             <div class="plan-metric-value">${plan.duration.hours}h</div>
                         </div>
-                        <div class="plan-metric plan-metric-wide plan-hashpower-metric">
-                            <div class="plan-metric-label"><i class="fas fa-microchip" style="color: #9B59B6;"></i> Hashpower</div>
-                            <div class="plan-metric-value">${formatNumberWithCommas(plan.hashrate)} <span style="font-size:0.7rem;color:var(--text-muted);">TH/s</span></div>
-                            ${buildHashpowerVideo(plan)}
+                        <div class="plan-metric">
+                            <div class="plan-metric-label"><i class="fas fa-microchip" style="color: #9B59B6;"></i> Hashrate</div>
+                            <div class="plan-metric-value">${plan.hashrate} <span style="font-size:0.7rem;color:var(--text-muted);">TH/s</span></div>
                         </div>
                     </div>
                 `;
@@ -10411,38 +9373,16 @@ body:has(#auth-buttons.active) .promo-banner-section {
                     </div>
                 ` : '';
 
-            // Daily return is a BACKEND-SUPPLIED PER-PLAN RANGE.
-            // Never calculate a single daily figure in the browser because each
-            // plan has its own investment range and contract period.
-            function getPlanDailyReturnRange(plan) {
-                const daily = plan?.estimatedReturns?.daily;
-                const candidates = [
-                    daily?.range?.display,
-                    daily?.displayRange,
-                    daily?.rangeDisplay,
-                    plan?.estimatedReturns?.dailyRange?.display,
-                    plan?.estimatedReturns?.dailyRange,
-                    plan?.estimatedDailyReturnRange?.display,
-                    plan?.estimatedDailyReturnRange
-                ];
-
-                const display = candidates.find(value =>
-                    typeof value === 'string' && value.trim().length > 0
-                );
-
-                return display ? formatBTCText5(display.trim()) : '';
-            }
-
-            const dailyReturnRange = getPlanDailyReturnRange(plan);
-            const returnsHtml = dailyReturnRange ? `
-                <div class="plan-returns">
-                    <div class="plan-returns-label">Estimated Daily Return Range</div>
-                    <div class="plan-returns-value">
-                        ${escapeHtmlAttribute(dailyReturnRange)}
-                        <span class="returns-sub"> daily</span>
+            // Build estimated returns
+            const returnsHtml = plan.estimatedReturns ? `
+                    <div class="plan-returns">
+                        <div class="plan-returns-label">Estimated Daily Return</div>
+                        <div class="plan-returns-value">
+                            ${plan.estimatedReturns.daily.display}
+                            <span class="returns-sub"> daily</span>
+                        </div>
                     </div>
-                </div>
-            ` : '';
+                ` : '';
 
             // =============================================
             // FIXED: Determine button state - RENT HASHRATE
@@ -10452,23 +9392,34 @@ body:has(#auth-buttons.active) .promo-banner-section {
             let buttonTooltip = 'Please login to rent hashrate';
             let disabled = true;
 
-            // Mining-plan access rule:
-            // The only plan-specific gate is sufficient available balance.
-            // Authentication is still required because the balance belongs to the account.
+            // If user is logged in
             if (userContext && userContext.isLoggedIn) {
-                const mainBalance = Number(userContext.mainBalance?.usd) || 0;
-                const maturedBalance = Number(userContext.maturedBalance?.usd) || 0;
+                // Get user's total balance (main + matured)
+                const mainBalance = userContext.mainBalance?.usd || 0;
+                const maturedBalance = userContext.maturedBalance?.usd || 0;
                 const totalBalance = mainBalance + maturedBalance;
-                const minimumRequired = Number(plan.minAmount?.usd) || 0;
-                const hasSufficientBalance = totalBalance >= minimumRequired;
 
-                if (!hasSufficientBalance) {
+                // Check if user has enough balance for the minimum investment
+                const hasSufficientBalance = totalBalance >= plan.minAmount.usd;
+
+                // Check if user has any balance at all
+                const hasAnyBalance = totalBalance > 0;
+
+                // Determine button state
+                if (!hasAnyBalance) {
+                    // User has no balance at all - they need to deposit first
                     buttonState = 'insufficient';
-                    buttonText = `Need $${minimumRequired.toLocaleString()}`;
-                    buttonTooltip = `Required balance for this plan: $${minimumRequired.toLocaleString()}`;
+                    buttonText = 'Insufficient Balance';
+                    buttonTooltip = 'Please deposit funds to rent hashrate';
+                    disabled = true;
+                } else if (!hasSufficientBalance) {
+                    // User has balance but not enough for THIS plan
+                    buttonState = 'insufficient';
+                    buttonText = `Need $${plan.minAmount.usd.toLocaleString()}`;
+                    buttonTooltip = `Minimum investment is $${plan.minAmount.usd.toLocaleString()}`;
                     disabled = true;
                 } else {
-                    // Sufficient balance is the only plan-specific restriction.
+                    // ✅ ALL CHECKS PASSED - User has sufficient balance!
                     buttonState = 'rent';
                     buttonText = 'Rent Hashrate';
                     buttonTooltip = `Rent ${plan.hashrate} TH/s mining capacity`;
@@ -10596,79 +9547,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
                 });
             });
 
-            // ------------------------------------------------------------
-            // Mobile pagination: one complete plan per viewport.
-            // Desktop rendering remains unchanged.
-            // ------------------------------------------------------------
-            initMobilePlanPagination();
-
             AOS.refresh();
-        }
-
-        let mobilePlanPage = 0;
-
-        function initMobilePlanPagination() {
-            const viewport = document.getElementById('plans-scroll-container');
-            const track = document.getElementById('plans-scroll-inner');
-            const prev = document.getElementById('plans-prev');
-            const next = document.getElementById('plans-next');
-            const dots = document.getElementById('plans-pagination-dots');
-
-            if (!viewport || !track || !prev || !next || !dots) return;
-
-            const cards = Array.from(track.querySelectorAll('.plan-card-premium'));
-            if (!cards.length) {
-                dots.innerHTML = '';
-                prev.disabled = true;
-                next.disabled = true;
-                return;
-            }
-
-            mobilePlanPage = Math.max(0, Math.min(mobilePlanPage, cards.length - 1));
-
-            dots.innerHTML = cards.map((_, i) =>
-                `<span class="plans-pagination-dot${i === mobilePlanPage ? ' active' : ''}" aria-hidden="true"></span>`
-            ).join('');
-
-            const renderPage = () => {
-                const pageWidth = viewport.clientWidth;
-                track.style.transform = `translate3d(-${mobilePlanPage * pageWidth}px, 0, 0)`;
-
-                prev.disabled = mobilePlanPage === 0;
-                next.disabled = mobilePlanPage === cards.length - 1;
-
-                dots.querySelectorAll('.plans-pagination-dot').forEach((dot, i) => {
-                    dot.classList.toggle('active', i === mobilePlanPage);
-                });
-            };
-
-            prev.onclick = () => {
-                if (mobilePlanPage > 0) {
-                    mobilePlanPage--;
-                    renderPage();
-                }
-            };
-
-            next.onclick = () => {
-                if (mobilePlanPage < cards.length - 1) {
-                    mobilePlanPage++;
-                    renderPage();
-                }
-            };
-
-            // Keep the active card aligned after device rotation/resizing.
-            if (!window.__planPaginationResizeBound) {
-                window.addEventListener('resize', () => {
-                    const v = document.getElementById('plans-scroll-container');
-                    const t = document.getElementById('plans-scroll-inner');
-                    if (v && t && window.innerWidth <= 768) {
-                        t.style.transform = `translate3d(-${mobilePlanPage * v.clientWidth}px, 0, 0)`;
-                    }
-                }, { passive: true });
-                window.__planPaginationResizeBound = true;
-            }
-
-            renderPage();
         }
 
         function redirectToCloudMining(planId, planName) {
@@ -11521,12 +10400,8 @@ body:has(#auth-buttons.active) .promo-banner-section {
             const promoSection = document.getElementById('promoBannerSection');
 
             if (bannerDismissed === 'true') {
-                promoSection.classList.add('is-hidden');
-                promoSection.hidden = true;
                 promoSection.style.display = 'none';
             } else {
-                promoSection.classList.remove('is-hidden');
-                promoSection.hidden = false;
                 promoSection.style.display = 'block';
             }
         }
@@ -11534,14 +10409,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
         function dismissPromoBanner() {
             localStorage.setItem('promoBannerDismissed', 'true');
             const promoSection = document.getElementById('promoBannerSection');
-
-            if (promoSection) {
-                promoSection.classList.add('is-hidden');
-                promoSection.hidden = true;
-                promoSection.style.display = 'none';
-                promoSection.style.margin = '0';
-                promoSection.style.padding = '0';
-            }
+            promoSection.style.display = 'none';
 
             showNotification('info', 'Banner Hidden', 'You can re-enable promotional banners from settings.');
         }
@@ -12187,362 +11055,5 @@ body:has(#auth-buttons.active) .promo-banner-section {
             initCookieConsent();
         });
     </script>
-    <script src="tracker.js"></script>
-
-
-
-
-<style id="plans-balance-and-banner-final-patch">
-    /* =========================================================
-       FINAL UI PATCH
-       - Balances live in the plans section where the old title was.
-       - Header/auth controls are untouched.
-       - Desktop banner sits slightly lower than the 72px header.
-       - If the banner is hidden, the hero still keeps header clearance.
-       ========================================================= */
-
-    /* Balances are now normal document-flow content inside #plans. */
-    .plans-section .user-balance-container {
-        position: static !important;
-        top: auto !important;
-        left: auto !important;
-        width: 100%;
-        display: none;
-        z-index: auto;
-        background: transparent !important;
-        border: 0 !important;
-        padding: 0 !important;
-        margin: 0 0 18px !important;
-    }
-
-    .plans-section .user-balances {
-        width: 100%;
-        justify-content: center;
-        gap: 20px;
-        margin: 0;
-    }
-
-    .plans-section .user-balance {
-        flex: 0 1 auto;
-    }
-
-    /* Desktop only: move the banner down a little from the fixed header. */
-    @media (min-width: 769px) {
-        .promo-banner-section {
-            margin-top: 90px !important;
-        }
-    }
-
-    /* Mobile: preserve the existing header/auth/banner positioning. */
-    @media (max-width: 768px) {
-        .plans-section .user-balance-container {
-            position: static !important;
-            top: auto !important;
-            margin-bottom: 15px !important;
-        }
-
-        .plans-section .user-balances {
-            gap: 12px;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .plans-section .user-balances {
-            gap: 8px;
-        }
-
-        .plans-section .user-balance-container {
-            margin-bottom: 12px !important;
-        }
-    }
-
-    /*
-     * Banner removal must never pull the first body section underneath
-     * the fixed 72px header. These selectors cover all existing hidden
-     * states used by the page.
-     */
-    body:has(.promo-banner-section[hidden]) .hero-section,
-    body:has(.promo-banner-section.is-hidden) .hero-section,
-    body:has(.promo-banner-section.hidden) .hero-section {
-        padding-top: calc(var(--site-header-height) + var(--banner-control-gap)) !important;
-    }
-
-    /* Mobile balance layout patch
-       Keep the two balance cards side-by-side on all mobile widths. */
-    @media (max-width: 768px) {
-        .plans-section .user-balances {
-            display: flex !important;
-            flex-direction: row !important;
-            flex-wrap: nowrap !important;
-            justify-content: stretch !important;
-            align-items: stretch !important;
-            width: 100% !important;
-            gap: 8px !important;
-        }
-
-        .plans-section .user-balance {
-            flex: 1 1 0 !important;
-            width: 0 !important;
-            min-width: 0 !important;
-            max-width: none !important;
-            padding: 6px 8px !important;
-            gap: 5px !important;
-            font-size: 0.75rem !important;
-        }
-
-        .plans-section .balance-asset-row {
-            width: auto !important;
-            min-width: 0 !important;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .plans-section .user-balances {
-            gap: 6px !important;
-        }
-
-        .plans-section .user-balance {
-            padding: 5px 6px !important;
-            gap: 4px !important;
-            font-size: 0.68rem !important;
-        }
-
-        .plans-section .balance-asset-logo {
-            width: 14px !important;
-            height: 14px !important;
-            flex-shrink: 0;
-        }
-
-        .plans-section .user-balance i {
-            font-size: 0.8rem !important;
-            flex-shrink: 0;
-        }
-    }
-
-</style>
-
-
-<!-- MOBILE BALANCE HORIZONTAL + AUTO-FIT PATCH -->
-<style id="mobile-balance-responsive-patch">
-    /*
-     * Keep the two balance cards on ONE horizontal row on mobile.
-     * Each card owns exactly half of the available width (minus the gap).
-     * Long balances are allowed to shrink instead of overflowing or
-     * being replaced by ellipsis.
-     */
-    @media (max-width: 768px) {
-        .plans-section .user-balance-container {
-            width: 100% !important;
-            max-width: 100% !important;
-            overflow: hidden !important;
-            box-sizing: border-box !important;
-        }
-
-        .plans-section .user-balances {
-            display: flex !important;
-            flex-direction: row !important;
-            flex-wrap: nowrap !important;
-            align-items: stretch !important;
-            justify-content: space-between !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            gap: 6px !important;
-            overflow: hidden !important;
-        }
-
-        .plans-section .user-balance {
-            flex: 1 1 0 !important;
-            width: calc((100% - 6px) / 2) !important;
-            min-width: 0 !important;
-            max-width: calc((100% - 6px) / 2) !important;
-            box-sizing: border-box !important;
-            display: flex !important;
-            align-items: center !important;
-            overflow: hidden !important;
-            padding: 5px 6px !important;
-            gap: 4px !important;
-        }
-
-        .plans-section .balance-asset-row {
-            flex: 1 1 auto !important;
-            width: auto !important;
-            min-width: 0 !important;
-            max-width: 100% !important;
-            display: flex !important;
-            align-items: center !important;
-            gap: 3px !important;
-            overflow: hidden !important;
-            white-space: nowrap !important;
-        }
-
-        .plans-section .balance-asset-logo {
-            flex: 0 0 auto !important;
-            width: 14px !important;
-            height: 14px !important;
-        }
-
-        .plans-section .user-balance > i {
-            flex: 0 0 auto !important;
-            font-size: 0.78rem !important;
-        }
-
-        .plans-section .balance-asset-row > span {
-            min-width: 0 !important;
-            white-space: nowrap !important;
-            overflow: hidden !important;
-            text-overflow: clip !important;
-        }
-
-        .plans-section .balance-asset-row [id$="-asset-amount"] {
-            flex: 1 1 auto !important;
-            width: auto !important;
-            min-width: 0 !important;
-            text-overflow: clip !important;
-            font-variant-numeric: tabular-nums !important;
-            letter-spacing: -0.025em !important;
-            line-height: 1.1 !important;
-        }
-
-        .plans-section .balance-asset-row [id$="-asset-symbol"] {
-            flex: 0 0 auto !important;
-            font-size: 0.72em !important;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .plans-section .user-balances {
-            gap: 4px !important;
-        }
-
-        .plans-section .user-balance {
-            width: calc((100% - 4px) / 2) !important;
-            max-width: calc((100% - 4px) / 2) !important;
-            padding: 4px 5px !important;
-            gap: 3px !important;
-        }
-
-        .plans-section .balance-asset-logo {
-            width: 13px !important;
-            height: 13px !important;
-        }
-
-        .plans-section .user-balance > i {
-            font-size: 0.72rem !important;
-        }
-    }
-
-    @media (max-width: 360px) {
-        .plans-section .user-balances {
-            gap: 3px !important;
-        }
-
-        .plans-section .user-balance {
-            width: calc((100% - 3px) / 2) !important;
-            max-width: calc((100% - 3px) / 2) !important;
-            padding: 3px 4px !important;
-            gap: 2px !important;
-        }
-
-        .plans-section .balance-asset-row {
-            gap: 2px !important;
-        }
-
-        .plans-section .balance-asset-logo {
-            width: 12px !important;
-            height: 12px !important;
-        }
-    }
-</style>
-
-<script>
-(function () {
-    'use strict';
-
-    /*
-     * CSS alone cannot guarantee that an arbitrarily long numeric balance
-     * fits inside a very small card. This fitter measures the real available
-     * width and reduces ONLY the amount text until it fits.
-     *
-     * No balance value is changed, rounded, truncated, or reformatted.
-     */
-    function fitBalanceAmounts() {
-        const amounts = document.querySelectorAll(
-            '.plans-section .balance-asset-row [id$="-asset-amount"]'
-        );
-
-        amounts.forEach(function (amount) {
-            const row = amount.closest('.balance-asset-row');
-            if (!row) return;
-
-            amount.style.fontSize = '';
-            amount.style.transform = '';
-
-            const computed = window.getComputedStyle(amount);
-            const baseSize = parseFloat(computed.fontSize) || 12;
-            const minSize = window.innerWidth <= 360 ? 5 : (window.innerWidth <= 480 ? 6 : 7);
-
-            /*
-             * Use the amount's actual scroll width versus its client width.
-             * Binary search gives a stable fit without changing the displayed
-             * number of digits.
-             */
-            let low = minSize;
-            let high = baseSize;
-
-            amount.style.fontSize = high + 'px';
-
-            if (amount.scrollWidth <= amount.clientWidth + 1) return;
-
-            for (let i = 0; i < 12; i++) {
-                const mid = (low + high) / 2;
-                amount.style.fontSize = mid + 'px';
-
-                if (amount.scrollWidth <= amount.clientWidth + 1) {
-                    low = mid;
-                } else {
-                    high = mid;
-                }
-            }
-
-            amount.style.fontSize = low + 'px';
-        });
-    }
-
-    function scheduleBalanceFit() {
-        requestAnimationFrame(function () {
-            requestAnimationFrame(fitBalanceAmounts);
-        });
-    }
-
-    window.addEventListener('load', scheduleBalanceFit, { passive: true });
-    window.addEventListener('resize', scheduleBalanceFit, { passive: true });
-    window.addEventListener('orientationchange', scheduleBalanceFit, { passive: true });
-
-    /*
-     * Balances are populated asynchronously by the existing page logic.
-     * Watch only the balance values so the fitter reruns when fresh data arrives.
-     */
-    const balanceContainer = document.getElementById('user-balance-container');
-
-    if (balanceContainer && 'MutationObserver' in window) {
-        const observer = new MutationObserver(function () {
-            scheduleBalanceFit();
-        });
-
-        observer.observe(balanceContainer, {
-            subtree: true,
-            childList: true,
-            characterData: true,
-            attributes: true
-        });
-    }
-
-    scheduleBalanceFit();
-})();
-</script>
-
 </body>
 </html>
