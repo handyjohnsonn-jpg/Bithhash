@@ -7565,6 +7565,20 @@ header.scrolled {
 }
 
 /*
+ * The balance strip is fixed below the 72px header. Keep it in its
+ * own fixed layer and give the page-flow content a matching clearance.
+ */
+:root {
+    --site-header-height: 72px;
+    --banner-control-gap: 20px;
+}
+
+.user-balance-container {
+    top: var(--site-header-height);
+    border-bottom: none !important;
+}
+
+/*
  * The promo section starts below header + balance strip. Its bottom
  * spacing is the same on desktop and mobile, so hero content cannot
  * slide underneath the balance controls or banner.
@@ -7687,16 +7701,10 @@ body:has(#auth-buttons.active) .promo-banner-section {
 
     <!-- BALANCE DISPLAY MOVED FROM HEADER TO PLANS HEADING POSITION -->
     <style id="plans-balance-layout">
-        /* =========================================================
-           PLANS BALANCE LOCATION
-           The two authenticated balances live in the Plans section,
-           directly below the section description — replacing the
-           old "Cloud Mining Contracts" heading/button area.
-           ========================================================= */
         .plans-balance-title .user-balance-container {
             width: 100%;
             background: transparent;
-            padding: 12px 0 0;
+            padding: 0 0 10px;
             position: static;
             display: none;
         }
@@ -7716,7 +7724,6 @@ body:has(#auth-buttons.active) .promo-banner-section {
             border-radius: 12px;
             box-shadow: none;
             min-width: 0;
-            max-width: 280px;
         }
 
         .plans-balance-title .user-balance:hover {
@@ -7725,9 +7732,13 @@ body:has(#auth-buttons.active) .promo-banner-section {
             transform: translateY(-1px);
         }
 
+        .plans-balance-title > p {
+            margin-top: 0;
+        }
+
         @media (max-width: 768px) {
             .plans-balance-title .user-balance-container {
-                padding: 10px 0 0;
+                padding-bottom: 8px;
             }
 
             .plans-balance-title .user-balances {
@@ -7749,35 +7760,6 @@ body:has(#auth-buttons.active) .promo-banner-section {
             }
         }
     </style>
-
-<style id="header-balance-removal-patch">
-        /* Balances are no longer part of the header. */
-        #main-header .user-balance-container {
-            display: none !important;
-        }
-
-        @media (max-width: 768px) {
-            #main-header .user-balance-container {
-                display: none !important;
-            }
-        }
-    </style>
-
-
-<style id="desktop-promo-banner-spacing-patch">
-    /*
-     * Desktop-only banner clearance:
-     * Keep the fixed 72px header unchanged and move the promotional
-     * banner 16px farther down so it cannot visually sit inside the
-     * header area. Mobile/tablet spacing remains unchanged.
-     */
-    @media (min-width: 769px) {
-        .promo-banner-section {
-            margin-top: 88px !important;
-        }
-    }
-</style>
-
 </head>
 <body>
 
@@ -8254,9 +8236,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
         <div class="container">
             <div class="section-title plans-balance-title" data-aos="fade-up">
                 <!-- Authenticated user balances are displayed here in the Plans section. -->
-                
-                <p>Each cloud mining contract operates under a distinct contract hash, tied to live ASIC miner deployments.</p>
-<div class="user-balance-container" id="user-balance-container" data-analytics-section="user-balance">
+                <div class="user-balance-container" id="user-balance-container" data-analytics-section="user-balance">
                     <div class="user-balances">
                         <div class="user-balance" id="main-balance" onclick="redirectToDashboard()" data-analytics-event="main_balance_click">
                             <i class="fas fa-wallet"></i>
@@ -8276,6 +8256,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
                         </div>
                     </div>
                 </div>
+                <p>Each cloud mining contract operates under a distinct contract hash, tied to live ASIC miner deployments.</p>
             </div>
 
             <!-- Desktop Grid -->
