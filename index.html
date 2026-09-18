@@ -12324,5 +12324,225 @@ body:has(#auth-buttons.active) .promo-banner-section {
 
 </style>
 
+
+<!-- MOBILE BALANCE HORIZONTAL + AUTO-FIT PATCH -->
+<style id="mobile-balance-responsive-patch">
+    /*
+     * Keep the two balance cards on ONE horizontal row on mobile.
+     * Each card owns exactly half of the available width (minus the gap).
+     * Long balances are allowed to shrink instead of overflowing or
+     * being replaced by ellipsis.
+     */
+    @media (max-width: 768px) {
+        .plans-section .user-balance-container {
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow: hidden !important;
+            box-sizing: border-box !important;
+        }
+
+        .plans-section .user-balances {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            align-items: stretch !important;
+            justify-content: space-between !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            gap: 6px !important;
+            overflow: hidden !important;
+        }
+
+        .plans-section .user-balance {
+            flex: 1 1 0 !important;
+            width: calc((100% - 6px) / 2) !important;
+            min-width: 0 !important;
+            max-width: calc((100% - 6px) / 2) !important;
+            box-sizing: border-box !important;
+            display: flex !important;
+            align-items: center !important;
+            overflow: hidden !important;
+            padding: 5px 6px !important;
+            gap: 4px !important;
+        }
+
+        .plans-section .balance-asset-row {
+            flex: 1 1 auto !important;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 3px !important;
+            overflow: hidden !important;
+            white-space: nowrap !important;
+        }
+
+        .plans-section .balance-asset-logo {
+            flex: 0 0 auto !important;
+            width: 14px !important;
+            height: 14px !important;
+        }
+
+        .plans-section .user-balance > i {
+            flex: 0 0 auto !important;
+            font-size: 0.78rem !important;
+        }
+
+        .plans-section .balance-asset-row > span {
+            min-width: 0 !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: clip !important;
+        }
+
+        .plans-section .balance-asset-row [id$="-asset-amount"] {
+            flex: 1 1 auto !important;
+            width: auto !important;
+            min-width: 0 !important;
+            text-overflow: clip !important;
+            font-variant-numeric: tabular-nums !important;
+            letter-spacing: -0.025em !important;
+            line-height: 1.1 !important;
+        }
+
+        .plans-section .balance-asset-row [id$="-asset-symbol"] {
+            flex: 0 0 auto !important;
+            font-size: 0.72em !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .plans-section .user-balances {
+            gap: 4px !important;
+        }
+
+        .plans-section .user-balance {
+            width: calc((100% - 4px) / 2) !important;
+            max-width: calc((100% - 4px) / 2) !important;
+            padding: 4px 5px !important;
+            gap: 3px !important;
+        }
+
+        .plans-section .balance-asset-logo {
+            width: 13px !important;
+            height: 13px !important;
+        }
+
+        .plans-section .user-balance > i {
+            font-size: 0.72rem !important;
+        }
+    }
+
+    @media (max-width: 360px) {
+        .plans-section .user-balances {
+            gap: 3px !important;
+        }
+
+        .plans-section .user-balance {
+            width: calc((100% - 3px) / 2) !important;
+            max-width: calc((100% - 3px) / 2) !important;
+            padding: 3px 4px !important;
+            gap: 2px !important;
+        }
+
+        .plans-section .balance-asset-row {
+            gap: 2px !important;
+        }
+
+        .plans-section .balance-asset-logo {
+            width: 12px !important;
+            height: 12px !important;
+        }
+    }
+</style>
+
+<script>
+(function () {
+    'use strict';
+
+    /*
+     * CSS alone cannot guarantee that an arbitrarily long numeric balance
+     * fits inside a very small card. This fitter measures the real available
+     * width and reduces ONLY the amount text until it fits.
+     *
+     * No balance value is changed, rounded, truncated, or reformatted.
+     */
+    function fitBalanceAmounts() {
+        const amounts = document.querySelectorAll(
+            '.plans-section .balance-asset-row [id$="-asset-amount"]'
+        );
+
+        amounts.forEach(function (amount) {
+            const row = amount.closest('.balance-asset-row');
+            if (!row) return;
+
+            amount.style.fontSize = '';
+            amount.style.transform = '';
+
+            const computed = window.getComputedStyle(amount);
+            const baseSize = parseFloat(computed.fontSize) || 12;
+            const minSize = window.innerWidth <= 360 ? 5 : (window.innerWidth <= 480 ? 6 : 7);
+
+            /*
+             * Use the amount's actual scroll width versus its client width.
+             * Binary search gives a stable fit without changing the displayed
+             * number of digits.
+             */
+            let low = minSize;
+            let high = baseSize;
+
+            amount.style.fontSize = high + 'px';
+
+            if (amount.scrollWidth <= amount.clientWidth + 1) return;
+
+            for (let i = 0; i < 12; i++) {
+                const mid = (low + high) / 2;
+                amount.style.fontSize = mid + 'px';
+
+                if (amount.scrollWidth <= amount.clientWidth + 1) {
+                    low = mid;
+                } else {
+                    high = mid;
+                }
+            }
+
+            amount.style.fontSize = low + 'px';
+        });
+    }
+
+    function scheduleBalanceFit() {
+        requestAnimationFrame(function () {
+            requestAnimationFrame(fitBalanceAmounts);
+        });
+    }
+
+    window.addEventListener('load', scheduleBalanceFit, { passive: true });
+    window.addEventListener('resize', scheduleBalanceFit, { passive: true });
+    window.addEventListener('orientationchange', scheduleBalanceFit, { passive: true });
+
+    /*
+     * Balances are populated asynchronously by the existing page logic.
+     * Watch only the balance values so the fitter reruns when fresh data arrives.
+     */
+    const balanceContainer = document.getElementById('user-balance-container');
+
+    if (balanceContainer && 'MutationObserver' in window) {
+        const observer = new MutationObserver(function () {
+            scheduleBalanceFit();
+        });
+
+        observer.observe(balanceContainer, {
+            subtree: true,
+            childList: true,
+            characterData: true,
+            attributes: true
+        });
+    }
+
+    scheduleBalanceFit();
+})();
+</script>
+
 </body>
 </html>
