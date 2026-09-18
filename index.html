@@ -7937,28 +7937,6 @@ body:has(#auth-buttons.active) .promo-banner-section {
             </div>
         </div>
     </header>
-
-    <!-- ENHANCED USER BALANCE CONTAINER - FIAT ONLY WITH LOGO (FETCHED FROM /api/users/balances) -->
-    <div class="user-balance-container" id="user-balance-container" data-analytics-section="user-balance">
-        <div class="container">
-            <div class="user-balances">
-                <div class="user-balance" id="main-balance" onclick="redirectToDashboard()" data-analytics-event="main_balance_click">
-                    <i class="fas fa-wallet"></i>
-                    <div class="balance-asset-row" id="main-balance-asset" style="display: flex;">
-                        <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="main-asset-logo">
-                        <span id="main-asset-amount">$0.00</span>
-                        <span id="main-asset-symbol">USD</span>
-                    </div>
-                </div>
-                <div class="user-balance" id="matured-balance" onclick="redirectToDashboard()" data-analytics-event="matured_balance_click">
-                    <i class="fas fa-piggy-bank"></i>
-                    <div class="balance-asset-row" id="matured-balance-asset" style="display: flex;">
-                        <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="matured-asset-logo">
-                        <span id="matured-asset-amount">$0.00</span>
-                        <span id="matured-asset-symbol">USD</span>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -8147,12 +8125,28 @@ body:has(#auth-buttons.active) .promo-banner-section {
     <section class="plans-section" id="plans" data-analytics-section="plans">
         <div class="container">
             <div class="section-title" data-aos="fade-up">
-                <h2>Bitcoin Cloud Mining Contracts</h2>
-                <p>Each cloud mining contract operates under a distinct contract hash, tied to live ASIC miner deployments.</p>
-                <div class="cloud-mining-icon">
-                    <i class="fas fa-cloud"></i>
-                    <span>Cloud Mining Contracts</span>
+                <!-- ENHANCED USER BALANCE CONTAINER - FIAT ONLY WITH LOGO (FETCHED FROM /api/users/balances) -->
+    <div class="user-balance-container" id="user-balance-container" data-analytics-section="user-balance">
+        <div class="container">
+            <div class="user-balances">
+                <div class="user-balance" id="main-balance" onclick="redirectToDashboard()" data-analytics-event="main_balance_click">
+                    <i class="fas fa-wallet"></i>
+                    <div class="balance-asset-row" id="main-balance-asset" style="display: flex;">
+                        <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="main-asset-logo">
+                        <span id="main-asset-amount">$0.00</span>
+                        <span id="main-asset-symbol">USD</span>
+                    </div>
                 </div>
+                <div class="user-balance" id="matured-balance" onclick="redirectToDashboard()" data-analytics-event="matured_balance_click">
+                    <i class="fas fa-piggy-bank"></i>
+                    <div class="balance-asset-row" id="matured-balance-asset" style="display: flex;">
+                        <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="matured-asset-logo">
+                        <span id="matured-asset-amount">$0.00</span>
+                        <span id="matured-asset-symbol">USD</span>
+                    </div>
+                </div>
+            </div>
+                <p>Each cloud mining contract operates under a distinct contract hash, tied to live ASIC miner deployments.</p>
             </div>
 
             <!-- Desktop Grid -->
@@ -12195,6 +12189,84 @@ body:has(#auth-buttons.active) .promo-banner-section {
     </script>
     <script src="tracker.js"></script>
 
+
+
+
+<style id="plans-balance-and-banner-final-patch">
+    /* =========================================================
+       FINAL UI PATCH
+       - Balances live in the plans section where the old title was.
+       - Header/auth controls are untouched.
+       - Desktop banner sits slightly lower than the 72px header.
+       - If the banner is hidden, the hero still keeps header clearance.
+       ========================================================= */
+
+    /* Balances are now normal document-flow content inside #plans. */
+    .plans-section .user-balance-container {
+        position: static !important;
+        top: auto !important;
+        left: auto !important;
+        width: 100%;
+        display: none;
+        z-index: auto;
+        background: transparent !important;
+        border: 0 !important;
+        padding: 0 !important;
+        margin: 0 0 18px !important;
+    }
+
+    .plans-section .user-balances {
+        width: 100%;
+        justify-content: center;
+        gap: 20px;
+        margin: 0;
+    }
+
+    .plans-section .user-balance {
+        flex: 0 1 auto;
+    }
+
+    /* Desktop only: move the banner down a little from the fixed header. */
+    @media (min-width: 769px) {
+        .promo-banner-section {
+            margin-top: 90px !important;
+        }
+    }
+
+    /* Mobile: preserve the existing header/auth/banner positioning. */
+    @media (max-width: 768px) {
+        .plans-section .user-balance-container {
+            position: static !important;
+            top: auto !important;
+            margin-bottom: 15px !important;
+        }
+
+        .plans-section .user-balances {
+            gap: 12px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .plans-section .user-balances {
+            gap: 8px;
+        }
+
+        .plans-section .user-balance-container {
+            margin-bottom: 12px !important;
+        }
+    }
+
+    /*
+     * Banner removal must never pull the first body section underneath
+     * the fixed 72px header. These selectors cover all existing hidden
+     * states used by the page.
+     */
+    body:has(.promo-banner-section[hidden]) .hero-section,
+    body:has(.promo-banner-section.is-hidden) .hero-section,
+    body:has(.promo-banner-section.hidden) .hero-section {
+        padding-top: calc(var(--site-header-height) + var(--banner-control-gap)) !important;
+    }
+</style>
 
 </body>
 </html>
