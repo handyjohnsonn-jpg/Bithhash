@@ -7568,9 +7568,8 @@ header.scrolled {
 }
 
 /*
- * Authenticated balances are centered inside the fixed header.
- * The dedicated header balance patch at the end of the document owns
- * their final position and responsive sizing.
+ * The balance strip is fixed below the 72px header. Keep it in its
+ * own fixed layer and give the page-flow content a matching clearance.
  */
 :root {
     --site-header-height: 72px;
@@ -7578,6 +7577,7 @@ header.scrolled {
 }
 
 .user-balance-container {
+    top: var(--site-header-height);
     border-bottom: none !important;
 }
 
@@ -7877,28 +7877,6 @@ body:has(#auth-buttons.active) .promo-banner-section {
                 </ul>
             </nav>
 
-            <!-- AUTHENTICATED USER BALANCES: centered inside the header, replacing the old plan-section placement. -->
-            <div class="user-balance-container" id="user-balance-container" data-analytics-section="user-balance">
-                <div class="user-balances">
-                    <div class="user-balance" id="main-balance" onclick="redirectToDashboard()" data-analytics-event="main_balance_click">
-                        <i class="fas fa-wallet" aria-hidden="true"></i>
-                        <div class="balance-asset-row" id="main-balance-asset" style="display: flex;">
-                            <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="main-asset-logo" alt="USD">
-                            <span id="main-asset-amount">$0.00</span>
-                            <span id="main-asset-symbol">USD</span>
-                        </div>
-                    </div>
-                    <div class="user-balance" id="matured-balance" onclick="redirectToDashboard()" data-analytics-event="matured_balance_click">
-                        <i class="fas fa-piggy-bank" aria-hidden="true"></i>
-                        <div class="balance-asset-row" id="matured-balance-asset" style="display: flex;">
-                            <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="matured-asset-logo" alt="USD">
-                            <span id="matured-asset-amount">$0.00</span>
-                            <span id="matured-asset-symbol">USD</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <!-- APP DOWNLOAD: intentionally independent from PC/mobile menu toggles -->
             <div class="app-download-wrapper" id="app-download-wrapper">
                 <button
@@ -7956,6 +7934,28 @@ body:has(#auth-buttons.active) .promo-banner-section {
                     <i class="fas fa-user-plus" aria-hidden="true"></i>
                     <span>Sign Up</span>
                 </button>
+            </div>
+
+            <!-- AUTH-STATE BALANCES: occupies the same below-header control zone as the mobile auth row. -->
+            <div class="user-balance-container" id="user-balance-container" data-analytics-section="user-balance">
+                <div class="user-balances">
+                    <div class="user-balance" id="main-balance" onclick="redirectToDashboard()" data-analytics-event="main_balance_click">
+                        <i class="fas fa-wallet" aria-hidden="true"></i>
+                        <div class="balance-asset-row" id="main-balance-asset" style="display: flex;">
+                            <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="main-asset-logo" alt="USD">
+                            <span id="main-asset-amount">$0.00</span>
+                            <span id="main-asset-symbol">USD</span>
+                        </div>
+                    </div>
+                    <div class="user-balance" id="matured-balance" onclick="redirectToDashboard()" data-analytics-event="matured_balance_click">
+                        <i class="fas fa-piggy-bank" aria-hidden="true"></i>
+                        <div class="balance-asset-row" id="matured-balance-asset" style="display: flex;">
+                            <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="matured-asset-logo" alt="USD">
+                            <span id="matured-asset-amount">$0.00</span>
+                            <span id="matured-asset-symbol">USD</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
@@ -12194,223 +12194,170 @@ body:has(#auth-buttons.active) .promo-banner-section {
 
 
 
-<style id="header-centered-balance-final-patch">
+<style id="plans-balance-and-banner-final-patch">
     /* =========================================================
-       HEADER-CENTERED BALANCE PATCH
-       - Moves authenticated balances out of the plans section.
-       - Keeps both balances horizontally aligned and centered.
-       - Uses the same header area as the existing auth controls.
-       - Prevents long amounts from expanding or breaking the header.
+       HEADER BALANCE POSITIONING
+       Balances are header controls, not plan-section content.
+       Desktop: centered and slightly below the header.
+       Mobile: same below-header zone previously occupied by auth buttons.
+       Both cards remain side-by-side and compress to the available width.
        ========================================================= */
-
-    .header-container {
-        position: relative;
-    }
-
-    /* The balance strip is now a centered layer inside the 72px header. */
-    header .user-balance-container {
-        position: absolute !important;
-        top: 0 !important;
-        left: 50% !important;
-        right: auto !important;
-        transform: translateX(-50%) !important;
-        width: auto !important;
-        height: 100% !important;
-        min-width: 0 !important;
-        max-width: calc(100% - 220px) !important;
-        padding: 0 !important;
+    .user-balance-container {
+        position: fixed !important;
+        top: calc(var(--site-header-height) + 4px) !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        padding: 0 12px !important;
         margin: 0 !important;
+        z-index: 999 !important;
+        display: none;
         background: transparent !important;
         border: 0 !important;
-        display: none;
-        z-index: 1002;
-        overflow: visible !important;
+        pointer-events: none;
     }
 
-    header .user-balances {
+    .user-balance-container .user-balances {
+        width: min(100%, 620px);
+        margin: 0 auto;
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
-        align-items: center !important;
         justify-content: center !important;
-        width: max-content !important;
-        max-width: 100% !important;
-        height: 100%;
+        align-items: stretch !important;
         gap: 10px !important;
-        margin: 0 !important;
+        pointer-events: auto;
     }
 
-    header .user-balance {
-        flex: 0 1 auto !important;
-        width: auto !important;
+    .user-balance-container .user-balance {
+        flex: 1 1 0 !important;
+        width: 0 !important;
         min-width: 0 !important;
-        max-width: min(260px, 28vw) !important;
-        height: 42px;
-        padding: 5px 10px !important;
+        max-width: none !important;
+        min-height: 36px;
+        padding: 6px 10px !important;
         gap: 6px !important;
         display: flex !important;
         align-items: center !important;
-        justify-content: center !important;
+        justify-content: flex-start !important;
         white-space: nowrap !important;
         overflow: hidden !important;
-        text-overflow: clip !important;
     }
 
-    header .user-balance > i {
-        flex: 0 0 auto !important;
+    .user-balance-container .user-balance > i {
+        flex: 0 0 auto;
         font-size: 0.85rem !important;
     }
 
-    header .balance-asset-row {
+    .user-balance-container .balance-asset-row {
+        width: auto !important;
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
         display: flex !important;
         align-items: center !important;
-        justify-content: center !important;
-        flex: 1 1 auto !important;
-        min-width: 0 !important;
-        max-width: 100% !important;
-        width: auto !important;
         gap: 4px !important;
         overflow: hidden !important;
         white-space: nowrap !important;
     }
 
-    header .balance-asset-logo {
-        width: 18px !important;
-        height: 18px !important;
-        flex: 0 0 18px !important;
+    .user-balance-container .balance-asset-logo {
+        width: 16px !important;
+        height: 16px !important;
+        flex: 0 0 auto;
     }
 
-    header .balance-asset-row > span {
+    .user-balance-container .balance-asset-row > span {
         min-width: 0 !important;
-        max-width: 100% !important;
         flex: 0 1 auto !important;
+        white-space: nowrap !important;
         overflow: hidden !important;
         text-overflow: clip !important;
-        white-space: nowrap !important;
         line-height: 1.1 !important;
-        letter-spacing: -0.025em !important;
-        font-size: clamp(0.48rem, 1vw, 0.78rem) !important;
+        font-size: clamp(0.52rem, 1.15vw, 0.78rem) !important;
+        letter-spacing: -0.025em;
     }
 
-    header .balance-asset-row #main-asset-symbol,
-    header .balance-asset-row #matured-asset-symbol {
+    .user-balance-container .balance-asset-row #main-asset-symbol,
+    .user-balance-container .balance-asset-row #matured-asset-symbol {
         flex: 0 0 auto !important;
-        font-size: clamp(0.44rem, 0.9vw, 0.68rem) !important;
+        font-size: clamp(0.48rem, 1vw, 0.7rem) !important;
     }
 
-    /* Logged-in balances are shown by JS with inline display:block. */
-    header .user-balance-container[style*="display: block"] {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
+    /* The old plan-scoped balance overrides are intentionally gone. */
+
+    /*
+     * Banner removal must never pull the first body section underneath
+     * the fixed 72px header. These selectors cover all existing hidden
+     * states used by the page.
+     */
+    body:has(.promo-banner-section[hidden]) .hero-section,
+    body:has(.promo-banner-section.is-hidden) .hero-section,
+    body:has(.promo-banner-section.hidden) .hero-section {
+        padding-top: calc(var(--site-header-height) + var(--banner-control-gap)) !important;
     }
 
-    /* PC: centered between the left logo/navigation area and right controls. */
-    @media (min-width: 769px) {
-        header .user-balance-container {
-            max-width: calc(100% - 300px) !important;
-        }
 
-        header .user-balances {
-            gap: 12px !important;
-        }
-
-        header .user-balance {
-            max-width: min(280px, 26vw) !important;
-        }
-    }
-
-    /* Mobile: always keep BOTH balance cards on one horizontal row.
-       The available header center is deliberately constrained so the logo
-       and right-side controls remain independent of the balances. */
+    /* FINAL HEADER BALANCE MOBILE RULES */
     @media (max-width: 768px) {
-        header .user-balance-container {
-            max-width: calc(100% - 116px) !important;
-            width: calc(100% - 116px) !important;
-            left: 50% !important;
+        .user-balance-container {
+            top: 72px !important;
+            padding: 0 10px !important;
         }
 
-        header .user-balances {
+        .user-balance-container .user-balances {
+            gap: 6px !important;
             width: 100% !important;
-            max-width: 100% !important;
+            max-width: 620px;
+        }
+
+        .user-balance-container .user-balance {
+            min-height: 34px;
+            padding: 5px 7px !important;
             gap: 4px !important;
         }
 
-        header .user-balance {
-            flex: 1 1 0 !important;
-            width: 0 !important;
-            max-width: none !important;
-            height: 38px;
-            padding: 4px 5px !important;
-            gap: 3px !important;
-            border-radius: 9px !important;
-        }
-
-        header .user-balance > i {
-            font-size: 0.7rem !important;
-        }
-
-        header .balance-asset-logo {
+        .user-balance-container .balance-asset-logo {
             width: 14px !important;
             height: 14px !important;
-            flex-basis: 14px !important;
         }
 
-        header .balance-asset-row {
-            gap: 2px !important;
+        .user-balance-container .user-balance > i {
+            font-size: 0.72rem !important;
         }
 
-        header .balance-asset-row > span {
-            font-size: clamp(0.39rem, 1.9vw, 0.66rem) !important;
-            letter-spacing: -0.035em !important;
-        }
-
-        header .balance-asset-row #main-asset-symbol,
-        header .balance-asset-row #matured-asset-symbol {
-            font-size: clamp(0.36rem, 1.7vw, 0.58rem) !important;
-        }
-    }
-
-    @media (max-width: 480px) {
-        header .user-balance-container {
-            max-width: calc(100% - 102px) !important;
-            width: calc(100% - 102px) !important;
-        }
-
-        header .user-balances {
+        .user-balance-container .balance-asset-row {
             gap: 3px !important;
         }
 
-        header .user-balance {
-            height: 36px;
-            padding: 3px 4px !important;
-            gap: 2px !important;
-            border-radius: 8px !important;
+        .user-balance-container .balance-asset-row > span {
+            font-size: clamp(0.44rem, 2.55vw, 0.68rem) !important;
         }
 
-        header .user-balance > i {
-            font-size: 0.62rem !important;
-        }
-
-        header .balance-asset-logo {
-            width: 12px !important;
-            height: 12px !important;
-            flex-basis: 12px !important;
-        }
-
-        header .balance-asset-row > span {
-            font-size: clamp(0.34rem, 2vw, 0.58rem) !important;
-        }
-
-        header .balance-asset-row #main-asset-symbol,
-        header .balance-asset-row #matured-asset-symbol {
-            font-size: clamp(0.32rem, 1.8vw, 0.52rem) !important;
+        .user-balance-container .balance-asset-row #main-asset-symbol,
+        .user-balance-container .balance-asset-row #matured-asset-symbol {
+            font-size: clamp(0.42rem, 2.25vw, 0.62rem) !important;
         }
     }
 
-    /* Balances no longer occupy any layout space in the plans section. */
-    .plans-section .user-balance-container {
-        display: none !important;
+    @media (max-width: 360px) {
+        .user-balance-container {
+            padding: 0 6px !important;
+        }
+
+        .user-balance-container .user-balances {
+            gap: 4px !important;
+        }
+
+        .user-balance-container .user-balance {
+            padding: 4px 5px !important;
+            gap: 3px !important;
+        }
+
+        .user-balance-container .balance-asset-row > span {
+            font-size: 0.42rem !important;
+            letter-spacing: -0.04em;
+        }
     }
 </style>
 
