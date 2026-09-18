@@ -292,30 +292,29 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             -moz-osx-font-smoothing: grayscale;
         }
 
-        /* App-level viewport scrolling
-           The native browser scrollbar is intentionally hidden, while normal
-           wheel, touch, keyboard and programmatic scrolling remain available. */
-        html,
-        body {
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-
-        html::-webkit-scrollbar,
-        body::-webkit-scrollbar {
-            width: 0;
-            height: 0;
-            display: none;
-        }
-
+        /* Native browser page scrolling
+           The document itself owns vertical scrolling. Do not hide the
+           browser scrollbar and do not create an application-level scroller. */
         html {
-            overscroll-behavior-y: none;
+            min-height: 100%;
+            height: auto;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: auto;
         }
 
         body {
-            overscroll-behavior-y: none;
+            min-height: 100%;
+            height: auto;
+            overflow-x: hidden;
+            overflow-y: visible;
+            overscroll-behavior-y: auto;
         }
 
+        /* The only intentional page-scroll lock is while the mobile
+           navigation drawer is open. Normal dashboard browsing remains
+           browser-controlled. */
         html.app-scroll-locked,
         body.app-scroll-locked {
             overflow: hidden !important;
@@ -15409,6 +15408,12 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
         window.addEventListener('load', function() {
             setTimeout(async function() {
+                /* Defensive recovery for pages restored from BFCache or a
+                   previously interrupted mobile-drawer interaction. */
+                AppController.resetScrollLocks();
+                document.documentElement.classList.remove('app-scroll-locked');
+                document.body.classList.remove('app-scroll-locked');
+
                 document.getElementById('loading-overlay').classList.add('hidden');
                 await checkAuthAndRedirect();
                 await loadThemePreference();
@@ -15501,6 +15506,16 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         document.addEventListener('visibilitychange', async () => {
             if (document.visibilityState !== 'visible') return;
             try { await resumePendingWalletLink(); } catch (e) {  }
+        });
+
+        /* Browser back/forward cache recovery: never leave the dashboard
+           permanently scroll-locked after a restored page state. */
+        window.addEventListener('pageshow', function() {
+            if (!isMobileSidebarOpen) {
+                AppController.resetScrollLocks();
+                document.documentElement.classList.remove('app-scroll-locked');
+                document.body.classList.remove('app-scroll-locked');
+            }
         });
     </script>
 
