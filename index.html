@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5974,15 +5973,17 @@
             }
 
             .header-container {
-                flex-wrap: wrap;
+                flex-wrap: nowrap;
                 padding: 10px 15px;
             }
 
             .auth-buttons {
                 order: 3;
-                width: 100%;
-                justify-content: center;
-                margin-top: 15px;
+                width: auto;
+                justify-content: flex-end;
+                margin-top: 0;
+                margin-left: 6px;
+                flex: 0 0 auto;
                 display: none;
             }
 
@@ -5990,9 +5991,6 @@
                 display: flex;
             }
 
-            .user-balance-container.active {
-                display: block;
-            }
 
             .notification {
                 max-width: 90%;
@@ -7647,6 +7645,59 @@ body:has(#auth-buttons.active) .promo-banner-section {
 }
 </style>
 
+<style id="mobile-header-auth-layout-patch">
+    /*
+     * Mobile header: Login/Sign Up stay in the single 72px header row.
+     * They must never create a second row or push the promotional banner down.
+     */
+    @media (max-width: 768px) {
+        .header-container {
+            flex-wrap: nowrap !important;
+            height: 72px;
+            padding: 10px 15px !important;
+            align-items: center;
+        }
+
+        .auth-buttons {
+            order: 3 !important;
+            width: auto !important;
+            margin-top: 0 !important;
+            margin-left: 6px !important;
+            flex: 0 0 auto !important;
+            justify-content: flex-end !important;
+        }
+
+        .auth-buttons.active {
+            display: flex !important;
+        }
+
+        /*
+         * The balance container is no longer part of the header.
+         * Its only rendered location is inside #plans.
+         */
+        header > .user-balance-container {
+            display: none !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .header-container {
+            padding-left: 10px !important;
+            padding-right: 10px !important;
+        }
+
+        .auth-buttons {
+            gap: 6px !important;
+            margin-left: 4px !important;
+        }
+
+        .auth-buttons .btn {
+            padding: 6px 9px !important;
+            font-size: 0.76rem !important;
+        }
+    }
+</style>
+
 
     <!-- BALANCE DISPLAY MOVED FROM HEADER TO PLANS HEADING POSITION -->
     <style id="plans-balance-layout">
@@ -8184,8 +8235,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
     <section class="plans-section" id="plans" data-analytics-section="plans">
         <div class="container">
             <div class="section-title plans-balance-title" data-aos="fade-up">
-                <!-- The authenticated user's two balances replace the old
-                     "Bitcoin Cloud Mining Contracts" heading in this location. -->
+                <!-- Authenticated user balances are displayed here in the Plans section. -->
                 <div class="user-balance-container" id="user-balance-container" data-analytics-section="user-balance">
                     <div class="user-balances">
                         <div class="user-balance" id="main-balance" onclick="redirectToDashboard()" data-analytics-event="main_balance_click">
