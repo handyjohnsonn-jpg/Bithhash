@@ -9560,17 +9560,19 @@
     // KYC HELPERS - Determine if editing should be locked
     // =============================================
     function isKycApplicationLocked() {
-      return kycState.applicationStatus === 'pending' || kycState.applicationStatus === 'verified';
+      // Submitted applications remain locked while pending review and after approval.
+      // Only an explicit reviewer rejection re-opens the application.
+      return ['pending', 'verified', 'approved'].includes(
+        String(kycState.applicationStatus || '').toLowerCase()
+      );
     }
 
     function isKycComponentLocked(component) {
-      // The whole KYC application is locked only after final submission/review.
+      // A saved/completed step is immediately pending review and immutable.
       if (isKycApplicationLocked()) return true;
 
-      // Before final submission, lock only the individual component that has
-      // already been saved/completed/verified. Other KYC components remain editable.
-      const status = kycState[component]?.status;
-      return ['saved', 'complete', 'verified', 'approved', 'pending'].includes(status);
+      const status = String(kycState[component]?.status || '').toLowerCase();
+      return ['saved', 'complete', 'pending', 'verified', 'approved'].includes(status);
     }
 
     function updateKycFormDisabledState() {
@@ -9731,7 +9733,18 @@
 
     function normalizeKycComponentStatus(status) {
       const normalized = String(status || 'incomplete').toLowerCase();
-      return (normalized === 'saved' || normalized === 'complete') ? 'pending' : normalized;
+
+      // These states mean the step has been submitted and is waiting for review.
+      if (['saved', 'complete', 'submitted', 'processing', 'under_review', 'review'].includes(normalized)) {
+        return 'pending';
+      }
+
+      // Only explicit reviewer outcomes can resolve a pending step.
+      if (['approved', 'verified', 'rejected', 'failed', 'incomplete'].includes(normalized)) {
+        return normalized;
+      }
+
+      return 'incomplete';
     }
 
     // =============================================
@@ -9745,34 +9758,50 @@
           throw new Error('KYC status missing from API response');
         }
 
-        // Only an explicit application-level status can lock the entire KYC flow.
-        // A component save/status must never become the application status.
-        const explicitApplicationStatus = data.data.application?.status || data.data.applicationStatus;
-        if (explicitApplicationStatus) {
-          kycState.applicationStatus = explicitApplicationStatus;
-        } else if (kycState.applicationStatus !== 'pending' && kycState.applicationStatus !== 'verified') {
+        // After final submission, application status is reviewer-controlled.
+        // A temporary/draft response must never unlock an already-submitted application.
+        const explicitApplicationStatus = String(
+          data.data.application?.status || data.data.applicationStatus || ''
+        ).toLowerCase();
+
+        if (explicitApplicationStatus === 'rejected') {
+          kycState.applicationStatus = 'rejected';
+        } else if (['verified', 'approved'].includes(explicitApplicationStatus)) {
+          kycState.applicationStatus = 'verified';
+        } else if (['pending', 'submitted', 'under_review', 'processing'].includes(explicitApplicationStatus)) {
+          kycState.applicationStatus = 'pending';
+        } else if (!['pending', 'verified', 'approved'].includes(String(kycState.applicationStatus || '').toLowerCase())) {
           kycState.applicationStatus = 'draft';
         }
 
-        // Identity status - use dedicated field or infer
-        kycState.identity.status = normalizeKycComponentStatus(data.data.identity?.status || data.data.identityStatus || 'incomplete');
+        // A saved/completed/submitted step remains pending until the reviewer
+        // explicitly approves or rejects it.
+        const identityApiStatus = normalizeKycComponentStatus(
+          data.data.identity?.status || data.data.identityStatus || 'incomplete'
+        );
+        const addressApiStatus = normalizeKycComponentStatus(
+          data.data.address?.status || data.data.addressStatus || 'incomplete'
+        );
+        const facialApiStatus = normalizeKycComponentStatus(
+          data.data.facial?.status || data.data.facialStatus || 'incomplete'
+        );
 
-        // Address status
-        kycState.address.status = normalizeKycComponentStatus(data.data.address?.status || data.data.addressStatus || 'incomplete');
+        // Never allow an "incomplete" response to regress a submitted step.
+        kycState.identity.status =
+          (kycState.identity.status === 'pending' && identityApiStatus === 'incomplete')
+            ? 'pending' : identityApiStatus;
+        kycState.address.status =
+          (kycState.address.status === 'pending' && addressApiStatus === 'incomplete')
+            ? 'pending' : addressApiStatus;
+        kycState.facial.status =
+          (kycState.facial.status === 'pending' && facialApiStatus === 'incomplete')
+            ? 'pending' : facialApiStatus;
 
-        // Facial status
-        kycState.facial.status = normalizeKycComponentStatus(data.data.facial?.status || data.data.facialStatus || 'incomplete');
-
-        // Also handle case where backend returns a single status but with component flags
-        if (data.data.identityComplete !== undefined) {
-          kycState.identity.status = data.data.identityComplete ? 'verified' : 'incomplete';
-        }
-        if (data.data.addressComplete !== undefined) {
-          kycState.address.status = data.data.addressComplete ? 'verified' : 'incomplete';
-        }
-        if (data.data.facialComplete !== undefined) {
-          kycState.facial.status = data.data.facialComplete ? 'verified' : 'incomplete';
-        }
+        // A true completion flag can confirm verification; false flags cannot
+        // regress a step that is already pending/reviewed.
+        if (data.data.identityComplete === true) kycState.identity.status = 'verified';
+        if (data.data.addressComplete === true) kycState.address.status = 'verified';
+        if (data.data.facialComplete === true) kycState.facial.status = 'verified';
 
         const status = kycState.applicationStatus;
         const text = data.data.message || 'Your verification status is unknown.';
@@ -10622,17 +10651,31 @@
       updateFacialUI();
 
       try {
-        // Create session
-        const sessionData = await apiCall(`${API_BASE_URL}/api/users/kyc/facial/session`, {
-          method: 'POST'
-        });
+        // Request camera directly from the user's button click. If permission
+        // was already granted by the browser, getUserMedia() reuses that grant.
+        if (!window.isSecureContext) {
+          throw new Error('Camera access requires HTTPS (or localhost).');
+        }
 
-        facialState.sessionId = sessionData.sessionId;
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+          throw new Error('This browser does not support camera access.');
+        }
 
-        // Request camera
+        if (navigator.permissions?.query) {
+          try {
+            const permission = await navigator.permissions.query({ name: 'camera' });
+            if (permission.state === 'denied') {
+              throw new DOMException('Camera permission is denied.', 'NotAllowedError');
+            }
+          } catch (permissionError) {
+            // Some browsers do not expose camera through Permissions API.
+            if (permissionError.name === 'NotAllowedError') throw permissionError;
+          }
+        }
+
         const stream = await navigator.mediaDevices.getUserMedia({
           video: {
-            facingMode: 'user',
+            facingMode: { ideal: 'user' },
             width: { ideal: 640 },
             height: { ideal: 480 }
           },
@@ -10640,6 +10683,17 @@
         });
 
         facialState.stream = stream;
+
+        // Create the server session only after the camera has opened successfully.
+        const sessionData = await apiCall(`${API_BASE_URL}/api/users/kyc/facial/session`, {
+          method: 'POST'
+        });
+
+        if (!sessionData?.sessionId) {
+          throw new Error('Unable to create the facial verification session.');
+        }
+
+        facialState.sessionId = sessionData.sessionId;
 
         // Create video element for preview
         if (!facialVideoElement) {
@@ -10694,6 +10748,9 @@
 
       } catch (error) {
         console.error('Error starting facial verification:', error);
+
+        // Release a camera stream if a later operation (such as session creation) fails.
+        stopFacialCamera();
 
         if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
           showNotification('error', 'Camera Permission Denied', 'Please allow camera access in your browser settings.');
@@ -10883,8 +10940,9 @@
         updateFacialUI();
       } finally {
         facialState.processing = false;
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = 'Submit Verification';
+        const facialLocked = isKycApplicationLocked() || isKycComponentLocked('facial');
+        submitBtn.disabled = facialLocked;
+        submitBtn.innerHTML = facialLocked ? 'Verification Submitted' : 'Submit Verification';
       }
     }
 
@@ -11158,36 +11216,48 @@
         createAPIKey();
       });
 
-      // KYC Submit button - opens the verification modal
-      document.getElementById('submit-kyc-btn')?.addEventListener('click', function() {
-        // Only proceed if not locked and all steps complete
+      // FINAL KYC BUTTON - the click is the actual application submission.
+      document.getElementById('submit-kyc-btn')?.addEventListener('click', async function() {
         if (isKycApplicationLocked()) {
-          showNotification('warning', 'Already Submitted', 'Your KYC application is already submitted or verified.');
+          showNotification('warning', 'Already Submitted', 'Your KYC application is pending review or has already been approved.');
           return;
         }
 
-        // Check if all steps are complete
-        const identityComplete = kycState.identity.status === 'verified' ||
-          kycState.identity.status === 'pending' ||
-          kycState.identity.status === 'saved' ||
-          kycState.identity.status === 'complete' ||
-          kycState.identity.status === 'approved';
-
-        const addressComplete = kycState.address.status === 'verified' ||
-          kycState.address.status === 'pending' ||
-          kycState.address.status === 'saved' ||
-          kycState.address.status === 'complete' ||
-          kycState.address.status === 'approved';
-
-        const facialComplete = kycState.facial.status === 'verified' ||
-          kycState.facial.status === 'approved';
+        const identityComplete = ['pending', 'verified', 'approved'].includes(kycState.identity.status);
+        const addressComplete = ['pending', 'verified', 'approved'].includes(kycState.address.status);
+        const facialComplete = ['pending', 'verified', 'approved'].includes(kycState.facial.status);
 
         if (!identityComplete || !addressComplete || !facialComplete) {
           showNotification('warning', 'Incomplete', 'Please complete all verification steps before submitting.');
           return;
         }
 
-        openKycVerificationModal();
+        const btn = this;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Submitting...';
+
+        try {
+          await submitKycApplication(getAuthToken());
+
+          // A successful final-step click means the KYC application is submitted.
+          // From this point the reviewer controls approval/rejection.
+          kycState.applicationStatus = 'pending';
+          updateKycFormDisabledState();
+          updateKycBadges();
+
+          showNotification(
+            'success',
+            'KYC Submitted',
+            'Your KYC application has been submitted and is now pending reviewer approval.'
+          );
+
+          await loadKYCStatus();
+        } catch (error) {
+          console.error('Final KYC submission error:', error);
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit KYC Application';
+          showNotification('error', 'Submission Failed', error.message || 'Failed to submit your KYC application.');
+        }
       });
 
       // Resend OTP button
