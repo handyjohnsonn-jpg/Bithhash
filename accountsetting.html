@@ -1301,6 +1301,38 @@
       font-size: 0.95rem;
     }
 
+    /* Platform-controlled preferences: display only. */
+    .preferences-display-only .preference-static-value {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: default;
+      user-select: none;
+    }
+    .preferences-display-only .preference-static-value .label {
+      flex: 1;
+      font-weight: 500;
+    }
+    .preferences-display-only .preference-static-value .offset {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+    .static-language-flag {
+      display: block;
+      width: 24px;
+      height: 18px;
+      object-fit: cover;
+      border-radius: 2px;
+    }
+
     /* ============================================= */
     /* FORMS */
     /* ============================================= */
@@ -2871,15 +2903,6 @@
       color: var(--text-muted);
       font-size: 0.85rem;
     }
-    .platform-setting-value {
-      min-height: 44px; width: 100%; display: flex; align-items: center; gap: 10px;
-      padding: 10px 14px; border: 1px solid var(--border-default); border-radius: 10px;
-      background: var(--bg-hover); color: var(--text-primary); font-size: 0.9rem; font-weight: 500;
-    }
-    .platform-setting-value img { width: 24px; height: 18px; object-fit: cover; border-radius: 2px; }
-    .platform-setting-globe { font-size: 1rem; }
-    .platform-setting-value .offset { margin-left: auto; color: var(--text-muted); font-size: 0.8rem; }
-    .settings-card.kyc-step-pending { border-color: rgba(255, 184, 0, 0.28); }
 
     /* ============================================= */
     /* KYC VERIFICATION */
@@ -4912,25 +4935,31 @@
       <!-- ============================================= -->
       <div class="settings-section" id="preferences-section">
         <h2 class="settings-section-title">
-          <i class="fas fa-sliders-h"></i> <span>Preferences</span>
+          <i class="fas fa-sliders-h"></i> <span data-i18n="preferences.title">Preferences</span>
         </h2>
-        <p class="settings-section-subtitle">Language and regional display settings</p>
-        <div class="settings-card">
+        <p class="settings-section-subtitle" data-i18n="preferences.subtitle">Customize how BitHash behaves for you.</p>
+
+        <div class="settings-card preferences-display-only">
           <h3 class="settings-card-title">
-            <i class="fas fa-globe"></i> <span>Language &amp; Region</span>
+            <i class="fas fa-globe"></i> <span data-i18n="preferences.languageRegion">Language & Region</span>
           </h3>
+
           <div class="form-group">
-            <label class="form-label">Interface Language</label>
-            <div class="platform-setting-value">
-              <img src="https://cdn.jsdelivr.net/npm/flag-icons@6.6.6/flags/4x3/us.svg" alt="" width="24" height="18">
-              <span>English</span>
+            <label class="form-label" data-i18n="preferences.interfaceLanguage">Interface Language</label>
+            <div class="preference-static-value" aria-label="Interface Language">
+              <span class="language-flag-container">
+                <img src="https://cdn.jsdelivr.net/npm/flag-icons@6.6.6/flags/4x3/us.svg"
+                     alt="" aria-hidden="true" class="static-language-flag">
+              </span>
+              <span class="label">English</span>
             </div>
           </div>
+
           <div class="form-group">
-            <label class="form-label">Timezone</label>
-            <div class="platform-setting-value">
-              <span class="platform-setting-globe">🌐</span>
-              <span>UTC (Coordinated Universal Time)</span>
+            <label class="form-label" data-i18n="preferences.timezone">Timezone</label>
+            <div class="preference-static-value" aria-label="Timezone">
+              <span class="flag" aria-hidden="true">🌐</span>
+              <span class="label">UTC (Coordinated Universal Time)</span>
               <span class="offset">UTC+00:00</span>
             </div>
           </div>
@@ -6587,7 +6616,10 @@
     async function apiCall(url, options = {}) {
       const token = getAuthToken();
       if (!token) {
-        throw new Error('No authentication token found');
+        const err = new Error('No authentication token found');
+        err.code = 'NO_AUTH_TOKEN';
+        err.status = 0;
+        throw err;
       }
 
       const defaultOptions = {
@@ -9126,6 +9158,10 @@
     }
 
     async function loadUserPreferences() {
+      I18N.setLanguage('en');
+      DateTimeUtils.setTimezone('UTC');
+      return;
+      /* legacy editable preference loader disabled
       try {
         const data = await apiCall(`${API_BASE_URL}/api/users/settings`);
 
@@ -9181,6 +9217,9 @@
           DateTimeUtils.setTimezone(defaultTz.id);
         }
       }
+    }
+
+      */
     }
 
     function renderLanguages() {
@@ -9264,6 +9303,7 @@
     }
 
     function updateLanguageUI(lang) {
+      lang = { code: 'en', nativeName: 'English', name: 'English' };
       const flagContainer = document.getElementById('selected-language-flag');
       const labelEl = document.getElementById('selected-language-label');
 
@@ -9276,10 +9316,10 @@
       });
 
       I18N.setLanguage(lang.code);
-      localStorage.setItem('bithash_language', lang.code);
     }
 
     function updateTimezoneUI(tz) {
+      tz = { id: 'UTC', label: 'UTC (Coordinated Universal Time)', utcOffset: 'UTC+00:00' };
       document.getElementById('selected-timezone-label').textContent = tz.label || tz.id;
       document.getElementById('selected-timezone-offset').textContent = tz.utcOffset || '';
 
@@ -9287,7 +9327,6 @@
         item.classList.toggle('selected', item.dataset.id === tz.id);
       });
 
-      localStorage.setItem('bithash_timezone', tz.id);
     }
 
     // =============================================
@@ -9365,6 +9404,8 @@
     // PREFERENCE SELECTOR DROPDOWNS
     // =============================================
     function initPreferenceSelectors() {
+      return;
+      /* legacy editable preference selectors disabled
       const langTrigger = document.getElementById('language-trigger');
       const langDropdown = document.getElementById('language-dropdown');
       const langChevron = document.getElementById('language-chevron');
@@ -9408,7 +9449,11 @@
       });
     }
 
+      */
+    }
+
     function closeAllDropdowns() {
+      return;
       document.querySelectorAll('.preference-selector-dropdown').forEach(d => d.classList.remove('open'));
       document.querySelectorAll('.preference-selector-trigger .chevron').forEach(c => c.classList.remove('open'));
     }
@@ -9581,8 +9626,11 @@
     }
 
     function isKycComponentLocked(component) {
-      // A KYC step becomes immutable after it is saved/completed.
+      // The whole KYC application is locked only after final submission/review.
       if (isKycApplicationLocked()) return true;
+
+      // Before final submission, lock only the individual component that has
+      // already been saved/completed/verified. Other KYC components remain editable.
       const status = kycState[component]?.status;
       return ['saved', 'complete', 'verified', 'approved', 'pending'].includes(status);
     }
@@ -9592,16 +9640,6 @@
       const identityLocked = isKycComponentLocked('identity');
       const addressLocked = isKycComponentLocked('address');
       const facialLocked = isKycComponentLocked('facial');
-
-      const componentCards = {
-        identity: document.getElementById('save-document-btn')?.closest('.settings-card'),
-        address: document.getElementById('save-address-document-btn')?.closest('.settings-card'),
-        facial: document.getElementById('start-facial-verification-btn')?.closest('.settings-card')
-      };
-      Object.entries({ identity: identityLocked, address: addressLocked, facial: facialLocked || applicationLocked })
-        .forEach(([component, locked]) => {
-          if (componentCards[component]) componentCards[component].classList.toggle('kyc-step-pending', locked);
-        });
 
       // Identity fields — lock only the identity component when it is complete/saved.
       const identityFields = ['document-type', 'document-number', 'document-expiry', 'document-front-file', 'document-back-file'];
@@ -9753,10 +9791,15 @@
       updateKycSubmitButton();
     }
 
+    function normalizeKycComponentStatus(status) {
+      const normalized = String(status || 'incomplete').toLowerCase();
+      return (normalized === 'saved' || normalized === 'complete') ? 'pending' : normalized;
+    }
+
     // =============================================
     // KYC STATUS LOAD - SEPARATED COMPONENT STATES
     // =============================================
-    async function loadKYCStatus(realtimeEvent = null) {
+    async function loadKYCStatus() {
       try {
         const data = await apiCall(`${API_BASE_URL}/api/users/kyc/status`);
 
@@ -9774,13 +9817,13 @@
         }
 
         // Identity status - use dedicated field or infer
-        kycState.identity.status = data.data.identity?.status || data.data.identityStatus || 'incomplete';
+        kycState.identity.status = normalizeKycComponentStatus(data.data.identity?.status || data.data.identityStatus || 'incomplete');
 
         // Address status
-        kycState.address.status = data.data.address?.status || data.data.addressStatus || 'incomplete';
+        kycState.address.status = normalizeKycComponentStatus(data.data.address?.status || data.data.addressStatus || 'incomplete');
 
         // Facial status
-        kycState.facial.status = data.data.facial?.status || data.data.facialStatus || 'incomplete';
+        kycState.facial.status = normalizeKycComponentStatus(data.data.facial?.status || data.data.facialStatus || 'incomplete');
 
         // Also handle case where backend returns a single status but with component flags
         if (data.data.identityComplete !== undefined) {
@@ -9909,6 +9952,7 @@
           e.preventDefault();
           this.classList.remove('dragover');
           if (this.classList.contains('disabled')) {
+            showNotification('warning', 'KYC Locked', 'KYC is already submitted or verified. You cannot modify documents.');
             return;
           }
           const files = e.dataTransfer.files;
@@ -10081,7 +10125,10 @@
     // SAVE DOCUMENT - NO GLOBAL LOCK
     // =============================================
     async function saveDocument() {
-      if (isKycComponentLocked('identity')) return;
+      if (isKycComponentLocked('identity')) {
+        showNotification('info', 'Pending Review', 'Your identity verification is pending review.');
+        return;
+      }
 
       const documentType = document.getElementById('document-type').value;
       const documentNumber = document.getElementById('document-number').value;
@@ -10135,7 +10182,7 @@
           throw new Error(data.message || 'Failed to upload identity document');
         }
 
-        // Update identity status to saved/complete (NOT pending)
+        // A successfully saved step is pending review and becomes immutable immediately.
         kycState.identity.status = 'pending';
 
         // Update badge
@@ -10148,19 +10195,19 @@
         console.error('Error saving document:', error);
         showNotification('error', 'Upload Failed', error.message || 'Failed to upload documents.');
       } finally {
-        if (!isKycComponentLocked('identity')) {
-          btn.disabled = false;
-          btn.innerHTML = 'Save Changes';
-        }
+        btn.innerHTML = 'Save Changes';
         updateKycFormDisabledState();
       }
     }
 
     // =============================================
-    // SAVE ADDRESS
+    // SAVE ADDRESS - NO GLOBAL LOCK
     // =============================================
     async function saveAddressDocument() {
-      if (isKycComponentLocked('address')) return;
+      if (isKycComponentLocked('address')) {
+        showNotification('info', 'Pending Review', 'Your address verification is pending review.');
+        return;
+      }
 
       const documentType = document.getElementById('address-document-type').value;
       const documentDate = document.getElementById('address-document-date').value;
@@ -10204,7 +10251,7 @@
           throw new Error(data.message || 'Failed to upload address document');
         }
 
-        // Update address status to saved/complete (NOT pending)
+        // A successfully saved step is pending review and becomes immutable immediately.
         kycState.address.status = 'pending';
 
         // Update badge
@@ -10217,10 +10264,7 @@
         console.error('Error saving address document:', error);
         showNotification('error', 'Upload Failed', error.message || 'Failed to upload address document.');
       } finally {
-        if (!isKycComponentLocked('address')) {
-          btn.disabled = false;
-          btn.innerHTML = 'Save Changes';
-        }
+        btn.innerHTML = 'Save Changes';
         updateKycFormDisabledState();
       }
     }
@@ -11026,11 +11070,19 @@
         loadSecurityOverview();
         loadTwoFactorStatus();
       });
-      SocketManager.on('kyc_update', (data) => loadKYCStatus(data));
+      SocketManager.on('kyc_update', () => loadKYCStatus());
 
-      SocketManager.on('preferences_update', () => {
-        I18N.setLanguage('en');
-        DateTimeUtils.setTimezone('UTC');
+      // Read-only fallback refresh keeps the displayed KYC state current if a socket event is missed.
+      if (window.__bithashKycPoll) clearInterval(window.__bithashKycPoll);
+      window.__bithashKycPoll = setInterval(() => {
+        if (document.visibilityState === 'visible' && getAuthToken()) {
+          loadKYCStatus();
+        }
+      }, 15000);
+
+      SocketManager.on('preferences_update', (data) => {
+        if (data.language) I18N.setLanguage(data.language);
+        loadUserPreferences();
       });
 
       SocketManager.on('settings_ready', (data) => {
@@ -11088,14 +11140,6 @@
       initFacialVerification();
     }
 
-    let kycRealtimePoll = null;
-    function initKYCRealtimeFallback() {
-      if (kycRealtimePoll) clearInterval(kycRealtimePoll);
-      kycRealtimePoll = setInterval(() => {
-        if (document.visibilityState === 'visible' && getAuthToken()) loadKYCStatus();
-      }, 15000);
-    }
-
     async function loadPageData() {
       const results = await Promise.allSettled([
         loadProfile(),
@@ -11124,22 +11168,12 @@
     }
 
     async function initializeSettingsPage() {
-      if (!getAuthToken()) {
-        window.location.replace('login');
-        return;
-      }
-
       // Initialize I18N first
-      const savedLang = localStorage.getItem('bithash_language') || 'en';
-      I18N.init(savedLang);
+      const savedLang = 'en';
+      I18N.init('en');
 
       // Initialize DateTime
-      const savedTz = localStorage.getItem('bithash_timezone');
-      if (savedTz) {
-        DateTimeUtils.init(savedTz);
-      } else {
-        DateTimeUtils.init();
-      }
+      DateTimeUtils.init('UTC');
 
       // Hide loading overlay
       document.getElementById('loading-overlay').classList.add('hidden');
@@ -11173,8 +11207,6 @@
         changePassword();
       });
 
-      document.getElementById('save-preferences-btn').addEventListener('click', savePreferences);
-
       document.getElementById('create-api-key-btn-header').addEventListener('click', function() {
         const card = document.getElementById('create-api-key-card');
         card.style.display = card.style.display === 'none' ? 'block' : 'none';
@@ -11191,15 +11223,21 @@
 
       // KYC Submit button - opens the verification modal
       document.getElementById('submit-kyc-btn')?.addEventListener('click', function() {
-        if (isKycApplicationLocked()) return;
+        // Only proceed if not locked and all steps complete
+        if (isKycApplicationLocked()) {
+          showNotification('warning', 'Already Submitted', 'Your KYC application is already submitted or verified.');
+          return;
+        }
 
         // Check if all steps are complete
         const identityComplete = kycState.identity.status === 'verified' ||
+          kycState.identity.status === 'pending' ||
           kycState.identity.status === 'saved' ||
           kycState.identity.status === 'complete' ||
           kycState.identity.status === 'approved';
 
         const addressComplete = kycState.address.status === 'verified' ||
+          kycState.address.status === 'pending' ||
           kycState.address.status === 'saved' ||
           kycState.address.status === 'complete' ||
           kycState.address.status === 'approved';
