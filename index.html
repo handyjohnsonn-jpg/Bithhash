@@ -7936,13 +7936,14 @@ body:has(#auth-buttons.active) .promo-banner-section {
                 </button>
             </div>
 
-<!-- HEADER BALANCES: visible for authenticated users -->
+
+            <!-- USER BALANCES: centered header-adjacent strip, shared by desktop and mobile -->
             <div class="user-balance-container" id="user-balance-container" data-analytics-section="user-balance">
                 <div class="user-balances">
                     <div class="user-balance" id="main-balance" onclick="redirectToDashboard()" data-analytics-event="main_balance_click">
                         <i class="fas fa-wallet" aria-hidden="true"></i>
                         <div class="balance-asset-row" id="main-balance-asset" style="display: flex;">
-                            <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="main-asset-logo" alt="">
+                            <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="main-asset-logo" alt="USD">
                             <span id="main-asset-amount">$0.00</span>
                             <span id="main-asset-symbol">USD</span>
                         </div>
@@ -7950,14 +7951,13 @@ body:has(#auth-buttons.active) .promo-banner-section {
                     <div class="user-balance" id="matured-balance" onclick="redirectToDashboard()" data-analytics-event="matured_balance_click">
                         <i class="fas fa-piggy-bank" aria-hidden="true"></i>
                         <div class="balance-asset-row" id="matured-balance-asset" style="display: flex;">
-                            <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="matured-asset-logo" alt="">
+                            <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="matured-asset-logo" alt="USD">
                             <span id="matured-asset-amount">$0.00</span>
                             <span id="matured-asset-symbol">USD</span>
                         </div>
                     </div>
                 </div>
             </div>
-
         </div>
     </header>
         </div>
@@ -8148,10 +8148,9 @@ body:has(#auth-buttons.active) .promo-banner-section {
     <section class="plans-section" id="plans" data-analytics-section="plans">
         <div class="container">
             <div class="section-title" data-aos="fade-up">
-                                <p>Each cloud mining contract operates under a distinct contract hash, tied to live ASIC miner deployments.</p>
-            </div>
-
-            <!-- Desktop Grid -->
+            
+                <p>Each cloud mining contract operates under a distinct contract hash, tied to live ASIC miner deployments.</p>
+                        <!-- Desktop Grid -->
             <div class="plans-grid" id="plans-container">
                 <!-- Plans will be dynamically loaded here -->
             </div>
@@ -12194,36 +12193,24 @@ body:has(#auth-buttons.active) .promo-banner-section {
 
 
 
+<style id="header-balance-responsive-patch">
+    /* =========================================================
+       HEADER BALANCE + BANNER SPACING PATCH
+       - Balances are owned by the fixed header, not the plans section.
+       - Both balances stay centered and horizontal.
+       - Mobile cards remain compact rather than stretching across the screen.
+       - Long balance values shrink to fit without truncating the value.
+       - Banner always clears the header/balance strip.
+       ========================================================= */
 
-<style id="header-balances-and-banner-final-patch">
-    /*
-     * HEADER BALANCE / BANNER LAYOUT
-     * ---------------------------------------------------------
-     * The balance strip is part of the header system, not the
-     * plans section. It remains centered on desktop and mobile.
-     * The strip is fixed immediately below the 72px header.
-     */
     :root {
         --site-header-height: 72px;
         --balance-strip-height: 48px;
-        --balance-banner-gap: 10px;
-        --no-balance-banner-gap: 18px;
+        --header-content-gap: 12px;
     }
 
-    header,
-    header.scrolled,
-    .header-container {
-        overflow: visible !important;
-    }
-
-    header,
-    header.scrolled {
-        border-bottom: none !important;
-    }
-
-    /* Hidden by default; existing authentication JS changes this
-       to display:block for a verified logged-in session. */
-    #user-balance-container.user-balance-container {
+    /* The balance strip sits immediately below the fixed header. */
+    header #user-balance-container {
         position: fixed !important;
         top: var(--site-header-height) !important;
         left: 0 !important;
@@ -12231,41 +12218,48 @@ body:has(#auth-buttons.active) .promo-banner-section {
         width: 100% !important;
         height: var(--balance-strip-height) !important;
         min-height: var(--balance-strip-height) !important;
-        display: none;
-        z-index: 999 !important;
+        padding: 5px 12px !important;
         margin: 0 !important;
-        padding: 7px 12px !important;
-        background: rgba(8, 11, 15, 0.97) !important;
+        background: rgba(8, 11, 15, 0.98) !important;
         border: 0 !important;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+        z-index: 999 !important;
+        display: none;
         box-sizing: border-box !important;
+        overflow: visible !important;
     }
 
-    #user-balance-container .user-balances {
+    header #user-balance-container > .container {
+        width: 100% !important;
+        max-width: none !important;
+        height: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    header .user-balances {
         width: 100% !important;
         height: 100% !important;
-        margin: 0 auto !important;
-        padding: 0 !important;
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
-        align-items: center !important;
         justify-content: center !important;
-        gap: 18px !important;
-        min-width: 0 !important;
+        align-items: center !important;
+        gap: 12px !important;
+        margin: 0 !important;
+        overflow: visible !important;
     }
 
-    #user-balance-container .user-balance {
+    header .user-balance {
         flex: 0 1 auto !important;
-        width: auto !important;
+        width: 190px !important;
+        max-width: 220px !important;
         min-width: 0 !important;
-        max-width: 280px !important;
-        height: 34px !important;
-        padding: 5px 12px !important;
+        height: 38px !important;
+        padding: 5px 10px !important;
         margin: 0 !important;
         display: flex !important;
         align-items: center !important;
-        justify-content: center !important;
+        justify-content: flex-start !important;
         gap: 7px !important;
         border-radius: 10px !important;
         box-sizing: border-box !important;
@@ -12273,64 +12267,66 @@ body:has(#auth-buttons.active) .promo-banner-section {
         white-space: nowrap !important;
     }
 
-    #user-balance-container .balance-asset-row {
-        display: flex !important;
+    header .user-balance > i {
+        flex: 0 0 auto !important;
+        font-size: 0.85rem !important;
+        line-height: 1 !important;
+    }
+
+    header .balance-asset-row {
         flex: 1 1 auto !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 5px !important;
+        width: auto !important;
         min-width: 0 !important;
         max-width: 100% !important;
-        width: auto !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 4px !important;
         overflow: hidden !important;
         white-space: nowrap !important;
         line-height: 1 !important;
     }
 
-    #user-balance-container .balance-asset-logo {
+    header .balance-asset-logo {
         flex: 0 0 auto !important;
-        width: 18px !important;
-        height: 18px !important;
-        object-fit: cover !important;
+        width: 17px !important;
+        height: 17px !important;
     }
 
-    #user-balance-container .user-balance > i {
-        flex: 0 0 auto !important;
-        font-size: 0.9rem !important;
-    }
-
-    #user-balance-container .balance-asset-row > span {
+    header .balance-asset-row > span {
         min-width: 0 !important;
         white-space: nowrap !important;
         overflow: visible !important;
         text-overflow: clip !important;
-        font-variant-numeric: tabular-nums !important;
         line-height: 1 !important;
     }
 
-    #user-balance-container [id$="-asset-amount"] {
-        flex: 0 1 auto !important;
-        letter-spacing: -0.015em !important;
+    header .balance-asset-row [id$="-asset-amount"] {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        font-size: 0.78rem;
+        font-variant-numeric: tabular-nums !important;
+        letter-spacing: -0.02em !important;
     }
 
-    #user-balance-container [id$="-asset-symbol"] {
+    header .balance-asset-row [id$="-asset-symbol"] {
         flex: 0 0 auto !important;
-        font-size: 0.86em !important;
+        font-size: 0.72rem !important;
     }
 
-    /* The promotional banner is in normal page flow. It starts below
-       the fixed header AND the fixed balance strip when balances exist. */
+    /* Banner clearance: header (72px) + balance strip (48px) + 12px breathing room. */
     .promo-banner-section {
-        margin-top: calc(var(--site-header-height) + var(--no-balance-banner-gap)) !important;
-        margin-bottom: var(--balance-banner-gap) !important;
-        border-bottom: none !important;
+        margin-top: calc(var(--site-header-height) + var(--balance-strip-height) + var(--header-content-gap)) !important;
+        margin-bottom: 20px !important;
     }
 
-    body:has(#user-balance-container[style*="display: block"]) .promo-banner-section {
-        margin-top: calc(var(--site-header-height) + var(--balance-strip-height) + var(--balance-banner-gap)) !important;
+    /* Logged-out state: no balance strip is visible, so the banner can sit closer. */
+    body:has(#auth-buttons[style*="display: flex"]):not(:has(#user-balance-container[style*="display: block"])) .promo-banner-section,
+    body:has(#auth-buttons.active):not(:has(#user-balance-container[style*="display: block"])) .promo-banner-section {
+        margin-top: calc(var(--site-header-height) + 18px) !important;
     }
 
-    /* If the banner is dismissed, it contributes zero layout space. */
+    /* If the banner is removed, preserve a clean header-to-body gap. */
     .promo-banner-section[hidden],
     .promo-banner-section.is-hidden,
     .promo-banner-section.hidden {
@@ -12339,184 +12335,153 @@ body:has(#auth-buttons.active) .promo-banner-section {
         padding: 0 !important;
     }
 
-    /*
-     * No banner: give the hero enough clearance from the fixed header
-     * and, when present, the fixed balance strip.
-     */
     .hero-section {
         border: none !important;
-        padding-top: var(--no-balance-banner-gap) !important;
+        padding-top: 20px !important;
     }
 
-    body:has(#user-balance-container[style*="display: block"]) .promo-banner-section[hidden] + .hero-section,
-    body:has(#user-balance-container[style*="display: block"]) .promo-banner-section.is-hidden + .hero-section,
-    body:has(#user-balance-container[style*="display: block"]) .promo-banner-section.hidden + .hero-section {
-        padding-top: calc(var(--balance-strip-height) + var(--balance-banner-gap) + 8px) !important;
-    }
-
-    /* Auth buttons remain in their existing header position.
-       Balances occupy the centered strip below them rather than
-       changing the mobile header's logo/menu arrangement. */
+    /* =========================================================
+       MOBILE — compact two-button balance row
+       The cards intentionally do NOT use 50% width. They remain
+       moderate/compact like the supplied mobile reference image.
+       ========================================================= */
     @media (max-width: 768px) {
-        #user-balance-container.user-balance-container {
-            height: 48px !important;
-            min-height: 48px !important;
-            padding: 7px 8px !important;
+        :root {
+            --balance-strip-height: 46px;
+            --header-content-gap: 12px;
         }
 
-        #user-balance-container .user-balances {
-            gap: 6px !important;
+        header #user-balance-container {
+            height: var(--balance-strip-height) !important;
+            min-height: var(--balance-strip-height) !important;
+            padding: 4px 8px !important;
+        }
+
+        header .user-balances {
+            gap: 8px !important;
             justify-content: center !important;
         }
 
-        #user-balance-container .user-balance {
-            flex: 1 1 0 !important;
-            width: calc((100% - 6px) / 2) !important;
-            max-width: calc((100% - 6px) / 2) !important;
-            padding: 5px 6px !important;
-            gap: 4px !important;
+        header .user-balance {
+            width: clamp(132px, 42vw, 160px) !important;
+            max-width: clamp(132px, 42vw, 160px) !important;
+            height: 36px !important;
+            padding: 4px 7px !important;
+            gap: 5px !important;
             border-radius: 9px !important;
+            font-size: 0.72rem !important;
         }
 
-        #user-balance-container .balance-asset-row {
+        header .user-balance > i {
+            font-size: 0.74rem !important;
+        }
+
+        header .balance-asset-row {
             gap: 3px !important;
-            justify-content: center !important;
         }
 
-        #user-balance-container .balance-asset-logo {
-            width: 15px !important;
-            height: 15px !important;
+        header .balance-asset-logo {
+            width: 14px !important;
+            height: 14px !important;
         }
 
-        #user-balance-container .user-balance > i {
-            font-size: 0.76rem !important;
+        header .balance-asset-row [id$="-asset-amount"] {
+            font-size: 0.70rem !important;
+            letter-spacing: -0.025em !important;
         }
 
-        #user-balance-container .balance-asset-row > span {
-            font-size: clamp(0.60rem, 2.55vw, 0.78rem) !important;
+        header .balance-asset-row [id$="-asset-symbol"] {
+            font-size: 0.64rem !important;
         }
 
-        #user-balance-container [id$="-asset-symbol"] {
-            font-size: 0.82em !important;
-        }
-
-        /* Keep the banner below the balance strip with a visible gap. */
+        /* Keep the banner below both the fixed header and compact balances. */
         .promo-banner-section {
-            margin-top: calc(var(--site-header-height) + var(--no-balance-banner-gap)) !important;
-            margin-bottom: var(--balance-banner-gap) !important;
-            padding-top: 10px !important;
-            padding-bottom: 10px !important;
+            margin-top: calc(var(--site-header-height) + var(--balance-strip-height) + var(--header-content-gap)) !important;
+            margin-bottom: 18px !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
         }
 
-        body:has(#user-balance-container[style*="display: block"]) .promo-banner-section {
-            margin-top: calc(var(--site-header-height) + var(--balance-strip-height) + var(--balance-banner-gap)) !important;
-        }
-
-        .hero-section {
-            padding-top: var(--balance-banner-gap) !important;
-        }
-
-        body:has(#user-balance-container[style*="display: block"]) .promo-banner-section[hidden] + .hero-section,
-        body:has(#user-balance-container[style*="display: block"]) .promo-banner-section.is-hidden + .hero-section,
-        body:has(#user-balance-container[style*="display: block"]) .promo-banner-section.hidden + .hero-section {
-            padding-top: calc(var(--balance-strip-height) + var(--balance-banner-gap) + 8px) !important;
+        body:has(#auth-buttons[style*="display: flex"]):not(:has(#user-balance-container[style*="display: block"])) .promo-banner-section,
+        body:has(#auth-buttons.active):not(:has(#user-balance-container[style*="display: block"])) .promo-banner-section {
+            margin-top: calc(var(--site-header-height) + 16px) !important;
         }
     }
 
     @media (max-width: 480px) {
-        #user-balance-container.user-balance-container {
-            height: 46px !important;
-            min-height: 46px !important;
-            padding: 6px 5px !important;
+        :root {
+            --balance-strip-height: 44px;
         }
 
-        #user-balance-container .user-balances {
+        header #user-balance-container {
+            padding-left: 6px !important;
+            padding-right: 6px !important;
+        }
+
+        header .user-balances {
+            gap: 6px !important;
+        }
+
+        /* Still compact: ~134–160px rather than two full-width cards. */
+        header .user-balance {
+            width: clamp(130px, 42vw, 158px) !important;
+            max-width: clamp(130px, 42vw, 158px) !important;
+            padding: 4px 6px !important;
             gap: 4px !important;
         }
 
-        #user-balance-container .user-balance {
-            width: calc((100% - 4px) / 2) !important;
-            max-width: calc((100% - 4px) / 2) !important;
-            height: 34px !important;
-            padding: 4px 5px !important;
-            gap: 3px !important;
-        }
-
-        #user-balance-container .balance-asset-logo {
+        header .balance-asset-logo {
             width: 13px !important;
             height: 13px !important;
         }
 
-        #user-balance-container .user-balance > i {
-            font-size: 0.70rem !important;
+        header .balance-asset-row [id$="-asset-amount"] {
+            font-size: 0.66rem !important;
         }
 
-        #user-balance-container .balance-asset-row {
-            gap: 2px !important;
-        }
-
-        #user-balance-container .balance-asset-row > span {
-            font-size: clamp(0.56rem, 2.8vw, 0.70rem) !important;
-        }
-
-        #user-balance-container [id$="-asset-symbol"] {
-            font-size: 0.80em !important;
-        }
-
-        .promo-banner-section {
-            margin-top: calc(var(--site-header-height) + var(--no-balance-banner-gap)) !important;
-            margin-bottom: var(--balance-banner-gap) !important;
-            padding-top: 8px !important;
-            padding-bottom: 8px !important;
-        }
-
-        body:has(#user-balance-container[style*="display: block"]) .promo-banner-section {
-            margin-top: calc(var(--site-header-height) + 46px + var(--balance-banner-gap)) !important;
+        header .balance-asset-row [id$="-asset-symbol"] {
+            font-size: 0.60rem !important;
         }
     }
 
-    @media (max-width: 360px) {
-        #user-balance-container.user-balance-container {
-            padding-left: 3px !important;
-            padding-right: 3px !important;
+    @media (max-width: 340px) {
+        :root {
+            --balance-strip-height: 43px;
         }
 
-        #user-balance-container .user-balances {
+        header .user-balances {
+            gap: 4px !important;
+        }
+
+        header .user-balance {
+            width: 128px !important;
+            max-width: 128px !important;
+            padding-left: 5px !important;
+            padding-right: 5px !important;
             gap: 3px !important;
         }
 
-        #user-balance-container .user-balance {
-            width: calc((100% - 3px) / 2) !important;
-            max-width: calc((100% - 3px) / 2) !important;
-            padding-left: 3px !important;
-            padding-right: 3px !important;
-            gap: 2px !important;
-        }
-
-        #user-balance-container .balance-asset-logo {
+        header .balance-asset-logo {
             width: 12px !important;
             height: 12px !important;
         }
 
-        #user-balance-container .user-balance > i {
-            font-size: 0.64rem !important;
-        }
-
-        #user-balance-container .balance-asset-row > span {
-            font-size: clamp(0.52rem, 2.75vw, 0.64rem) !important;
+        header .balance-asset-row [id$="-asset-amount"] {
+            font-size: 0.62rem !important;
         }
     }
 </style>
 
-<script id="header-balance-fit-script">
+<script>
 (function () {
     'use strict';
 
     /*
-     * Fit only the rendered amount text. The value itself is untouched:
-     * no truncation, no rounding, and no replacement with an ellipsis.
+     * Fit only the numeric amount. The actual balance string is never
+     * truncated, rounded, or changed. This is deliberately scoped to the
+     * header balances now that they no longer live inside the plans section.
      */
-    function fitBalanceAmounts() {
+    function fitHeaderBalanceAmounts() {
         const amounts = document.querySelectorAll(
             '#user-balance-container .balance-asset-row [id$="-asset-amount"]'
         );
@@ -12525,13 +12490,11 @@ body:has(#auth-buttons.active) .promo-banner-section {
             const row = amount.closest('.balance-asset-row');
             if (!row) return;
 
-            const balance = amount.closest('.user-balance');
-            if (!balance) return;
-
             amount.style.fontSize = '';
-            const baseSize = parseFloat(window.getComputedStyle(amount).fontSize) || 12;
-            const minSize = window.innerWidth <= 360 ? 5.2 :
-                            (window.innerWidth <= 480 ? 5.7 : 7);
+
+            const computed = window.getComputedStyle(amount);
+            const baseSize = parseFloat(computed.fontSize) || 10;
+            const minSize = window.innerWidth <= 340 ? 5.5 : (window.innerWidth <= 480 ? 6 : 6.5);
 
             amount.style.fontSize = baseSize + 'px';
 
@@ -12540,7 +12503,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
             let low = minSize;
             let high = baseSize;
 
-            for (let i = 0; i < 14; i++) {
+            for (let i = 0; i < 12; i++) {
                 const mid = (low + high) / 2;
                 amount.style.fontSize = mid + 'px';
 
@@ -12555,32 +12518,33 @@ body:has(#auth-buttons.active) .promo-banner-section {
         });
     }
 
-    function scheduleBalanceFit() {
+    function scheduleHeaderBalanceFit() {
         requestAnimationFrame(function () {
-            requestAnimationFrame(fitBalanceAmounts);
+            requestAnimationFrame(fitHeaderBalanceAmounts);
         });
     }
 
-    window.addEventListener('load', scheduleBalanceFit, { passive: true });
-    window.addEventListener('resize', scheduleBalanceFit, { passive: true });
-    window.addEventListener('orientationchange', scheduleBalanceFit, { passive: true });
+    window.addEventListener('load', scheduleHeaderBalanceFit, { passive: true });
+    window.addEventListener('resize', scheduleHeaderBalanceFit, { passive: true });
+    window.addEventListener('orientationchange', scheduleHeaderBalanceFit, { passive: true });
 
     const balanceContainer = document.getElementById('user-balance-container');
 
     if (balanceContainer && 'MutationObserver' in window) {
         const observer = new MutationObserver(function () {
-            scheduleBalanceFit();
+            scheduleHeaderBalanceFit();
         });
 
+        /* Observe balance text updates, but not style attributes, so the
+           fitter cannot trigger itself indefinitely when changing font size. */
         observer.observe(balanceContainer, {
             subtree: true,
             childList: true,
-            characterData: true,
-            attributes: true
+            characterData: true
         });
     }
 
-    scheduleBalanceFit();
+    scheduleHeaderBalanceFit();
 })();
 </script>
 
