@@ -700,12 +700,12 @@
 
         .user-balance-container {
             width: 100%;
-            background-color: transparent;
-            padding: 0;
-            position: static;
-            top: auto;
-            z-index: auto;
-            border: 0;
+            background-color: var(--bg-surface);
+            padding: 10px 0 5px 0;
+            position: fixed;
+            top: 72px;
+            z-index: 999;
+            border-bottom: 1px solid var(--border);
             display: none;
         }
 
@@ -5973,17 +5973,15 @@
             }
 
             .header-container {
-                flex-wrap: nowrap;
+                flex-wrap: wrap;
                 padding: 10px 15px;
             }
 
             .auth-buttons {
                 order: 3;
-                width: auto;
-                justify-content: flex-end;
-                margin-top: 0;
-                margin-left: 6px;
-                flex: 0 0 auto;
+                width: 100%;
+                justify-content: center;
+                margin-top: 15px;
                 display: none;
             }
 
@@ -5991,6 +5989,9 @@
                 display: flex;
             }
 
+            .user-balance-container.active {
+                display: block;
+            }
 
             .notification {
                 max-width: 90%;
@@ -7453,10 +7454,11 @@
             outline: none;
         }
 
-        /* The balance strip is no longer fixed under the header.
-           The banner only needs to clear the fixed 72px header. */
+        /* Move the banner down only slightly on small screens so it
+           clears the fixed header + balance strip without changing
+           the position of the auth/balance controls themselves. */
         .promo-banner-section {
-            margin-top: 72px !important;
+            margin-top: 104px !important;
         }
     }
 
@@ -7472,9 +7474,10 @@
             font-size: 0.86rem;
         }
 
-        /* Keep the same compact header-to-banner clearance. */
+        /* Slightly tighter on very small screens; still clears the
+           72px header and the balance row without excessive whitespace. */
         .promo-banner-section {
-            margin-top: 72px !important;
+            margin-top: 100px !important;
         }
     }
 
@@ -7645,121 +7648,6 @@ body:has(#auth-buttons.active) .promo-banner-section {
 }
 </style>
 
-<style id="mobile-header-auth-layout-patch">
-    /*
-     * Mobile header: Login/Sign Up stay in the single 72px header row.
-     * They must never create a second row or push the promotional banner down.
-     */
-    @media (max-width: 768px) {
-        .header-container {
-            flex-wrap: nowrap !important;
-            height: 72px;
-            padding: 10px 15px !important;
-            align-items: center;
-        }
-
-        .auth-buttons {
-            order: 3 !important;
-            width: auto !important;
-            margin-top: 0 !important;
-            margin-left: 6px !important;
-            flex: 0 0 auto !important;
-            justify-content: flex-end !important;
-        }
-
-        .auth-buttons.active {
-            display: flex !important;
-        }
-
-        /*
-         * The balance container is no longer part of the header.
-         * Its only rendered location is inside #plans.
-         */
-        header > .user-balance-container {
-            display: none !important;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .header-container {
-            padding-left: 10px !important;
-            padding-right: 10px !important;
-        }
-
-        .auth-buttons {
-            gap: 6px !important;
-            margin-left: 4px !important;
-        }
-
-        .auth-buttons .btn {
-            padding: 6px 9px !important;
-            font-size: 0.76rem !important;
-        }
-    }
-</style>
-
-
-    <!-- BALANCE DISPLAY MOVED FROM HEADER TO PLANS HEADING POSITION -->
-    <style id="plans-balance-layout">
-        .plans-balance-title .user-balance-container {
-            width: 100%;
-            background: transparent;
-            padding: 0 0 10px;
-            position: static;
-            display: none;
-        }
-
-        .plans-balance-title .user-balances {
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: stretch;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-
-        .plans-balance-title .user-balance {
-            background: var(--bg-surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            box-shadow: none;
-            min-width: 0;
-        }
-
-        .plans-balance-title .user-balance:hover {
-            background: var(--bg-surface);
-            border-color: var(--border-strong);
-            transform: translateY(-1px);
-        }
-
-        .plans-balance-title > p {
-            margin-top: 0;
-        }
-
-        @media (max-width: 768px) {
-            .plans-balance-title .user-balance-container {
-                padding-bottom: 8px;
-            }
-
-            .plans-balance-title .user-balances {
-                gap: 10px;
-            }
-
-            .plans-balance-title .user-balance {
-                flex: 1 1 calc(50% - 5px);
-                max-width: none;
-                justify-content: center;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .plans-balance-title .user-balance {
-                padding: 6px 8px;
-                gap: 6px;
-                font-size: 0.74rem;
-            }
-        }
-    </style>
 </head>
 <body>
 
@@ -8050,6 +7938,30 @@ body:has(#auth-buttons.active) .promo-banner-section {
         </div>
     </header>
 
+    <!-- ENHANCED USER BALANCE CONTAINER - FIAT ONLY WITH LOGO (FETCHED FROM /api/users/balances) -->
+    <div class="user-balance-container" id="user-balance-container" data-analytics-section="user-balance">
+        <div class="container">
+            <div class="user-balances">
+                <div class="user-balance" id="main-balance" onclick="redirectToDashboard()" data-analytics-event="main_balance_click">
+                    <i class="fas fa-wallet"></i>
+                    <div class="balance-asset-row" id="main-balance-asset" style="display: flex;">
+                        <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="main-asset-logo">
+                        <span id="main-asset-amount">$0.00</span>
+                        <span id="main-asset-symbol">USD</span>
+                    </div>
+                </div>
+                <div class="user-balance" id="matured-balance" onclick="redirectToDashboard()" data-analytics-event="matured_balance_click">
+                    <i class="fas fa-piggy-bank"></i>
+                    <div class="balance-asset-row" id="matured-balance-asset" style="display: flex;">
+                        <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="matured-asset-logo">
+                        <span id="matured-asset-amount">$0.00</span>
+                        <span id="matured-asset-symbol">USD</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ENHANCED PROFESSIONAL PROMOTIONAL BANNER SECTION - UPDATED margin-top -->
     <div class="promo-banner-section" id="promoBannerSection" data-analytics-section="promo-banner">
         <div class="promo-carousel-container">
@@ -8234,29 +8146,13 @@ body:has(#auth-buttons.active) .promo-banner-section {
     <!-- ============================================= -->
     <section class="plans-section" id="plans" data-analytics-section="plans">
         <div class="container">
-            <div class="section-title plans-balance-title" data-aos="fade-up">
-                <!-- Authenticated user balances are displayed here in the Plans section. -->
-                <div class="user-balance-container" id="user-balance-container" data-analytics-section="user-balance">
-                    <div class="user-balances">
-                        <div class="user-balance" id="main-balance" onclick="redirectToDashboard()" data-analytics-event="main_balance_click">
-                            <i class="fas fa-wallet"></i>
-                            <div class="balance-asset-row" id="main-balance-asset" style="display: flex;">
-                                <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="main-asset-logo">
-                                <span id="main-asset-amount">$0.00</span>
-                                <span id="main-asset-symbol">USD</span>
-                            </div>
-                        </div>
-                        <div class="user-balance" id="matured-balance" onclick="redirectToDashboard()" data-analytics-event="matured_balance_click">
-                            <i class="fas fa-piggy-bank"></i>
-                            <div class="balance-asset-row" id="matured-balance-asset" style="display: flex;">
-                                <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="matured-asset-logo">
-                                <span id="matured-asset-amount">$0.00</span>
-                                <span id="matured-asset-symbol">USD</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="section-title" data-aos="fade-up">
+                <h2>Bitcoin Cloud Mining Contracts</h2>
                 <p>Each cloud mining contract operates under a distinct contract hash, tied to live ASIC miner deployments.</p>
+                <div class="cloud-mining-icon">
+                    <i class="fas fa-cloud"></i>
+                    <span>Cloud Mining Contracts</span>
+                </div>
             </div>
 
             <!-- Desktop Grid -->
