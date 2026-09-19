@@ -2741,6 +2741,50 @@
             }
         }
     </style>
+
+<style id="wallet-ops-center-css">
+/* ============================================================
+   BitHash Wallet Operations Center
+   Backend-derived UI only. No blockchain/explorer calls.
+   ============================================================ */
+.wm-ops-shell{display:grid;gap:14px;margin:0 0 18px}
+.wm-ops-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--glass-bg)}
+.wm-ops-title{display:flex;align-items:center;gap:10px}
+.wm-ops-title h3{margin:0;color:var(--text-primary);font-size:15px}
+.wm-ops-title p{margin:2px 0 0;color:var(--text-muted);font-size:11px}
+.wm-realtime{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid var(--border);border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.4px}
+.wm-realtime-dot{width:7px;height:7px;border-radius:50%;background:var(--text-muted)}
+.wm-realtime.live{color:var(--positive);border-color:rgba(34,197,94,.25)}.wm-realtime.live .wm-realtime-dot{background:var(--positive);animation:pulse 1.5s ease-in-out infinite}
+.wm-realtime.polling{color:var(--accent);border-color:rgba(247,166,0,.25)}.wm-realtime.polling .wm-realtime-dot{background:var(--accent)}
+.wm-realtime.connecting{color:var(--info);border-color:rgba(59,130,246,.25)}.wm-realtime.connecting .wm-realtime-dot{background:var(--info)}
+.wm-realtime.offline{color:var(--negative);border-color:rgba(239,68,68,.25)}.wm-realtime.offline .wm-realtime-dot{background:var(--negative)}
+.wm-ops-actions{display:flex;gap:7px;flex-wrap:wrap}
+.wm-ops-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.wm-ops-metric{padding:13px 14px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--bg-base);min-width:0}
+.wm-ops-metric .k{font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.55px}
+.wm-ops-metric .v{margin-top:5px;font:700 20px 'Manrope',sans-serif;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wm-ops-metric .s{margin-top:3px;font-size:10px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wm-ops-panels{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.wm-ops-panel{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--bg-base);overflow:hidden}
+.wm-ops-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border)}
+.wm-ops-panel-head h4{margin:0;color:var(--text-primary);font-size:12px}
+.wm-ops-panel-body{padding:12px 14px}
+.wm-attention-list,.wm-network-list{display:grid;gap:8px;max-height:245px;overflow:auto}
+.wm-attention-item,.wm-network-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid var(--border);border-radius:10px}
+.wm-attention-main,.wm-network-main{min-width:0}.wm-attention-main strong,.wm-network-main strong{display:block;color:var(--text-primary);font-size:11px}.wm-attention-main span,.wm-network-main span{display:block;color:var(--text-muted);font-size:10px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wm-empty{padding:22px 10px;text-align:center;color:var(--text-muted);font-size:11px}
+.wm-status-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:999px;font-size:9px;font-weight:700;text-transform:uppercase}
+.wm-status-chip.ok{background:rgba(34,197,94,.12);color:var(--positive)}.wm-status-chip.warn{background:rgba(247,166,0,.12);color:var(--accent)}.wm-status-chip.bad{background:rgba(239,68,68,.12);color:var(--negative)}.wm-status-chip.neutral{background:rgba(255,255,255,.05);color:var(--text-muted)}
+.wm-confirmation{min-width:112px}.wm-confirmation strong{display:block;color:var(--text-primary);font-size:11px}.wm-confirmation span{display:block;color:var(--text-muted);font-size:9px;margin-top:2px}
+.wm-progress{height:4px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;margin-top:5px}.wm-progress>span{display:block;height:100%;background:var(--accent);border-radius:99px}
+.wm-age{font-size:10px;color:var(--text-muted);white-space:nowrap}
+.wm-health-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.wm-health-box{padding:9px;border:1px solid var(--border);border-radius:9px}.wm-health-box b{display:block;color:var(--text-primary);font-size:11px}.wm-health-box span{display:block;color:var(--text-muted);font-size:9px;margin-top:2px}
+.wm-ops-note{font-size:10px;color:var(--text-muted);line-height:1.45}
+@media(max-width:1100px){.wm-ops-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wm-ops-panels{grid-template-columns:1fr}}
+@media(max-width:700px){.wm-ops-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wm-health-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.wm-ops-toolbar{align-items:flex-start}.wm-ops-actions{width:100%}.wm-ops-actions .admin-btn{flex:1}}
+</style>
+
 </head>
 <body>
     <!-- Admin Login Section -->
@@ -4231,6 +4275,106 @@
 
             <!-- Wallet Management Section -->
             <div id="wallet-section" class="admin-section" style="display: none;">
+
+                <!-- ============================================================
+                     REAL WALLET OPERATIONS CONTROL CENTER
+                     ============================================================ -->
+                <div class="wm-ops-shell" id="wm-ops-center">
+                    <div class="wm-ops-toolbar">
+                        <div class="wm-ops-title">
+                            <i class="fas fa-tower-broadcast" style="color:var(--accent);font-size:18px;"></i>
+                            <div>
+                                <h3>Wallet Operations Center</h3>
+                                <p>Backend-derived wallet, transaction, treasury and network state.</p>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <span class="wm-realtime offline" id="wm-realtime-status" aria-live="polite">
+                                <span class="wm-realtime-dot"></span><span id="wm-realtime-label">OFFLINE</span>
+                            </span>
+                            <div class="wm-ops-actions">
+                                <button class="admin-btn btn-outline-primary btn-sm" id="wm-ops-refresh">
+                                    <i class="fas fa-rotate"></i> Sync View
+                                </button>
+                                <button class="admin-btn btn-outline-primary btn-sm" id="wm-ops-transactions">
+                                    <i class="fas fa-arrow-right-arrow-left"></i> Transactions
+                                </button>
+                                <button class="admin-btn btn-primary btn-sm" id="wm-ops-treasury">
+                                    <i class="fas fa-vault"></i> Treasury
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wm-ops-grid">
+                        <div class="wm-ops-metric"><div class="k">Total wallets</div><div class="v" id="wm-ops-total-wallets">—</div><div class="s">Backend reported</div></div>
+                        <div class="wm-ops-metric"><div class="k">Active wallets</div><div class="v" id="wm-ops-active-wallets">—</div><div class="s">Backend reported</div></div>
+                        <div class="wm-ops-metric"><div class="k">Pending incoming</div><div class="v" id="wm-ops-pending-in">—</div><div class="s">Awaiting confirmation</div></div>
+                        <div class="wm-ops-metric"><div class="k">Pending outgoing</div><div class="v" id="wm-ops-pending-out">—</div><div class="s">Processing / confirming</div></div>
+                        <div class="wm-ops-metric"><div class="k">Needs attention</div><div class="v" id="wm-ops-attention">—</div><div class="s">Backend alerts / flags</div></div>
+                        <div class="wm-ops-metric"><div class="k">Stuck</div><div class="v" id="wm-ops-stuck">—</div><div class="s">Backend classification</div></div>
+                        <div class="wm-ops-metric"><div class="k">Failed / dropped</div><div class="v" id="wm-ops-failed">—</div><div class="s">Non-success states</div></div>
+                        <div class="wm-ops-metric"><div class="k">Completed today</div><div class="v" id="wm-ops-completed-today">—</div><div class="s">Backend reported</div></div>
+                        <div class="wm-ops-metric"><div class="k">Large transactions</div><div class="v" id="wm-ops-large">—</div><div class="s">Backend flags</div></div>
+                        <div class="wm-ops-metric"><div class="k">Unconfirmed deposits</div><div class="v" id="wm-ops-unconfirmed-deposits">—</div><div class="s">Backend reported</div></div>
+                        <div class="wm-ops-metric"><div class="k">Unconfirmed withdrawals</div><div class="v" id="wm-ops-unconfirmed-withdrawals">—</div><div class="s">Backend reported</div></div>
+                        <div class="wm-ops-metric"><div class="k">Wallet sync failures</div><div class="v" id="wm-ops-sync-failures">—</div><div class="s">Backend reported</div></div>
+                    </div>
+
+                    <div class="wm-ops-panels">
+                        <div class="wm-ops-panel">
+                            <div class="wm-ops-panel-head">
+                                <h4><i class="fas fa-triangle-exclamation" style="color:var(--accent);"></i> Attention Required</h4>
+                                <span class="admin-badge badge-warning" id="wm-ops-attention-badge">Backend</span>
+                            </div>
+                            <div class="wm-ops-panel-body">
+                                <div class="wm-attention-list" id="wm-ops-attention-list">
+                                    <div class="wm-empty">Waiting for backend operational data…</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="wm-ops-panel">
+                            <div class="wm-ops-panel-head">
+                                <h4><i class="fas fa-network-wired" style="color:var(--info);"></i> Network Health</h4>
+                                <span class="admin-badge badge-neutral" id="wm-ops-network-count">Backend</span>
+                            </div>
+                            <div class="wm-ops-panel-body">
+                                <div class="wm-network-list" id="wm-ops-network-list">
+                                    <div class="wm-empty">Network health is shown only when supplied by the BitHash backend.</div>
+                                </div>
+                                <div class="wm-health-meta">
+                                    <div class="wm-health-box"><b id="wm-ops-latest-block">—</b><span>Latest block</span></div>
+                                    <div class="wm-health-box"><b id="wm-ops-last-block">—</b><span>Last monitored</span></div>
+                                    <div class="wm-health-box"><b id="wm-ops-block-time">—</b><span>Block time</span></div>
+                                    <div class="wm-health-box"><b id="wm-ops-last-sync-time">—</b><span>Last successful sync</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-card" style="margin-bottom:0;">
+                        <div class="admin-card-header">
+                            <h3>Live Transaction Operations</h3>
+                            <span class="wm-ops-note" id="wm-ops-stream-note">Realtime stream not connected.</span>
+                        </div>
+                        <div class="admin-card-body">
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Transaction</th><th>Direction</th><th>Status</th><th>Confirmations</th><th>ETA</th><th>Age</th><th>Network</th><th>Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="wm-ops-live-tx-body">
+                                        <tr><td colspan="8" class="empty-state"><i class="fas fa-satellite-dish"></i><p>Waiting for backend transaction data</p></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="admin-tabs" id="wallet-tabs">
                     <div class="admin-tab active" data-wallet-tab="dashboard">Dashboard</div>
                     <div class="admin-tab" data-wallet-tab="addresses">Wallet Addresses</div>
@@ -4334,9 +4478,8 @@
                     <div class="admin-card">
                         <div class="admin-card-header">
                             <h3>Recent Activity Timeline</h3>
-                            <div class="live-indicator" style="display:flex;align-items:center;font-size:10px;color:var(--positive);font-weight:600;gap:4px;">
-                                <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--positive);animation:pulse 1.5s ease-in-out infinite;"></span>
-                                LIVE
+                            <div class="live-indicator wm-realtime offline" id="wm-activity-live">
+                                <span class="wm-realtime-dot"></span><span>OFFLINE</span>
                             </div>
                             <div class="admin-card-actions">
                                 <button id="refresh-wm-activity"><i class="fas fa-sync-alt"></i> Refresh</button>
@@ -4426,8 +4569,9 @@
                                 <div class="filter-item"><span class="filter-label">Network:</span><select id="tx-filter-network" class="admin-form-control" style="width:auto;min-width:90px;font-size:11px;padding:4px 8px;"><option value="all">All</option></select></div>
                                 <div class="filter-item"><span class="filter-label">Asset:</span><select id="tx-filter-asset" class="admin-form-control" style="width:auto;min-width:90px;font-size:11px;padding:4px 8px;"><option value="all">All</option></select></div>
                                 <div class="filter-item"><span class="filter-label">Direction:</span><select id="tx-filter-direction" class="admin-form-control" style="width:auto;min-width:90px;font-size:11px;padding:4px 8px;"><option value="all">All</option><option value="incoming">Incoming</option><option value="outgoing">Outgoing</option></select></div>
-                                <div class="filter-item"><span class="filter-label">Status:</span><select id="tx-filter-status" class="admin-form-control" style="width:auto;min-width:90px;font-size:11px;padding:4px 8px;"><option value="all">All</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="failed">Failed</option></select></div>
+                                <div class="filter-item"><span class="filter-label">Status:</span><select id="tx-filter-status" class="admin-form-control" style="width:auto;min-width:90px;font-size:11px;padding:4px 8px;"><option value="all">All</option><option value="created">Created</option><option value="queued">Queued</option><option value="processing">Processing</option><option value="signing">Signing</option><option value="broadcasting">Broadcasting</option><option value="broadcast">Broadcast</option><option value="pending">Pending</option><option value="mined">Mined</option><option value="confirming">Confirming</option><option value="completed">Completed</option><option value="failed">Failed</option><option value="dropped">Dropped</option><option value="replaced">Replaced</option><option value="rejected">Rejected</option><option value="stuck">Stuck</option></select></div>
                                 <div class="filter-item"><span class="filter-label">Quick:</span><select id="tx-filter-quick" class="admin-form-control" style="width:auto;min-width:90px;font-size:11px;padding:4px 8px;"><option value="all">All Time</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7d">7 Days</option><option value="30d">30 Days</option></select></div>
+                                <div class="filter-item"><span class="filter-label">Sort:</span><select id="tx-filter-sort" class="admin-form-control" style="width:auto;min-width:110px;font-size:11px;padding:4px 8px;"><option value="latest">Latest</option><option value="oldest">Oldest</option><option value="largest">Largest amount</option><option value="smallest">Smallest amount</option><option value="confirmations_desc">Most confirmations</option><option value="confirmations_asc">Least confirmations</option><option value="longest_pending">Longest pending</option></select></div>
                                 <button id="apply-tx-filters-wm" class="admin-btn btn-primary btn-sm">Apply</button>
                                 <button id="reset-tx-filters-wm" class="admin-btn btn-outline-primary btn-sm">Reset</button>
                             </div>
@@ -6098,7 +6242,7 @@
         }
 
         function saveThemePreference(theme) {
-            if (!adminToken) return;
+            if (typeof adminToken === 'undefined' || !adminToken) return;
             $.ajax({
                 url: 'https://bithash-backend-hz1a.onrender.com/api/admin/theme',
                 type: 'POST',
@@ -7617,13 +7761,13 @@
                         const statusDiv = $('#transfer-status-message');
                         statusDiv.removeClass('error pending').addClass('success').html(`
                             <i class="fas fa-check-circle"></i>
-                            <strong>Transfer Successful!</strong><br>
+                            <strong>Transfer Request Accepted</strong><br>
                             Amount: ${result.amount} ${result.asset}<br>
                             Tx Hash: <span class="tx-hash">${result.txHash || 'N/A'}</span><br>
                             Fee: ${result.fee || 0} ${result.asset}
                         `).show();
 
-                        toastr.success(`Transfer of ${result.amount} ${result.asset} completed successfully`);
+                        toastr.success(`Transfer request for ${result.amount} ${result.asset} accepted by backend`);
                         resetTransferFormModal();
                         loadTreasurySummary();
                         loadTransferHistory();
@@ -7846,14 +7990,14 @@
                         const statusDiv = $('#sweep-status-message');
                         statusDiv.removeClass('error pending').addClass('success').html(`
                             <i class="fas fa-check-circle"></i>
-                            <strong>Sweep Successful!</strong><br>
+                            <strong>Sweep Request Accepted</strong><br>
                             Wallets Swept: ${result.walletsSwept || 0}<br>
                             Total Amount: ${result.totalAmount || 0} ${result.asset}<br>
                             Tx Count: ${result.transactionCount || 0}
                             ${result.txHashes ? `<br>Tx Hashes: ${result.txHashes.join(', ')}` : ''}
                         `).show();
 
-                        toastr.success(`Sweep completed: ${result.walletsSwept || 0} wallets swept`);
+                        toastr.success(`Sweep request accepted: ${result.walletsSwept || 0} wallets queued`);
                         resetSweepForm();
                         loadTreasurySummary();
                         loadTransferHistory();
@@ -8111,13 +8255,13 @@
                         const statusDiv = $('#withdraw-status-message');
                         statusDiv.removeClass('error pending').addClass('success').html(`
                             <i class="fas fa-check-circle"></i>
-                            <strong>Withdrawal Successful!</strong><br>
+                            <strong>Withdrawal Request Accepted</strong><br>
                             Amount: ${result.amount} ${result.asset}<br>
                             Tx Hash: <span class="tx-hash">${result.txHash || 'N/A'}</span><br>
                             Fee: ${result.fee || 0} ${result.asset}
                         `).show();
 
-                        toastr.success(`Withdrawal of ${result.amount} ${result.asset} completed successfully`);
+                        toastr.success(`Withdrawal request for ${result.amount} ${result.asset} accepted by backend`);
                         resetWithdrawForm();
                         loadTreasurySummary();
                         loadTransferHistory();
@@ -8450,7 +8594,7 @@
                         const statusMessage = $('#transfer-status-message');
                         statusMessage.removeClass('error pending').addClass('success').html(`
                             <i class="fas fa-check-circle"></i>
-                            <strong>Transfer Successful!</strong><br>
+                            <strong>Transfer Request Accepted</strong><br>
                             Asset: ${asset} | Amount: ${amount} | Fee: ${data.fee || 0} ${asset}<br>
                             Tx Hash: <span class="transaction-hash">${data.txHash}</span>
                             Source: <span class="transaction-hash">${data.sourceAddress}</span>
@@ -10950,6 +11094,8 @@
             if (direction !== 'all') url += '&direction=' + encodeURIComponent(direction);
             if (status !== 'all') url += '&status=' + encodeURIComponent(status);
             if (quick !== 'all') url += '&quick=' + encodeURIComponent(quick);
+            var sort = $('#tx-filter-sort').val() || 'latest';
+            url += '&sort=' + encodeURIComponent(sort);
 
             $.ajax({
                 url: url,
@@ -14304,5 +14450,387 @@ function loadWalletAlerts() {
         `;
         document.head.appendChild(notificationStyle);
     </script>
+
+<script id="wallet-operations-center-js">
+(function () {
+    'use strict';
+
+    const WM_API = 'https://bithash-backend-hz1a.onrender.com';
+    const wmHeaders = function () {
+        return {
+            'Authorization': 'Bearer ' + (typeof adminToken !== 'undefined' ? adminToken : ''),
+            'X-CSRF-TOKEN': typeof csrfToken !== 'undefined' ? csrfToken : ''
+        };
+    };
+
+    let wmRealtimeSource = null;
+    let wmPollingTimer = null;
+    let wmRealtimeEndpoint = null;
+    let wmLastDashboard = null;
+    let wmLastTransactions = [];
+
+    function wmSetConnectionState(state, label) {
+        const $status = $('#wm-realtime-status');
+        const $activity = $('#wm-activity-live');
+        $status.removeClass('live polling connecting offline').addClass(state);
+        $('#wm-realtime-label').text(label);
+        $activity.removeClass('live polling connecting offline').addClass(state).find('span:last').text(label);
+    }
+
+    function wmText(v, fallback) {
+        return (v === null || v === undefined || v === '') ? (fallback || '—') : String(v);
+    }
+
+    function wmNum(v) {
+        return (typeof v === 'number' && Number.isFinite(v)) ? v : (v !== '' && v !== null && Number.isFinite(Number(v)) ? Number(v) : null);
+    }
+
+    function wmEscape(v) {
+        return $('<div>').text(wmText(v, '—')).html();
+    }
+
+    function wmFormatAge(tx) {
+        if (tx.age) return tx.age;
+        const stamp = tx.detectedAt || tx.createdAt || tx.timestamp;
+        if (!stamp) return '—';
+        const ms = Date.now() - new Date(stamp).getTime();
+        if (!Number.isFinite(ms) || ms < 0) return '—';
+        const sec = Math.floor(ms / 1000);
+        if (sec < 60) return sec + 's';
+        const min = Math.floor(sec / 60);
+        if (min < 60) return min + 'm ' + (sec % 60) + 's';
+        const hr = Math.floor(min / 60);
+        return hr + 'h ' + (min % 60) + 'm';
+    }
+
+    function wmEta(tx) {
+        if (tx.estimatedRemainingSeconds !== undefined && tx.estimatedRemainingSeconds !== null) {
+            const s = Number(tx.estimatedRemainingSeconds);
+            if (Number.isFinite(s) && s >= 0) {
+                if (s < 60) return '~' + Math.ceil(s) + 's';
+                if (s < 3600) return '~' + Math.ceil(s / 60) + ' min';
+                return '~' + (s / 3600).toFixed(1) + ' h';
+            }
+        }
+        if (tx.estimatedCompletionAt) {
+            const d = new Date(tx.estimatedCompletionAt);
+            if (!Number.isNaN(d.getTime())) return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',timeZone:'UTC'}) + ' UTC';
+        }
+        if (tx.status === 'completed') return 'Completed';
+        return 'Estimating…';
+    }
+
+    function wmStatusClass(status) {
+        const s = String(status || '').toLowerCase();
+        if (['completed','confirmed','healthy','success','ok'].includes(s)) return 'ok';
+        if (['pending','confirming','processing','queued','broadcast','broadcasting','mined','delayed','stuck'].includes(s)) return 'warn';
+        if (['failed','dropped','replaced','rejected','unavailable','offline','error'].includes(s)) return 'bad';
+        return 'neutral';
+    }
+
+    function wmStatusBadge(status) {
+        const cls = wmStatusClass(status);
+        return '<span class="wm-status-chip ' + cls + '">' + wmEscape(status || 'Unknown') + '</span>';
+    }
+
+    function wmSetMetric(id, value) {
+        $('#' + id).text(wmText(value));
+    }
+
+    function wmFirst(obj, keys) {
+        for (let i = 0; i < keys.length; i++) {
+            const path = keys[i].split('.');
+            let cur = obj;
+            for (let j = 0; j < path.length && cur != null; j++) cur = cur[path[j]];
+            if (cur !== undefined && cur !== null && cur !== '') return cur;
+        }
+        return null;
+    }
+
+    function wmRenderAttention(data) {
+        const list = $('#wm-ops-attention-list').empty();
+        const items = data && (
+            data.attentionRequired ||
+            data.attentionQueue ||
+            data.alerts ||
+            data.operationalAlerts ||
+            data.operationsRequiringAttention
+        );
+        if (!Array.isArray(items) || !items.length) {
+            list.html('<div class="wm-empty">No backend attention items were returned.</div>');
+            return;
+        }
+        $('#wm-ops-attention-badge').text(items.length + ' item' + (items.length === 1 ? '' : 's'));
+        items.slice(0, 25).forEach(function (item) {
+            const title = item.title || item.type || item.alertType || item.reason || 'Operational alert';
+            const detail = item.message || item.description || [
+                item.network, item.asset, item.amount != null ? String(item.amount) : '', item.status
+            ].filter(Boolean).join(' · ');
+            const action = item.action || item.availableAction || '';
+            list.append(
+                '<div class="wm-attention-item">' +
+                  '<div class="wm-attention-main"><strong>' + wmEscape(title) + '</strong><span>' + wmEscape(detail || 'Backend supplied no further context.') + '</span></div>' +
+                  '<div>' + (action ? '<span class="wm-status-chip warn">' + wmEscape(action) + '</span>' : wmStatusBadge(item.status || 'attention')) + '</div>' +
+                '</div>'
+            );
+        });
+    }
+
+    function wmRenderNetworks(data) {
+        const list = $('#wm-ops-network-list').empty();
+        const networks = data && (data.networkHealth || data.networks || data.blockchainNetworks);
+        if (!Array.isArray(networks) || !networks.length) {
+            list.html('<div class="wm-empty">Network health is not available in the dashboard response.</div>');
+            $('#wm-ops-network-count').text('Unavailable');
+            return;
+        }
+        $('#wm-ops-network-count').text(networks.length + ' network' + (networks.length === 1 ? '' : 's'));
+        networks.forEach(function (n) {
+            const name = n.name || n.network || n.id || 'Network';
+            const status = n.status || n.health || n.connectionStatus || 'Unknown';
+            const meta = [
+                n.latestBlock != null ? 'Block ' + n.latestBlock : '',
+                n.lastMonitoredBlock != null ? 'Monitored ' + n.lastMonitoredBlock : '',
+                n.lastSuccessfulSync ? 'Sync ' + n.lastSuccessfulSync : '',
+                n.blockTime != null ? 'Block time ' + n.blockTime : ''
+            ].filter(Boolean).join(' · ');
+            list.append(
+                '<div class="wm-network-item">' +
+                  '<div class="wm-network-main"><strong>' + wmEscape(name) + '</strong><span>' + wmEscape(meta || 'No health metadata returned') + '</span></div>' +
+                  wmStatusBadge(status) +
+                '</div>'
+            );
+        });
+    }
+
+    function wmRenderLiveTransactions(txs) {
+        const body = $('#wm-ops-live-tx-body').empty();
+        if (!Array.isArray(txs) || !txs.length) {
+            body.html('<tr><td colspan="8" class="empty-state"><i class="fas fa-satellite-dish"></i><p>No transaction records returned by backend</p></td></tr>');
+            return;
+        }
+        txs.slice(0, 25).forEach(function (tx) {
+            const confirmations = wmNum(tx.confirmations);
+            const required = wmNum(tx.requiredConfirmations);
+            let confirmationHtml = '<span class="wm-confirmation"><strong>' +
+                (confirmations == null ? '—' : confirmations) + (required == null ? '' : ' / ' + required) +
+                '</strong>';
+            if (confirmations != null && required != null && required > 0) {
+                const pct = Math.max(0, Math.min(100, confirmations / required * 100));
+                confirmationHtml += '<div class="wm-progress"><span style="width:' + pct + '%"></span></div>';
+            }
+            confirmationHtml += '<span>' + (required != null ? 'Required: ' + required : 'Required: —') + '</span></span>';
+
+            body.append(
+                '<tr class="tx-clickable" data-id="' + wmEscape(tx._id || tx.id || '') + '">' +
+                    '<td style="font-size:10px;max-width:160px;word-break:break-all;">' + wmEscape(tx.txHash || tx.hash || tx._id || 'N/A') + '</td>' +
+                    '<td>' + wmEscape(tx.direction || tx.category || '—') + '</td>' +
+                    '<td>' + wmStatusBadge(tx.status || tx.businessStatus || tx.blockchainStatus) + '</td>' +
+                    '<td>' + confirmationHtml + '</td>' +
+                    '<td>' + wmEscape(wmEta(tx)) + '</td>' +
+                    '<td><span class="wm-age">' + wmEscape(wmFormatAge(tx)) + '</span></td>' +
+                    '<td>' + wmEscape(tx.network) + '</td>' +
+                    '<td>' + wmEscape((tx.amount != null ? tx.amount : '—') + (tx.asset ? ' ' + tx.asset : '')) + '</td>' +
+                '</tr>'
+            );
+        });
+    }
+
+    function wmApplyDashboard(data) {
+        wmLastDashboard = data || {};
+        const d = data || {};
+        wmSetMetric('wm-ops-total-wallets', wmFirst(d, ['totalWalletAddresses','totalWallets','wallets.total','metrics.totalWallets']));
+        wmSetMetric('wm-ops-active-wallets', wmFirst(d, ['activeWalletAddresses','activeWallets','wallets.active','metrics.activeWallets']));
+        wmSetMetric('wm-ops-pending-in', wmFirst(d, ['pendingIncoming','pendingIncomingTransactions','unconfirmedDeposits','metrics.pendingIncoming']));
+        wmSetMetric('wm-ops-pending-out', wmFirst(d, ['pendingOutgoing','pendingOutgoingTransactions','unconfirmedWithdrawals','metrics.pendingOutgoing']));
+        wmSetMetric('wm-ops-attention', wmFirst(d, ['transactionsRequiringAttention','attentionRequiredCount','metrics.attentionRequired']));
+        wmSetMetric('wm-ops-stuck', wmFirst(d, ['stuckTransactions','metrics.stuckTransactions']));
+        wmSetMetric('wm-ops-failed', wmFirst(d, ['failedTransactions','failedDroppedTransactions','metrics.failedTransactions']));
+        wmSetMetric('wm-ops-completed-today', wmFirst(d, ['completedToday','completedTransactionsToday','metrics.completedToday']));
+        wmSetMetric('wm-ops-large', wmFirst(d, ['largeTransactions','largeTransactionsCount','metrics.largeTransactions']));
+        wmSetMetric('wm-ops-unconfirmed-deposits', wmFirst(d, ['unconfirmedDeposits','metrics.unconfirmedDeposits']));
+        wmSetMetric('wm-ops-unconfirmed-withdrawals', wmFirst(d, ['unconfirmedWithdrawals','metrics.unconfirmedWithdrawals']));
+        wmSetMetric('wm-ops-sync-failures', wmFirst(d, ['walletSyncFailures','syncFailures','metrics.walletSyncFailures']));
+
+        $('#wm-ops-latest-block').text(wmText(wmFirst(d,['latestBlock','network.latestBlock'])));
+        $('#wm-ops-last-block').text(wmText(wmFirst(d,['lastMonitoredBlock','network.lastMonitoredBlock'])));
+        $('#wm-ops-block-time').text(wmText(wmFirst(d,['blockTime','averageBlockTime','network.blockTime'])));
+        $('#wm-ops-last-sync-time').text(wmText(wmFirst(d,['lastSuccessfulSync','lastBlockchainSyncTime','network.lastSuccessfulSync'])));
+
+        wmRenderAttention(d);
+        wmRenderNetworks(d);
+
+        const realtime = wmFirst(d, ['realtimeEndpoint','realtime.endpoint','sseEndpoint','eventsEndpoint']);
+        if (realtime && realtime !== wmRealtimeEndpoint) connectWalletRealtime(realtime);
+    }
+
+    function wmDashboardRequest() {
+        return $.ajax({
+            url: WM_API + '/api/admin/wallet-management/dashboard',
+            type: 'GET',
+            headers: wmHeaders(),
+            cache: false
+        });
+    }
+
+    function wmTransactionsRequest() {
+        return $.ajax({
+            url: WM_API + '/api/admin/wallet-management/transactions?page=1&limit=25&status=pending',
+            type: 'GET',
+            headers: wmHeaders(),
+            cache: false
+        });
+    }
+
+    function wmPoll() {
+        if (typeof adminToken === 'undefined' || !adminToken) return;
+        $.when(wmDashboardRequest(), wmTransactionsRequest())
+            .done(function (dashboardResponse, txResponse) {
+                const dResp = dashboardResponse[0];
+                const tResp = txResponse[0];
+                if (dResp && dResp.status === 'success') wmApplyDashboard(dResp.data || {});
+                if (tResp && tResp.status === 'success') {
+                    const d = tResp.data || {};
+                    wmLastTransactions = Array.isArray(d.transactions) ? d.transactions : [];
+                    wmRenderLiveTransactions(wmLastTransactions);
+                }
+            })
+            .always(function () {
+                if (!wmRealtimeSource) wmSetConnectionState('polling','POLLING');
+            });
+    }
+
+    function startWalletPolling() {
+        if (wmPollingTimer) clearInterval(wmPollingTimer);
+        wmPollingTimer = setInterval(wmPoll, 10000);
+        wmPoll();
+    }
+
+    function stopWalletPolling() {
+        if (wmPollingTimer) {
+            clearInterval(wmPollingTimer);
+            wmPollingTimer = null;
+        }
+    }
+
+    function handleWalletEvent(eventName, payload) {
+        const p = payload || {};
+        const tx = p.transaction || p.data || (p.txHash ? p : null);
+
+        if (tx) {
+            const id = tx._id || tx.id || tx.txHash || tx.hash;
+            const idx = wmLastTransactions.findIndex(function (x) {
+                return (x._id || x.id || x.txHash || x.hash) === id;
+            });
+            if (idx >= 0) wmLastTransactions[idx] = Object.assign({}, wmLastTransactions[idx], tx);
+            else wmLastTransactions.unshift(tx);
+            wmLastTransactions = wmLastTransactions.slice(0,25);
+            wmRenderLiveTransactions(wmLastTransactions);
+        }
+
+        if (/wallet\.balance_updated|wallet\.sync_|transaction\.|operation\.|alert\.created/.test(eventName || '')) {
+            wmDashboardRequest().done(function(resp) {
+                if (resp && resp.status === 'success') wmApplyDashboard(resp.data || {});
+            });
+        }
+
+        if (eventName) {
+            $('#wm-ops-stream-note').text('Last event: ' + eventName + ' · ' + new Date().toLocaleTimeString());
+        }
+    }
+
+    function connectWalletRealtime(endpoint) {
+        if (!endpoint || !window.EventSource) {
+            if (!endpoint) $('#wm-ops-stream-note').text('Backend did not provide an SSE endpoint; using backend polling.');
+            return;
+        }
+        if (wmRealtimeSource) wmRealtimeSource.close();
+        wmRealtimeEndpoint = endpoint;
+        wmSetConnectionState('connecting','CONNECTING');
+        $('#wm-ops-stream-note').text('Connecting to backend realtime stream…');
+
+        // EventSource cannot attach Authorization headers. The backend must authenticate
+        // the stream using its own supported session/cookie/query mechanism.
+        try {
+            wmRealtimeSource = new EventSource(endpoint, {withCredentials:true});
+            const eventNames = [
+                'transaction.created','transaction.detected','transaction.broadcast','transaction.mined',
+                'transaction.confirmation_updated','transaction.completed','transaction.failed',
+                'transaction.dropped','transaction.replaced','wallet.balance_updated',
+                'wallet.sync_started','wallet.sync_completed','wallet.sync_failed',
+                'operation.created','operation.updated','operation.completed','operation.failed','alert.created'
+            ];
+            eventNames.forEach(function(name) {
+                wmRealtimeSource.addEventListener(name, function(e) {
+                    let payload = {};
+                    try { payload = e.data ? JSON.parse(e.data) : {}; } catch (_) {}
+                    handleWalletEvent(name, payload);
+                });
+            });
+            wmRealtimeSource.onopen = function () {
+                wmSetConnectionState('live','LIVE');
+                stopWalletPolling();
+                $('#wm-ops-stream-note').text('Backend realtime stream connected.');
+            };
+            wmRealtimeSource.onerror = function () {
+                wmSetConnectionState('connecting','RECONNECTING');
+                $('#wm-ops-stream-note').text('Realtime stream unavailable; backend polling remains active.');
+                startWalletPolling();
+            };
+        } catch (err) {
+            wmRealtimeSource = null;
+            wmSetConnectionState('offline','OFFLINE');
+            $('#wm-ops-stream-note').text('Realtime stream could not be opened; backend polling remains active.');
+            startWalletPolling();
+        }
+    }
+
+    function wmScrollToTab(tab) {
+        const el = document.querySelector('[data-wallet-tab="' + tab + '"]');
+        if (el) el.click();
+        const section = document.getElementById('wallet-section');
+        if (section) section.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+
+    function wmInitOps() {
+        $('#wm-ops-refresh').off('click.wmops').on('click.wmops', function () {
+            wmPoll();
+            toastr.info('Wallet operational state synchronized from backend.');
+        });
+        $('#wm-ops-transactions').off('click.wmops').on('click.wmops', function () { wmScrollToTab('transactions'); });
+        $('#wm-ops-treasury').off('click.wmops').on('click.wmops', function () { wmScrollToTab('treasury'); });
+
+        // Existing wallet section already loads the supported backend treasury actions:
+        // transfer, sweep and withdrawal. No new unsupported controls are exposed here.
+        wmSetConnectionState('offline','OFFLINE');
+        startWalletPolling();
+    }
+
+    // The existing document-ready initializes the rest of admin.html.
+    // Initialize after DOM and existing functions are available.
+    $(function () {
+        wmInitOps();
+        // Re-run the operational sync whenever the wallet section is selected.
+        $(document).on('click.wmops', '.admin-menu-link[data-section="wallet"]', function () {
+            setTimeout(wmPoll, 50);
+        });
+        $(document).on('click.wmops', '#wallet-tabs .admin-tab', function () {
+            if ($(this).data('wallet-tab') === 'dashboard' || $(this).data('wallet-tab') === 'transactions') {
+                setTimeout(wmPoll, 50);
+            }
+        });
+    });
+
+    // Make event handlers callable by the existing page if a backend event dispatcher
+    // or another script wants to feed a verified backend event into the UI.
+    window.BitHashWalletOperations = {
+        refresh: wmPoll,
+        applyDashboard: wmApplyDashboard,
+        applyEvent: handleWalletEvent,
+        connectRealtime: connectWalletRealtime
+    };
+})();
+</script>
+
 </body>
 </html>
