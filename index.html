@@ -10140,7 +10140,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
         }
 
         // =============================================
-        // PREMIUM PLANS RENDER FUNCTION - FIXED: users can now invest
+        // PREMIUM PLANS RENDER FUNCTION - backend-video independent
         // =============================================
         async function loadPlansData() {
             try {
@@ -10148,16 +10148,10 @@ body:has(#auth-buttons.active) .promo-banner-section {
                 const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
 
                 // API contract:
-                // - every plan may include videoUrl/video_url;
-                // - every plan should include its own estimated daily RETURN RANGE.
-                // The backend must calculate that range using the plan's actual
-                // investment range and contract period. The frontend deliberately
-                // does not calculate or reuse a global daily return.
-                // Recommended response:
-                // estimatedReturns: {
-                //   daily: { range: { display: "0.00010 - 0.00025 BTC" } }
-                // }
-                // Keep media and return economics in the backend.
+                // The /api/plans endpoint supplies plan/economic data only.
+                // Plan media is intentionally NOT read from the backend.
+                // The frontend must render plans successfully even when the
+                // response contains no videoUrl/video_url property.
                 const response = await fetch('https://bithash-backend-hz1a.onrender.com/api/plans', {
                     headers: headers
                 });
@@ -10170,9 +10164,6 @@ body:has(#auth-buttons.active) .promo-banner-section {
 
                 if (data.status === 'success' && data.data && data.data.plans) {
                     renderPremiumPlans(data.data);
-                    requestAnimationFrame(() => {
-                        initPlanVideoObserver();
-                    });
                 } else {
                     throw new Error('Invalid plans data received');
                 }
@@ -10219,136 +10210,11 @@ body:has(#auth-buttons.active) .promo-banner-section {
             );
         }
 
-        // Backend-driven plan media.
-        // The /api/plans endpoint returns the media as:
-        //   plan.videoUrl: "<absolute .mp4 URL>"
-        // Keep the browser markup aligned with that response: one <video>
-        // element containing one <source>. No hardcoded frontend video URL.
-        // The source is attached only when the card approaches the viewport.
+        // Plan media is intentionally independent from /api/plans.
+        // The backend does not provide a video field, so plan cards must never
+        // wait for, parse, observe, or otherwise depend on a video URL.
         function buildHashpowerVideo(plan) {
-            const videoUrl = typeof plan?.videoUrl === 'string'
-                ? plan.videoUrl.trim()
-                : '';
-
-            if (!videoUrl) return '';
-
-            // Use the hashrate belonging to THIS plan.
-            const hashrateValue = Number(plan?.hashrate);
-            const hashrateText = Number.isFinite(hashrateValue)
-                ? `${formatNumberWithCommas(hashrateValue)} TH/s`
-                : 'Hashrate unavailable';
-
-            return `
-                <div class="plan-hashpower-video-wrap" data-plan-video="${escapeHtmlAttribute(videoUrl)}">
-                    <video
-                        class="plan-hashpower-video"
-                        autoplay
-                        loop
-                        muted
-                        playsinline
-                        disablePictureInPicture
-                        disableRemotePlayback
-                        preload="metadata"
-                        aria-label="${escapeHtmlAttribute(plan?.name || 'Plan')} hashpower video"
-                        data-video-src="${escapeHtmlAttribute(videoUrl)}">
-                        <source data-video-source="${escapeHtmlAttribute(videoUrl)}" type="video/mp4">
-                        Your browser does not support HTML5 video.
-                    </video>
-                    <span class="plan-hashrate-edge-label" aria-label="${escapeHtmlAttribute(hashrateText)}">
-                        <i class="fas fa-microchip" aria-hidden="true"></i>
-                        ${escapeHtmlAttribute(hashrateText)}
-                    </span>
-                    <div class="plan-hashpower-video-fallback" aria-hidden="true">Hashpower video unavailable</div>
-                </div>
-            `;
-        }
-
-        function escapeHtmlAttribute(value) {
-            return String(value)
-                .replace(/&/g, '&amp;')
-                .replace(/"/g, '&quot;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/'/g, '&#39;');
-        }
-
-        let planVideoObserver = null;
-
-        function initPlanVideoObserver() {
-            if (planVideoObserver) planVideoObserver.disconnect();
-
-            const videos = document.querySelectorAll('.plan-hashpower-video[data-video-src]');
-            if (!videos.length) return;
-
-            const activateVideo = (video) => {
-                if (video.dataset.loaded === 'true') return;
-
-                const src = video.dataset.videoSrc;
-                if (!src) return;
-
-                const source = video.querySelector('source[data-video-source]');
-                const fallback = video.parentElement?.querySelector('.plan-hashpower-video-fallback');
-
-                // The endpoint supplies a direct MP4 URL in plan.videoUrl.
-                // Put that exact URL into the <source> element, then explicitly
-                // call load() before play(). This is more reliable than assigning
-                // video.src and immediately calling play() on a still-empty element.
-                if (source) {
-                    source.src = src;
-                } else {
-                    video.src = src;
-                }
-
-                video.dataset.loaded = 'true';
-
-                const markReady = () => {
-                    video.classList.add('is-ready');
-                    if (fallback) fallback.setAttribute('aria-hidden', 'true');
-                };
-
-                const markFailed = () => {
-                    video.classList.remove('is-ready');
-                    if (fallback) {
-                        fallback.textContent = 'Hashpower video unavailable';
-                        fallback.setAttribute('aria-hidden', 'false');
-                    }
-                    console.warn('Plan hashpower video failed to load:', src);
-                };
-
-                video.addEventListener('loadeddata', markReady, { once: true });
-                video.addEventListener('canplay', markReady, { once: true });
-                video.addEventListener('error', markFailed, { once: true });
-
-                try {
-                    video.load();
-                    const playPromise = video.play();
-                    if (playPromise && typeof playPromise.catch === 'function') {
-                        playPromise.catch(() => {
-                            // Autoplay can be blocked by a browser policy. The
-                            // video remains muted/inline and will play when the
-                            // browser permits it; do not treat this as a source error.
-                        });
-                    }
-                } catch (error) {
-                    markFailed();
-                }
-            };
-
-            if (!('IntersectionObserver' in window)) {
-                videos.forEach(activateVideo);
-                return;
-            }
-
-            planVideoObserver = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        activateVideo(entry.target);
-                        planVideoObserver.unobserve(entry.target);
-                    }
-                });
-            }, { rootMargin: '300px 0px', threshold: 0.01 });
-
-            videos.forEach(video => planVideoObserver.observe(video));
+            return '';
         }
 
         function buildPlanCard(plan, index, marketContext, userContext) {
