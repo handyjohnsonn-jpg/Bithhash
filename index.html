@@ -10147,11 +10147,8 @@ body:has(#auth-buttons.active) .promo-banner-section {
                 const token = localStorage.getItem('jwtToken');
                 const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
 
-                // API contract:
-                // The /api/plans endpoint supplies plan/economic data only.
-                // Plan media is intentionally NOT read from the backend.
-                // The frontend must render plans successfully even when the
-                // response contains no videoUrl/video_url property.
+                // API contract: /api/plans is the single source of truth for
+                // all plan-card data. The endpoint does not return plan media.
                 const response = await fetch('https://bithash-backend-hz1a.onrender.com/api/plans', {
                     headers: headers
                 });
@@ -10187,7 +10184,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
         }
 
         // =============================================
-        // buildPlanCard - renders the /api/plans response without inventing plan data
+        // buildPlanCard - users can rent hashrate when authenticated and the selected plan is fully covered by balance
         // =============================================
         // ============================================================
         // RESPONSIVE PLAN FORMATTERS
@@ -10210,39 +10207,19 @@ body:has(#auth-buttons.active) .promo-banner-section {
             );
         }
 
-        // Plan media is intentionally independent from /api/plans.
-        // The backend does not provide a video field, so plan cards must never
-        // wait for, parse, observe, or otherwise depend on a video URL.
-        function buildHashpowerVideo(plan) {
-            return '';
-        }
-
         function buildPlanCard(plan, index, marketContext, userContext) {
-            /*
-             * IMPORTANT:
-             * /api/plans is the single source of truth for this section.
-             * Do not invent plan fields in the browser and do not recalculate
-             * backend economics here.
-             *
-             * Endpoint fields rendered below:
-             * id, name, badge, description, tier, isPopular, isBestValue,
-             * percentage, duration.hours, minAmount.usd/btc,
-             * maxAmount.usd/btc, btcRange, features,
-             * estimatedReturns.perCycle.*, buttonState, buttonText,
-             * buttonTooltip, canRent and isLocked.
-             */
-            const planId = String(plan?.id ?? '');
-            const planName = String(plan?.name ?? 'Mining Contract');
-            const badge = String(plan?.badge ?? '');
-            const description = String(plan?.description ?? '');
-            const tier = String(plan?.tier ?? 'standard');
+            // /api/plans is the single source of truth for plan-card data.
+            // Do not calculate, invent, rename, or read fields that the endpoint
+            // does not return. The endpoint response currently supplies:
+            // id, name, badge, description, tier, isPopular, isBestValue,
+            // bgColor, color, borderColor, lightColor, percentage, duration,
+            // minAmount, maxAmount, minAmountBTC, maxAmountBTC, btcRange,
+            // features, returnDisplay, buttonState, buttonText,
+            // buttonTooltip and canRent.
+            const safe = (value, fallback = '') =>
+                value === undefined || value === null ? fallback : String(value);
 
-            const isPopular = plan?.isPopular === true;
-            const isBestValue = plan?.isBestValue === true;
-            const delay = (index + 1) * 100;
-
-            // Escape backend-provided strings before inserting them into HTML.
-            const escapeHtml = (value) => String(value ?? '')
+            const escapeHtml = (value) => safe(value)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
@@ -10250,129 +10227,80 @@ body:has(#auth-buttons.active) .promo-banner-section {
                 .replace(/'/g, '&#039;');
 
             const escapeAttr = escapeHtml;
+            const isPopular = plan.isPopular === true;
+            const isBestValue = plan.isBestValue === true;
+            const delay = (index + 1) * 100;
 
-            const formatUSD = (value) => {
-                const n = Number(value);
-                return Number.isFinite(n)
-                    ? `$${n.toLocaleString(undefined, {
-                        minimumFractionDigits: 0,
-                        maximumFractionDigits: 2
-                    })}`
-                    : '--';
-            };
-
-            const formatBTC = (value) => {
-                const n = Number(value);
-                return Number.isFinite(n) ? n.toFixed(5) : '--';
-            };
-
-            const formatBTCText = (value) => {
-                if (value === undefined || value === null || value === '') return '--';
-                const raw = String(value);
-                return raw.replace(
-                    /(\d+(?:\.\d+)?)(?=\s*(?:BTC|bitcoin)\b)/gi,
-                    (match) => formatBTC(match)
-                );
-            };
-
-            const minUSD = Number(plan?.minAmount?.usd);
-            const maxUSD = Number(plan?.maxAmount?.usd);
-            const minBTC = Number(plan?.minAmount?.btc);
-            const maxBTC = Number(plan?.maxAmount?.btc);
-
-            const investmentRange =
-                Number.isFinite(minUSD) && Number.isFinite(maxUSD)
-                    ? `${formatUSD(minUSD)} - ${formatUSD(maxUSD)}`
-                    : '--';
-
-            const btcRange = plan?.btcRange
-                ? formatBTCText(plan.btcRange)
-                : (
-                    Number.isFinite(minBTC) && Number.isFinite(maxBTC)
-                        ? `${formatBTC(minBTC)} - ${formatBTC(maxBTC)} BTC`
-                        : ''
-                );
-
-            const percentage = Number(plan?.percentage);
-            const percentageDisplay = Number.isFinite(percentage)
-                ? `${percentage}%`
-                : '--';
-
-            const durationHours = Number(plan?.duration?.hours);
-            const durationDisplay = Number.isFinite(durationHours)
-                ? `${durationHours}h`
-                : '--';
-
-            const perCycle = plan?.estimatedReturns?.perCycle || {};
-            const perCycleDisplay = typeof perCycle.display === 'string' && perCycle.display.trim()
-                ? formatBTCText(perCycle.display.trim())
+            const popularClass = isPopular ? 'popular-plan' : '';
+            const bestValueBadge = isBestValue
+                ? '<span class="best-value-badge">Best Value</span>'
                 : '';
 
-            const perCycleUSD =
-                Number.isFinite(Number(perCycle.minUSD)) &&
-                Number.isFinite(Number(perCycle.maxUSD))
-                    ? `${formatUSD(perCycle.minUSD)} - ${formatUSD(perCycle.maxUSD)}`
-                    : '';
+            const minUSD = Number(plan.minAmount?.usd);
+            const maxUSD = Number(plan.maxAmount?.usd);
+            const investmentRange = Number.isFinite(minUSD) && Number.isFinite(maxUSD)
+                ? `$${minUSD.toLocaleString()} - $${maxUSD.toLocaleString()}`
+                : '—';
 
-            const perCycleBTC =
-                Number.isFinite(Number(perCycle.minBTC)) &&
-                Number.isFinite(Number(perCycle.maxBTC))
-                    ? `${formatBTC(perCycle.minBTC)} - ${formatBTC(perCycle.maxBTC)} BTC`
-                    : '';
-
-            const features = Array.isArray(plan?.features) ? plan.features : [];
-
-            const featuresHtml = features.length > 0 ? `
-                <div class="plan-features">
-                    ${features.map(feature => `
-                        <div class="plan-feature">
-                            <span class="feature-dot"></span>
-                            ${escapeHtml(feature)}
-                        </div>
-                    `).join('')}
-                </div>
-            ` : '';
-
+            const btcRange = safe(plan.btcRange).trim();
             const btcRangeHtml = btcRange ? `
-                <div class="plan-metric plan-metric-wide">
-                    <div class="plan-metric-label">
-                        <i class="fab fa-bitcoin" style="color:#F7931A;"></i> Bitcoin
-                    </div>
-                    <div class="plan-metric-value plan-btc-value">
-                        ${escapeHtml(btcRange)}
-                    </div>
-                </div>
-            ` : '';
-
-            const returnsHtml = perCycleDisplay ? `
-                <div class="plan-returns">
-                    <div class="plan-returns-label">Estimated Return Per Cycle</div>
-                    <div class="plan-returns-value">
-                        ${escapeHtml(perCycleDisplay)}
-                    </div>
-                    ${perCycleUSD || perCycleBTC ? `
-                        <div class="returns-sub">
-                            ${perCycleUSD ? escapeHtml(perCycleUSD) : ''}
-                            ${perCycleUSD && perCycleBTC ? ' · ' : ''}
-                            ${perCycleBTC ? escapeHtml(perCycleBTC) : ''}
+                        <div class="plan-metric plan-metric-wide">
+                            <div class="plan-metric-label">
+                                <i class="fab fa-bitcoin" style="color:#F7931A;"></i> Bitcoin
+                            </div>
+                            <div class="plan-metric-value plan-btc-value">${escapeHtml(btcRange)}</div>
                         </div>
-                    ` : ''}
+                    ` : '';
+
+            const percentage = safe(plan.percentage, '0');
+            const durationHours = safe(plan.duration?.hours, '0');
+            const returnDisplay = safe(plan.returnDisplay).trim();
+
+            const metricsHtml = `
+                    <div class="plan-metrics">
+                        ${btcRangeHtml}
+                        <div class="plan-metric plan-metric-wide">
+                            <div class="plan-metric-label"><i class="fas fa-coins" style="color: #F7A600;"></i> Investment</div>
+                            <div class="plan-metric-value">${escapeHtml(investmentRange)}</div>
+                        </div>
+                        <div class="plan-metric">
+                            <div class="plan-metric-label"><i class="fas fa-arrow-up" style="color: #228B22;"></i> Return</div>
+                            <div class="plan-metric-value highlight-positive">+${escapeHtml(percentage)}%</div>
+                        </div>
+                        <div class="plan-metric">
+                            <div class="plan-metric-label"><i class="fas fa-clock" style="color: #4A90D9;"></i> Duration</div>
+                            <div class="plan-metric-value">${escapeHtml(durationHours)}h</div>
+                        </div>
+                    </div>
+                `;
+
+            const features = Array.isArray(plan.features) ? plan.features : [];
+            const featuresHtml = features.length > 0 ? `
+                    <div class="plan-features">
+                        ${features.map(feature => `
+                                <div class="plan-feature">
+                                    <span class="feature-dot"></span>
+                                    ${escapeHtml(feature)}
+                                </div>
+                            `).join('')}
+                    </div>
+                ` : '';
+
+            const returnsHtml = returnDisplay ? `
+                <div class="plan-returns">
+                    <div class="plan-returns-label">Plan Return</div>
+                    <div class="plan-returns-value">${escapeHtml(returnDisplay)}</div>
                 </div>
             ` : '';
 
-            /*
-             * The endpoint already determines the correct action state.
-             * The browser must display that state rather than recomputing it
-             * from balances, KYC, transactions, or plan-specific assumptions.
-             */
-            const buttonState = String(plan?.buttonState ?? 'login');
-            const buttonText = String(plan?.buttonText ?? 'Login to Rent Hashrate');
-            const buttonTooltip = String(
-                plan?.buttonTooltip ?? ''
-            );
-
-            const canRent = plan?.canRent === true;
-            const isLocked = plan?.isLocked === true;
+            // Button state/text/tooltip/canRent are supplied by /api/plans.
+            // The frontend only presents that state; it does not recreate the
+            // endpoint's KYC, transaction, or balance eligibility logic.
+            const buttonState = safe(plan.buttonState, 'login');
+            const buttonText = safe(plan.buttonText, 'Login to Rent Hashpower');
+            const buttonTooltip = safe(plan.buttonTooltip, 'Please login to rent hashpower');
+            const canRent = plan.canRent === true;
+            const disabled = !canRent || buttonState !== 'rent';
 
             let buttonClass = 'plan-button-premium';
             if (buttonState === 'rent' && canRent) {
@@ -10380,102 +10308,54 @@ body:has(#auth-buttons.active) .promo-banner-section {
                 if (isPopular) buttonClass += ' popular-btn';
             } else if (buttonState === 'insufficient') {
                 buttonClass += ' state-insufficient';
-            } else if (buttonState === 'kyc_required') {
-                buttonClass += ' state-kyc';
-            } else if (buttonState === 'transaction_required') {
-                buttonClass += ' state-transaction';
-            } else if (buttonState === 'locked' || isLocked) {
-                buttonClass += ' state-locked';
-            } else {
+            } else if (buttonState === 'login') {
                 buttonClass += ' state-login';
+            } else if (buttonState === 'kyc_required') {
+                buttonClass += ' state-kyc-required';
+            } else if (buttonState === 'transaction_required') {
+                buttonClass += ' state-transaction-required';
             }
 
-            const disabled = !(buttonState === 'rent' && canRent);
             const disabledAttr = disabled ? 'disabled' : '';
-
-            const popularBadge = isPopular
-                ? '<span class="plan-tier-badge popular">Most Popular</span>'
-                : '';
-
-            const bestValueBadge = isBestValue
-                ? '<span class="best-value-badge">Best Value</span>'
-                : '';
-
-            const tierClass = ` tier-${escapeAttr(tier)}`;
+            const planId = safe(plan.id);
+            const planName = safe(plan.name);
+            const badge = safe(plan.badge);
+            const description = safe(plan.description, `${badge} Cloud Mining`);
+            const bgColor = safe(plan.bgColor, 'transparent');
+            const color = safe(plan.color, 'inherit');
+            const borderColor = safe(plan.borderColor, 'transparent');
 
             return `
-                <div class="plan-card-premium${tierClass} ${isPopular ? 'popular-plan' : ''}"
-                     data-aos="fade-up"
-                     data-aos-delay="${delay}"
-                     data-analytics-section="plan-${escapeAttr(planId)}"
-                     data-plan-id="${escapeAttr(planId)}">
-
-                    ${badge ? `
-                        <span class="plan-tier-badge">
+                    <div class="plan-card-premium ${escapeAttr(popularClass)}" data-aos="fade-up" data-aos-delay="${delay}" data-analytics-section="plan-${escapeAttr(planId)}">
+                        <span class="plan-tier-badge" style="background:${escapeAttr(bgColor)};color:${escapeAttr(color)};border:1px solid ${escapeAttr(borderColor)};">
                             ${escapeHtml(badge)}
                         </span>
-                    ` : ''}
+                        ${isPopular ? '<span class="plan-tier-badge popular">Most Popular</span>' : ''}
+                        ${bestValueBadge}
 
-                    ${popularBadge}
-                    ${bestValueBadge}
-
-                    <div class="plan-header-premium">
-                        <div class="plan-name">${escapeHtml(planName)}</div>
-                        ${description ? `
+                        <div class="plan-header-premium" style="background:linear-gradient(135deg, ${escapeAttr(color)}15 0%, transparent 100%);">
+                            <div class="plan-name">${escapeHtml(planName)}</div>
                             <div class="plan-subtitle">${escapeHtml(description)}</div>
-                        ` : ''}
-                    </div>
-
-                    <div class="plan-body-premium">
-                        <div class="plan-metrics">
-                            ${btcRangeHtml}
-
-                            <div class="plan-metric plan-metric-wide">
-                                <div class="plan-metric-label">
-                                    <i class="fas fa-coins" style="color:#F7A600;"></i>
-                                    Investment
-                                </div>
-                                <div class="plan-metric-value">
-                                    ${escapeHtml(investmentRange)}
-                                </div>
-                            </div>
-
-                            <div class="plan-metric">
-                                <div class="plan-metric-label">
-                                    <i class="fas fa-arrow-up" style="color:#228B22;"></i>
-                                    Return
-                                </div>
-                                <div class="plan-metric-value highlight-positive">
-                                    +${escapeHtml(percentageDisplay)}
-                                </div>
-                            </div>
-
-                            <div class="plan-metric">
-                                <div class="plan-metric-label">
-                                    <i class="fas fa-clock" style="color:#4A90D9;"></i>
-                                    Duration
-                                </div>
-                                <div class="plan-metric-value">
-                                    ${escapeHtml(durationDisplay)}
-                                </div>
-                            </div>
                         </div>
 
-                        ${featuresHtml}
-                        ${returnsHtml}
+                        <div class="plan-body-premium">
+                            ${metricsHtml}
+                            ${featuresHtml}
+                            ${returnsHtml}
 
-                        <button class="${buttonClass}"
-                                data-plan-id="${escapeAttr(planId)}"
-                                data-plan-name="${escapeAttr(planName)}"
-                                data-plan-state="${escapeAttr(buttonState)}"
-                                data-analytics-event="plan_${escapeAttr(planId)}_rent"
-                                ${disabledAttr}
-                                title="${escapeAttr(buttonTooltip)}">
-                            ${escapeHtml(buttonText)}
-                        </button>
+                            <button class="${escapeAttr(buttonClass)}"
+                                    data-plan-id="${escapeAttr(planId)}"
+                                    data-plan-name="${escapeAttr(planName)}"
+                                    data-plan-state="${escapeAttr(buttonState)}"
+                                    data-plan-can-rent="${canRent ? 'true' : 'false'}"
+                                    data-analytics-event="plan_${escapeAttr(planId)}_rent"
+                                    ${disabledAttr}
+                                    title="${escapeAttr(buttonTooltip)}">
+                                ${escapeHtml(buttonText)}
+                            </button>
+                        </div>
                     </div>
-                </div>
-            `;
+                `;
         }
 
         // =============================================
@@ -10521,50 +10401,32 @@ body:has(#auth-buttons.active) .promo-banner-section {
                 });
             });
 
-            // Button behavior follows buttonState supplied by /api/plans.
+            // Add click handlers for rent buttons - FIXED to handle all button states
             document.querySelectorAll('.plan-button-premium').forEach(btn => {
                 btn.addEventListener('click', function(e) {
                     e.stopPropagation();
-
                     const planId = this.dataset.planId;
                     const planName = this.dataset.planName;
-                    const state = this.dataset.planState;
 
+                    const state = this.dataset.planState || 'login';
+
+                    // The endpoint decides eligibility. The frontend only routes
+                    // the action represented by the returned buttonState.
                     if (state === 'rent' && !this.disabled) {
                         redirectToCloudMining(planId, planName);
                         return;
                     }
 
                     if (state === 'insufficient') {
-                        showNotification(
-                            'warning',
-                            'Insufficient Balance',
-                            'Please deposit sufficient funds to rent this mining contract.'
-                        );
+                        showNotification('warning', 'Insufficient Balance', 'Please deposit funds to rent hashrate.');
+                        window.location.href = 'deposit';
+                    } else if (state === 'login') {
+                        showNotification('warning', 'Login Required', 'Please login to rent hashrate.');
+                        window.location.href = 'login';
                     } else if (state === 'kyc_required') {
-                        showNotification(
-                            'warning',
-                            'KYC Required',
-                            'Complete KYC verification before renting this mining contract.'
-                        );
+                        window.location.href = 'kyc';
                     } else if (state === 'transaction_required') {
-                        showNotification(
-                            'warning',
-                            'Deposit Required',
-                            'A recent qualifying transaction is required before renting this mining contract.'
-                        );
-                    } else if (state === 'locked') {
-                        showNotification(
-                            'info',
-                            'Active Contract',
-                            'This mining contract is currently active. Please wait until it completes.'
-                        );
-                    } else {
-                        showNotification(
-                            'warning',
-                            'Login Required',
-                            'Please login to rent this mining contract.'
-                        );
+                        window.location.href = 'deposit';
                     }
                 });
             });
