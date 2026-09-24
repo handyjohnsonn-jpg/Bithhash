@@ -4831,7 +4831,15 @@
                 linear-gradient(0deg, rgba(15,23,42,.014) 1px, transparent 1px);
         }
 
-        @media (max-width: 900px) {
+        
+.plan-card-premium .plan-best-value-label {
+  position:absolute; left:0; top:1px; z-index:7;
+  display:inline-flex; align-items:center; min-height:22px; padding:4px 9px;
+  border-radius:999px; background:var(--plan-color) !important; color:#061009 !important;
+  font-size:.53rem; font-weight:900; letter-spacing:.03em;
+}
+
+@media (max-width: 900px) {
             .footer-container {
                 grid-template-columns: 1fr;
                 gap: 28px;
@@ -8176,6 +8184,222 @@ body:has(#auth-buttons.active) .promo-banner-section {
   .plan-feature { font-size:.64rem !important; }
 }
 </style>
+
+<style id="final-reference-plan-calculator-overrides">
+/* =========================================================
+   FINAL REFERENCE MATCH
+   Flat UI only. No gradients. Backend values remain authoritative.
+   ========================================================= */
+.mining-calculator-section {
+  padding: clamp(42px, 5vw, 68px) 0;
+  background: #080B0F;
+}
+.mining-calculator-title { max-width: 760px; margin: 0 auto 26px; text-align: center; }
+.mining-calculator-title .calculator-kicker,
+.calculator-results-kicker {
+  display: inline-block;
+  color: #F7A600;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-bottom: 7px;
+}
+.mining-calculator-title h2 { color: #F4F6F8; margin: 0 0 8px; }
+.mining-calculator-title p { color: #8E98A3; max-width: 680px; margin: 0 auto; line-height: 1.6; }
+.mining-calculator-shell {
+  display: grid;
+  grid-template-columns: minmax(300px,.82fr) minmax(0,1.18fr);
+  border: 1px solid #1B2229;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0A0E12;
+  box-shadow: 0 18px 44px rgba(0,0,0,.24);
+}
+.calculator-controls { padding: clamp(20px,3vw,30px); }
+.calculator-results {
+  padding: clamp(20px,3vw,30px);
+  background: #0B0F13;
+  border-left: 1px solid #1B2229;
+}
+.calculator-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  width: 100%;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 24px;
+  border: 1px solid #1B2229;
+  border-radius: 9px;
+  background: #080B0F;
+}
+.calculator-mode {
+  min-width: 0; min-height: 42px; padding: 8px 9px;
+  border: 0; border-radius: 6px;
+  background: transparent; color: #77818C;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: .75rem; font-weight: 800;
+  cursor: pointer;
+}
+.calculator-mode i { font-size: .72rem; }
+.calculator-mode.active { background: #F7A600; color: #0A0C0F; }
+.calculator-field { display: grid; gap: 7px; }
+.calculator-field > span { color: #DDE2E7; font-size: .75rem; font-weight: 800; }
+.calculator-field small { color: #69737E; font-size: .65rem; line-height: 1.45; }
+.calculator-input-wrap, .calculator-select-wrap {
+  min-height: 48px; position: relative; display:flex; align-items:center;
+  border: 1px solid #242C34; border-radius: 8px; background:#101419;
+  transition:border-color .18s ease, box-shadow .18s ease;
+}
+.calculator-input-wrap:focus-within, .calculator-select-wrap:focus-within {
+  border-color: #F7A600; box-shadow: 0 0 0 3px rgba(247,166,0,.08);
+}
+.calculator-input-wrap input, .calculator-select-wrap select {
+  min-height: 46px; width:100%; border:0; outline:0; background:transparent; color:#F4F6F8;
+  font-size:.88rem; font-weight:700;
+}
+.calculator-input-wrap input { padding:0 14px; }
+.calculator-input-wrap input::-webkit-inner-spin-button, .calculator-input-wrap input::-webkit-outer-spin-button { margin:0; }
+.calculator-prefix, .calculator-suffix { color:#7A838D; font-weight:800; font-size:.78rem; padding:0 13px; flex:0 0 auto; }
+.calculator-prefix + input { padding-left:0; }
+.calculator-input-wrap .calculator-suffix { margin-left:auto; }
+.calculator-select-wrap select { appearance:none; padding:0 40px 0 13px; cursor:pointer; }
+.calculator-select-wrap i { position:absolute; right:13px; color:#6C7580; pointer-events:none; font-size:.68rem; }
+.calculator-form-grid { grid-template-columns:1fr; gap:16px; }
+.calculator-actions { display:flex; gap:8px; margin-top:20px; }
+.calculator-submit, .calculator-reset {
+  min-height:44px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  font-size:.76rem; font-weight:800; cursor:pointer; transition:transform .18s ease,background .18s ease,border-color .18s ease;
+}
+.calculator-submit { flex:1; background:#F7A600; border:1px solid #F7A600; color:#0A0C0F; }
+.calculator-submit:hover { background:#E2C45A; border-color:#E2C45A; transform:translateY(-1px); }
+.calculator-submit:disabled { opacity:.65; cursor:wait; transform:none; }
+.calculator-reset { padding:0 16px; border:1px solid #252D35; background:#0D1115; color:#77818C; }
+.calculator-reset:hover { border-color:#39434E; color:#DDE2E7; }
+.calculator-results-empty { min-height: 100%; display:flex; align-items:center; gap:16px; padding:8px 0; }
+.calculator-results-icon { width:48px; height:48px; flex:0 0 48px; display:grid; place-items:center; border:1px solid rgba(247,166,0,.24); border-radius:10px; color:#F7A600; background:#101419; }
+.calculator-results-empty h3 { margin:0 0 5px; color:#F4F6F8; font-size:1.1rem; }
+.calculator-results-empty p { margin:0; color:#7D8792; font-size:.76rem; line-height:1.55; max-width:430px; }
+.calculator-result-header { margin-bottom:14px; }
+.calculator-result-header h3 { margin:0 0 5px; color:#F4F6F8; font-size:1.16rem; }
+.calculator-result-header p { margin:0; color:#7D8792; font-size:.74rem; line-height:1.5; }
+.calculator-result-hero {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:15px 16px; margin-bottom:10px; border:1px solid #20272F; border-radius:10px; background:#101419;
+}
+.calculator-result-hero > div:first-child span { display:block; color:#7C8690; font-size:.65rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
+.calculator-result-hero > div:first-child strong { display:block; color:#20B83A; font-size:clamp(1.35rem,2.5vw,1.8rem); line-height:1.05; }
+.calculator-hero-plan { display:inline-flex; align-items:center; gap:7px; color:#C2CAD2; font-size:.73rem; font-weight:800; text-align:right; }
+.calculator-hero-plan i { color:#F7A600; }
+.calculator-stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.calculator-stat, .calculator-profit-stat { min-width:0; min-height:70px; padding:10px; border:1px solid #20272F; border-radius:8px; background:#101419; }
+.calculator-stat-label, .calculator-profit-label { display:flex; align-items:center; gap:6px; color:#69737E; font-size:.61rem; font-weight:800; text-transform:uppercase; letter-spacing:.03em; }
+.calculator-stat-label i, .calculator-profit-label i { color:#F7A600; width:12px; text-align:center; }
+.calculator-stat strong, .calculator-profit-stat strong { display:block; margin-top:6px; color:#EEF1F4; font-size:.79rem; line-height:1.2; word-break:break-word; }
+.calculator-profit-stat { border-color:rgba(32,184,58,.22); }
+.calculator-profit-label i, .calculator-profit-stat strong { color:#20B83A; }
+.calculator-options { margin-top:15px; padding-top:14px; border-top:1px solid #20272F; }
+.calculator-options-title { margin-bottom:8px; color:#9AA3AC; font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; }
+.calculator-option-row { padding:10px 0; border-bottom:1px solid #1C232A; }
+.calculator-option-row:last-child { border-bottom:0; }
+.calculator-option-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:7px; }
+.calculator-option-head strong { color:#DDE2E7; font-size:.74rem; }
+.calculator-option-head span { color:#69737E; font-size:.62rem; white-space:nowrap; }
+.calculator-option-values { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.calculator-option-values span { min-width:0; display:flex; align-items:center; gap:5px; color:#8C96A0; font-size:.62rem; line-height:1.25; }
+.calculator-option-values i { color:#F7A600; }
+.calculator-option-values .profit { color:#20B83A; }
+.calculator-option-values .profit i, .calculator-option-values .within-range, .calculator-option-values .within-range i { color:#20B83A; }
+.calculator-notice { display:flex; align-items:flex-start; gap:10px; padding:12px 13px; margin-bottom:10px; border:1px solid #242C34; border-radius:9px; background:#101419; }
+.calculator-notice > i { color:#F7A600; margin-top:2px; }
+.calculator-notice strong { display:block; color:#E8ECF0; font-size:.76rem; margin-bottom:2px; }
+.calculator-notice span { display:block; color:#7D8792; font-size:.65rem; line-height:1.4; }
+
+/* Plan cards: use backend colors as accents, never as green interior boxes. */
+.plan-card-premium {
+  border-color:rgba(255,255,255,.075) !important;
+  background:#080B0F !important;
+}
+.plan-card-premium:hover {
+  border-color:var(--plan-color) !important;
+  background:#090D11 !important;
+}
+.plan-card-premium .plan-header-premium {
+  min-height:121px !important;
+  background:#08110D !important;
+  border-bottom:1px solid rgba(255,255,255,.055) !important;
+  padding:14px 16px 15px !important;
+}
+.plan-header-top { min-height:34px !important; }
+.plan-card-premium .plan-name { color:#F4F6F8 !important; }
+.plan-card-premium .plan-rate strong { color:var(--plan-color) !important; }
+.plan-card-premium .plan-rate em { color:#8A949E !important; }
+.plan-card-premium .plan-tier-badge {
+  display:inline-flex !important;
+  align-items:center; justify-content:center;
+  min-height:28px; padding:4px 10px;
+  background:transparent !important;
+  color:var(--plan-color) !important;
+  border:1px solid var(--plan-color) !important;
+  border-radius:999px;
+  font-size:.61rem; font-weight:800; letter-spacing:.03em;
+}
+.plan-card-premium .plan-header-top > .plan-tier-badge { position:absolute !important; top:1px; right:0; }
+.plan-card-premium .plan-body-premium { background:#080B0F !important; }
+.plan-card-premium .plan-metric,
+.plan-card-premium .plan-pair > div,
+.plan-card-premium .plan-metric-value {
+  background:#101419 !important;
+  border-color:#222830 !important;
+}
+.plan-card-premium .plan-metric-label { color:#68727D !important; }
+.plan-card-premium .plan-metric-label i { color:var(--plan-color) !important; }
+.plan-card-premium .plan-pair span { color:#68727D !important; }
+.plan-card-premium .plan-pair strong, .plan-card-premium .plan-metric-value { color:#F1F3F5 !important; }
+.plan-card-premium .plan-metric-value.highlight-positive { color:#20B83A !important; }
+.plan-card-premium .plan-feature .feature-dot { background:transparent !important; color:var(--plan-color) !important; }
+.plan-card-premium .plan-feature .feature-dot i { color:var(--plan-color) !important; }
+.plan-card-premium .plan-feature { color:#B6BDC5 !important; }
+.plan-card-premium .plan-button-premium {
+  min-height:46px; border-radius:999px !important;
+  background:#0D1115 !important; border:1px solid #20262D !important; color:#737B85 !important;
+}
+.plan-card-premium .plan-button-premium.state-funded {
+  background:#D4AF37 !important; border-color:#D4AF37 !important; color:#0A0C0F !important;
+}
+.plan-card-premium .plan-button-premium.state-funded:hover { background:#E2C45A !important; border-color:#E2C45A !important; color:#0A0C0F !important; transform:translateY(-1px); }
+.plan-card-premium .plan-button-premium.state-action {
+  background:#D4AF37 !important; border-color:#D4AF37 !important; color:#0A0C0F !important;
+}
+.plan-card-premium .plan-button-premium.state-action:hover { background:#E2C45A !important; border-color:#E2C45A !important; color:#0A0C0F !important; }
+.plan-card-premium .plan-button-premium.state-secondary:hover { border-color:#39434E !important; color:#DDE2E7 !important; }
+.plan-card-premium.is-popular { border-color:#D4AF37 !important; }
+.plan-card-premium .plan-popular-corner { z-index:25 !important; }
+.plan-card-premium .plan-popular-corner::before { border-top-color:#D4AF37 !important; }
+
+@media (max-width: 900px) {
+  .mining-calculator-shell { grid-template-columns:1fr; }
+  .calculator-results { border-left:0; border-top:1px solid #1B2229; }
+  .calculator-stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 520px) {
+  .mining-calculator-section { padding:40px 0; }
+  .calculator-controls, .calculator-results { padding:18px 14px; }
+  .calculator-mode span { display:none; }
+  .calculator-mode { min-height:40px; }
+  .calculator-actions { flex-direction:column; }
+  .calculator-submit, .calculator-reset { width:100%; }
+  .calculator-result-hero { align-items:flex-start; flex-direction:column; }
+  .calculator-hero-plan { text-align:left; }
+  .calculator-stats-grid { grid-template-columns:1fr 1fr; }
+  .calculator-option-values { grid-template-columns:1fr; gap:5px; }
+  .calculator-option-values span { font-size:.64rem; }
+}
+@media (max-width: 390px) {
+  .calculator-stats-grid { grid-template-columns:1fr; }
+  .calculator-stat, .calculator-profit-stat { min-height:62px; }
+}
+</style>
 </head>
 <body>
 
@@ -8676,64 +8900,80 @@ body:has(#auth-buttons.active) .promo-banner-section {
     <section class="mining-calculator-section" id="mining-calculator" data-analytics-section="mining-calculator">
         <div class="container">
             <div class="section-title mining-calculator-title">
-                <span class="calculator-kicker">Mining Contract Calculator</span>
-                <h2>Estimate your contract economics</h2>
-                <p>Explore investment, hashrate, and contract-duration scenarios using the active contracts available on the platform.</p>
+                <span class="calculator-kicker">Mining Calculator</span>
+                <h2>See what your investment can return</h2>
+                <p>Choose an investment, hashrate or contract duration and get a clear estimate based on the active mining contracts.</p>
             </div>
 
             <div class="mining-calculator-shell">
                 <div class="calculator-controls">
-                    <div class="calculator-mode-tabs" role="tablist" aria-label="Calculator mode">
-                        <button type="button" class="calculator-mode active" data-calculator-type="investment" role="tab" aria-selected="true">Investment</button>
-                        <button type="button" class="calculator-mode" data-calculator-type="hashrate" role="tab" aria-selected="false">Hashrate</button>
-                        <button type="button" class="calculator-mode" data-calculator-type="duration" role="tab" aria-selected="false">Duration</button>
+                    <div class="calculator-mode-tabs" role="tablist" aria-label="Calculation type">
+                        <button type="button" class="calculator-mode active" data-calculator-type="investment" role="tab" aria-selected="true">
+                            <i class="fas fa-wallet" aria-hidden="true"></i><span>Investment</span>
+                        </button>
+                        <button type="button" class="calculator-mode" data-calculator-type="hashrate" role="tab" aria-selected="false">
+                            <i class="fas fa-microchip" aria-hidden="true"></i><span>Hashrate</span>
+                        </button>
+                        <button type="button" class="calculator-mode" data-calculator-type="duration" role="tab" aria-selected="false">
+                            <i class="fas fa-calendar-alt" aria-hidden="true"></i><span>Duration</span>
+                        </button>
                     </div>
 
                     <form id="mining-calculator-form" novalidate>
                         <div class="calculator-form-grid">
                             <label class="calculator-field" id="calculator-investment-field">
-                                <span>Investment amount</span>
+                                <span>How much do you want to invest?</span>
                                 <div class="calculator-input-wrap">
-                                    <span>$</span>
-                                    <input id="calculator-investment" name="investmentAmount" type="number" min="50" max="1000000" step="0.01" value="1000" inputmode="decimal" autocomplete="off">
+                                    <span class="calculator-prefix">$</span>
+                                    <input id="calculator-investment" name="investmentAmount" type="number" min="50" max="1000000" step="0.01" value="1000" inputmode="decimal" autocomplete="off" aria-label="Investment amount in USD">
                                 </div>
-                                <small>USD · $50 minimum · $1,000,000 maximum</small>
+                                <small>$50 minimum · $1,000,000 maximum</small>
                             </label>
 
                             <label class="calculator-field" id="calculator-hashrate-field" hidden>
-                                <span>Target hashrate</span>
+                                <span>How much hashrate do you need?</span>
                                 <div class="calculator-input-wrap">
-                                    <input id="calculator-hashrate" name="hashrateTH" type="number" min="0.0001" step="0.0001" value="10" inputmode="decimal" autocomplete="off">
-                                    <span>TH/s</span>
+                                    <input id="calculator-hashrate" name="hashrateTH" type="number" min="0.0001" step="0.0001" value="10" inputmode="decimal" autocomplete="off" aria-label="Target hashrate in TH/s">
+                                    <span class="calculator-suffix">TH/s</span>
                                 </div>
-                                <small>Positive hashrate required</small>
+                                <small>Enter the target mining capacity</small>
                             </label>
 
                             <label class="calculator-field">
-                                <span>Contract horizon</span>
-                                <select id="calculator-duration" name="durationMonths">
-                                    <option value="1">1 month</option>
-                                    <option value="3">3 months</option>
-                                    <option value="6">6 months</option>
-                                    <option value="9">9 months</option>
-                                    <option value="12">12 months</option>
-                                </select>
-                                <small>Available durations: 1, 3, 6, 9 or 12 months</small>
+                                <span>How long will you run it?</span>
+                                <div class="calculator-select-wrap">
+                                    <select id="calculator-duration" name="durationMonths" aria-label="Contract duration">
+                                        <option value="1">1 month</option>
+                                        <option value="3">3 months</option>
+                                        <option value="6">6 months</option>
+                                        <option value="9">9 months</option>
+                                        <option value="12">12 months</option>
+                                    </select>
+                                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                                </div>
+                                <small>Choose 1, 3, 6, 9 or 12 months</small>
                             </label>
                         </div>
 
                         <div class="calculator-actions">
-                            <button type="submit" class="calculator-submit" id="calculator-submit">Calculate</button>
-                            <button type="button" class="calculator-reset" id="calculator-reset">Reset</button>
+                            <button type="submit" class="calculator-submit" id="calculator-submit">
+                                <i class="fas fa-calculator" aria-hidden="true"></i><span>Calculate</span>
+                            </button>
+                            <button type="button" class="calculator-reset" id="calculator-reset">
+                                <i class="fas fa-rotate-left" aria-hidden="true"></i><span>Reset</span>
+                            </button>
                         </div>
                     </form>
                 </div>
 
                 <div class="calculator-results" id="mining-calculator-results" aria-live="polite">
                     <div class="calculator-results-empty" id="calculator-empty-state">
-                        <div class="calculator-results-mark">₿</div>
-                        <h3>Calculation results</h3>
-                        <p>Enter your scenario and calculate to see contract-specific figures returned by the platform.</p>
+                        <div class="calculator-results-icon"><i class="fas fa-chart-pie" aria-hidden="true"></i></div>
+                        <div>
+                            <span class="calculator-results-kicker">Your estimate</span>
+                            <h3>Results will appear here</h3>
+                            <p>Enter your numbers and select <strong>Calculate</strong> to see the investment, return and contract details in one place.</p>
+                        </div>
                     </div>
                     <div id="calculator-results-content" hidden></div>
                 </div>
@@ -10840,11 +11080,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
 
             // Backend is authoritative for tier labels, colors, popularity and action state.
             const backendLabel = String(plan?.badge || '').trim();
-            const normalizedPlanName = String(planName).trim().toLowerCase();
-            const normalizedLabel = backendLabel.toLowerCase();
-            const labelAlreadyInTitle = !!backendLabel && normalizedPlanName.includes(normalizedLabel);
-            const showLabel = !!backendLabel && !labelAlreadyInTitle;
-            const labelHtml = showLabel
+            const labelHtml = backendLabel
                 ? `<span class="plan-tier-badge" style="--backend-plan-color:${safe(plan?.color || 'var(--accent)')};--backend-plan-bg:${safe(plan?.bgColor || 'var(--bg-hover)')};--backend-plan-border:${safe(plan?.borderColor || 'var(--border)')};">${safe(backendLabel)}</span>`
                 : '';
 
@@ -10892,6 +11128,9 @@ body:has(#auth-buttons.active) .promo-banner-section {
             let buttonClass = 'plan-button-premium';
             let disabled = false;
 
+            // Logged-in users with enough available portfolio balance get the
+            // gold funded treatment even when KYC/recent-transaction gating
+            // still routes the click to the required next step.
             if (hasBalance) buttonClass += ' state-funded';
 
             if (actionState === 'rent') {
@@ -10923,10 +11162,10 @@ body:has(#auth-buttons.active) .promo-banner-section {
                          data-plan-funded="${hasBalance ? 'true' : 'false'}"
                          style="--plan-color:${planColor};--plan-bg:${planBg};--plan-border:${planBorder};--plan-light:${planLight};">
                     ${popularHtml}
-                    ${labelHtml}
 
                     <div class="plan-header-premium">
                         <div class="plan-header-top">
+                            ${plan?.isBestValue === true ? '<span class="plan-best-value-label">BEST VALUE</span>' : ''}
                             <div class="plan-name">${safe(planName)}</div>
                             ${labelHtml}
                         </div>
@@ -11136,12 +11375,13 @@ function renderPremiumPlans(plansData) {
         // MINING CONTRACT CALCULATOR - /api/mining/calculator
         // =============================================
         const MINING_CALCULATOR_ENDPOINT = 'https://bithash-backend-hz1a.onrender.com/api/mining/calculator';
-
-        function escapeHtmlAttribute(value) {
-            return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;');
-        }
         let miningCalculatorType = 'investment';
 
+        function escapeCalculator(value) {
+            const div = document.createElement('div');
+            div.textContent = value == null ? '' : String(value);
+            return div.innerHTML;
+        }
         function calculatorMoney(value) {
             const n = Number(value);
             return Number.isFinite(n) ? `$${n.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : '--';
@@ -11158,54 +11398,67 @@ function renderPremiumPlans(plansData) {
             const n = Number(value);
             return Number.isFinite(n) ? `${n.toLocaleString(undefined, {maximumFractionDigits: 2})}%` : '--';
         }
-        function calculatorEscape(value) {
-            return escapeHtmlAttribute(value == null ? '' : String(value));
+        function calculatorIcon(icon, label) {
+            return `<i class="fas ${icon}" aria-hidden="true"></i><span>${escapeCalculator(label)}</span>`;
         }
-        function calculatorMetric(label, value, icon = 'fa-chart-line') {
-            return `<div class="calculator-result-metric"><span><i class="fas ${icon}" aria-hidden="true"></i>${calculatorEscape(label)}</span><strong>${calculatorEscape(value)}</strong></div>`;
+        function calculatorStat(label, value, icon, className = '') {
+            return `<div class="calculator-stat ${className}"><div class="calculator-stat-label">${calculatorIcon(icon, label)}</div><strong>${escapeCalculator(value)}</strong></div>`;
         }
-        function renderCalculatorResult(title, subtitle, metrics, extraHtml = '') {
+        function calculatorProfitStat(value) {
+            return `<div class="calculator-profit-stat"><div class="calculator-profit-label"><i class="fas fa-arrow-trend-up" aria-hidden="true"></i><span>Net profit</span></div><strong>${escapeCalculator(value)}</strong></div>`;
+        }
+        function renderCalculatorResult(title, subtitle, heroHtml, statsHtml, extraHtml = '') {
             const root = document.getElementById('calculator-results-content');
             const empty = document.getElementById('calculator-empty-state');
             if (!root || !empty) return;
             empty.hidden = true;
             root.hidden = false;
-            root.innerHTML = `<div class="calculator-result-header"><div><span>Calculation</span><h3>${calculatorEscape(title)}</h3><p>${calculatorEscape(subtitle || '')}</p></div></div><div class="calculator-result-grid">${metrics.join('')}</div>${extraHtml}`;
+            root.innerHTML = `
+                <div class="calculator-result-header">
+                    <div>
+                        <span class="calculator-results-kicker">Your estimate</span>
+                        <h3>${escapeCalculator(title)}</h3>
+                        <p>${escapeCalculator(subtitle || '')}</p>
+                    </div>
+                </div>
+                ${heroHtml || ''}
+                ${statsHtml ? `<div class="calculator-stats-grid">${statsHtml}</div>` : ''}
+                ${extraHtml || ''}
+            `;
         }
-        function calculatorPlanRow(option, mode) {
+        function calculatorOptionRow(option, mode) {
             const name = option?.planName || 'Mining Contract';
-            const hours = Number(option?.planDurationHours);
-            const duration = Number.isFinite(hours) && hours > 0 ? `${hours.toLocaleString()}h` : '--';
+            const durationHours = Number(option?.planDurationHours);
+            const duration = Number.isFinite(durationHours) && durationHours > 0 ? `${durationHours.toLocaleString()}h cycle` : '';
             let cells = '';
             if (mode === 'investment') {
                 cells = `
-                    ${calculatorMetric('Hashpower', `${calculatorNumber(option?.hashpower)} TH/s`, 'fa-microchip')}
-                    ${calculatorMetric('Profit', calculatorMoney(option?.totalProfitUSD), 'fa-arrow-up')}
-                    ${calculatorMetric('Total return', calculatorMoney(option?.totalReturnUSD), 'fa-coins')}
-                    ${calculatorMetric('ROI', calculatorPercent(option?.roiPercent), 'fa-chart-line')}`;
+                    <span><i class="fas fa-microchip" aria-hidden="true"></i>${calculatorNumber(option?.hashpower)} TH/s</span>
+                    <span class="profit"><i class="fas fa-arrow-trend-up" aria-hidden="true"></i>${calculatorMoney(option?.totalProfitUSD)} net profit</span>
+                    <span><i class="fas fa-chart-line" aria-hidden="true"></i>${calculatorPercent(option?.roiPercent)} ROI</span>`;
             } else if (mode === 'hashrate') {
+                const rangeText = option?.rangeStatus === 'within_range' ? 'Within range' : option?.rangeStatus === 'below_minimum' ? 'Below minimum' : 'Above maximum';
                 cells = `
-                    ${calculatorMetric('Investment', calculatorMoney(option?.effectiveInvestmentUSD), 'fa-coins')}
-                    ${calculatorMetric('Hashpower', `${calculatorNumber(option?.effectiveHashpower)} TH/s`, 'fa-microchip')}
-                    ${calculatorMetric('Cost / TH/s', calculatorMoney(option?.costPerTHUSD), 'fa-tag')}
-                    ${calculatorMetric('Range', option?.rangeStatus === 'within_range' ? 'Within plan range' : option?.rangeStatus === 'below_minimum' ? 'Below minimum' : 'Above maximum', 'fa-check-circle')}`;
+                    <span><i class="fas fa-wallet" aria-hidden="true"></i>${calculatorMoney(option?.effectiveInvestmentUSD)}</span>
+                    <span><i class="fas fa-tag" aria-hidden="true"></i>${calculatorMoney(option?.costPerTHUSD)}/TH/s</span>
+                    <span class="${option?.rangeStatus === 'within_range' ? 'within-range' : ''}"><i class="fas fa-circle-check" aria-hidden="true"></i>${escapeCalculator(rangeText)}</span>`;
             } else {
                 cells = `
-                    ${calculatorMetric('Minimum investment', calculatorMoney(option?.minInvestmentUSD), 'fa-coins')}
-                    ${calculatorMetric('Hashpower', `${calculatorNumber(option?.hashpower)} TH/s`, 'fa-microchip')}
-                    ${calculatorMetric('Profit', calculatorMoney(option?.totalProfitUSD), 'fa-arrow-up')}
-                    ${calculatorMetric('ROI', calculatorPercent(option?.roiPercent), 'fa-chart-line')}`;
+                    <span><i class="fas fa-wallet" aria-hidden="true"></i>${calculatorMoney(option?.minInvestmentUSD)}</span>
+                    <span><i class="fas fa-arrow-trend-up" aria-hidden="true"></i>${calculatorMoney(option?.totalProfitUSD)} net profit</span>
+                    <span><i class="fas fa-chart-line" aria-hidden="true"></i>${calculatorPercent(option?.roiPercent)} ROI</span>`;
             }
-            return `<article class="calculator-plan-row"><div class="calculator-plan-row-head"><strong>${calculatorEscape(name)}</strong><span>${calculatorEscape(duration)}</span></div><div class="calculator-plan-row-grid">${cells}</div></article>`;
+            return `<article class="calculator-option-row"><div class="calculator-option-head"><strong>${escapeCalculator(name)}</strong><span>${escapeCalculator(duration)}</span></div><div class="calculator-option-values">${cells}</div></article>`;
         }
         function renderCalculatorOptions(title, options, mode) {
             const safeOptions = Array.isArray(options) ? options : [];
-            const html = safeOptions.map(option => calculatorPlanRow(option, mode)).join('');
-            return `<div class="calculator-options"><div class="calculator-options-title">${calculatorEscape(title)}</div>${html || '<div class="calculator-no-options">No matching contract options were returned.</div>'}</div>`;
+            if (!safeOptions.length) return '';
+            return `<div class="calculator-options"><div class="calculator-options-title">${escapeCalculator(title)}</div>${safeOptions.map(option => calculatorOptionRow(option, mode)).join('')}</div>`;
         }
 
         async function runMiningCalculator(event) {
             if (event) event.preventDefault();
+
             const submit = document.getElementById('calculator-submit');
             const investmentEl = document.getElementById('calculator-investment');
             const hashrateEl = document.getElementById('calculator-hashrate');
@@ -11214,22 +11467,40 @@ function renderPremiumPlans(plansData) {
             const hashrate = Number(hashrateEl?.value);
             const duration = Number(durationEl?.value);
 
-            // These are the exact request fields accepted by POST /api/mining/calculator.
-            const payload = { calculationType: miningCalculatorType, durationMonths: duration };
             if (!Number.isInteger(duration) || ![1, 3, 6, 9, 12].includes(duration)) {
-                renderCalculatorResult('Choose a valid contract horizon', 'The calculator accepts 1, 3, 6, 9 or 12 months.', [calculatorMetric('Allowed horizons', '1, 3, 6, 9, 12 months', 'fa-clock')]);
+                renderCalculatorResult(
+                    'Choose a valid duration',
+                    'Select 1, 3, 6, 9 or 12 months.',
+                    '',
+                    calculatorStat('Available durations', '1, 3, 6, 9 or 12 months', 'fa-calendar-alt')
+                );
                 return;
             }
 
+            const payload = {
+                calculationType: miningCalculatorType,
+                durationMonths: duration
+            };
+
             if (miningCalculatorType === 'investment') {
                 if (!Number.isFinite(investment) || investment < 50 || investment > 1000000) {
-                    renderCalculatorResult('Enter an eligible investment', 'Investment must be between $50 and $1,000,000.', [calculatorMetric('Minimum', '$50', 'fa-coins'), calculatorMetric('Maximum', '$1,000,000', 'fa-coins')]);
+                    renderCalculatorResult(
+                        'Enter a valid investment',
+                        'Your investment must be between $50 and $1,000,000.',
+                        '',
+                        `${calculatorStat('Minimum', '$50', 'fa-arrow-down')} ${calculatorStat('Maximum', '$1,000,000', 'fa-arrow-up')}`
+                    );
                     return;
                 }
                 payload.investmentAmount = investment;
             } else if (miningCalculatorType === 'hashrate') {
                 if (!Number.isFinite(hashrate) || hashrate <= 0) {
-                    renderCalculatorResult('Enter a valid hashrate', 'Target hashrate must be greater than zero.', [calculatorMetric('Target', '--', 'fa-microchip')]);
+                    renderCalculatorResult(
+                        'Enter a valid hashrate',
+                        'Target hashrate must be greater than zero.',
+                        '',
+                        calculatorStat('Target', '--', 'fa-microchip')
+                    );
                     return;
                 }
                 payload.hashrateTH = hashrate;
@@ -11239,85 +11510,84 @@ function renderPremiumPlans(plansData) {
                 submit.disabled = true;
                 submit.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i><span>Calculating</span>';
             }
+
             try {
                 const token = localStorage.getItem('jwtToken');
                 const headers = { 'Content-Type': 'application/json' };
                 if (token) headers.Authorization = `Bearer ${token}`;
+
                 const response = await fetch(MINING_CALCULATOR_ENDPOINT, {
                     method: 'POST',
                     headers,
                     body: JSON.stringify(payload)
                 });
                 const body = await response.json().catch(() => ({}));
+
                 if (!response.ok || body.success !== true) {
                     const message = Array.isArray(body.errors) ? body.errors.join(' ') : (body.message || 'Unable to complete the calculation.');
                     throw new Error(message);
                 }
+
                 const data = body.data || {};
 
                 if (miningCalculatorType === 'investment' && data.investmentCalculation) {
                     const c = data.investmentCalculation;
-                    if (Array.isArray(c.projections) && c.projections.length) {
-                        const r = c.recommendedPlan || {};
+                    const r = c.recommendedPlan || {};
+                    const projectionCount = c.projections?.length || c.eligiblePlansCount || 0;
+
+                    if (!projectionCount) {
+                        const rec = c.recommendation || {};
                         renderCalculatorResult(
-                            calculatorMoney(c.investmentAmount),
-                            `${c.eligiblePlansCount || c.projections.length} contract option${(c.eligiblePlansCount || c.projections.length) === 1 ? '' : 's'} match this investment over ${duration} month${duration === 1 ? '' : 's'}.`,
-                            [
-                                calculatorMetric('Investment', calculatorMoney(c.investmentAmount), 'fa-coins'),
-                                calculatorMetric('Bitcoin equivalent', calculatorBTC(c.investmentBTC), 'fab fa-bitcoin'),
-                                calculatorMetric('Profit', calculatorMoney(r.totalProfitUSD), 'fa-arrow-up'),
-                                calculatorMetric('ROI', calculatorPercent(r.roiPercent), 'fa-chart-line')
-                            ],
-                            renderCalculatorOptions('Contract projections', c.projections, 'investment')
+                            'Investment needs an adjustment',
+                            rec.message || 'No active contract accepts this investment amount.',
+                            `<div class="calculator-notice"><i class="fas fa-circle-info" aria-hidden="true"></i><div><strong>${escapeCalculator(rec.closestPlan?.planName || 'Available contract')}</strong><span>Review the investment range below and adjust your amount.</span></div></div>`,
+                            `${calculatorStat('Your investment', calculatorMoney(c.investmentAmount), 'fa-wallet')} ${calculatorStat('Bitcoin value', calculatorBTC(c.investmentBTC), 'fab fa-bitcoin')}`
                         );
                     } else {
-                        const closest = c.recommendation?.closestPlan || {};
+                        const profit = calculatorMoney(r.totalProfitUSD);
                         renderCalculatorResult(
-                            'Investment outside a contract range',
-                            c.recommendation?.message || 'Adjust the investment amount to match an active contract.',
-                            [
-                                calculatorMetric('Entered', calculatorMoney(c.investmentAmount), 'fa-coins'),
-                                calculatorMetric('Contract', closest.planName || '--', 'fa-file-contract'),
-                                calculatorMetric('Minimum', calculatorMoney(closest.minAmount), 'fa-arrow-down'),
-                                calculatorMetric('Maximum', calculatorMoney(closest.maxAmount), 'fa-arrow-up')
-                            ]
+                            r.planName || 'Your contract estimate',
+                            `${projectionCount} matching contract option${projectionCount === 1 ? '' : 's'} for ${duration} month${duration === 1 ? '' : 's'}.`,
+                            `<div class="calculator-result-hero"><div><span>Estimated net profit</span><strong>${escapeCalculator(profit)}</strong></div><div class="calculator-hero-plan"><i class="fas fa-file-contract" aria-hidden="true"></i><span>${escapeCalculator(r.planName || 'Contract')}</span></div></div>`,
+                            `${calculatorStat('Investment', calculatorMoney(c.investmentAmount), 'fa-wallet')} ${calculatorStat('Final payout', calculatorMoney(r.finalPayoutUSD), 'fa-money-bill-wave')} ${calculatorProfitStat(profit)} ${calculatorStat('ROI', calculatorPercent(r.roiPercent), 'fa-chart-line')}`,
+                            renderCalculatorOptions('Other matching contracts', c.projections, 'investment')
                         );
                     }
                 } else if (miningCalculatorType === 'hashrate' && data.hashrateCalculation) {
                     const c = data.hashrateCalculation;
                     const r = c.recommendedPlan || {};
                     renderCalculatorResult(
-                        `${calculatorNumber(c.requestedTH)} TH/s`,
-                        'Required investment and contract-specific hashrate options.',
-                        [
-                            calculatorMetric('Requested', `${calculatorNumber(c.requestedTH)} TH/s`, 'fa-microchip'),
-                            calculatorMetric('Contract', r.planName || '--', 'fa-file-contract'),
-                            calculatorMetric('Investment', calculatorMoney(r.investmentUSD), 'fa-coins'),
-                            calculatorMetric('Cost / TH/s', calculatorMoney(r.costPerTHUSD), 'fa-tag')
-                        ],
+                        r.planName || 'Hashrate estimate',
+                        `Estimated investment needed for ${calculatorNumber(c.requestedTH)} TH/s over ${duration} month${duration === 1 ? '' : 's'}.`,
+                        `<div class="calculator-result-hero"><div><span>Required investment</span><strong>${escapeCalculator(calculatorMoney(r.investmentUSD))}</strong></div><div class="calculator-hero-plan"><i class="fas fa-microchip" aria-hidden="true"></i><span>${escapeCalculator(calculatorNumber(r.hashpower))} TH/s</span></div></div>`,
+                        `${calculatorStat('Bitcoin value', calculatorBTC(r.investmentBTC), 'fab fa-bitcoin')} ${calculatorStat('Hashpower', `${calculatorNumber(r.hashpower)} TH/s`, 'fa-microchip')} ${calculatorStat('Cost per TH/s', calculatorMoney(r.costPerTHUSD), 'fa-tag')} ${calculatorStat('Target', `${calculatorNumber(c.requestedTH)} TH/s`, 'fa-bullseye')}`,
                         renderCalculatorOptions('Available contracts', c.options, 'hashrate')
                     );
                 } else if (miningCalculatorType === 'duration' && data.durationCalculation) {
                     const c = data.durationCalculation;
                     const r = c.recommendedPlan || {};
                     renderCalculatorResult(
-                        `${duration} month${duration === 1 ? '' : 's'}`,
-                        'Contract options calculated from the selected horizon.',
-                        [
-                            calculatorMetric('Horizon', `${duration} month${duration === 1 ? '' : 's'}`, 'fa-clock'),
-                            calculatorMetric('Contract', r.planName || '--', 'fa-file-contract'),
-                            calculatorMetric('Minimum investment', calculatorMoney(r.minInvestmentUSD), 'fa-coins'),
-                            calculatorMetric('ROI', calculatorPercent(r.roiPercent), 'fa-chart-line')
-                        ],
-                        renderCalculatorOptions('Contract options', c.options, 'duration')
+                        r.planName || `${duration} month estimate`,
+                        `Contract options based on a ${duration} month horizon.`,
+                        `<div class="calculator-result-hero"><div><span>Estimated net profit</span><strong>${escapeCalculator(calculatorMoney(r.totalProfitUSD))}</strong></div><div class="calculator-hero-plan"><i class="fas fa-file-contract" aria-hidden="true"></i><span>${escapeCalculator(r.planName || 'Contract')}</span></div></div>`,
+                        `${calculatorStat('Minimum investment', calculatorMoney(r.minInvestmentUSD), 'fa-wallet')} ${calculatorStat('Final payout', calculatorMoney(r.finalPayoutUSD), 'fa-money-bill-wave')} ${calculatorProfitStat(calculatorMoney(r.totalProfitUSD))} ${calculatorStat('ROI', calculatorPercent(r.roiPercent), 'fa-chart-line')}`,
+                        renderCalculatorOptions('Available contracts', c.options, 'duration')
                     );
                 } else {
-                    renderCalculatorResult('No calculation data', 'The endpoint returned no calculation result for this request.', [calculatorMetric('Status', 'No result', 'fa-circle-info')]);
+                    renderCalculatorResult('No estimate returned', 'The active contracts did not return a usable result for this scenario.', '', calculatorStat('Status', 'No result', 'fa-circle-info'));
                 }
             } catch (error) {
-                renderCalculatorResult('Calculation unavailable', error.message || 'Please try again.', [calculatorMetric('Status', 'Request failed', 'fa-triangle-exclamation')]);
+                renderCalculatorResult(
+                    'Calculation unavailable',
+                    error.message || 'Please try again in a moment.',
+                    '',
+                    calculatorStat('Status', 'Request failed', 'fa-triangle-exclamation')
+                );
             } finally {
-                if (submit) { submit.disabled = false; submit.innerHTML = '<i class="fas fa-calculator" aria-hidden="true"></i><span>Calculate</span>'; }
+                if (submit) {
+                    submit.disabled = false;
+                    submit.innerHTML = '<i class="fas fa-calculator" aria-hidden="true"></i><span>Calculate</span>';
+                }
             }
         }
 
@@ -11325,6 +11595,7 @@ function renderPremiumPlans(plansData) {
             const form = document.getElementById('mining-calculator-form');
             if (!form || form.dataset.initialized === 'true') return;
             form.dataset.initialized = 'true';
+
             document.querySelectorAll('.calculator-mode').forEach(button => {
                 button.addEventListener('click', () => {
                     miningCalculatorType = button.dataset.calculatorType || 'investment';
@@ -11337,6 +11608,7 @@ function renderPremiumPlans(plansData) {
                     document.getElementById('calculator-hashrate-field').hidden = miningCalculatorType !== 'hashrate';
                 });
             });
+
             form.addEventListener('submit', runMiningCalculator);
             document.getElementById('calculator-reset')?.addEventListener('click', () => {
                 miningCalculatorType = 'investment';
