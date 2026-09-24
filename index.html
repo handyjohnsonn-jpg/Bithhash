@@ -3330,34 +3330,53 @@
             transform: none !important;
         }
 
-        /* Popular indicator - REFINED */
-        .plan-card-premium.popular-plan {
-            border-color: var(--accent);
+        /* Backend-driven popularity: no glow, pulse, gradient or extra badge. */
+        .plan-card-premium.is-popular {
+            border-color: var(--plan-border);
         }
 
-        /* Remove excessive border glow */
-        .plan-card-premium.popular-plan::before {
-            display: none;
-        }
-
-        /* Best value indicator */
-        .plan-card-premium.best-value {
-            border-color: rgba(46, 204, 113, 0.3);
-        }
-
-        .best-value-badge {
+        .plan-popular-corner {
             position: absolute;
-            top: 16px;
-            left: 16px;
-            background: var(--positive);
-            color: #FFFFFF;
-            font-size: 0.6rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            padding: 3px 12px;
-            border-radius: 20px;
-            letter-spacing: 0.5px;
-            z-index: 2;
+            top: -1px;
+            right: -1px;
+            width: 112px;
+            height: 112px;
+            z-index: 8;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .plan-popular-corner::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 0;
+            height: 0;
+            border-top: 112px solid #D4AF37;
+            border-left: 112px solid transparent;
+        }
+
+        .plan-popular-corner span {
+            position: absolute;
+            top: 23px;
+            right: 3px;
+            width: 78px;
+            transform: rotate(45deg);
+            transform-origin: center;
+            color: #080B0F;
+            font-size: 0.52rem;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: 0.08em;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        /* Legacy best-value badge is intentionally hidden so backend isPopular
+           is represented only by the requested gold corner treatment. */
+        .best-value-badge {
+            display: none !important;
         }
 
         /* Responsive */
@@ -7766,6 +7785,281 @@ body:has(#auth-buttons.active) .promo-banner-section {
   .plan-pair strong { font-size: .61rem; }
 }
 </style>
+
+<style id="clean-calculator-and-backend-plan-final-patch">
+/* =========================================================
+   CLEAN CALCULATOR
+   Flat UI only — no gradients, live indicators or decorative noise.
+   ========================================================= */
+.mining-calculator-section {
+    padding: clamp(44px, 6vw, 72px) 0;
+    background: var(--bg-base);
+}
+
+.mining-calculator-title {
+    max-width: 760px;
+    margin: 0 auto 28px;
+    text-align: center;
+}
+
+.mining-calculator-title .calculator-kicker {
+    color: var(--text-muted);
+}
+
+.mining-calculator-title h2 {
+    margin-bottom: 8px;
+    letter-spacing: -0.025em;
+}
+
+.mining-calculator-title p {
+    max-width: 680px;
+    margin: 0 auto;
+    color: var(--text-secondary);
+}
+
+.mining-calculator-shell {
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    background: var(--bg-card);
+    box-shadow: 0 16px 45px rgba(0,0,0,.18);
+}
+
+.calculator-controls,
+.calculator-results {
+    padding: clamp(20px, 3vw, 32px);
+}
+
+.calculator-mode-tabs {
+    width: fit-content;
+    max-width: 100%;
+    margin-bottom: 24px;
+    background: var(--bg-base);
+    border-color: var(--border-strong);
+}
+
+.calculator-mode {
+    min-height: 40px;
+}
+
+.calculator-mode.active {
+    background: var(--accent);
+    color: #080B0F;
+}
+
+.calculator-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.calculator-field select,
+.calculator-input-wrap,
+.calculator-input-wrap input {
+    min-height: 50px;
+}
+
+.calculator-field select,
+.calculator-input-wrap {
+    border-color: var(--border-strong);
+}
+
+.calculator-input-wrap:focus-within,
+.calculator-field select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(247,166,0,.08);
+}
+
+.calculator-submit {
+    min-width: 132px;
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.calculator-submit:hover {
+    background: var(--accent-hover);
+}
+
+.calculator-reset {
+    min-width: 92px;
+}
+
+.calculator-results {
+    border-left-color: var(--border);
+}
+
+.calculator-result-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.calculator-result-metric {
+    background: var(--bg-base);
+    border-color: var(--border);
+}
+
+.calculator-option {
+    border-bottom-color: var(--border);
+}
+
+/* =========================================================
+   BACKEND-DRIVEN PLAN PRESENTATION
+   ========================================================= */
+.plan-card-premium {
+    border-color: var(--plan-border) !important;
+    background: var(--bg-card);
+}
+
+.plan-card-premium:hover {
+    border-color: var(--plan-color) !important;
+    background: var(--bg-hover);
+}
+
+.plan-card-premium .plan-header-premium {
+    background: var(--plan-bg) !important;
+    border-bottom: 1px solid var(--plan-border);
+    padding-top: 28px;
+}
+
+.plan-card-premium .plan-name {
+    color: var(--plan-color) !important;
+}
+
+.plan-card-premium .plan-subtitle {
+    color: var(--text-secondary) !important;
+}
+
+.plan-card-premium .plan-tier-badge {
+    background: var(--plan-bg) !important;
+    color: var(--plan-color) !important;
+    border: 1px solid var(--plan-border) !important;
+}
+
+.plan-card-premium .plan-metric {
+    border-color: var(--plan-border);
+}
+
+.plan-card-premium .plan-metric-label {
+    color: var(--plan-color);
+}
+
+.plan-card-premium .plan-pair > div {
+    border-color: var(--plan-border);
+    background: var(--plan-bg);
+}
+
+.plan-card-premium .plan-feature .feature-dot {
+    background: var(--plan-color) !important;
+}
+
+.plan-card-premium .plan-button-premium.state-action {
+    background: var(--plan-color);
+    border-color: var(--plan-color);
+    color: #080B0F;
+}
+
+.plan-card-premium .plan-button-premium.state-action:hover {
+    background: var(--plan-light);
+    border-color: var(--plan-light);
+}
+
+/* The gold corner is controlled only by backend isPopular=true. */
+.plan-card-premium.is-popular .plan-popular-corner {
+    display: block;
+}
+
+.plan-card-premium:not(.is-popular) .plan-popular-corner {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .mining-calculator-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .calculator-results {
+        border-left: 0;
+        border-top: 1px solid var(--border);
+    }
+
+    .calculator-mode-tabs {
+        width: 100%;
+    }
+
+    .calculator-mode {
+        flex: 1;
+        padding-inline: 8px;
+    }
+
+    .calculator-form-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .calculator-actions {
+        width: 100%;
+    }
+
+    .calculator-submit,
+    .calculator-reset {
+        flex: 1;
+    }
+
+    .plan-popular-corner {
+        width: 96px;
+        height: 96px;
+    }
+
+    .plan-popular-corner::before {
+        border-top-width: 96px;
+        border-left-width: 96px;
+    }
+
+    .plan-popular-corner span {
+        top: 20px;
+        right: 0;
+        width: 68px;
+        font-size: .48rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .mining-calculator-section {
+        padding: 40px 0;
+    }
+
+    .calculator-controls,
+    .calculator-results {
+        padding: 18px 14px;
+    }
+
+    .calculator-actions {
+        flex-direction: column;
+    }
+
+    .calculator-submit,
+    .calculator-reset {
+        width: 100%;
+    }
+
+    .calculator-result-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .plan-popular-corner {
+        width: 86px;
+        height: 86px;
+    }
+
+    .plan-popular-corner::before {
+        border-top-width: 86px;
+        border-left-width: 86px;
+    }
+
+    .plan-popular-corner span {
+        top: 18px;
+        width: 62px;
+        font-size: .44rem;
+    }
+}
+</style>
+
 </head>
 <body>
 
@@ -8268,7 +8562,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
             <div class="section-title mining-calculator-title">
                 <span class="calculator-kicker">Mining Contract Calculator</span>
                 <h2>Estimate your contract economics</h2>
-                <p>Use the same active contract data and calculation engine used by the platform to explore investment, hashrate, or duration scenarios.</p>
+                <p>Explore investment, hashrate, and contract-duration scenarios using the active contracts available on the platform.</p>
             </div>
 
             <div class="mining-calculator-shell">
@@ -10431,17 +10725,27 @@ body:has(#auth-buttons.active) .promo-banner-section {
             };
 
             // Keep backend label/colors authoritative. Do not manufacture a second label.
+            // Backend is the single source of truth for tier label, colors and popularity.
             const backendLabel = String(plan?.badge || '').trim();
-            const showLabel = backendLabel && backendLabel.toLowerCase() !== String(planName).trim().toLowerCase();
+            const normalizedPlanName = String(planName).trim().toLowerCase();
+            const normalizedLabel = backendLabel.toLowerCase();
+            // Do not repeat a tier label when the plan title already contains it.
+            const labelAlreadyInTitle = !!backendLabel && normalizedPlanName.includes(normalizedLabel);
+            const showLabel = !!backendLabel && !labelAlreadyInTitle;
             const labelHtml = showLabel
                 ? `<span class="plan-tier-badge"
                          style="background:${safe(plan?.bgColor || 'var(--bg-hover)')};color:${safe(plan?.color || 'var(--text-primary)')};border-color:${safe(plan?.borderColor || 'var(--border)')};">${safe(backendLabel)}</span>`
                 : '';
 
+            const isPopular = plan?.isPopular === true;
+            const popularHtml = isPopular
+                ? `<span class="plan-popular-corner" aria-label="Popular contract"><span>POPULAR</span></span>`
+                : '';
+
             const planColor = safe(plan?.color || 'var(--accent)');
             const planBg = safe(plan?.bgColor || 'var(--bg-hover)');
             const planBorder = safe(plan?.borderColor || 'var(--border)');
-            const planLight = safe(plan?.lightColor || plan?.color || 'var(--accent-hover)');
+            const planLight = safe(plan?.lightColor || plan?.color || 'var(--accent)');
 
             const featureHtml = features.length
                 ? `<div class="plan-features">
@@ -10486,11 +10790,13 @@ body:has(#auth-buttons.active) .promo-banner-section {
             };
 
             return `
-                <article class="plan-card-premium"
+                <article class="plan-card-premium${isPopular ? ' is-popular' : ''}"
                          data-aos="fade-up"
                          data-aos-delay="${delay}"
                          data-plan-id="${safe(planId)}"
+                         data-plan-popular="${isPopular ? 'true' : 'false'}"
                          style="--plan-color:${planColor};--plan-bg:${planBg};--plan-border:${planBorder};--plan-light:${planLight};">
+                    ${popularHtml}
                     ${labelHtml}
 
                     <div class="plan-header-premium">
@@ -10810,7 +11116,7 @@ function renderPremiumPlans(plansData) {
                     const r = c.recommendedPlan;
                     renderCalculatorResult(`${duration}-month horizon`, 'Contract options calculated using the selected duration.', [calculatorMetric('Contract', r?.planName || '--'), calculatorMetric('Minimum investment', calculatorMoney(r?.minInvestmentUSD)), calculatorMetric('Hashpower', `${calculatorNumber(r?.hashpower)} TH/s`), calculatorMetric('ROI / month', `${r?.roiPerMonth ?? '--'}%`)], renderCalculatorOptions('Duration options', c.options));
                 } else if (data.overview) {
-                    renderCalculatorResult('Contract overview', `${data.overview.totalPlans || 0} active contracts returned by the calculator.`, [calculatorMetric('Active contracts', data.overview.totalPlans), calculatorMetric('BTC reference', calculatorMoney(data.marketContext?.btcPrice)), calculatorMetric('Calculation', data.calculationType || 'overview'), calculatorMetric('Timestamp', data.timestamp ? new Date(data.timestamp).toLocaleString() : '--')]);
+                    renderCalculatorResult('Contract overview', `${data.overview.totalPlans || 0} active contract${data.overview.totalPlans === 1 ? '' : 's'} available for calculation.`, [calculatorMetric('Active contracts', data.overview.totalPlans)]);
                 }
             } catch (error) {
                 renderCalculatorResult('Calculation unavailable', error.message || 'Please try again.', [calculatorMetric('Status', 'Request failed'), calculatorMetric('Endpoint', '/api/mining/calculator')]);
