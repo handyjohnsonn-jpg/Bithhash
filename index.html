@@ -626,7 +626,7 @@
             z-index: 1000;
             padding: 0;
             transition: background-color 0.2s ease;
-            border-bottom: none;
+            border-bottom: 1px solid var(--border);
             height: 72px;
             box-shadow: none;
         }
@@ -696,6 +696,84 @@
         .auth-buttons .btn {
             padding: 6px 12px;
             font-size: 0.85rem;
+        }
+
+        /* ===== DOWNLOAD APP - ADDED ONLY, DOES NOT CONTROL AUTH OR NAV TOGGLES ===== */
+        .app-download-wrapper {
+            position: relative;
+            flex-shrink: 0;
+            margin-right: 10px;
+            z-index: 1002;
+        }
+
+        .app-download-btn {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .app-download-btn i,
+        .auth-buttons .btn i {
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .app-download-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            min-width: 190px;
+            padding: 8px;
+            background-color: #080B0F;
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            box-shadow: var(--box-shadow-lg);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px);
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .app-download-dropdown.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .app-download-item {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 7px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            background-color: #080B0F;
+            transition: var(--transition);
+        }
+
+        .app-download-item + .app-download-item {
+            margin-top: 2px;
+        }
+
+        .app-download-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.05rem;
+            color: var(--text-primary);
+        }
+
+        .app-download-item:hover {
+            background-color: rgba(247, 166, 0, 0.12);
+            color: var(--accent);
+        }
+
+        .app-download-item:hover i {
+            color: var(--accent);
         }
 
         .user-balance-container {
@@ -2847,17 +2925,6 @@
             background: var(--bg-base);
             position: relative;
             overflow: hidden;
-        }
-
-        .plans-section::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(ellipse at 20% 50%, rgba(247, 166, 0, 0.04) 0%, transparent 50%);
-            pointer-events: none;
         }
 
         /* Premium Plans Grid - REFINED */
@@ -5977,6 +6044,37 @@
                 padding: 10px 15px;
             }
 
+            /* Download App sits immediately inside the existing mobile toggle.
+               The existing auth-buttons positioning/display rules below are unchanged. */
+            .app-download-wrapper {
+                position: absolute;
+                right: 48px;
+                top: 50%;
+                transform: translateY(-50%);
+                margin-right: 0;
+            }
+
+            .app-download-btn {
+                width: 34px;
+                height: 34px;
+                padding: 0;
+                border-radius: 50%;
+            }
+
+            .app-download-btn span {
+                display: none;
+            }
+
+            .app-download-btn i {
+                font-size: 0.95rem;
+            }
+
+            .app-download-dropdown {
+                top: calc(100% + 10px);
+                right: 0;
+                min-width: 175px;
+            }
+
             .auth-buttons {
                 order: 3;
                 width: 100%;
@@ -7173,581 +7271,294 @@
     </style>
 
 
-
-    <!-- =========================================================
-         HEADER APP DOWNLOAD PATCH
-         Scope: header only. Linux intentionally unsupported.
-         ========================================================= -->
-    <style id="header-app-download-patch">
-        .header-container {
-            position: relative;
-        }
-
-        /* Download button sits immediately inside the auth buttons on PC. */
-        .app-download-wrapper {
-            position: relative;
-            flex: 0 0 auto;
-            margin-left: 12px;
-            z-index: 1002;
-        }
-
-        .app-download-toggle {
-            min-height: 38px;
-            padding: 7px 12px;
-            gap: 7px;
-        }
-
-        .app-download-toggle .app-download-chevron {
-            font-size: 0.68rem;
-            margin-left: 2px;
-            transition: transform 0.2s ease;
-        }
-
-        .app-download-wrapper.open .app-download-chevron {
-            transform: rotate(180deg);
-        }
-
-        /* Opaque dropdown: content must remain readable over the page. */
-        .app-download-menu {
-            position: absolute;
-            top: calc(100% + 10px);
-            right: 0;
-            min-width: 230px;
-            padding: 7px;
-            background: #0D1117;
-            border: 1px solid var(--border-strong);
-            border-radius: 14px;
-            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-7px);
-            pointer-events: none;
-            transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
-        }
-
-        .app-download-wrapper.open .app-download-menu {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-            pointer-events: auto;
-        }
-
-        .app-download-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            width: 100%;
-            padding: 11px 12px;
-            color: var(--text-primary);
-            text-decoration: none;
-            border-radius: 10px;
-            background: transparent;
-            transition: background-color 0.18s ease, transform 0.18s ease;
-        }
-
-        .app-download-item:hover,
-        .app-download-item:focus-visible {
-            background: rgba(247, 166, 0, 0.10);
-            outline: none;
-            transform: translateX(2px);
-        }
-
-        .app-download-item > i {
-            width: 24px;
-            text-align: center;
-            font-size: 1.25rem;
-            color: var(--accent);
-            flex: 0 0 24px;
-        }
-
-        .app-download-item span {
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-            line-height: 1.25;
-        }
-
-        .app-download-item strong {
-            font-size: 0.88rem;
-            font-weight: 700;
-        }
-
-        .app-download-item small {
-            margin-top: 2px;
-            color: var(--text-muted);
-            font-size: 0.72rem;
-        }
-
-        /* Preserve the existing PC right-edge auth positioning. */
-        @media (min-width: 769px) {
-            .app-download-wrapper {
-                order: 998;
-            }
-
-            .auth-buttons {
-                order: 999;
-                margin-left: 12px;
-            }
-
-            .pc-menu-toggle {
-                order: 997;
-            }
-        }
-
-        /* At tablet/PC widths where the PC menu toggle is active, the independent
-           download button remains outside the PC menu and directly inside auth. */
-        @media (min-width: 769px) and (max-width: 1024px) {
-            .app-download-toggle span {
-                display: inline;
-            }
-
-            .app-download-menu {
-                right: 0;
-            }
-        }
-
-        /* Mobile: keep auth/balance behavior intact; place Download App immediately
-           inside the mobile menu toggle, with the toggle remaining at the edge. */
-        @media (max-width: 768px) {
-            .header-container {
-                position: relative;
-            }
-
-            .mobile-menu-toggle {
-                position: relative;
-                z-index: 1003;
-                order: 2;
-                margin-left: 6px;
-                flex: 0 0 auto;
-            }
-
-            .app-download-wrapper {
-                order: 1;
-                margin-left: auto;
-                margin-right: 2px;
-                flex: 0 0 auto;
-            }
-
-            .app-download-toggle {
-                width: 40px;
-                min-width: 40px;
-                height: 40px;
-                padding: 0;
-                border-radius: 10px;
-            }
-
-            .app-download-toggle span,
-            .app-download-toggle .app-download-chevron {
-                display: none;
-            }
-
-            .app-download-menu {
-                position: fixed;
-                top: 62px;
-                right: 12px;
-                min-width: 220px;
-                max-width: calc(100vw - 24px);
-                z-index: 1100;
-            }
-
-            /* Keep auth buttons readable if they are displayed inline by auth state. */
-            .auth-buttons .btn {
-                gap: 5px;
-            }
-
-            .auth-buttons .btn i {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .app-download-menu {
-                right: 10px;
-                min-width: 210px;
-            }
-
-            .app-download-item {
-                padding: 10px;
-            }
-
-            .app-download-item strong {
-                font-size: 0.84rem;
-            }
-        }
-
-        /* Prevent accidental clipping by header controls. */
-        header,
-        .header-container {
-            overflow: visible;
-        }
-
-<style id="header-navigation-mobile-spacing-patch">
-    /* =========================================================
-       HEADER NAVIGATION ICON + MOBILE VISIBILITY PATCH
-       Scope: header navigation and small-screen banner spacing.
-       ========================================================= */
-
-    /* Desktop/tablet navigation items */
-    #main-nav ul li a,
-    .pc-menu-dropdown ul li a,
-    .mobile-menu-dropdown ul li a {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-    }
-
-    #main-nav ul li a i,
-    .pc-menu-dropdown ul li a i,
-    .mobile-menu-dropdown ul li a i {
-        width: 16px;
-        min-width: 16px;
-        text-align: center;
-        font-size: 0.82rem;
-        line-height: 1;
-    }
-
-    #main-nav ul li a span,
-    .pc-menu-dropdown ul li a span,
-    .mobile-menu-dropdown ul li a span {
-        display: inline-block;
-    }
-
-    /* The mobile menu must be fully opaque.  Do not use var(--bg-hover)
-       here because it is intentionally translucent. */
-    @media (max-width: 768px) {
-        .mobile-menu-dropdown {
-            background: #0D1117 !important;
-            background-color: #0D1117 !important;
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-            border: 1px solid var(--border-strong) !important;
-            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65) !important;
-            padding: 8px !important;
-            min-width: 220px;
-        }
-
-        .mobile-menu-dropdown li {
-            padding: 0 !important;
-        }
-
-        .mobile-menu-dropdown a {
-            width: 100%;
-            min-height: 44px;
-            padding: 10px 12px !important;
-            border-radius: 9px;
-            color: var(--text-primary) !important;
-            background: transparent;
-            font-size: 0.9rem;
-        }
-
-        .mobile-menu-dropdown a i {
-            color: var(--accent);
-            font-size: 0.9rem;
-        }
-
-        .mobile-menu-dropdown a:hover,
-        .mobile-menu-dropdown a:focus-visible {
-            color: #FFFFFF !important;
-            background: rgba(247, 166, 0, 0.10);
-            outline: none;
-        }
-
-        /* Move the banner down only slightly on small screens so it
-           clears the fixed header + balance strip without changing
-           the position of the auth/balance controls themselves. */
-        .promo-banner-section {
-            margin-top: 104px !important;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .mobile-menu-dropdown {
-            min-width: 210px;
-            right: 10px;
-        }
-
-        .mobile-menu-dropdown a {
-            min-height: 42px;
-            padding: 9px 11px !important;
-            font-size: 0.86rem;
-        }
-
-        /* Slightly tighter on very small screens; still clears the
-           72px header and the balance row without excessive whitespace. */
-        .promo-banner-section {
-            margin-top: 100px !important;
-        }
-    }
-
-    /* If the banner is actually hidden/cancelled, it must contribute
-       zero layout space. */
-    .promo-banner-section[hidden],
-    .promo-banner-section.is-hidden,
-    .promo-banner-section.hidden {
-        display: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-
-</style>
-    </style>
-
-    <script>
-        (function () {
-            'use strict';
-
-            function initHeaderAppDownload() {
-                const wrapper = document.getElementById('app-download-wrapper');
-                const toggle = document.getElementById('app-download-toggle');
-                const menu = document.getElementById('app-download-menu');
-
-                if (!wrapper || !toggle || !menu) return;
-
-                const closeMenu = function () {
-                    wrapper.classList.remove('open');
-                    toggle.setAttribute('aria-expanded', 'false');
-                };
-
-                toggle.addEventListener('click', function (event) {
-                    event.stopPropagation();
-                    const isOpen = wrapper.classList.toggle('open');
-                    toggle.setAttribute('aria-expanded', String(isOpen));
-                });
-
-                menu.addEventListener('click', function (event) {
-                    const item = event.target.closest('.app-download-item');
-                    if (!item) return;
-
-                    /*
-                     * Each platform has its own backend GET endpoint.
-                     * The backend should return the platform installer/binary or
-                     * a redirect to the current signed download URL.
-                     */
-                    closeMenu();
-                });
-
-                document.addEventListener('click', function (event) {
-                    if (!wrapper.contains(event.target)) closeMenu();
-                });
-
-                document.addEventListener('keydown', function (event) {
-                    if (event.key === 'Escape') closeMenu();
-                });
-
-                window.addEventListener('resize', closeMenu);
-            }
-
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', initHeaderAppDownload);
-            } else {
-                initHeaderAppDownload();
-            }
-        })();
-    </script>
-
-
-<style id="layout-spacing-and-border-patch">
-/* =========================================================
-   FINAL LAYOUT PATCH
-   - One consistent clearance between header controls/banners/hero
-   - Balance controls never overlap promotional banners
-   - Removing the banner keeps the same safe content flow
-   - Header + hero have no visible border line
-   ========================================================= */
-
-header,
-header.scrolled {
-    border-bottom: none !important;
+<style id="mining-calculator-premium-css">
+/* =============================================
+   REAL MINING CALCULATOR
+   No gradients. No decorative status indicators.
+   ============================================= */
+.mining-calculator-section {
+    padding: 72px 0 68px;
+    background: var(--bg-base);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
 }
-
-.hero-section {
-    border: none !important;
+.mining-calculator-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 24px;
 }
-
-/*
- * The balance strip is fixed below the 72px header. Keep it in its
- * own fixed layer and give the page-flow content a matching clearance.
- */
-:root {
-    --site-header-height: 72px;
-    --banner-control-gap: 20px;
+.mining-calculator-heading {
+    max-width: 760px;
+    margin: 0 auto 30px;
+    text-align: center;
 }
-
-.user-balance-container {
-    top: var(--site-header-height);
-    border-bottom: none !important;
+.mining-calculator-heading h2 {
+    margin: 0 0 10px;
+    color: var(--text-primary);
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.035em;
 }
-
-/*
- * The promo section starts below header + balance strip. Its bottom
- * spacing is the same on desktop and mobile, so hero content cannot
- * slide underneath the balance controls or banner.
- */
-.promo-banner-section {
-    margin-top: var(--site-header-height) !important;
-    margin-bottom: var(--banner-control-gap) !important;
-    border-bottom: none !important;
+.mining-calculator-heading p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.98rem;
+    line-height: 1.65;
 }
-
-/*
- * When the promo is dismissed/hidden, remove only the banner itself.
- * The hero remains in normal document flow; it is never positioned
- * upward with negative margins or fixed offsets.
- */
-.promo-banner-section[hidden],
-.promo-banner-section.is-hidden,
-.promo-banner-section.hidden {
-    display: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
+.mining-calculator-panel {
+    display: grid;
+    grid-template-columns: minmax(300px, 0.82fr) minmax(420px, 1.18fr);
+    gap: 20px;
+    align-items: stretch;
 }
-
-/*
- * Hero owns the final separation after the banner. This is deliberately
- * applied through padding rather than a fixed position, so it remains
- * correct whether the banner exists or has been removed.
- */
-.hero-section {
-    padding-top: var(--banner-control-gap) !important;
+.mining-calculator-input,
+.mining-calculator-output {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 26px;
+    min-width: 0;
 }
-
-/* Auth state: same clearance when no balance strip is present. */
-body:has(#auth-buttons[style*="display: flex"]) .promo-banner-section,
-body:has(#auth-buttons.active) .promo-banner-section {
-    margin-top: var(--site-header-height) !important;
+.mining-calculator-input h3,
+.mining-calculator-output h3 {
+    margin: 0 0 18px;
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-weight: 700;
 }
-
-/* Mobile: preserve the exact same visual gap, without extra whitespace. */
-@media (max-width: 768px) {
-    .promo-banner-section {
-        margin-top: var(--site-header-height) !important;
-        margin-bottom: var(--banner-control-gap) !important;
-        padding-top: 10px !important;
-        padding-bottom: 10px !important;
-    }
-
-    .hero-section {
-        padding-top: var(--banner-control-gap) !important;
-    }
+.mining-calculator-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 20px;
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    border-radius: 11px;
 }
-
-@media (max-width: 480px) {
-    .promo-banner-section {
-        margin-top: var(--site-header-height) !important;
-        margin-bottom: var(--banner-control-gap) !important;
-        padding-top: 8px !important;
-        padding-bottom: 8px !important;
-    }
-
-    .hero-section {
-        padding-top: var(--banner-control-gap) !important;
-    }
+.mining-calculator-switch button {
+    appearance: none;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background-color .18s ease, color .18s ease;
+}
+.mining-calculator-switch button.active {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    box-shadow: 0 0 0 1px var(--border-strong);
+}
+.mining-calculator-field {
+    margin-bottom: 16px;
+}
+.mining-calculator-field label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 650;
+}
+.mining-calculator-input-wrap {
+    display: flex;
+    align-items: center;
+    min-height: 54px;
+    border: 1px solid var(--border-strong);
+    border-radius: 11px;
+    background: var(--bg-base);
+    overflow: hidden;
+}
+.mining-calculator-prefix {
+    padding: 0 0 0 15px;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+.mining-calculator-input-wrap input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text-primary);
+    padding: 15px;
+    font: inherit;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+}
+.mining-calculator-input-wrap:focus-within {
+    border-color: var(--accent);
+}
+.mining-calculator-helper {
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    line-height: 1.45;
+}
+.mining-calculator-action {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 8px;
+    border: 1px solid var(--accent);
+    border-radius: 11px;
+    background: var(--accent);
+    color: #111;
+    font: inherit;
+    font-size: 0.94rem;
+    font-weight: 750;
+    cursor: pointer;
+    transition: transform .18s ease, opacity .18s ease;
+}
+.mining-calculator-action:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+.mining-calculator-action:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+.mining-calculator-error {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 0, 0, .28);
+    border-radius: 10px;
+    color: #ff7777;
+    background: rgba(255, 0, 0, .04);
+    font-size: .82rem;
+    line-height: 1.45;
+}
+.mining-calculator-result-empty {
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 30px;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+.mining-calculator-result {
+    display: none;
+}
+.mining-calculator-result.is-visible {
+    display: block;
+}
+.mining-calculator-result-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+}
+.mining-calculator-result-title {
+    min-width: 0;
+}
+.mining-calculator-result-title small {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--text-muted);
+    font-size: .74rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+}
+.mining-calculator-result-title strong {
+    display: block;
+    color: var(--text-primary);
+    font-size: 1.18rem;
+}
+.mining-calculator-result-badge {
+    flex: 0 0 auto;
+    padding: 6px 9px;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    color: var(--text-secondary);
+    font-size: .72rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.mining-calculator-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+}
+.mining-calculator-metric {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--bg-base);
+}
+.mining-calculator-metric-label {
+    margin-bottom: 7px;
+    color: var(--text-muted);
+    font-size: .73rem;
+}
+.mining-calculator-metric-value {
+    color: var(--text-primary);
+    font-size: .98rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.mining-calculator-metric-value.positive {
+    color: var(--positive);
+}
+.mining-calculator-summary {
+    margin-top: 16px;
+    padding: 15px;
+    border-left: 2px solid var(--accent);
+    background: var(--bg-hover);
+    color: var(--text-secondary);
+    font-size: .84rem;
+    line-height: 1.55;
+}
+.mining-calculator-note {
+    margin-top: 18px;
+    color: var(--text-muted);
+    font-size: .72rem;
+    line-height: 1.55;
+}
+.mining-calculator-recommendation {
+    margin-top: 18px;
+    padding: 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: 11px;
+    background: var(--bg-base);
+}
+.mining-calculator-recommendation strong {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--text-primary);
+}
+.mining-calculator-recommendation p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: .84rem;
+    line-height: 1.55;
+}
+@media (max-width: 900px) {
+    .mining-calculator-section { padding: 54px 0; }
+    .mining-calculator-panel { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+    .mining-calculator-shell { padding: 0 15px; }
+    .mining-calculator-input,
+    .mining-calculator-output { padding: 20px; border-radius: 15px; }
+    .mining-calculator-heading { margin-bottom: 22px; }
+    .mining-calculator-heading h2 { font-size: 1.7rem; }
+    .mining-calculator-heading p { font-size: .9rem; }
+    .mining-calculator-metrics { grid-template-columns: 1fr; }
+    .mining-calculator-result-head { align-items: flex-start; }
 }
 </style>
 
-<style>
-
-        /* =========================================================
-           PUBLIC MINING CALCULATOR — CLEAN, NON-GRADIENT UI
-           ========================================================= */
-        .mining-calculator-section {
-            padding: 76px 0 82px;
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
-            background: var(--bg-base);
-        }
-        .calculator-heading { max-width: 760px; margin: 0 auto 34px; text-align: center; }
-        .calculator-eyebrow {
-            display: inline-block; margin-bottom: 10px; color: var(--accent); font-size: .74rem;
-            font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
-        }
-        .calculator-heading h2 { margin: 0 0 10px; color: var(--text-primary); font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1.15; }
-        .calculator-heading p { margin: 0; color: var(--text-secondary); font-size: .98rem; }
-        .mining-calculator-shell {
-            display: grid; grid-template-columns: minmax(290px, .72fr) minmax(0, 1.28fr);
-            gap: 1px; max-width: 1160px; margin: 0 auto; overflow: hidden;
-            background: var(--border); border: 1px solid var(--border); border-radius: 18px;
-        }
-        .calculator-form, .calculator-results { background: var(--bg-card); padding: 30px; }
-        .calculator-form { display: flex; flex-direction: column; gap: 18px; }
-        .calculator-field { min-width: 0; }
-        .calculator-field label { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; color: var(--text-primary); font-size: .82rem; font-weight: 600; }
-        .calculator-field label span { color: var(--text-muted); font-weight: 500; }
-        .calculator-input-wrap, .calculator-select-wrap { position: relative; }
-        .calculator-input-prefix { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-weight: 700; pointer-events: none; }
-        .calculator-form input, .calculator-form select {
-            width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 10px;
-            outline: none; background: #0C1015; color: var(--text-primary); font: inherit; transition: border-color .2s ease, background-color .2s ease;
-        }
-        .calculator-form input { padding-left: 30px; }
-        .calculator-form select { appearance: none; padding-right: 38px; }
-        .calculator-select-wrap::after { content: '\f078'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-family: 'Font Awesome 6 Free'; font-weight: 900; color: var(--text-muted); pointer-events: none; font-size: .7rem; }
-        .calculator-form input:focus, .calculator-form select:focus { border-color: var(--accent); background: #0F141A; }
-        .calculator-submit {
-            width: 100%; min-height: 48px; margin-top: 3px; border: 0; border-radius: 10px; background: var(--accent); color: #000;
-            font: inherit; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; transition: transform .18s ease, background-color .18s ease;
-        }
-        .calculator-submit:hover { background: var(--accent-hover); transform: translateY(-1px); }
-        .calculator-submit:disabled { cursor: wait; opacity: .7; transform: none; }
-        .calculator-form-note { margin: 0; color: var(--text-muted); font-size: .72rem; line-height: 1.5; }
-        .calculator-results { min-width: 0; }
-        .calculator-empty-state { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 34px; }
-        .calculator-empty-icon { width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid var(--border-strong); border-radius: 12px; color: var(--accent); margin-bottom: 15px; }
-        .calculator-empty-state h3 { margin: 0 0 6px; color: var(--text-primary); font-size: 1rem; }
-        .calculator-empty-state p { max-width: 340px; margin: 0; color: var(--text-muted); font-size: .82rem; }
-        .calculator-result-header { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; padding-bottom: 22px; border-bottom: 1px solid var(--border); }
-        .result-label { color: var(--text-muted); font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-        .calculator-result-header h3 { margin: 5px 0 4px; color: var(--text-primary); font-size: 1.35rem; }
-        #calculator-plan-reason { margin: 0; color: var(--text-secondary); font-size: .78rem; max-width: 590px; line-height: 1.5; }
-        .result-hashrate-badge { min-width: 135px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 10px; text-align: right; }
-        .result-hashrate-badge span { display: block; color: var(--text-muted); font-size: .68rem; margin-bottom: 3px; }
-        .result-hashrate-badge strong { color: var(--accent); font-size: 1rem; }
-        .calculator-metrics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 20px 0; }
-        .calculator-metric { padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: #0B0F14; }
-        .calculator-metric span, .calculator-metric small { display: block; color: var(--text-muted); font-size: .68rem; }
-        .calculator-metric strong { display: block; margin: 5px 0 2px; color: var(--text-primary); font-size: 1.05rem; }
-        .calculator-metric small { color: var(--text-secondary); }
-        .calculator-secondary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-        .calculator-secondary-grid > div { padding: 14px 12px; border-right: 1px solid var(--border); }
-        .calculator-secondary-grid > div:last-child { border-right: 0; }
-        .calculator-secondary-grid span { display: block; color: var(--text-muted); font-size: .65rem; margin-bottom: 5px; }
-        .calculator-secondary-grid strong { color: var(--text-primary); font-size: .78rem; }
-        .calculator-advisory { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 9px; color: var(--text-secondary); font-size: .75rem; line-height: 1.5; }
-        .calculator-comparison { margin-top: 18px; }
-        .calculator-comparison-head { margin-bottom: 8px; color: var(--text-muted); font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
-        .calculator-comparison-list { display: grid; gap: 6px; }
-        .calculator-comparison-row { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(70px, 1fr)); gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: .72rem; }
-        .calculator-comparison-row strong { color: var(--text-primary); font-size: .75rem; }
-        .calculator-comparison-row span { color: var(--text-secondary); text-align: right; }
-        @media (max-width: 900px) {
-            .mining-calculator-shell { grid-template-columns: 1fr; }
-            .calculator-secondary-grid { grid-template-columns: repeat(2, 1fr); }
-            .calculator-secondary-grid > div:nth-child(2) { border-right: 0; }
-            .calculator-secondary-grid > div:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
-        }
-        @media (max-width: 600px) {
-            .mining-calculator-section { padding: 52px 0 58px; }
-            .calculator-heading { margin-bottom: 24px; text-align: left; }
-            .calculator-heading p { font-size: .88rem; }
-            .calculator-form, .calculator-results { padding: 20px; }
-            .calculator-result-header { flex-direction: column; }
-            .result-hashrate-badge { width: 100%; text-align: left; }
-            .calculator-metrics-grid { grid-template-columns: 1fr; }
-            .calculator-comparison-row { grid-template-columns: 1fr 1fr 1fr; }
-            .calculator-comparison-row strong { grid-column: 1 / -1; }
-            .calculator-comparison-row span { text-align: left; }
-        }
-        @media (max-width: 380px) {
-            .calculator-form, .calculator-results { padding: 16px; }
-            .calculator-secondary-grid { grid-template-columns: 1fr; }
-            .calculator-secondary-grid > div { border-right: 0; border-bottom: 1px solid var(--border); }
-            .calculator-secondary-grid > div:last-child { border-bottom: 0; }
-        }
-
-    </style>
 </head>
 <body>
 
@@ -7948,78 +7759,65 @@ body:has(#auth-buttons.active) .promo-banner-section {
 
             <div class="mobile-menu-dropdown" id="mobile-menu-dropdown">
                 <ul>
-                    <li><a href="#plans" data-analytics-event="mobile_nav_plans"><i class="fas fa-microchip" aria-hidden="true"></i><span>Mining Contracts</span></a></li>
-                    <li><a href="#how-it-works" data-analytics-event="mobile_nav_how_it_works"><i class="fas fa-circle-play" aria-hidden="true"></i><span>How It Works</span></a></li>
-                    <li><a href="/dashboard" data-analytics-event="mobile_nav_dashboard"><i class="fas fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span></a></li>
-                    <li><a href="/accountsetting" data-analytics-event="mobile_nav_settings"><i class="fas fa-gear" aria-hidden="true"></i><span>Settings</span></a></li>
-                    <li><a href="#contact" data-analytics-event="mobile_nav_contact"><i class="fas fa-headset" aria-hidden="true"></i><span>Contact Us</span></a></li>
+                    <li><a href="#plans" data-analytics-event="mobile_nav_plans">Cloud Mining Contracts</a></li>
+                    <li><a href="#how-it-works" data-analytics-event="mobile_nav_how_it_works">How It Works</a></li>
+                    <li><a href="dashboard" data-analytics-event="mobile_nav_dashboard">Dashboard</a></li>
+                    <li><a href="accountsetting" data-analytics-event="mobile_nav_settings">Settings</a></li>
+                    <li><a href="#contact" data-analytics-event="mobile_nav_contact">Contact</a></li>
                 </ul>
             </div>
 
             <div class="pc-menu-dropdown" id="pc-menu-dropdown">
                 <ul>
-                    <li><a href="#plans" data-analytics-event="pc_nav_plans"><i class="fas fa-microchip" aria-hidden="true"></i><span>Mining Contracts</span></a></li>
-                    <li><a href="#how-it-works" data-analytics-event="pc_nav_how_it_works"><i class="fas fa-circle-play" aria-hidden="true"></i><span>How It Works</span></a></li>
-                    <li><a href="/dashboard" data-analytics-event="pc_nav_dashboard"><i class="fas fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span></a></li>
-                    <li><a href="/accountsetting" data-analytics-event="pc_nav_settings"><i class="fas fa-gear" aria-hidden="true"></i><span>Settings</span></a></li>
-                    <li><a href="#contact" data-analytics-event="pc_nav_contact"><i class="fas fa-headset" aria-hidden="true"></i><span>Contact Us</span></a></li>
+                    <li><a href="#plans" data-analytics-event="pc_nav_plans">Mining Contracts</a></li>
+                    <li><a href="#how-it-works" data-analytics-event="pc_nav_how_it_works">How It Works</a></li>
+                    <li><a href="dashboard" data-analytics-event="pc_nav_dashboard">Dashboard</a></li>
+                    <li><a href="accountsetting" data-analytics-event="pc_nav_settings">Settings</a></li>
+                    <li><a href="#contact" data-analytics-event="pc_nav_contact">Contact</a></li>
 
+                    <li><a href="#contact" data-analytics-event="pc_nav_contact_duplicate">Contact Us</a></li>
                 </ul>
             </div>
 
             <nav id="main-nav">
                 <ul>
-                    <li><a href="#plans" data-analytics-event="nav_plans" data-nav-item="plans"><i class="fas fa-microchip" aria-hidden="true"></i><span>Mining Contracts</span></a></li>
-                    <li><a href="#how-it-works" data-analytics-event="nav_how_it_works" data-nav-item="how-it-works"><i class="fas fa-circle-play" aria-hidden="true"></i><span>How It Works</span></a></li>
-                    <li><a href="/dashboard" data-analytics-event="nav_dashboard" data-nav-item="dashboard"><i class="fas fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span></a></li>
-                    <li><a href="/accountsetting" data-analytics-event="nav_settings" data-nav-item="settings"><i class="fas fa-gear" aria-hidden="true"></i><span>Settings</span></a></li>
-                    <li><a href="#contact" data-analytics-event="nav_contact" data-nav-item="contact"><i class="fas fa-headset" aria-hidden="true"></i><span>Contact Us</span></a></li>
+                    <li><a href="#plans" data-analytics-event="nav_plans" data-nav-item="plans">Mining Contracts</a></li>
+                    <li><a href="#how-it-works" data-analytics-event="nav_how_it_works" data-nav-item="how-it-works">How It Works</a></li>
+                    <li><a href="dashboard" data-analytics-event="nav_dashboard" data-nav-item="dashboard">Dashboard</a></li>
+                    <li><a href="accountsetting" data-analytics-event="nav_settings" data-nav-item="settings">Settings</a></li>
+                    <li><a href="#contact" data-analytics-event="nav_contact" data-nav-item="contact">Contact Us </a></li>
                 </ul>
             </nav>
 
-            <!-- APP DOWNLOAD: intentionally independent from PC/mobile menu toggles -->
+            <!-- DOWNLOAD APP: Independent of mobile/PC navigation toggles -->
             <div class="app-download-wrapper" id="app-download-wrapper">
-                <button
-                    class="btn btn-outline app-download-toggle"
-                    id="app-download-toggle"
-                    type="button"
-                    aria-haspopup="true"
-                    aria-expanded="false"
-                    aria-controls="app-download-menu"
-                    data-analytics-event="header_download_app_click">
+                <button class="btn btn-outline app-download-btn" id="app-download-btn"
+                        type="button" aria-haspopup="true" aria-expanded="false"
+                        data-analytics-event="header_download_app_click">
                     <i class="fas fa-download" aria-hidden="true"></i>
                     <span>Download App</span>
-                    <i class="fas fa-chevron-down app-download-chevron" aria-hidden="true"></i>
                 </button>
 
-                <div class="app-download-menu" id="app-download-menu" role="menu" aria-label="Download app">
-                    <button
-                        type="button"
-                        class="app-download-item"
-                        role="menuitem"
-                        data-pwa-install
-                        data-platform="ios"
-                        aria-label="Install BitHash Capital on iPhone or iPad">
+                <div class="app-download-dropdown" id="app-download-dropdown" role="menu" aria-hidden="true">
+                    <a class="app-download-item" href="https://bithash-backend-hz1a.onrender.com/api/app-downloads/ios"
+                       role="menuitem" data-platform="ios" data-analytics-event="download_ios_click">
                         <i class="fab fa-apple" aria-hidden="true"></i>
-                        <span><strong>iOS</strong><small>iPhone &amp; iPad</small></span>
-                    </button>
-                    <button
-                        type="button"
-                        class="app-download-item"
-                        role="menuitem"
-                        data-pwa-install
-                        data-platform="android"
-                        aria-label="Install BitHash Capital on Android">
-                        <i class="fab fa-android" aria-hidden="true"></i>
-                        <span><strong>Android</strong><small>Phones &amp; tablets</small></span>
-                    </button>
-                    <a class="app-download-item" href="https://bithash-backend-hz1a.onrender.com/api/apps/download/macos" role="menuitem" data-platform="macos" data-analytics-event="app_download_macos">
-                        <i class="fab fa-apple" aria-hidden="true"></i>
-                        <span><strong>macOS</strong><small>Mac computers</small></span>
+                        <span>iOS</span>
                     </a>
-                    <a class="app-download-item" href="https://bithash-backend-hz1a.onrender.com/api/apps/download/windows" role="menuitem" data-platform="windows" data-analytics-event="app_download_windows">
+                    <a class="app-download-item" href="https://bithash-backend-hz1a.onrender.com/api/app-downloads/android"
+                       role="menuitem" data-platform="android" data-analytics-event="download_android_click">
+                        <i class="fab fa-android" aria-hidden="true"></i>
+                        <span>Android</span>
+                    </a>
+                    <a class="app-download-item" href="https://bithash-backend-hz1a.onrender.com/api/app-downloads/mac"
+                       role="menuitem" data-platform="mac" data-analytics-event="download_mac_click">
+                        <i class="fab fa-apple" aria-hidden="true"></i>
+                        <span>Mac</span>
+                    </a>
+                    <a class="app-download-item" href="https://bithash-backend-hz1a.onrender.com/api/app-downloads/windows"
+                       role="menuitem" data-platform="windows" data-analytics-event="download_windows_click">
                         <i class="fab fa-windows" aria-hidden="true"></i>
-                        <span><strong>Windows</strong><small>Windows PC</small></span>
+                        <span>Windows</span>
                     </a>
                 </div>
             </div>
@@ -8035,31 +7833,30 @@ body:has(#auth-buttons.active) .promo-banner-section {
                     <span>Sign Up</span>
                 </button>
             </div>
+        </div>
+    </header>
 
-
-            <!-- USER BALANCES: centered header-adjacent strip, shared by desktop and mobile -->
-            <div class="user-balance-container" id="user-balance-container" data-analytics-section="user-balance">
-                <div class="user-balances">
-                    <div class="user-balance" id="main-balance" onclick="redirectToDashboard()" data-analytics-event="main_balance_click">
-                        <i class="fas fa-wallet" aria-hidden="true"></i>
-                        <div class="balance-asset-row" id="main-balance-asset" style="display: flex;">
-                            <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="main-asset-logo" alt="USD">
-                            <span id="main-asset-amount">$0.00</span>
-                            <span id="main-asset-symbol">USD</span>
-                        </div>
+    <!-- ENHANCED USER BALANCE CONTAINER - FIAT ONLY WITH LOGO (FETCHED FROM /api/users/balances) -->
+    <div class="user-balance-container" id="user-balance-container" data-analytics-section="user-balance">
+        <div class="container">
+            <div class="user-balances">
+                <div class="user-balance" id="main-balance" onclick="redirectToDashboard()" data-analytics-event="main_balance_click">
+                    <i class="fas fa-wallet"></i>
+                    <div class="balance-asset-row" id="main-balance-asset" style="display: flex;">
+                        <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="main-asset-logo">
+                        <span id="main-asset-amount">$0.00</span>
+                        <span id="main-asset-symbol">USD</span>
                     </div>
-                    <div class="user-balance" id="matured-balance" onclick="redirectToDashboard()" data-analytics-event="matured_balance_click">
-                        <i class="fas fa-piggy-bank" aria-hidden="true"></i>
-                        <div class="balance-asset-row" id="matured-balance-asset" style="display: flex;">
-                            <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="matured-asset-logo" alt="USD">
-                            <span id="matured-asset-amount">$0.00</span>
-                            <span id="matured-asset-symbol">USD</span>
-                        </div>
+                </div>
+                <div class="user-balance" id="matured-balance" onclick="redirectToDashboard()" data-analytics-event="matured_balance_click">
+                    <i class="fas fa-piggy-bank"></i>
+                    <div class="balance-asset-row" id="matured-balance-asset" style="display: flex;">
+                        <img src="https://flagcdn.com/w40/us.png" class="balance-asset-logo" id="matured-asset-logo">
+                        <span id="matured-asset-amount">$0.00</span>
+                        <span id="matured-asset-symbol">USD</span>
                     </div>
                 </div>
             </div>
-        </div>
-    </header>
         </div>
     </div>
 
@@ -8242,107 +8039,55 @@ body:has(#auth-buttons.active) .promo-banner-section {
         </div>
     </section>
 
+
+
     <!-- ============================================= -->
-    <!-- PUBLIC MINING CALCULATOR -->
-    <!-- Uses POST /api/mining/calculator. No sign-in is required by the UI. -->
+    <!-- REAL MINING CALCULATOR -->
     <!-- ============================================= -->
     <section class="mining-calculator-section" id="mining-calculator" data-analytics-section="mining-calculator">
-        <div class="container">
-            <div class="calculator-heading">
-                <span class="calculator-eyebrow">Mining calculator</span>
-                <h2>Estimate your mining outcome</h2>
-                <p>Enter an amount and contract preferences to see the hashpower, projected payout and return calculated by the mining engine.</p>
+        <div class="mining-calculator-shell">
+            <div class="mining-calculator-heading">
+                <h2>Mining Calculator</h2>
+                <p>Enter capital or target hashpower to calculate the applicable mining contract using the platform's backend contract configuration.</p>
             </div>
 
-            <div class="mining-calculator-shell">
-                <form class="calculator-form" id="public-mining-calculator-form" novalidate>
-                    <div class="calculator-field calculator-field-wide">
-                        <label for="calculator-amount">Amount to deploy</label>
-                        <div class="calculator-input-wrap">
-                            <span class="calculator-input-prefix">$</span>
-                            <input id="calculator-amount" name="amountUSD" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="1,000.00" autocomplete="off" required>
-                        </div>
+            <div class="mining-calculator-panel">
+                <div class="mining-calculator-input">
+                    <h3>Calculation input</h3>
+                    <div class="mining-calculator-switch" role="tablist" aria-label="Calculator input type">
+                        <button type="button" class="active" id="mining-calc-amount-tab" role="tab" aria-selected="true">Capital</button>
+                        <button type="button" id="mining-calc-hashrate-tab" role="tab" aria-selected="false">Hashpower</button>
                     </div>
 
-                    <div class="calculator-field">
-                        <label for="calculator-duration">Duration <span>Optional</span></label>
-                        <div class="calculator-select-wrap">
-                            <select id="calculator-duration" name="durationHours">
-                                <option value="">Use plan duration</option>
-                                <option value="24">24 hours</option>
-                                <option value="72">72 hours</option>
-                                <option value="168">7 days</option>
-                                <option value="336">14 days</option>
-                                <option value="720">30 days</option>
-                                <option value="2160">90 days</option>
-                                <option value="4320">180 days</option>
-                                <option value="8760">365 days</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="calculator-field">
-                        <label for="calculator-compound">Auto-compound <span>Optional</span></label>
-                        <div class="calculator-select-wrap">
-                            <select id="calculator-compound" name="autoCompoundMonths">
-                                <option value="">No auto-compound</option>
-                                <option value="1">1 month</option>
-                                <option value="3">3 months</option>
-                                <option value="6">6 months</option>
-                                <option value="9">9 months</option>
-                                <option value="12">12 months</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <button class="calculator-submit" id="calculator-submit" type="submit">
-                        <span>Calculate</span>
-                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
-                    </button>
-                    <p class="calculator-form-note" id="calculator-form-note">Calculations use the current contract rules returned by the BitHash mining engine.</p>
-                </form>
-
-                <div class="calculator-results" id="public-mining-calculator-results" aria-live="polite">
-                    <div class="calculator-empty-state" id="calculator-empty-state">
-                        <div class="calculator-empty-icon"><i class="fas fa-calculator" aria-hidden="true"></i></div>
-                        <h3>Your estimate will appear here</h3>
-                        <p>Enter an amount and select Calculate to see the contract economics.</p>
-                    </div>
-
-                    <div class="calculator-result-content" id="calculator-result-content" hidden>
-                        <div class="calculator-result-header">
-                            <div>
-                                <span class="result-label">Recommended contract</span>
-                                <h3 id="calculator-plan-name">—</h3>
-                                <p id="calculator-plan-reason">—</p>
+                    <form id="mining-calculator-form" novalidate>
+                        <div class="mining-calculator-field" id="mining-calc-amount-field">
+                            <label for="mining-calc-amount">Capital amount</label>
+                            <div class="mining-calculator-input-wrap">
+                                <span class="mining-calculator-prefix">$</span>
+                                <input id="mining-calc-amount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 1,000" autocomplete="off">
                             </div>
-                            <div class="result-hashrate-badge">
-                                <span>Hashpower</span>
-                                <strong id="calculator-hashrate">—</strong>
+                            <div class="mining-calculator-helper">The calculator resolves your amount against the active contract ranges.</div>
+                        </div>
+
+                        <div class="mining-calculator-field" id="mining-calc-hashrate-field" style="display:none;">
+                            <label for="mining-calc-hashrate">Target hashpower</label>
+                            <div class="mining-calculator-input-wrap">
+                                <input id="mining-calc-hashrate" name="hashrate" type="number" min="0.00000001" step="any" inputmode="decimal" placeholder="e.g. 10" autocomplete="off">
+                                <span class="mining-calculator-prefix" style="padding:0 15px 0 0;">TH/s</span>
                             </div>
+                            <div class="mining-calculator-helper">The backend solves the required capital from the selected contract economics.</div>
                         </div>
 
-                        <div class="calculator-metrics-grid">
-                            <div class="calculator-metric"><span>Final payout</span><strong id="calculator-payout-usd">—</strong><small id="calculator-payout-btc">— BTC</small></div>
-                            <div class="calculator-metric"><span>Estimated profit</span><strong id="calculator-profit-usd">—</strong><small id="calculator-profit-btc">— BTC</small></div>
-                            <div class="calculator-metric"><span>ROI</span><strong id="calculator-roi">—</strong><small id="calculator-net-roi">Net ROI —</small></div>
-                            <div class="calculator-metric"><span>Contract duration</span><strong id="calculator-duration-result">—</strong><small id="calculator-cycles">— cycles</small></div>
-                        </div>
+                        <button class="mining-calculator-action" id="mining-calc-submit" type="submit">Calculate</button>
+                        <div class="mining-calculator-error" id="mining-calc-error" role="alert"></div>
+                    </form>
+                </div>
 
-                        <div class="calculator-secondary-grid">
-                            <div><span>BTC reference price</span><strong id="calculator-btc-price">—</strong></div>
-                            <div><span>Total fees</span><strong id="calculator-fees">—</strong></div>
-                            <div><span>Break-even BTC price</span><strong id="calculator-breakeven">—</strong></div>
-                            <div><span>Profit per cycle</span><strong id="calculator-cycle-profit">—</strong></div>
-                        </div>
-
-                        <div class="calculator-advisory" id="calculator-advisory" hidden></div>
-
-                        <div class="calculator-comparison" id="calculator-comparison" hidden>
-                            <div class="calculator-comparison-head"><span>Available contracts for this amount</span></div>
-                            <div class="calculator-comparison-list" id="calculator-comparison-list"></div>
-                        </div>
+                <div class="mining-calculator-output" aria-live="polite">
+                    <div class="mining-calculator-result-empty" id="mining-calc-empty">
+                        Enter a capital amount or target hashpower to view the backend calculation.
                     </div>
+                    <div class="mining-calculator-result" id="mining-calc-result"></div>
                 </div>
             </div>
         </div>
@@ -8354,9 +8099,15 @@ body:has(#auth-buttons.active) .promo-banner-section {
     <section class="plans-section" id="plans" data-analytics-section="plans">
         <div class="container">
             <div class="section-title" data-aos="fade-up">
-            
+                <h2>Bitcoin Cloud Mining Contracts</h2>
                 <p>Each cloud mining contract operates under a distinct contract hash, tied to live ASIC miner deployments.</p>
-                        <!-- Desktop Grid -->
+                <div class="cloud-mining-icon">
+                    <i class="fas fa-cloud"></i>
+                    <span>Cloud Mining Contracts</span>
+                </div>
+            </div>
+
+            <!-- Desktop Grid -->
             <div class="plans-grid" id="plans-container">
                 <!-- Plans will be dynamically loaded here -->
             </div>
@@ -8456,7 +8207,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
 
             <div class="about-container">
                 <div class="about-image" data-aos="fade-right">
-                    <img src="https://media.bithashcapital.live/mobile-screenshot-2026-09-14T03-48-03.png">
+                    <img src="https://media.bithashcapital.live/ChatGPT%20Image%20Mar%2030%2C%202026%2C%2006_25_59%20PM.png">
                 </div>
                 <div class="about-content" data-aos="fade-left">
                     <h3> Cloud Mining Infrastructure</h3>
@@ -10346,7 +10097,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
         }
 
         // =============================================
-        // PREMIUM PLANS RENDER FUNCTION - backend-video independent
+        // PREMIUM PLANS RENDER FUNCTION - FIXED: users can now invest
         // =============================================
         async function loadPlansData() {
             try {
@@ -10354,10 +10105,16 @@ body:has(#auth-buttons.active) .promo-banner-section {
                 const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
 
                 // API contract:
-                // The /api/plans endpoint supplies plan/economic data only.
-                // Plan media is intentionally NOT read from the backend.
-                // The frontend must render plans successfully even when the
-                // response contains no videoUrl/video_url property.
+                // - every plan may include videoUrl/video_url;
+                // - every plan should include its own estimated daily RETURN RANGE.
+                // The backend must calculate that range using the plan's actual
+                // investment range and contract period. The frontend deliberately
+                // does not calculate or reuse a global daily return.
+                // Recommended response:
+                // estimatedReturns: {
+                //   daily: { range: { display: "0.00010 - 0.00025 BTC" } }
+                // }
+                // Keep media and return economics in the backend.
                 const response = await fetch('https://bithash-backend-hz1a.onrender.com/api/plans', {
                     headers: headers
                 });
@@ -10416,11 +10173,136 @@ body:has(#auth-buttons.active) .promo-banner-section {
             );
         }
 
-        // Plan media is intentionally independent from /api/plans.
-        // The backend does not provide a video field, so plan cards must never
-        // wait for, parse, observe, or otherwise depend on a video URL.
+        // Backend-driven plan media.
+        // The /api/plans endpoint returns the media as:
+        //   plan.videoUrl: "<absolute .mp4 URL>"
+        // Keep the browser markup aligned with that response: one <video>
+        // element containing one <source>. No hardcoded frontend video URL.
+        // The source is attached only when the card approaches the viewport.
         function buildHashpowerVideo(plan) {
-            return '';
+            const videoUrl = typeof plan?.videoUrl === 'string'
+                ? plan.videoUrl.trim()
+                : '';
+
+            if (!videoUrl) return '';
+
+            // Use the hashrate belonging to THIS plan.
+            const hashrateValue = Number(plan?.hashrate);
+            const hashrateText = Number.isFinite(hashrateValue)
+                ? `${formatNumberWithCommas(hashrateValue)} TH/s`
+                : 'Hashrate unavailable';
+
+            return `
+                <div class="plan-hashpower-video-wrap" data-plan-video="${escapeHtmlAttribute(videoUrl)}">
+                    <video
+                        class="plan-hashpower-video"
+                        autoplay
+                        loop
+                        muted
+                        playsinline
+                        disablePictureInPicture
+                        disableRemotePlayback
+                        preload="metadata"
+                        aria-label="${escapeHtmlAttribute(plan?.name || 'Plan')} hashpower video"
+                        data-video-src="${escapeHtmlAttribute(videoUrl)}">
+                        <source data-video-source="${escapeHtmlAttribute(videoUrl)}" type="video/mp4">
+                        Your browser does not support HTML5 video.
+                    </video>
+                    <span class="plan-hashrate-edge-label" aria-label="${escapeHtmlAttribute(hashrateText)}">
+                        <i class="fas fa-microchip" aria-hidden="true"></i>
+                        ${escapeHtmlAttribute(hashrateText)}
+                    </span>
+                    <div class="plan-hashpower-video-fallback" aria-hidden="true">Hashpower video unavailable</div>
+                </div>
+            `;
+        }
+
+        function escapeHtmlAttribute(value) {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/'/g, '&#39;');
+        }
+
+        let planVideoObserver = null;
+
+        function initPlanVideoObserver() {
+            if (planVideoObserver) planVideoObserver.disconnect();
+
+            const videos = document.querySelectorAll('.plan-hashpower-video[data-video-src]');
+            if (!videos.length) return;
+
+            const activateVideo = (video) => {
+                if (video.dataset.loaded === 'true') return;
+
+                const src = video.dataset.videoSrc;
+                if (!src) return;
+
+                const source = video.querySelector('source[data-video-source]');
+                const fallback = video.parentElement?.querySelector('.plan-hashpower-video-fallback');
+
+                // The endpoint supplies a direct MP4 URL in plan.videoUrl.
+                // Put that exact URL into the <source> element, then explicitly
+                // call load() before play(). This is more reliable than assigning
+                // video.src and immediately calling play() on a still-empty element.
+                if (source) {
+                    source.src = src;
+                } else {
+                    video.src = src;
+                }
+
+                video.dataset.loaded = 'true';
+
+                const markReady = () => {
+                    video.classList.add('is-ready');
+                    if (fallback) fallback.setAttribute('aria-hidden', 'true');
+                };
+
+                const markFailed = () => {
+                    video.classList.remove('is-ready');
+                    if (fallback) {
+                        fallback.textContent = 'Hashpower video unavailable';
+                        fallback.setAttribute('aria-hidden', 'false');
+                    }
+                    console.warn('Plan hashpower video failed to load:', src);
+                };
+
+                video.addEventListener('loadeddata', markReady, { once: true });
+                video.addEventListener('canplay', markReady, { once: true });
+                video.addEventListener('error', markFailed, { once: true });
+
+                try {
+                    video.load();
+                    const playPromise = video.play();
+                    if (playPromise && typeof playPromise.catch === 'function') {
+                        playPromise.catch(() => {
+                            // Autoplay can be blocked by a browser policy. The
+                            // video remains muted/inline and will play when the
+                            // browser permits it; do not treat this as a source error.
+                        });
+                    }
+                } catch (error) {
+                    markFailed();
+                }
+            };
+
+            if (!('IntersectionObserver' in window)) {
+                videos.forEach(activateVideo);
+                return;
+            }
+
+            planVideoObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        activateVideo(entry.target);
+                        planVideoObserver.unobserve(entry.target);
+                    }
+                });
+            }, { rootMargin: '300px 0px', threshold: 0.01 });
+
+            videos.forEach(video => planVideoObserver.observe(video));
         }
 
         function buildPlanCard(plan, index, marketContext, userContext) {
@@ -10466,7 +10348,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
                         </div>
                         <div class="plan-metric plan-metric-wide plan-hashpower-metric">
                             <div class="plan-metric-label"><i class="fas fa-microchip" style="color: #9B59B6;"></i> Hashpower</div>
-                            <div class="plan-metric-value">${formatNumberWithCommas(plan.hashrate)} <span style="font-size:0.7rem;color:var(--text-muted);">TH/s</span></div>
+                            <div class="plan-metric-value">${escapeHtmlAttribute(plan.hashrate?.display || `${plan.hashrate?.min ?? 0} - ${plan.hashrate?.max ?? 0} TH/s`)}</div>
                             ${buildHashpowerVideo(plan)}
                         </div>
                     </div>
@@ -10484,76 +10366,14 @@ body:has(#auth-buttons.active) .promo-banner-section {
                     </div>
                 ` : '';
 
-            // Daily return is a BACKEND-SUPPLIED PER-PLAN RANGE.
-            // Never calculate a single daily figure in the browser because each
-            // plan has its own investment range and contract period.
-            function getPlanDailyReturnRange(plan) {
-                const daily = plan?.estimatedReturns?.daily;
-                const candidates = [
-                    daily?.range?.display,
-                    daily?.displayRange,
-                    daily?.rangeDisplay,
-                    plan?.estimatedReturns?.dailyRange?.display,
-                    plan?.estimatedReturns?.dailyRange,
-                    plan?.estimatedDailyReturnRange?.display,
-                    plan?.estimatedDailyReturnRange
-                ];
+            const returnsHtml = '';
 
-                const display = candidates.find(value =>
-                    typeof value === 'string' && value.trim().length > 0
-                );
-
-                return display ? formatBTCText5(display.trim()) : '';
-            }
-
-            const dailyReturnRange = getPlanDailyReturnRange(plan);
-            const returnsHtml = dailyReturnRange ? `
-                <div class="plan-returns">
-                    <div class="plan-returns-label">Estimated Daily Return Range</div>
-                    <div class="plan-returns-value">
-                        ${escapeHtmlAttribute(dailyReturnRange)}
-                        <span class="returns-sub"> daily</span>
-                    </div>
-                </div>
-            ` : '';
-
-            // =============================================
-            // FIXED: Determine button state - RENT HASHRATE
-            // =============================================
-            let buttonState = 'login';
-            let buttonText = 'Login to Rent Hashrate';
-            let buttonTooltip = 'Please login to rent hashrate';
-            let disabled = true;
-
-            // Mining-plan access rule:
-            // The only plan-specific gate is sufficient available balance.
-            // Authentication is still required because the balance belongs to the account.
-            if (userContext && userContext.isLoggedIn) {
-                const mainBalance = Number(userContext.mainBalance?.usd) || 0;
-                const maturedBalance = Number(userContext.maturedBalance?.usd) || 0;
-                const totalBalance = mainBalance + maturedBalance;
-                const minimumRequired = Number(plan.minAmount?.usd) || 0;
-                const hasSufficientBalance = totalBalance >= minimumRequired;
-
-                if (!hasSufficientBalance) {
-                    buttonState = 'insufficient';
-                    buttonText = `Need $${minimumRequired.toLocaleString()}`;
-                    buttonTooltip = `Required balance for this plan: $${minimumRequired.toLocaleString()}`;
-                    disabled = true;
-                } else {
-                    // Sufficient balance is the only plan-specific restriction.
-                    buttonState = 'rent';
-                    buttonText = 'Rent Hashrate';
-                    buttonTooltip = `Rent ${plan.hashrate} TH/s mining capacity`;
-                    disabled = false;
-                }
-            } else {
-                // User not logged in
-                buttonState = 'login';
-                buttonText = 'Login to Rent Hashrate';
-                buttonTooltip = 'Please login to rent hashrate';
-                disabled = true;
-            }
+            // The plans endpoint already resolves the account-specific button state.
+            // Keep the frontend aligned with that response instead of duplicating backend rules.
+            const buttonState = plan.buttonState || (plan.canRent ? 'rent' : 'login');
+            const buttonText = plan.buttonText || (plan.canRent ? 'Rent Hashrate' : 'Login to Rent Hashrate');
+            const buttonTooltip = plan.buttonTooltip || '';
+            const disabled = !plan.canRent;
 
             // Build button class
             let buttonClass = 'plan-button-premium';
@@ -10564,6 +10384,10 @@ body:has(#auth-buttons.active) .promo-banner-section {
                 buttonClass += ' state-login';
             } else if (buttonState === 'insufficient') {
                 buttonClass += ' state-insufficient';
+            } else if (buttonState === 'kyc_required') {
+                buttonClass += ' state-kyc';
+            } else if (buttonState === 'transaction_required') {
+                buttonClass += ' state-transaction';
             }
 
             const disabledAttr = disabled ? 'disabled' : '';
@@ -10576,7 +10400,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
                         ${isPopular ? '<span class="plan-tier-badge popular">Most Popular</span>' : ''}
                         ${bestValueBadge}
 
-                        <div class="plan-header-premium" style="background:linear-gradient(135deg, ${plan.color}15 0%, transparent 100%);">
+                        <div class="plan-header-premium" style="background:var(--bg-card);">
                             <div class="plan-name">${plan.name}</div>
                             <div class="plan-subtitle">${plan.description || `${plan.badge} Cloud Mining`}</div>
                         </div>
@@ -10658,6 +10482,10 @@ body:has(#auth-buttons.active) .promo-banner-section {
                         } else if (this.classList.contains('state-login')) {
                             showNotification('warning', 'Login Required', 'Please login to rent hashrate.');
                             window.location.href = 'login';
+                        } else if (this.classList.contains('state-kyc')) {
+                            showNotification('warning', 'Verification Required', 'Complete the required verification before renting hashpower.');
+                        } else if (this.classList.contains('state-transaction')) {
+                            window.location.href = 'deposit';
                         }
                         return;
                     }
@@ -10946,6 +10774,23 @@ body:has(#auth-buttons.active) .promo-banner-section {
 
         document.getElementById('current-year').textContent = new Date().getFullYear();
 
+        // Download App dropdown - independent from mobile/PC navigation toggles.
+        const appDownloadBtn = document.getElementById('app-download-btn');
+        const appDownloadDropdown = document.getElementById('app-download-dropdown');
+
+        if (appDownloadBtn && appDownloadDropdown) {
+            appDownloadBtn.addEventListener('click', function(event) {
+                event.stopPropagation();
+                const isOpen = appDownloadDropdown.classList.toggle('active');
+                this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                appDownloadDropdown.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+            });
+
+            appDownloadDropdown.addEventListener('click', function(event) {
+                event.stopPropagation();
+            });
+        }
+
         const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
         const mobileMenuDropdown = document.getElementById('mobile-menu-dropdown');
 
@@ -10965,6 +10810,12 @@ body:has(#auth-buttons.active) .promo-banner-section {
         });
 
         document.addEventListener('click', function(event) {
+            if (appDownloadBtn && appDownloadDropdown && !appDownloadBtn.contains(event.target) && !appDownloadDropdown.contains(event.target)) {
+                appDownloadDropdown.classList.remove('active');
+                appDownloadBtn.setAttribute('aria-expanded', 'false');
+                appDownloadDropdown.setAttribute('aria-hidden', 'true');
+            }
+
             if (!mobileMenuToggle.contains(event.target)) {
                 mobileMenuDropdown.classList.remove('active');
                 mobileMenuToggle.innerHTML = '<i class="fas fa-bars"></i>';
@@ -11491,144 +11342,6 @@ body:has(#auth-buttons.active) .promo-banner-section {
             window.location.href = 'dashboard';
         }
 
-
-        // =============================================
-        // PUBLIC MINING CALCULATOR
-        // The calculator intentionally does not require a login token.
-        // =============================================
-        const PUBLIC_MINING_CALCULATOR_ENDPOINT = 'https://bithash-backend-hz1a.onrender.com/api/mining/calculator';
-
-        function calculatorMoney(value) {
-            const n = Number(value);
-            if (!Number.isFinite(n)) return '—';
-            return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
-        }
-
-        function calculatorBTC(value) {
-            const n = Number(value);
-            if (!Number.isFinite(n)) return '—';
-            return n.toLocaleString('en-US', { maximumFractionDigits: 8 }) + ' BTC';
-        }
-
-        function calculatorDuration(hours) {
-            const n = Number(hours);
-            if (!Number.isFinite(n) || n <= 0) return '—';
-            if (n < 24) return `${n}h`;
-            const days = n / 24;
-            return Number.isInteger(days) ? `${days} days` : `${days.toFixed(1)} days`;
-        }
-
-        function setCalculatorLoading(isLoading) {
-            const button = document.getElementById('calculator-submit');
-            if (!button) return;
-            button.disabled = isLoading;
-            button.querySelector('span').textContent = isLoading ? 'Calculating…' : 'Calculate';
-            button.querySelector('i').className = isLoading ? 'fas fa-circle-notch fa-spin' : 'fas fa-arrow-right';
-        }
-
-        function renderCalculatorComparison(plans) {
-            const wrapper = document.getElementById('calculator-comparison');
-            const list = document.getElementById('calculator-comparison-list');
-            if (!wrapper || !list || !Array.isArray(plans) || plans.length === 0) {
-                if (wrapper) wrapper.hidden = true;
-                return;
-            }
-            list.innerHTML = plans.slice(0, 5).map(plan => `
-                <div class="calculator-comparison-row">
-                    <strong>${escapeHtmlAttribute(plan.name || 'Contract')}</strong>
-                    <span>${Number(plan.percentage || 0).toFixed(2)}% return</span>
-                    <span>${calculatorMoney(plan.finalPayoutUSD)}</span>
-                    <span>${Number(plan.roiPercent || 0).toFixed(2)}% ROI</span>
-                </div>
-            `).join('');
-            wrapper.hidden = false;
-        }
-
-        function renderMiningCalculatorResult(payload) {
-            const data = payload?.data || {};
-            const financials = data.financials || {};
-            const cycles = data.cycles || {};
-            const market = data.marketContext || {};
-            const hashrate = data.hashrate || {};
-            const plan = data.plan || data.recommendedContract || {};
-
-            document.getElementById('calculator-empty-state').hidden = true;
-            document.getElementById('calculator-result-content').hidden = false;
-            document.getElementById('calculator-plan-name').textContent = plan.name || 'Contract estimate';
-            document.getElementById('calculator-plan-reason').textContent = data.recommendationNote || data.planSelectionReason || '';
-            document.getElementById('calculator-hashrate').textContent = hashrate.display || `${Number(hashrate.value || 0).toFixed(2)} TH/s`;
-            document.getElementById('calculator-payout-usd').textContent = calculatorMoney(financials.finalPayoutUSD);
-            document.getElementById('calculator-payout-btc').textContent = calculatorBTC(financials.finalPayoutBTC);
-            document.getElementById('calculator-profit-usd').textContent = calculatorMoney(financials.totalProfitUSD);
-            document.getElementById('calculator-profit-btc').textContent = calculatorBTC(financials.totalProfitBTC);
-            document.getElementById('calculator-roi').textContent = `${Number(financials.roiPercent || 0).toFixed(2)}%`;
-            document.getElementById('calculator-net-roi').textContent = `Net ROI ${Number(financials.netROIPercent || 0).toFixed(2)}%`;
-            document.getElementById('calculator-duration-result').textContent = calculatorDuration(cycles.totalDurationHours || plan.durationHours);
-            document.getElementById('calculator-cycles').textContent = `${Number(cycles.total || 1)} cycle${Number(cycles.total || 1) === 1 ? '' : 's'}`;
-            document.getElementById('calculator-btc-price').textContent = calculatorMoney(market.btcPrice);
-            document.getElementById('calculator-fees').textContent = calculatorMoney(financials.totalFeesUSD);
-            document.getElementById('calculator-breakeven').textContent = calculatorMoney(financials.breakEvenBTCPrice);
-            document.getElementById('calculator-cycle-profit').textContent = calculatorMoney(financials.profitPerCycleUSD);
-
-            const advisory = document.getElementById('calculator-advisory');
-            const warnings = Array.isArray(data.warnings) ? data.warnings.filter(Boolean) : [];
-            if (advisory) {
-                advisory.hidden = warnings.length === 0;
-                advisory.textContent = warnings.join(' ');
-            }
-            renderCalculatorComparison(data.allMatchingPlans);
-        }
-
-        async function calculatePublicMiningEstimate(event) {
-            event.preventDefault();
-            const amount = Number(document.getElementById('calculator-amount').value);
-            const durationValue = document.getElementById('calculator-duration').value;
-            const compoundValue = document.getElementById('calculator-compound').value;
-            const note = document.getElementById('calculator-form-note');
-
-            if (!Number.isFinite(amount) || amount <= 0) {
-                note.textContent = 'Enter an amount greater than $0 to calculate an estimate.';
-                document.getElementById('calculator-amount').focus();
-                return;
-            }
-
-            const body = { amountUSD: amount };
-            if (durationValue) body.durationHours = Number(durationValue);
-            if (compoundValue) body.autoCompoundMonths = Number(compoundValue);
-
-            setCalculatorLoading(true);
-            note.textContent = 'Calculating from the current contract rules…';
-
-            try {
-                const response = await fetch(PUBLIC_MINING_CALCULATOR_ENDPOINT, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify(body)
-                });
-                const result = await response.json().catch(() => ({}));
-                if (!response.ok || result.status !== 'success') {
-                    throw new Error(result.message || `Calculator request failed (${response.status})`);
-                }
-                renderMiningCalculatorResult(result);
-                note.textContent = 'Estimate calculated successfully. Final outcomes depend on the contract and market conditions returned by the service.';
-            } catch (error) {
-                const empty = document.getElementById('calculator-empty-state');
-                const content = document.getElementById('calculator-result-content');
-                empty.hidden = false;
-                content.hidden = true;
-                empty.querySelector('h3').textContent = 'Calculation unavailable';
-                empty.querySelector('p').textContent = error.message || 'Unable to calculate at this time. Please try again.';
-                note.textContent = 'The calculator service could not return an estimate. Please try again shortly.';
-            } finally {
-                setCalculatorLoading(false);
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            const calculatorForm = document.getElementById('public-mining-calculator-form');
-            if (calculatorForm) calculatorForm.addEventListener('submit', calculatePublicMiningEstimate);
-        });
-
         document.addEventListener('DOMContentLoaded', function() {
             startAnnouncementsPolling();
             loadPlansData();
@@ -11732,12 +11445,8 @@ body:has(#auth-buttons.active) .promo-banner-section {
             const promoSection = document.getElementById('promoBannerSection');
 
             if (bannerDismissed === 'true') {
-                promoSection.classList.add('is-hidden');
-                promoSection.hidden = true;
                 promoSection.style.display = 'none';
             } else {
-                promoSection.classList.remove('is-hidden');
-                promoSection.hidden = false;
                 promoSection.style.display = 'block';
             }
         }
@@ -11745,14 +11454,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
         function dismissPromoBanner() {
             localStorage.setItem('promoBannerDismissed', 'true');
             const promoSection = document.getElementById('promoBannerSection');
-
-            if (promoSection) {
-                promoSection.classList.add('is-hidden');
-                promoSection.hidden = true;
-                promoSection.style.display = 'none';
-                promoSection.style.margin = '0';
-                promoSection.style.padding = '0';
-            }
+            promoSection.style.display = 'none';
 
             showNotification('info', 'Banner Hidden', 'You can re-enable promotional banners from settings.');
         }
@@ -12398,313 +12100,167 @@ body:has(#auth-buttons.active) .promo-banner-section {
             initCookieConsent();
         });
     </script>
+
+<script id="mining-calculator-js">
+(function () {
+    'use strict';
+
+    const CALCULATOR_ENDPOINT = 'https://bithash-backend-hz1a.onrender.com/api/mining/calculator';
+
+    const money = (value, decimals = 2) => {
+        const n = Number(value);
+        return Number.isFinite(n) ? '$' + n.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) : '--';
+    };
+    const number = (value, decimals = 8) => {
+        const n = Number(value);
+        return Number.isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: decimals }) : '--';
+    };
+    const btc = (value) => {
+        const n = Number(value);
+        return Number.isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: 10 }) + ' BTC' : '--';
+    };
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
+
+    function initMiningCalculator() {
+        const form = document.getElementById('mining-calculator-form');
+        if (!form || form.dataset.initialized === 'true') return;
+        form.dataset.initialized = 'true';
+
+        const amountTab = document.getElementById('mining-calc-amount-tab');
+        const hashrateTab = document.getElementById('mining-calc-hashrate-tab');
+        const amountField = document.getElementById('mining-calc-amount-field');
+        const hashrateField = document.getElementById('mining-calc-hashrate-field');
+        const amountInput = document.getElementById('mining-calc-amount');
+        const hashrateInput = document.getElementById('mining-calc-hashrate');
+        const submit = document.getElementById('mining-calc-submit');
+        const errorBox = document.getElementById('mining-calc-error');
+        const empty = document.getElementById('mining-calc-empty');
+        const result = document.getElementById('mining-calc-result');
+        let mode = 'amount';
+
+        function setMode(nextMode) {
+            mode = nextMode;
+            const amount = mode === 'amount';
+            amountTab.classList.toggle('active', amount);
+            hashrateTab.classList.toggle('active', !amount);
+            amountTab.setAttribute('aria-selected', String(amount));
+            hashrateTab.setAttribute('aria-selected', String(!amount));
+            amountField.style.display = amount ? '' : 'none';
+            hashrateField.style.display = amount ? 'none' : '';
+            errorBox.style.display = 'none';
+            (amount ? amountInput : hashrateInput).focus();
+        }
+
+        amountTab.addEventListener('click', () => setMode('amount'));
+        hashrateTab.addEventListener('click', () => setMode('hashrate'));
+
+        function showError(message) {
+            errorBox.textContent = message;
+            errorBox.style.display = 'block';
+        }
+
+        function renderExact(data) {
+            const m = data.market || {};
+            const h = data.headline || {};
+            const t = data.perTh || {};
+            const summary = data.summary || {};
+            result.innerHTML = `
+                <div class="mining-calculator-result-head">
+                    <div class="mining-calculator-result-title">
+                        <small>Applicable contract</small>
+                        <strong>${escapeHtml(h.contractName || data.match?.matchedPlanName || 'Mining Contract')}</strong>
+                    </div>
+                    <div class="mining-calculator-result-badge">Backend calculation</div>
+                </div>
+                <div class="mining-calculator-metrics">
+                    <div class="mining-calculator-metric"><div class="mining-calculator-metric-label">Capital</div><div class="mining-calculator-metric-value">${money(h.amountUSD)}</div></div>
+                    <div class="mining-calculator-metric"><div class="mining-calculator-metric-label">BTC equivalent</div><div class="mining-calculator-metric-value">${btc(h.amountBTC)}</div></div>
+                    <div class="mining-calculator-metric"><div class="mining-calculator-metric-label">Assigned hashpower</div><div class="mining-calculator-metric-value">${number(h.hashrate)} TH/s</div></div>
+                    <div class="mining-calculator-metric"><div class="mining-calculator-metric-label">Contract duration</div><div class="mining-calculator-metric-value">${number(h.contractDurationDays, 4)} days</div></div>
+                    <div class="mining-calculator-metric"><div class="mining-calculator-metric-label">Contract return</div><div class="mining-calculator-metric-value">${number(h.contractReturnPercent, 4)}%</div></div>
+                    <div class="mining-calculator-metric"><div class="mining-calculator-metric-label">Cycle fee</div><div class="mining-calculator-metric-value">${money(h.cycleFeeUSD)}</div></div>
+                    <div class="mining-calculator-metric"><div class="mining-calculator-metric-label">Calculated return</div><div class="mining-calculator-metric-value">${money(h.expectedReturnUSD)}</div></div>
+                    <div class="mining-calculator-metric"><div class="mining-calculator-metric-label">Calculated profit</div><div class="mining-calculator-metric-value positive">${money(h.expectedProfitUSD)}</div></div>
+                    <div class="mining-calculator-metric"><div class="mining-calculator-metric-label">1 TH/s capital</div><div class="mining-calculator-metric-value">${money(t.capitalRequiredUSD, 2)}</div></div>
+                    <div class="mining-calculator-metric"><div class="mining-calculator-metric-label">BTC price used</div><div class="mining-calculator-metric-value">${money(m.btcPriceUSD, 2)}</div></div>
+                </div>
+                <div class="mining-calculator-summary">${escapeHtml(summary.oneLiner || '')}</div>
+                <div class="mining-calculator-note">${escapeHtml(data.disclaimer?.profitability || 'Values are calculated from the active backend contract configuration and the BTC price returned for this calculation.')}</div>
+            `;
+        }
+
+        function renderRecommendation(data) {
+            const m = data.market || {};
+            const match = data.match || {};
+            const recommendation = data.recommendation || {};
+            const direction = match.userMustIncreaseToUSD != null
+                ? `Increase the amount to ${money(match.userMustIncreaseToUSD)}.`
+                : match.userMustDecreaseToUSD != null
+                    ? `The maximum supported amount is ${money(match.userMustDecreaseToUSD)}.`
+                    : `The next available contract starts at ${money(recommendation.minimumEntryUSD)}.`;
+
+            result.innerHTML = `
+                <div class="mining-calculator-result-head">
+                    <div class="mining-calculator-result-title">
+                        <small>Contract range</small>
+                        <strong>${escapeHtml(match.matchedPlanName || recommendation.planName || 'Available contract')}</strong>
+                    </div>
+                    <div class="mining-calculator-result-badge">Adjustment required</div>
+                </div>
+                <div class="mining-calculator-recommendation">
+                    <strong>${escapeHtml(direction)}</strong>
+                    <p>${escapeHtml(match.explanation || '')}</p>
+                </div>
+                <div class="mining-calculator-metrics">
+                    <div class="mining-calculator-metric"><div class="mining-calculator-metric-label">Minimum entry</div><div class="mining-calculator-metric-value">${money(recommendation.minimumEntryUSD)}</div></div>
+                    <div class="mining-calculator-metric"><div class="mining-calculator-metric-label">Maximum entry</div><div class="mining-calculator-metric-value">${money(recommendation.maximumEntryUSD)}</div></div>
+                    <div class="mining-calculator-metric"><div class="mining-calculator-metric-label">BTC price used</div><div class="mining-calculator-metric-value">${money(m.btcPriceUSD, 2)}</div></div>
+                </div>
+                <div class="mining-calculator-note">The backend did not alter the requested amount. It identified the active contract range that applies to the requested value.</div>
+            `;
+        }
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            errorBox.style.display = 'none';
+            const value = Number(mode === 'amount' ? amountInput.value : hashrateInput.value);
+            if (!Number.isFinite(value) || value <= 0) {
+                showError(mode === 'amount' ? 'Enter a valid capital amount greater than 0.' : 'Enter a valid hashpower value greater than 0.');
+                return;
+            }
+
+            submit.disabled = true;
+            submit.textContent = 'Calculating...';
+            try {
+                const payload = mode === 'amount' ? { amount: value } : { hashrate: value };
+                const response = await fetch(CALCULATOR_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok || data.status !== 'success') {
+                    throw new Error(data.message || data.errors?.[0]?.msg || 'The calculator could not complete the request.');
+                }
+                const payloadData = data.data || {};
+                empty.style.display = 'none';
+                result.classList.add('is-visible');
+                if (payloadData.match?.matchType === 'exact') renderExact(payloadData);
+                else renderRecommendation(payloadData);
+            } catch (error) {
+                showError(error.message || 'The calculator could not complete the request. Please try again.');
+            } finally {
+                submit.disabled = false;
+                submit.textContent = 'Calculate';
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initMiningCalculator);
+    else initMiningCalculator();
+})();
+</script>
+
     <script src="tracker.js"></script>
-
-
-
-
-<style id="header-balance-responsive-patch">
-    /* =========================================================
-       FINAL HEADER BALANCE LAYOUT
-       - Balances live in the fixed header area, not Plans.
-       - Two balances stay on one centered horizontal row.
-       - Mobile buttons are compact/moderate, matching the reference.
-       - No JavaScript font-size fitting is used.
-       - Banner and first body section receive explicit clearance.
-       ========================================================= */
-
-    :root {
-        --site-header-height: 72px;
-        --balance-strip-height: 48px;
-        --header-content-gap: 16px;
-        --body-clearance: 24px;
-    }
-
-    /* Balance strip: directly below the fixed 72px header. */
-    header #user-balance-container {
-        position: fixed !important;
-        top: var(--site-header-height) !important;
-        left: 0 !important;
-        right: 0 !important;
-        width: 100% !important;
-        height: var(--balance-strip-height) !important;
-        min-height: var(--balance-strip-height) !important;
-        padding: 5px 12px !important;
-        margin: 0 !important;
-        box-sizing: border-box !important;
-        background: rgba(8, 11, 15, 0.98) !important;
-        border: 0 !important;
-        z-index: 999 !important;
-        overflow: visible !important;
-    }
-
-    header #user-balance-container > .container {
-        width: 100% !important;
-        max-width: none !important;
-        height: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-    }
-
-    header .user-balances {
-        width: 100% !important;
-        height: 100% !important;
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        justify-content: center !important;
-        align-items: center !important;
-        gap: 12px !important;
-        margin: 0 !important;
-        overflow: visible !important;
-    }
-
-    header .user-balance {
-        flex: 0 1 auto !important;
-        width: 190px !important;
-        max-width: 220px !important;
-        min-width: 0 !important;
-        height: 38px !important;
-        padding: 5px 10px !important;
-        margin: 0 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: flex-start !important;
-        gap: 7px !important;
-        border-radius: 10px !important;
-        box-sizing: border-box !important;
-        overflow: hidden !important;
-        white-space: nowrap !important;
-    }
-
-    header .user-balance > i {
-        flex: 0 0 auto !important;
-        font-size: 0.85rem !important;
-        line-height: 1 !important;
-    }
-
-    header .balance-asset-row {
-        flex: 1 1 auto !important;
-        width: auto !important;
-        min-width: 0 !important;
-        max-width: 100% !important;
-        display: flex !important;
-        align-items: center !important;
-        gap: 4px !important;
-        overflow: hidden !important;
-        white-space: nowrap !important;
-        line-height: 1 !important;
-    }
-
-    header .balance-asset-logo {
-        flex: 0 0 auto !important;
-        width: 17px !important;
-        height: 17px !important;
-    }
-
-    header .balance-asset-row > span {
-        min-width: 0 !important;
-        white-space: nowrap !important;
-        text-overflow: clip !important;
-        line-height: 1 !important;
-    }
-
-    /* Fixed responsive sizing only; no per-value font resizing. */
-    header .balance-asset-row [id$="-asset-amount"] {
-        flex: 1 1 auto !important;
-        min-width: 0 !important;
-        font-size: 0.78rem !important;
-        font-variant-numeric: tabular-nums !important;
-        letter-spacing: -0.02em !important;
-    }
-
-    header .balance-asset-row [id$="-asset-symbol"] {
-        flex: 0 0 auto !important;
-        font-size: 0.72rem !important;
-    }
-
-    /* Banner clearance while balances are visible. */
-    .promo-banner-section {
-        margin-top: calc(var(--site-header-height) + var(--balance-strip-height) + var(--header-content-gap)) !important;
-        margin-bottom: 20px !important;
-    }
-
-    /* Logged-out header: there is no visible balance strip. */
-    body:has(#auth-buttons[style*="display: flex"]):not(:has(#user-balance-container[style*="display: block"])) .promo-banner-section,
-    body:has(#auth-buttons.active):not(:has(#user-balance-container[style*="display: block"])) .promo-banner-section {
-        margin-top: calc(var(--site-header-height) + var(--header-content-gap)) !important;
-    }
-
-    /* Hidden banner must not collapse the first body section underneath the fixed header. */
-    .promo-banner-section[hidden],
-    .promo-banner-section.is-hidden,
-    .promo-banner-section.hidden {
-        display: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-    /* Banner hidden + logged-in: clear header + balance strip. */
-    body:has(.promo-banner-section[hidden]):has(#user-balance-container[style*="display: block"]) .hero-section,
-    body:has(.promo-banner-section.is-hidden):has(#user-balance-container[style*="display: block"]) .hero-section,
-    body:has(.promo-banner-section.hidden):has(#user-balance-container[style*="display: block"]) .hero-section {
-        margin-top: calc(var(--site-header-height) + var(--balance-strip-height) + var(--body-clearance)) !important;
-        padding-top: 0 !important;
-    }
-
-    /* Banner hidden + logged-out: clear fixed header only. */
-    body:has(.promo-banner-section[hidden]):not(:has(#user-balance-container[style*="display: block"])) .hero-section,
-    body:has(.promo-banner-section.is-hidden):not(:has(#user-balance-container[style*="display: block"])) .hero-section,
-    body:has(.promo-banner-section.hidden):not(:has(#user-balance-container[style*="display: block"])) .hero-section {
-        margin-top: calc(var(--site-header-height) + var(--body-clearance)) !important;
-        padding-top: 0 !important;
-    }
-
-    /* =========================================================
-       MOBILE — compact horizontal balance controls
-       ========================================================= */
-    @media (max-width: 768px) {
-        :root {
-            --balance-strip-height: 46px;
-            --header-content-gap: 12px;
-            --body-clearance: 22px;
-        }
-
-        header #user-balance-container {
-            height: var(--balance-strip-height) !important;
-            min-height: var(--balance-strip-height) !important;
-            padding: 4px 8px !important;
-        }
-
-        header .user-balances {
-            gap: 8px !important;
-            justify-content: center !important;
-        }
-
-        /* Compact—not full-width—buttons, like the supplied mobile reference. */
-        header .user-balance {
-            width: clamp(132px, 42vw, 160px) !important;
-            max-width: clamp(132px, 42vw, 160px) !important;
-            height: 36px !important;
-            padding: 4px 7px !important;
-            gap: 5px !important;
-            border-radius: 9px !important;
-        }
-
-        header .user-balance > i {
-            font-size: 0.74rem !important;
-        }
-
-        header .balance-asset-row {
-            gap: 3px !important;
-        }
-
-        header .balance-asset-logo {
-            width: 14px !important;
-            height: 14px !important;
-        }
-
-        header .balance-asset-row [id$="-asset-amount"] {
-            font-size: 0.70rem !important;
-            letter-spacing: -0.025em !important;
-        }
-
-        header .balance-asset-row [id$="-asset-symbol"] {
-            font-size: 0.64rem !important;
-        }
-
-        .promo-banner-section {
-            margin-top: calc(var(--site-header-height) + var(--balance-strip-height) + var(--header-content-gap)) !important;
-            margin-bottom: 18px !important;
-            padding-top: 0 !important;
-            padding-bottom: 0 !important;
-        }
-
-        body:has(#auth-buttons[style*="display: flex"]):not(:has(#user-balance-container[style*="display: block"])) .promo-banner-section,
-        body:has(#auth-buttons.active):not(:has(#user-balance-container[style*="display: block"])) .promo-banner-section {
-            margin-top: calc(var(--site-header-height) + var(--header-content-gap)) !important;
-        }
-    }
-
-    @media (max-width: 480px) {
-        :root {
-            --balance-strip-height: 44px;
-        }
-
-        header #user-balance-container {
-            padding-left: 6px !important;
-            padding-right: 6px !important;
-        }
-
-        header .user-balances {
-            gap: 6px !important;
-        }
-
-        header .user-balance {
-            width: clamp(130px, 42vw, 158px) !important;
-            max-width: clamp(130px, 42vw, 158px) !important;
-            padding: 4px 6px !important;
-            gap: 4px !important;
-        }
-
-        header .balance-asset-logo {
-            width: 13px !important;
-            height: 13px !important;
-        }
-
-        header .balance-asset-row [id$="-asset-amount"] {
-            font-size: 0.66rem !important;
-        }
-
-        header .balance-asset-row [id$="-asset-symbol"] {
-            font-size: 0.60rem !important;
-        }
-    }
-
-    @media (max-width: 340px) {
-        :root {
-            --balance-strip-height: 43px;
-        }
-
-        header .user-balances {
-            gap: 4px !important;
-        }
-
-        header .user-balance {
-            width: 128px !important;
-            max-width: 128px !important;
-            padding-left: 5px !important;
-            padding-right: 5px !important;
-            gap: 3px !important;
-        }
-
-        header .balance-asset-logo {
-            width: 12px !important;
-            height: 12px !important;
-        }
-
-        header .balance-asset-row [id$="-asset-amount"] {
-            font-size: 0.62rem !important;
-        }
-    }
-
-    /* Banner hidden on mobile: keep the hero/body below all fixed controls. */
-    @media (max-width: 768px) {
-        body:has(.promo-banner-section[hidden]):has(#user-balance-container[style*="display: block"]) .hero-section,
-        body:has(.promo-banner-section.is-hidden):has(#user-balance-container[style*="display: block"]) .hero-section,
-        body:has(.promo-banner-section.hidden):has(#user-balance-container[style*="display: block"]) .hero-section {
-            margin-top: calc(var(--site-header-height) + var(--balance-strip-height) + var(--body-clearance)) !important;
-        }
-
-        body:has(.promo-banner-section[hidden]):not(:has(#user-balance-container[style*="display: block"])) .hero-section,
-        body:has(.promo-banner-section.is-hidden):not(:has(#user-balance-container[style*="display: block"])) .hero-section,
-        body:has(.promo-banner-section.hidden):not(:has(#user-balance-container[style*="display: block"])) .hero-section {
-            margin-top: calc(var(--site-header-height) + var(--body-clearance)) !important;
-        }
-    }
-</style>
-
-
-
 </body>
 </html>
