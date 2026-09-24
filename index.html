@@ -11819,12 +11819,12 @@ body:has(#auth-buttons.active) .promo-banner-section {
             const planLight = safe(plan?.lightColor || plan?.color || 'var(--accent)');
 
             const labelHtml = backendLabel
-                ? `<span class="plan-tier-badge" aria-label="${safe(labelText)} plan label">${safe(labelText)}</span>`
+                ? `<span class="plan-tier-badge" aria-label="${safe(labelText)} plan label"><i class="fas fa-file-signature" aria-hidden="true"></i>${safe(labelText)}</span>`
                 : '';
             const bestValueHtml = isBestValue
                 ? `<span class="plan-value-label"><i class="fas fa-star" aria-hidden="true"></i> Best Value</span>`
                 : '';
-            const popularHtml = isPopular ? `<span class="plan-popular-label" aria-label="Most popular contract"><i class="fas fa-fire" aria-hidden="true"></i> Most Popular</span>` : '';
+            const popularHtml = isPopular ? `<span class="plan-popular-corner" aria-hidden="true"><span>POPULAR</span></span>` : '';
 
             const featureHtml = features.length ? `<div class="plan-features">
                 ${features.map(feature => `<div class="plan-feature"><span class="feature-dot" aria-hidden="true"></span><span>${safe(feature)}</span></div>`).join('')}
@@ -12129,12 +12129,12 @@ function renderPremiumPlans(plansData) {
                     <span class="bhc-calc-contract-rate">${calculatorEscape(option?.planPercentage != null ? `+${option.planPercentage}%` : '')}</span>
                 </div>
                 <div class="bhc-calc-contract-grid">
-                    <div class="bhc-calc-contract-metric"><span>Investment</span><strong>${calculatorMoney(investment)}</strong></div>
-                    <div class="bhc-calc-contract-metric fee"><span>Fees</span><strong>${calculatorMoney(totalFees)}</strong></div>
-                    <div class="bhc-calc-contract-metric"><span>Gross return</span><strong>${calculatorMoney(totalReturn)}</strong></div>
-                    <div class="bhc-calc-contract-metric profit"><span>Net profit</span><strong>${calculatorMoney(totalProfit)}</strong></div>
-                    <div class="bhc-calc-contract-metric"><span>Final payout</span><strong>${calculatorMoney(finalPayout)}</strong></div>
-                    <div class="bhc-calc-contract-metric"><span>ROI</span><strong>${Number.isFinite(roi) ? `${roi}%` : '--'}</strong></div>
+                    <div class="bhc-calc-contract-metric is-capital"><span><i class="fas fa-wallet" aria-hidden="true"></i> Investment</span><strong>${calculatorMoney(investment)}</strong></div>
+                     <div class="bhc-calc-contract-metric fee"><span><i class="fas fa-receipt" aria-hidden="true"></i> Fees</span><strong>${calculatorMoney(totalFees)}</strong></div>
+                     <div class="bhc-calc-contract-metric is-gross"><span><i class="fas fa-arrow-trend-up" aria-hidden="true"></i> Gross return</span><strong>${calculatorMoney(totalReturn)}</strong></div>
+                     <div class="bhc-calc-contract-metric profit"><span><i class="fas fa-sack-dollar" aria-hidden="true"></i> Net profit</span><strong>${calculatorMoney(totalProfit)}</strong></div>
+                     <div class="bhc-calc-contract-metric is-payout"><span><i class="fas fa-money-bill-transfer" aria-hidden="true"></i> Final payout</span><strong>${calculatorMoney(finalPayout)}</strong></div>
+                     <div class="bhc-calc-contract-metric is-roi"><span><i class="fas fa-percent" aria-hidden="true"></i> ROI</span><strong>${Number.isFinite(roi) ? `${roi}%` : '--'}</strong></div>
                 </div>
                 <div class="bhc-calc-contract-footer">
                     <span><i class="fas fa-microchip" aria-hidden="true"></i>${calculatorNumber(option?.hashpower)} TH/s</span>
@@ -14385,3 +14385,57 @@ body, body * { background-image:none !important; }
 </style>
 </body>
 </html>
+
+
+<style id="bhc-final-patch">
+/* Final patch: flat reference-style plans, semantic colors, responsive calculator. */
+.plans-section{background:#080b0f!important;padding:clamp(46px,6vw,72px) 0!important}
+.plans-grid{align-items:stretch;gap:18px!important}
+.plan-card-premium{--card-accent:var(--plan-color,#f7a600);--card-bg:var(--plan-bg,#101419);background:#070b0f!important;border:1px solid var(--plan-border,rgba(255,255,255,.1))!important;border-radius:15px!important;box-shadow:none!important;overflow:hidden!important;transform:none}
+.plan-card-premium:hover{transform:translateY(-2px);background:#070b0f!important;border-color:var(--card-accent)!important;box-shadow:none!important}
+.plan-card-premium .plan-label-row{position:relative;z-index:10;min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 0}
+.plan-card-premium .plan-label-left,.plan-card-premium .plan-label-right{display:flex;align-items:center;gap:7px;min-width:0}
+.plan-card-premium .plan-tier-badge{position:static!important;display:inline-flex!important;align-items:center;gap:5px;width:max-content;max-width:100%;padding:5px 8px!important;border-radius:6px!important;background:var(--card-bg)!important;border:1px solid var(--plan-border,rgba(255,255,255,.1))!important;color:var(--card-accent)!important;font-size:.58rem!important;font-weight:800;letter-spacing:.035em;text-transform:none!important;white-space:nowrap}
+.plan-card-premium .plan-tier-badge i{color:var(--card-accent)!important}
+.plan-card-premium .plan-value-label{display:inline-flex;align-items:center;gap:5px;padding:5px 8px!important;border-radius:6px;background:#1f9d3a!important;color:#fff!important;border:1px solid #1f9d3a!important;font-size:.58rem;font-weight:800}
+.plan-card-premium .plan-header-premium{min-height:116px!important;padding:18px 22px 18px!important;background:var(--card-bg)!important;border-bottom:1px solid var(--plan-border,rgba(255,255,255,.1))!important;justify-content:flex-end}
+.plan-card-premium .plan-name-label{color:#fff!important}.plan-card-premium .plan-return-value{color:var(--card-accent)!important}
+.plan-card-premium .plan-body-premium{padding:18px 20px 20px!important}
+.plan-card-premium .plan-metric{background:#101419!important;border:1px solid #232a31!important;box-shadow:none!important}
+.plan-card-premium .plan-metric:hover{background:#101419!important;border-color:#303841!important}
+.plan-card-premium .plan-pair>div{background:#0c1116!important;border:1px solid #20262d!important}
+.plan-card-premium .plan-pair span{color:#707a86!important}.plan-card-premium .plan-pair strong{color:#f2f4f7!important}
+.plan-card-premium .plan-feature span:last-child{color:#c7cdd5!important}.plan-card-premium .feature-dot{background:var(--card-accent)!important}
+.plan-card-premium .plan-button-premium.state-rent{background:#f7a600!important;border-color:#f7a600!important;color:#080b0f!important;box-shadow:none!important}
+.plan-card-premium .plan-button-premium.state-rent:hover{background:#ffb11a!important;border-color:#ffb11a!important}
+.plan-card-premium .plan-popular-label{display:none!important}.plan-card-premium.is-popular{border-color:#d4af37!important}
+/* isPopular: gold diagonal corner touching the exact card tip. */
+.plan-card-premium .plan-popular-corner{position:absolute!important;top:-1px!important;right:-1px!important;width:104px!important;height:104px!important;z-index:30!important;pointer-events:none!important;overflow:hidden!important}
+.plan-card-premium .plan-popular-corner:before{content:""!important;position:absolute!important;top:0!important;right:0!important;width:0!important;height:0!important;border-top:104px solid #d4af37!important;border-left:104px solid transparent!important}
+.plan-card-premium .plan-popular-corner span{position:absolute!important;top:21px!important;right:1px!important;width:74px!important;transform:rotate(45deg)!important;color:#080b0f!important;font-size:.49rem!important;font-weight:900!important;letter-spacing:.07em!important;line-height:1!important;text-align:center!important}
+
+/* Plan semantic icons. */
+.plan-card-premium .icon-bitcoin{color:#f7931a!important}.plan-card-premium .icon-investment{color:#60a5fa!important}.plan-card-premium .icon-return{color:#22c55e!important}.plan-card-premium .icon-duration{color:#a78bfa!important}.plan-card-premium .icon-hashrate{color:#22d3ee!important}
+
+/* Calculator resilience. */
+.bhc-calculator{width:100%;overflow:hidden}.bhc-calc-shell{width:100%;min-width:0;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)!important}
+.bhc-calc-controls,.bhc-calc-results{min-width:0;max-width:100%}.bhc-calc-tabs-v3{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.bhc-calc-tab-v3{min-width:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bhc-calc-field-v3,.bhc-calc-input-v3,.bhc-calc-panel-v3{min-width:0}.bhc-calc-input-v3 input{min-width:0;width:100%}.bhc-calc-range-v3{width:100%;max-width:100%}
+.bhc-calc-quick-v3,.bhc-calc-duration-v3{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bhc-calc-duration-v3{grid-template-columns:repeat(5,minmax(0,1fr))}
+.bhc-calc-quick-v3 button,.bhc-calc-duration-v3 button{min-width:0}.bhc-calc-actions-v3{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px}.bhc-calc-primary-v3,.bhc-calc-secondary-v3{min-width:0}
+.bhc-calc-contract-list{min-width:0;overflow-x:hidden}.bhc-calc-contract-card{min-width:0;overflow:hidden}.bhc-calc-contract-grid,.bhc-calc-contract-metric{min-width:0}
+.bhc-calc-contract-metric span{display:flex;align-items:center;gap:5px;min-width:0}.bhc-calc-contract-metric span i{flex:0 0 auto;color:var(--accent)}
+.bhc-calc-contract-metric.is-capital span i{color:#60a5fa}.bhc-calc-contract-metric.fee{border-color:rgba(245,158,11,.24)}.bhc-calc-contract-metric.fee span i,.bhc-calc-contract-metric.fee strong{color:#f59e0b}
+.bhc-calc-contract-metric.is-gross{border-color:rgba(96,165,250,.22)}.bhc-calc-contract-metric.is-gross span i,.bhc-calc-contract-metric.is-gross strong{color:#60a5fa}
+.bhc-calc-contract-metric.profit{border-color:rgba(34,197,94,.24)}.bhc-calc-contract-metric.profit span i,.bhc-calc-contract-metric.profit strong{color:#22c55e}
+.bhc-calc-contract-metric.is-payout{border-color:rgba(45,212,191,.20)}.bhc-calc-contract-metric.is-payout span i,.bhc-calc-contract-metric.is-payout strong{color:#2dd4bf}
+.bhc-calc-contract-metric.is-roi{border-color:rgba(167,139,250,.22)}.bhc-calc-contract-metric.is-roi span i,.bhc-calc-contract-metric.is-roi strong{color:#a78bfa}
+.bhc-calc-contract-metric.is-hash span i{color:#22d3ee}.bhc-calc-contract-metric.is-rate span i{color:#f59e0b}
+.bhc-calc-gross-hero{border-color:rgba(96,165,250,.28)!important;background:#0b1016!important}.bhc-calc-gross-hero .bhc-calc-hero-label i,.bhc-calc-gross-hero strong{color:#60a5fa!important}
+.bhc-calc-highlight.is-net{border-color:rgba(34,197,94,.28)!important}.bhc-calc-highlight.is-net span i,.bhc-calc-highlight.is-net strong{color:#22c55e!important}
+.bhc-calc-highlight.is-hash span i,.bhc-calc-highlight.is-hash strong{color:#22d3ee!important}
+@media(max-width:960px){.bhc-calc-shell{grid-template-columns:1fr!important}.bhc-calc-controls{border-right:0!important;border-bottom:1px solid var(--border)}.bhc-calc-results-v3{position:static!important;min-height:0!important}}
+@media(max-width:700px){.bhc-calc-result-shell{grid-template-columns:1fr!important}.bhc-calc-contract-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:520px){.bhc-calculator{padding:42px 0!important}.bhc-calc-controls,.bhc-calc-results{padding:15px 12px!important}.bhc-calc-tabs-v3{grid-template-columns:1fr 1fr!important}.bhc-calc-actions-v3{grid-template-columns:1fr!important}.bhc-calc-secondary-v3{width:100%}.bhc-calc-quick-v3{grid-template-columns:repeat(2,minmax(0,1fr))!important}.bhc-calc-duration-v3{grid-template-columns:repeat(5,minmax(0,1fr))!important}.bhc-calc-contract-grid{grid-template-columns:1fr 1fr!important}.plan-card-premium .plan-popular-corner{width:92px!important;height:92px!important}.plan-card-premium .plan-popular-corner:before{border-top-width:92px!important;border-left-width:92px!important}.plan-card-premium .plan-popular-corner span{top:19px!important;width:65px!important;font-size:.44rem!important}}
+@media(max-width:380px){.bhc-calc-contract-grid{grid-template-columns:1fr!important}.bhc-calc-duration-v3{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+</style>
