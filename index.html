@@ -10676,6 +10676,23 @@ body:has(#auth-buttons.active) .promo-banner-section {
         // =============================================
         // PREMIUM PLANS RENDER FUNCTION - backend-video independent
         // =============================================
+        // Backend-aligned HTML escaping.  The /api/plans response is trusted data,
+        // but plan names/descriptions/features must still be escaped before insertion.
+        function escapeHtmlAttribute(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // /api/plans does not return estimatedReturns/daily.  Do not invent or
+        // calculate a daily-return field in the browser.
+        function getPlanDailyReturnRange() {
+            return '';
+        }
+
         async function loadPlansData() {
             try {
                 const token = localStorage.getItem('jwtToken');
@@ -10696,13 +10713,14 @@ body:has(#auth-buttons.active) .promo-banner-section {
 
                 const data = await response.json();
 
-                if (data.status === 'success' && data.data && data.data.plans) {
-                    renderPremiumPlans(data.data);
-                } else {
-                    throw new Error('Invalid plans data received');
+                if (data.status !== 'success' || !data.data || !Array.isArray(data.data.plans)) {
+                    throw new Error(data.message || 'Invalid plans response received');
                 }
 
+                renderPremiumPlans(data.data);
+
             } catch (error) {
+                console.error('Plans load/render error:', error);
                 showNotification('error', 'Connection Error', 'Failed to load cloud mining contracts. Please try again later.');
 
                 const plansContainer = document.getElementById('plans-container');
@@ -10794,8 +10812,8 @@ body:has(#auth-buttons.active) .promo-banner-section {
                     ? `${formatNumber(hashMin)} – ${formatNumber(hashMax)} TH/s`
                     : '--');
 
-            // /api/plans does not expose estimatedReturns/daily. Do not render
-            // a value that the endpoint does not actually return.
+            const dailyReturn = getPlanDailyReturnRange(plan);
+
             const features = Array.isArray(plan.features) ? plan.features : [];
             const featuresHtml = features.length ? `
                 <div class="plan-features">
@@ -10808,11 +10826,9 @@ body:has(#auth-buttons.active) .promo-banner-section {
                 </div>
             ` : '';
 
-            // Use the backend's exact rental state/text/tooltip.
-            // The endpoint intentionally does not expose a contract ID.
             const state = plan.buttonState || (plan.canRent ? 'rent' : 'login');
             const disabled = !Boolean(plan.canRent);
-            const buttonText = plan.buttonText || 'Login to Rent Hashpower';
+            const buttonText = plan.buttonText || (plan.canRent ? 'Rent Hashrate' : 'Login to Rent Hashrate');
             const buttonTooltip = plan.buttonTooltip || '';
             const buttonClass = `plan-button-premium state-${state}`;
 
@@ -10866,6 +10882,12 @@ body:has(#auth-buttons.active) .promo-banner-section {
                                 <div class="plan-metric-value">${hashpowerRange}</div>
                             </div>
 
+                            ${dailyReturn ? `
+                                <div class="plan-metric plan-metric-wide">
+                                    <div class="plan-metric-label"><i class="fas fa-chart-line" style="color:${color};"></i> Estimated daily return</div>
+                                    <div class="plan-metric-value">${escapeHtmlAttribute(dailyReturn)}</div>
+                                </div>
+                            ` : ''}
                         </div>
 
                         ${featuresHtml}
@@ -10923,23 +10945,23 @@ body:has(#auth-buttons.active) .promo-banner-section {
                     const planName = this.dataset.planName || '';
 
                     if (this.disabled) {
-                        if (this.classList.contains('state-kyc_required')) {
-                            showNotification('warning', 'KYC Required', 'Complete KYC verification before renting hashpower.');
-                        } else if (this.classList.contains('state-transaction_required')) {
-                            showNotification('warning', 'Recent Transaction Required', 'Make a deposit or withdrawal before renting hashpower.');
-                        } else if (this.classList.contains('state-insufficient')) {
-                            showNotification('warning', 'Insufficient Balance', 'Please deposit funds to rent hashpower.');
+                        if (this.classList.contains('state-insufficient')) {
+                            showNotification('warning', 'Insufficient Balance', 'Please deposit funds to rent hashrate.');
                             window.location.href = 'deposit';
                         } else if (this.classList.contains('state-login')) {
-                            showNotification('warning', 'Login Required', 'Please login to rent hashpower.');
+                            showNotification('warning', 'Login Required', 'Please login to rent hashrate.');
                             window.location.href = 'login';
+                        } else if (this.classList.contains('state-kyc_required')) {
+                            showNotification('warning', 'KYC Required', 'Complete KYC verification before renting hashpower.');
+                            window.location.href = 'accountsetting#security';
+                        } else if (this.classList.contains('state-transaction_required')) {
+                            showNotification('warning', 'Deposit Required', 'Make a qualifying transaction before renting hashpower.');
+                            window.location.href = 'deposit';
                         }
                         return;
                     }
 
                     if (this.classList.contains('state-rent')) {
-                        // The plans endpoint intentionally omits contract IDs.
-                        // cloudmining.html receives the backend display name only.
                         redirectToCloudMining(null, planName);
                     }
                 });
