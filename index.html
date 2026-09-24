@@ -7649,98 +7649,102 @@ body:has(#auth-buttons.active) .promo-banner-section {
 </style>
 
 
-<style id="mining-query-panel-styles">
+<style id="mining-query-console-styles">
 /* =========================================================
-   MINING QUERY PANEL
-   No gradients — intentionally uses solid surfaces only.
+   MINING QUERY CONSOLE
+   Flat premium treatment — no gradients, no live-status UI.
    ========================================================= */
 .mining-query-section {
-    padding: 34px 0 54px;
-    background: var(--bg-base);
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
+    width: 100%;
+    padding: 8px 0 34px;
 }
 
 .mining-query-shell {
     width: 100%;
-    max-width: 1180px;
-    margin: 0 auto;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 18px 50px rgba(0,0,0,.22);
+    background: #0B0F14;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.22);
 }
 
-.mining-query-header {
-    padding: 28px 30px 22px;
-    border-bottom: 1px solid var(--border);
+.mining-query-heading {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 22px;
+    gap: 24px;
+    margin-bottom: 24px;
 }
 
 .mining-query-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--accent);
-    font-size: .72rem;
-    font-weight: 700;
-    letter-spacing: .11em;
-    text-transform: uppercase;
+    display: inline-block;
     margin-bottom: 8px;
+    color: #F7A600;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
 }
 
-.mining-query-kicker i { font-size: .78rem; }
-
-.mining-query-title {
+.mining-query-heading h2,
+.mining-query-results-head h3 {
     margin: 0;
-    color: var(--text-primary);
-    font-size: clamp(1.35rem, 2.4vw, 2rem);
-    line-height: 1.2;
-    letter-spacing: -.025em;
+    color: #FFFFFF;
+    font-weight: 700;
+    letter-spacing: -0.02em;
 }
 
-.mining-query-description {
-    margin: 9px 0 0;
-    max-width: 720px;
-    color: var(--text-secondary);
-    font-size: .9rem;
-    line-height: 1.65;
+.mining-query-heading h2 {
+    font-size: clamp(1.45rem, 2vw, 2rem);
 }
 
-.mining-query-live {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 11px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    color: var(--text-secondary);
-    background: var(--bg-hover);
-    font-size: .72rem;
+.mining-query-heading p {
+    max-width: 760px;
+    margin: 8px 0 0;
+    color: #8F98A5;
+    font-size: 0.94rem;
+}
+
+.mining-query-tabs {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+    margin-bottom: 20px;
+    padding: 4px;
+    background: #080B0F;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+}
+
+.mining-query-tab {
+    flex: 1 1 0;
+    min-height: 42px;
+    padding: 9px 14px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: #8F98A5;
+    font: inherit;
+    font-size: 0.88rem;
     font-weight: 600;
-    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
-.mining-query-live-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--positive);
-    box-shadow: 0 0 0 3px rgba(34,139,34,.12);
+.mining-query-tab:hover {
+    color: #FFFFFF;
+    background: rgba(255,255,255,0.035);
+}
+
+.mining-query-tab.active {
+    color: #FFFFFF;
+    background: #151A21;
+    border-color: rgba(255,255,255,0.09);
 }
 
 .mining-query-form {
-    padding: 24px 30px 28px;
-}
-
-.mining-query-fields {
     display: grid;
-    grid-template-columns: minmax(170px, 1.15fr) repeat(3, minmax(150px, 1fr)) auto;
+    grid-template-columns: minmax(180px, 1.1fr) minmax(160px, 0.8fr) minmax(210px, 1fr) auto;
     gap: 12px;
     align-items: end;
 }
@@ -7751,251 +7755,280 @@ body:has(#auth-buttons.active) .promo-banner-section {
 
 .mining-query-field label {
     display: block;
-    margin: 0 0 7px;
-    color: var(--text-secondary);
-    font-size: .72rem;
-    font-weight: 700;
-    letter-spacing: .02em;
+    margin-bottom: 7px;
+    color: #B7BDC6;
+    font-size: 0.78rem;
+    font-weight: 600;
 }
 
-.mining-query-field input,
-.mining-query-field select {
+.mining-query-input-wrap {
+    position: relative;
+}
+
+.mining-query-input-wrap > span {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6C7480;
+    font-size: 0.9rem;
+    pointer-events: none;
+}
+
+.mining-query-form input,
+.mining-query-form select {
     width: 100%;
-    min-height: 46px;
+    height: 46px;
     padding: 0 13px;
-    border: 1px solid var(--border-strong);
-    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 9px;
     outline: none;
-    background: var(--bg-surface);
-    color: var(--text-primary);
+    background: #080B0F;
+    color: #FFFFFF;
     font: inherit;
-    font-size: .86rem;
-    transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+    font-size: 0.88rem;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
-.mining-query-field input::placeholder {
-    color: var(--text-muted);
+.mining-query-input-wrap input {
+    padding-left: 30px;
 }
 
-.mining-query-field input:focus,
-.mining-query-field select:focus {
-    border-color: var(--accent);
-    background: var(--bg-card);
-    box-shadow: 0 0 0 3px rgba(247,166,0,.08);
+.mining-query-form input::placeholder {
+    color: #59616C;
+}
+
+.mining-query-form input:focus,
+.mining-query-form select:focus {
+    border-color: rgba(247,166,0,0.65);
+    background: #0A0E13;
+}
+
+.mining-query-form select {
+    appearance: auto;
 }
 
 .mining-query-submit {
-    min-height: 46px;
-    padding: 0 19px;
-    border: 0;
-    border-radius: 10px;
-    background: var(--accent);
-    color: #000;
+    height: 46px;
+    min-width: 148px;
+    padding: 0 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: 1px solid #F7A600;
+    border-radius: 9px;
+    background: #F7A600;
+    color: #080B0F;
     font: inherit;
-    font-size: .84rem;
-    font-weight: 800;
+    font-size: 0.86rem;
+    font-weight: 700;
     cursor: pointer;
-    white-space: nowrap;
-    transition: transform .2s ease, background-color .2s ease;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
 .mining-query-submit:hover {
-    background: var(--accent-hover);
+    background: #FFB11A;
+    border-color: #FFB11A;
     transform: translateY(-1px);
 }
 
 .mining-query-submit:disabled {
-    opacity: .65;
+    opacity: 0.6;
     cursor: wait;
     transform: none;
 }
 
-.mining-query-status {
+.mining-query-message {
     min-height: 20px;
     margin-top: 12px;
-    color: var(--text-muted);
-    font-size: .74rem;
+    color: #8F98A5;
+    font-size: 0.8rem;
 }
 
-.mining-query-status.is-error { color: var(--negative); }
-.mining-query-status.is-success { color: var(--positive); }
+.mining-query-message.error {
+    color: #FF7B7B;
+}
 
 .mining-query-results {
-    display: none;
-    border-top: 1px solid var(--border);
-    padding: 24px 30px 30px;
+    margin-top: 20px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255,255,255,0.07);
 }
 
-.mining-query-results.is-visible { display: block; }
+.mining-query-results-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 16px;
+}
 
-.mining-query-summary {
+.mining-query-results-head h3 {
+    font-size: 1.08rem;
+}
+
+.mining-query-btc-price {
+    color: #8F98A5;
+    font-size: 0.78rem;
+    text-align: right;
+}
+
+.mining-query-result-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(150px, .7fr));
-    gap: 12px;
-    margin-bottom: 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
 }
 
-.mining-query-stat {
+.mining-query-result-card {
     min-width: 0;
-    padding: 15px 16px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--bg-hover);
+    padding: 15px;
+    background: #080B0F;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px;
 }
 
-.mining-query-stat-label {
-    color: var(--text-muted);
-    font-size: .66rem;
-    font-weight: 700;
+.mining-query-result-card .label {
+    margin-bottom: 6px;
+    color: #6C7480;
+    font-size: 0.72rem;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: .06em;
+    letter-spacing: 0.06em;
 }
 
-.mining-query-stat-value {
-    margin-top: 4px;
-    color: var(--text-primary);
-    font-size: 1rem;
+.mining-query-result-card .value {
+    color: #FFFFFF;
+    font-size: 1.05rem;
     font-weight: 700;
     overflow-wrap: anywhere;
 }
 
-.mining-query-stat-value.positive { color: var(--positive); }
-
-.mining-query-plan-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
-    gap: 12px;
+.mining-query-result-card .subvalue {
+    margin-top: 3px;
+    color: #8F98A5;
+    font-size: 0.74rem;
 }
 
-.mining-query-plan {
-    padding: 17px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: var(--bg-card);
-    min-width: 0;
+.mining-query-table-wrap {
+    margin-top: 14px;
+    overflow-x: auto;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px;
 }
 
-.mining-query-plan.is-compatible {
-    border-color: rgba(247,166,0,.34);
+.mining-query-table {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: collapse;
 }
 
-.mining-query-plan-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-}
-
-.mining-query-plan-name {
-    color: var(--text-primary);
-    font-size: .96rem;
-    font-weight: 750;
-}
-
-.mining-query-plan-badge {
-    padding: 4px 7px;
-    border-radius: 6px;
-    background: rgba(247,166,0,.10);
-    color: var(--accent);
-    font-size: .61rem;
-    font-weight: 800;
-    text-transform: uppercase;
+.mining-query-table th,
+.mining-query-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    color: #B7BDC6;
+    font-size: 0.78rem;
+    text-align: left;
     white-space: nowrap;
 }
 
-.mining-query-plan-badge.muted {
-    background: var(--bg-hover);
-    color: var(--text-muted);
+.mining-query-table th {
+    color: #FFFFFF;
+    background: #0D1218;
+    font-weight: 700;
 }
 
-.mining-query-plan-metrics {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 9px;
-    margin-top: 14px;
+.mining-query-table tr:last-child td {
+    border-bottom: 0;
 }
 
-.mining-query-plan-metric {
-    padding: 10px;
-    border-radius: 9px;
-    background: var(--bg-hover);
-}
-
-.mining-query-plan-metric span {
-    display: block;
-    color: var(--text-muted);
-    font-size: .62rem;
-    text-transform: uppercase;
-    letter-spacing: .04em;
-}
-
-.mining-query-plan-metric strong {
-    display: block;
-    margin-top: 2px;
-    color: var(--text-primary);
-    font-size: .8rem;
-    font-variant-numeric: tabular-nums;
-}
-
-.mining-query-plan-profit {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border);
-}
-
-.mining-query-plan-profit span {
-    display: block;
-    color: var(--text-muted);
-    font-size: .63rem;
-    text-transform: uppercase;
-    letter-spacing: .04em;
-}
-
-.mining-query-plan-profit strong {
-    display: block;
-    margin-top: 2px;
-    color: var(--positive);
-    font-size: 1rem;
-    font-variant-numeric: tabular-nums;
-}
-
-.mining-query-empty {
-    padding: 22px;
-    border: 1px dashed var(--border-strong);
-    border-radius: 12px;
-    text-align: center;
-    color: var(--text-muted);
-    font-size: .82rem;
+.mining-query-table td:first-child {
+    color: #FFFFFF;
+    font-weight: 600;
 }
 
 @media (max-width: 1050px) {
-    .mining-query-fields {
+    .mining-query-form {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
     .mining-query-submit {
         width: 100%;
     }
-}
 
-@media (max-width: 700px) {
-    .mining-query-section { padding: 24px 0 36px; }
-    .mining-query-shell { border-radius: 15px; }
-    .mining-query-header {
-        padding: 22px 18px 18px;
-        flex-direction: column;
-        gap: 14px;
+    .mining-query-result-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .mining-query-form { padding: 18px; }
-    .mining-query-fields { grid-template-columns: 1fr; gap: 11px; }
-    .mining-query-results { padding: 18px; }
-    .mining-query-summary { grid-template-columns: 1fr 1fr; }
-    .mining-query-summary .mining-query-stat:first-child { grid-column: 1 / -1; }
 }
 
-@media (max-width: 420px) {
-    .mining-query-summary { grid-template-columns: 1fr; }
-    .mining-query-summary .mining-query-stat:first-child { grid-column: auto; }
-    .mining-query-plan-grid { grid-template-columns: 1fr; }
+@media (max-width: 680px) {
+    .mining-query-section {
+        padding: 4px 0 24px;
+    }
+
+    .mining-query-shell {
+        padding: 20px 15px;
+        border-radius: 14px;
+    }
+
+    .mining-query-heading {
+        margin-bottom: 18px;
+    }
+
+    .mining-query-heading p {
+        font-size: 0.84rem;
+    }
+
+    .mining-query-tabs {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .mining-query-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mining-query-tab {
+        flex: 0 0 auto;
+        min-width: 112px;
+        padding-left: 12px;
+        padding-right: 12px;
+        font-size: 0.8rem;
+    }
+
+    .mining-query-form {
+        grid-template-columns: 1fr;
+    }
+
+    .mining-query-result-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .mining-query-result-card {
+        padding: 12px;
+    }
+
+    .mining-query-result-card .value {
+        font-size: 0.92rem;
+    }
+
+    .mining-query-results-head {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .mining-query-btc-price {
+        text-align: left;
+    }
+}
+
+@media (max-width: 390px) {
+    .mining-query-result-grid {
+        grid-template-columns: 1fr;
+    }
 }
 </style>
 
@@ -8494,83 +8527,91 @@ body:has(#auth-buttons.active) .promo-banner-section {
     </section>
 
 
-    <!-- ============================================= -->
-    <!-- LIVE MINING QUERY / CALCULATOR -->
-    <!-- Placed immediately before the plans section -->
-    <!-- ============================================= -->
-    <section class="mining-query-section" id="mining-query" data-analytics-section="mining-query">
-        <div class="container">
-            <div class="mining-query-shell">
-                <div class="mining-query-header">
-                    <div>
-                        <div class="mining-query-kicker">
-                            <i class="fas fa-chart-line"></i>
-                            Live mining calculator
-                        </div>
-                        <h2 class="mining-query-title">Explore your mining economics</h2>
-                        <p class="mining-query-description">
-                            Enter an investment amount and optional preferences to query the live mining calculator.
-                            Results are returned from the platform's mining endpoint using current backend data.
-                        </p>
-                    </div>
-                    <div class="mining-query-live">
-                        <span class="mining-query-live-dot"></span>
-                        Live data
+<!-- ============================================= -->
+<!-- MINING QUERY CONSOLE — API-POWERED -->
+<!-- Inserted immediately before the Plans section -->
+<!-- ============================================= -->
+<section class="mining-query-section" id="mining-query" data-analytics-section="mining-query">
+    <div class="container">
+        <div class="mining-query-shell" data-aos="fade-up">
+            <div class="mining-query-heading">
+                <div>
+                    <span class="mining-query-kicker">MINING ANALYSIS</span>
+                    <h2>Explore Your Mining Scenario</h2>
+                    <p>Enter an investment and time horizon to retrieve the available mining projections and contract data.</p>
+                </div>
+            </div>
+
+            <div class="mining-query-tabs" role="tablist" aria-label="Mining analysis">
+                <button type="button" class="mining-query-tab active" data-query-mode="projection" role="tab" aria-selected="true">
+                    Projection
+                </button>
+                <button type="button" class="mining-query-tab" data-query-mode="oneThCost" role="tab" aria-selected="false">
+                    1 TH/s Cost
+                </button>
+                <button type="button" class="mining-query-tab" data-query-mode="recommend" role="tab" aria-selected="false">
+                    Plan Fit
+                </button>
+            </div>
+
+            <form class="mining-query-form" id="mining-query-form" novalidate>
+                <div class="mining-query-field mining-query-amount-field">
+                    <label for="mining-query-amount">Investment amount</label>
+                    <div class="mining-query-input-wrap">
+                        <span>$</span>
+                        <input id="mining-query-amount" name="amount" type="number" min="0.01" step="0.01"
+                               inputmode="decimal" placeholder="500" autocomplete="off">
                     </div>
                 </div>
 
-                <form class="mining-query-form" id="mining-query-form" novalidate>
-                    <div class="mining-query-fields">
-                        <div class="mining-query-field">
-                            <label for="mining-query-amount">Investment amount (USD)</label>
-                            <input id="mining-query-amount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 2500">
-                        </div>
+                <div class="mining-query-field mining-query-months-field">
+                    <label for="mining-query-months">Time horizon</label>
+                    <select id="mining-query-months" name="months">
+                        <option value="">Single cycle</option>
+                        <option value="1">1 month</option>
+                        <option value="3">3 months</option>
+                        <option value="6">6 months</option>
+                        <option value="9">9 months</option>
+                        <option value="12">12 months</option>
+                    </select>
+                </div>
 
-                        <div class="mining-query-field">
-                            <label for="mining-query-plan">Plan</label>
-                            <select id="mining-query-plan" name="planId">
-                                <option value="">All active plans</option>
-                            </select>
-                        </div>
+                <div class="mining-query-field mining-query-plan-field">
+                    <label for="mining-query-plan">Contract</label>
+                    <select id="mining-query-plan" name="planId">
+                        <option value="">All available contracts</option>
+                    </select>
+                </div>
 
-                        <div class="mining-query-field">
-                            <label for="mining-query-compound">Auto-compound</label>
-                            <select id="mining-query-compound" name="autoCompoundMonths">
-                                <option value="">Single cycle</option>
-                                <option value="1">1 month</option>
-                                <option value="3">3 months</option>
-                                <option value="6">6 months</option>
-                                <option value="9">9 months</option>
-                                <option value="12">12 months</option>
-                            </select>
-                        </div>
+                <button type="submit" class="mining-query-submit" id="mining-query-submit">
+                    <span>Run Analysis</span>
+                    <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </button>
+            </form>
 
-                        <div class="mining-query-field">
-                            <label for="mining-query-sort">Sort results</label>
-                            <select id="mining-query-sort" name="sortBy">
-                                <option value="recommended">Recommended</option>
-                                <option value="profit">Total profit</option>
-                                <option value="hashpower">Hashpower</option>
-                                <option value="roi">ROI</option>
-                                <option value="cost_per_th">Cost per TH/s</option>
-                            </select>
-                        </div>
+            <div class="mining-query-message" id="mining-query-message" role="status" aria-live="polite"></div>
 
-                        <button class="mining-query-submit" id="mining-query-submit" type="submit">
-                            <i class="fas fa-calculator"></i>
-                            Run query
-                        </button>
+            <div class="mining-query-results" id="mining-query-results" hidden>
+                <div class="mining-query-results-head">
+                    <div>
+                        <span class="mining-query-kicker">RESULTS</span>
+                        <h3 id="mining-query-result-title">Mining projection</h3>
                     </div>
-                    <div class="mining-query-status" id="mining-query-status" role="status" aria-live="polite"></div>
-                </form>
+                    <div class="mining-query-btc-price" id="mining-query-btc-price"></div>
+                </div>
 
-                <div class="mining-query-results" id="mining-query-results" aria-live="polite">
-                    <div class="mining-query-summary" id="mining-query-summary"></div>
-                    <div class="mining-query-plan-grid" id="mining-query-plan-grid"></div>
+                <div class="mining-query-result-grid" id="mining-query-result-grid"></div>
+
+                <div class="mining-query-table-wrap" id="mining-query-table-wrap" hidden>
+                    <table class="mining-query-table">
+                        <thead id="mining-query-table-head"></thead>
+                        <tbody id="mining-query-table-body"></tbody>
+                    </table>
                 </div>
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
     <!-- ============================================= -->
     <!-- REDESIGNED PREMIUM PLANS SECTION - REFINED -->
@@ -12793,265 +12834,365 @@ body:has(#auth-buttons.active) .promo-banner-section {
 
 
 
-<script id="mining-query-panel-script">
+<script id="mining-query-console-script">
 (function () {
     'use strict';
 
-    const MINING_CALCULATOR_ENDPOINT =
-        'https://bithash-backend-hz1a.onrender.com/api/mining/calculator';
+    const MINING_QUERY_API = 'https://bithash-backend-hz1a.onrender.com/api/mining/calculator';
 
     const form = document.getElementById('mining-query-form');
-    const amountEl = document.getElementById('mining-query-amount');
-    const planEl = document.getElementById('mining-query-plan');
-    const compoundEl = document.getElementById('mining-query-compound');
-    const sortEl = document.getElementById('mining-query-sort');
-    const submitEl = document.getElementById('mining-query-submit');
-    const statusEl = document.getElementById('mining-query-status');
-    const resultsEl = document.getElementById('mining-query-results');
-    const summaryEl = document.getElementById('mining-query-summary');
-    const gridEl = document.getElementById('mining-query-plan-grid');
+    const amountInput = document.getElementById('mining-query-amount');
+    const monthsInput = document.getElementById('mining-query-months');
+    const planInput = document.getElementById('mining-query-plan');
+    const submitButton = document.getElementById('mining-query-submit');
+    const message = document.getElementById('mining-query-message');
+    const results = document.getElementById('mining-query-results');
+    const resultTitle = document.getElementById('mining-query-result-title');
+    const btcPrice = document.getElementById('mining-query-btc-price');
+    const resultGrid = document.getElementById('mining-query-result-grid');
+    const tableWrap = document.getElementById('mining-query-table-wrap');
+    const tableHead = document.getElementById('mining-query-table-head');
+    const tableBody = document.getElementById('mining-query-table-body');
+    const tabs = Array.from(document.querySelectorAll('.mining-query-tab'));
 
-    if (!form || !amountEl || !planEl || !compoundEl || !sortEl ||
-        !submitEl || !statusEl || !resultsEl || !summaryEl || !gridEl) {
-        return;
-    }
+    if (!form || !amountInput || !monthsInput || !planInput) return;
+
+    let activeMode = 'projection';
+
+    const escapeHtml = (value) => String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
 
     const money = (value) => {
         const n = Number(value);
-        if (!Number.isFinite(n)) return '--';
-        return new Intl.NumberFormat('en-US', {
-            style: 'currency',
-            currency: 'USD',
-            maximumFractionDigits: 2
-        }).format(n);
+        return Number.isFinite(n)
+            ? '$' + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+            : '--';
     };
 
-    const number = (value, digits = 2) => {
+    const btc = (value) => {
         const n = Number(value);
-        if (!Number.isFinite(n)) return '--';
-        return n.toLocaleString('en-US', {
-            minimumFractionDigits: 0,
-            maximumFractionDigits: digits
-        });
+        return Number.isFinite(n)
+            ? n.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 8 }) + ' BTC'
+            : '--';
     };
 
-    const setStatus = (message, type) => {
-        statusEl.textContent = message || '';
-        statusEl.className = 'mining-query-status' + (type ? ' is-' + type : '');
+    const number = (value, digits = 4) => {
+        const n = Number(value);
+        return Number.isFinite(n)
+            ? n.toLocaleString(undefined, { maximumFractionDigits: digits })
+            : '--';
     };
 
-    const escapeHtml = (value) => {
-        return String(value ?? '').replace(/[&<>"']/g, function (char) {
-            return ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            })[char];
-        });
-    };
-
-    function populatePlanOptions(plans) {
-        const current = planEl.value;
-        planEl.innerHTML = '<option value="">All active plans</option>';
-
-        (Array.isArray(plans) ? plans : []).forEach(function (plan) {
-            if (!plan || !plan.planId) return;
-            const option = document.createElement('option');
-            option.value = plan.planId;
-            option.textContent = plan.planName || 'Mining plan';
-            planEl.appendChild(option);
-        });
-
-        if ([...planEl.options].some(option => option.value === current)) {
-            planEl.value = current;
-        }
+    function setMessage(text, isError) {
+        message.textContent = text || '';
+        message.classList.toggle('error', !!isError);
     }
 
-    function renderResults(payload) {
-        const data = payload && payload.data ? payload.data : {};
-        const plans = Array.isArray(data.plans) ? data.plans : [];
-        const best = data.bestPlan;
+    function setMode(mode) {
+        activeMode = mode;
 
-        const btcPrice = data.market && data.market.btcPrice;
-        const queryAmount = data.query && data.query.amountUSD;
+        tabs.forEach((tab) => {
+            const active = tab.dataset.queryMode === mode;
+            tab.classList.toggle('active', active);
+            tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
 
-        summaryEl.innerHTML = [
-            '<div class="mining-query-stat">',
-                '<div class="mining-query-stat-label">Query</div>',
-                '<div class="mining-query-stat-value">',
-                    escapeHtml(data.summary || 'Mining calculator results'),
-                '</div>',
-            '</div>',
-            '<div class="mining-query-stat">',
-                '<div class="mining-query-stat-label">BTC price</div>',
-                '<div class="mining-query-stat-value">',
-                    money(btcPrice),
-                '</div>',
-            '</div>',
-            '<div class="mining-query-stat">',
-                '<div class="mining-query-stat-label">Plans returned</div>',
-                '<div class="mining-query-stat-value">',
-                    number(plans.length, 0),
-                '</div>',
-            '</div>'
+        const needsAmount = mode !== 'oneThCost';
+        const needsMonths = mode !== 'oneThCost';
+
+        amountInput.closest('.mining-query-amount-field').style.display = needsAmount ? '' : 'none';
+        monthsInput.closest('.mining-query-months-field').style.display = needsMonths ? '' : 'none';
+        planInput.closest('.mining-query-plan-field').style.display = mode === 'projection' ? '' : 'none';
+
+        if (mode === 'oneThCost') {
+            resultTitle.textContent = '1 TH/s cost comparison';
+        } else if (mode === 'recommend') {
+            resultTitle.textContent = 'Contract fit';
+        } else {
+            resultTitle.textContent = 'Mining projection';
+        }
+
+        setMessage('');
+    }
+
+    function clearResults() {
+        results.hidden = true;
+        resultGrid.innerHTML = '';
+        tableHead.innerHTML = '';
+        tableBody.innerHTML = '';
+        tableWrap.hidden = true;
+        btcPrice.textContent = '';
+    }
+
+    function card(label, value, subvalue) {
+        return `
+            <div class="mining-query-result-card">
+                <div class="label">${escapeHtml(label)}</div>
+                <div class="value">${escapeHtml(value)}</div>
+                ${subvalue ? `<div class="subvalue">${escapeHtml(subvalue)}</div>` : ''}
+            </div>
+        `;
+    }
+
+    function renderProjection(data) {
+        const query = data.query || {};
+        const projection = data.recommendedPlan || (data.projections && data.projections[0]);
+
+        btcPrice.textContent = Number.isFinite(Number(data.btcPrice))
+            ? `BTC reference: ${money(data.btcPrice)}`
+            : '';
+
+        if (!projection) {
+            resultGrid.innerHTML = card('Available contracts', 'No matching result', '');
+            results.hidden = false;
+            return;
+        }
+
+        resultGrid.innerHTML = [
+            card('Contract', projection.planName || '--', projection.durationLabel || ''),
+            card('Investment', money(projection.investmentUSD ?? query.amountUSD), btc(projection.investmentBTC)),
+            card('Assigned hashpower', `${number(projection.assignedHashpowerCycle1)} TH/s`, 'Cycle 1'),
+            card('Projected value', money(projection.finalValueUSD), `${number(projection.profitPercent, 2)}% projected return`),
+            card('Projected profit', money(projection.profitUSD), btc(projection.profitBTC)),
+            card('Mining cycles', number(projection.totalCycles, 0), projection.autoCompoundMonths ? `${projection.autoCompoundMonths} month horizon` : 'Single cycle'),
+            card('Contract duration', `${number(projection.perCycleDurationHours, 0)} hours`, ''),
+            card('Effective hashpower', `${number(projection.effectiveHashpowerAcrossAllCycles)} TH/s`, 'Across selected cycles')
         ].join('');
 
-        if (!plans.length) {
-            gridEl.innerHTML =
-                '<div class="mining-query-empty">No active mining plans matched this query.</div>';
-            resultsEl.classList.add('is-visible');
+        if (Array.isArray(data.projections) && data.projections.length > 1) {
+            tableWrap.hidden = false;
+            tableHead.innerHTML = `
+                <tr>
+                    <th>Contract</th>
+                    <th>Hashpower</th>
+                    <th>Projected value</th>
+                    <th>Profit</th>
+                    <th>Return</th>
+                </tr>
+            `;
+            tableBody.innerHTML = data.projections.map((item) => `
+                <tr>
+                    <td>${escapeHtml(item.planName || '--')}</td>
+                    <td>${escapeHtml(number(item.assignedHashpowerCycle1))} TH/s</td>
+                    <td>${escapeHtml(money(item.finalValueUSD))}</td>
+                    <td>${escapeHtml(money(item.profitUSD))}</td>
+                    <td>${escapeHtml(number(item.profitPercent, 2))}%</td>
+                </tr>
+            `).join('');
+        }
+
+        results.hidden = false;
+    }
+
+    function renderOneThCost(data) {
+        btcPrice.textContent = Number.isFinite(Number(data.btcPrice))
+            ? `BTC reference: ${money(data.btcPrice)}`
+            : '';
+
+        const rows = Array.isArray(data.oneThCostTable) ? data.oneThCostTable : [];
+
+        if (!rows.length) {
+            resultGrid.innerHTML = card('Contracts', 'No active contracts', '');
+            results.hidden = false;
             return;
         }
 
-        gridEl.innerHTML = plans.map(function (plan) {
-            const projection = plan.projection || {};
-            const hashrate = plan.hashrate || {};
-            const compatible = plan.compatible !== false;
-            const isBest = best && best.planId === plan.planId;
+        resultGrid.innerHTML = [
+            card('Contracts returned', number(rows.length, 0), ''),
+            card('Comparison', 'Per cycle + 1 year', ''),
+            card('Terms', '1 / 3 / 6 / 9 / 12 months', ''),
+            card('Currency', 'USD + BTC', '')
+        ].join('');
 
-            return [
-                '<article class="mining-query-plan ' + (compatible ? 'is-compatible' : '') + '">',
-                    '<div class="mining-query-plan-top">',
-                        '<div class="mining-query-plan-name">',
-                            escapeHtml(plan.planName || 'Mining plan'),
-                        '</div>',
-                        '<span class="mining-query-plan-badge ' + (isBest ? '' : 'muted') + '">',
-                            escapeHtml(isBest ? 'Recommended' : (compatible ? 'Available' : 'Outside amount range')),
-                        '</span>',
-                    '</div>',
+        tableWrap.hidden = false;
+        tableHead.innerHTML = `
+            <tr>
+                <th>Contract</th>
+                <th>Per cycle</th>
+                <th>1 month</th>
+                <th>3 months</th>
+                <th>6 months</th>
+                <th>9 months</th>
+                <th>12 months</th>
+                <th>1 year</th>
+            </tr>
+        `;
 
-                    '<div class="mining-query-plan-metrics">',
-                        '<div class="mining-query-plan-metric">',
-                            '<span>Hashpower</span>',
-                            '<strong>', number(hashrate.forAmount, 4), ' TH/s</strong>',
-                        '</div>',
-                        '<div class="mining-query-plan-metric">',
-                            '<span>Return / cycle</span>',
-                            '<strong>', number(plan.roiPerCycle, 2), '%</strong>',
-                        '</div>',
-                        '<div class="mining-query-plan-metric">',
-                            '<span>Duration</span>',
-                            '<strong>', number(plan.durationDays, 2), ' days</strong>',
-                        '</div>',
-                        '<div class="mining-query-plan-metric">',
-                            '<span>Range</span>',
-                            '<strong>', money(plan.minAmountUSD), ' – ', money(plan.maxAmountUSD), '</strong>',
-                        '</div>',
-                    '</div>',
-
-                    '<div class="mining-query-plan-profit">',
-                        '<span>Projected total profit',
-                            (queryAmount !== null && queryAmount !== undefined
-                                ? ' for this query'
-                                : ''),
-                        '</span>',
-                        '<strong>', money(projection.totalProfitUSD), '</strong>',
-                    '</div>',
-                '</article>'
-            ].join('');
+        tableBody.innerHTML = rows.map((item) => {
+            const terms = item.byTerm || {};
+            return `
+                <tr>
+                    <td>${escapeHtml(item.planName || '--')}</td>
+                    <td>${escapeHtml(money(item.oneThCostPerCycleUSD))}</td>
+                    <td>${escapeHtml(money(terms[1]))}</td>
+                    <td>${escapeHtml(money(terms[3]))}</td>
+                    <td>${escapeHtml(money(terms[6]))}</td>
+                    <td>${escapeHtml(money(terms[9]))}</td>
+                    <td>${escapeHtml(money(terms[12]))}</td>
+                    <td>${escapeHtml(money(item.oneThCostForOneYearUSD))}</td>
+                </tr>
+            `;
         }).join('');
 
-        resultsEl.classList.add('is-visible');
+        results.hidden = false;
     }
 
-    async function runMiningQuery(options) {
-        const params = new URLSearchParams();
+    function renderRecommend(data) {
+        btcPrice.textContent = Number.isFinite(Number(data.btcPrice))
+            ? `BTC reference: ${money(data.btcPrice)}`
+            : '';
 
-        if (options.amount !== '') params.set('amount', options.amount);
-        if (options.planId !== '') params.set('planId', options.planId);
-        if (options.autoCompoundMonths !== '') {
-            params.set('autoCompoundMonths', options.autoCompoundMonths);
-        }
-        if (options.sortBy !== '') params.set('sortBy', options.sortBy);
-        params.set('limit', '50');
+        const recommended = data.recommended;
 
-        const response = await fetch(
-            MINING_CALCULATOR_ENDPOINT + '?' + params.toString(),
-            {
-                method: 'GET',
-                headers: { 'Accept': 'application/json' },
-                cache: 'no-store'
-            }
-        );
-
-        let payload = null;
-        try {
-            payload = await response.json();
-        } catch (_) {
-            payload = null;
-        }
-
-        if (!response.ok) {
-            const message = payload && payload.message
-                ? payload.message
-                : 'The mining calculator could not complete the query right now.';
-            throw new Error(message);
-        }
-
-        if (!payload || payload.status !== 'success') {
-            throw new Error(
-                payload && payload.message
-                    ? payload.message
-                    : 'The mining calculator returned an unexpected response.'
-            );
-        }
-
-        return payload;
-    }
-
-    async function loadInitialPlans() {
-        try {
-            const payload = await runMiningQuery({
-                amount: '',
-                planId: '',
-                autoCompoundMonths: '',
-                sortBy: 'recommended'
-            });
-
-            populatePlanOptions(payload.data && payload.data.plans);
-        } catch (_) {
-            // The selector can still be used with "All active plans".
-        }
-    }
-
-    form.addEventListener('submit', async function (event) {
-        event.preventDefault();
-
-        const amount = amountEl.value.trim();
-
-        if (amount !== '' && (!Number.isFinite(Number(amount)) || Number(amount) <= 0)) {
-            setStatus('Enter a valid positive investment amount.', 'error');
-            amountEl.focus();
+        if (!recommended) {
+            const closest = data.closestPlan;
+            resultGrid.innerHTML = [
+                card('Investment', money(data.amountUSD), ''),
+                card('Contract fit', 'No exact match', closest ? `Nearest entry: ${closest.planName}` : ''),
+                card('Minimum entry', closest ? money(closest.minAmountUSD) : '--', '')
+            ].join('');
+            results.hidden = false;
             return;
         }
 
-        submitEl.disabled = true;
-        submitEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Querying…';
-        setStatus('Fetching live mining data…');
-        resultsEl.classList.remove('is-visible');
+        resultGrid.innerHTML = [
+            card('Contract', recommended.planName || '--', ''),
+            card('Assigned hashpower', `${number(recommended.assignedHashpower)} TH/s`, ''),
+            card('Projected profit', money(recommended.profitUSD), btc(recommended.profitBTC)),
+            card('Projected return', `${number(recommended.profitPercent, 2)}%`, `${number(recommended.totalCycles, 0)} cycles`)
+        ].join('');
+
+        if (Array.isArray(data.allEligiblePlans) && data.allEligiblePlans.length > 1) {
+            tableWrap.hidden = false;
+            tableHead.innerHTML = `
+                <tr>
+                    <th>Contract</th>
+                    <th>Hashpower</th>
+                    <th>Profit</th>
+                    <th>Return</th>
+                </tr>
+            `;
+            tableBody.innerHTML = data.allEligiblePlans.map((item) => `
+                <tr>
+                    <td>${escapeHtml(item.planName || '--')}</td>
+                    <td>${escapeHtml(number(item.assignedHashpower))} TH/s</td>
+                    <td>${escapeHtml(money(item.profitUSD))}</td>
+                    <td>${escapeHtml(number(item.profitPercent, 2))}%</td>
+                </tr>
+            `).join('');
+        }
+
+        results.hidden = false;
+    }
+
+    async function executeQuery() {
+        const amount = Number(amountInput.value);
+        const months = monthsInput.value;
+        const planId = planInput.value;
+
+        if (activeMode !== 'oneThCost' && (!Number.isFinite(amount) || amount <= 0)) {
+            setMessage('Enter a valid investment amount.', true);
+            amountInput.focus();
+            return;
+        }
+
+        const params = new URLSearchParams();
+
+        if (activeMode === 'oneThCost') {
+            params.set('mode', 'oneThCost');
+        } else if (activeMode === 'projection') {
+            params.set('mode', 'projection');
+            params.set('amount', String(amount));
+            if (months) params.set('months', months);
+            if (planId) params.set('planId', planId);
+        } else {
+            params.set('mode', 'recommend');
+            params.set('amount', String(amount));
+            if (months) params.set('months', months);
+        }
+
+        submitButton.disabled = true;
+        submitButton.querySelector('span').textContent = 'Running...';
+        setMessage('');
+        clearResults();
 
         try {
-            const payload = await runMiningQuery({
-                amount,
-                planId: planEl.value,
-                autoCompoundMonths: compoundEl.value,
-                sortBy: sortEl.value
+            const token = localStorage.getItem('jwtToken');
+            const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+
+            const response = await fetch(`${MINING_QUERY_API}?${params.toString()}`, {
+                method: 'GET',
+                headers
             });
 
-            populatePlanOptions(payload.data && payload.data.plans);
-            renderResults(payload);
-            setStatus('Live mining data updated.', 'success');
+            let payload = null;
+            try {
+                payload = await response.json();
+            } catch (_) {
+                payload = null;
+            }
+
+            if (!response.ok || !payload || payload.status !== 'success') {
+                throw new Error(payload?.message || `Request failed (${response.status})`);
+            }
+
+            setMessage('');
+            if (activeMode === 'oneThCost') {
+                renderOneThCost(payload.data || {});
+            } else if (activeMode === 'recommend') {
+                renderRecommend(payload.data || {});
+            } else {
+                renderProjection(payload.data || {});
+            }
+
+            results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } catch (error) {
-            setStatus(error.message || 'Unable to complete the mining query.', 'error');
+            clearResults();
+            setMessage(error?.message || 'Unable to retrieve mining data. Please try again.', true);
         } finally {
-            submitEl.disabled = false;
-            submitEl.innerHTML = '<i class="fas fa-calculator"></i> Run query';
+            submitButton.disabled = false;
+            submitButton.querySelector('span').textContent = 'Run Analysis';
         }
+    }
+
+    async function loadQueryPlans() {
+        try {
+            const token = localStorage.getItem('jwtToken');
+            const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+
+            const response = await fetch(MINING_QUERY_API, { headers });
+            if (!response.ok) return;
+
+            const payload = await response.json();
+            const plans = payload?.data?.plans || [];
+
+            plans.forEach((plan) => {
+                if (!plan?.planId) return;
+                const option = document.createElement('option');
+                option.value = plan.planId;
+                option.textContent = plan.planName || 'Mining contract';
+                planInput.appendChild(option);
+            });
+        } catch (_) {
+            // The selector is optional; the main query remains available.
+        }
+    }
+
+    tabs.forEach((tab) => {
+        tab.addEventListener('click', () => setMode(tab.dataset.queryMode));
     });
 
-    loadInitialPlans();
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        executeQuery();
+    });
+
+    setMode('projection');
+    loadQueryPlans();
 })();
 </script>
 
