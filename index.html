@@ -9457,7 +9457,6 @@ body:has(#auth-buttons.active) .promo-banner-section {
                 <div class="bhc-calc-tabs-v3" role="tablist" aria-label="Calculation type">
                     <button type="button" class="bhc-calc-tab-v3 active" data-calculator-type="investment" role="tab" aria-selected="true"><i class="fas fa-wallet" aria-hidden="true"></i><span>Investment</span></button>
                     <button type="button" class="bhc-calc-tab-v3" data-calculator-type="hashrate" role="tab" aria-selected="false"><i class="fas fa-microchip" aria-hidden="true"></i><span>Hashrate</span></button>
-                    <button type="button" class="bhc-calc-tab-v3" data-calculator-type="duration" role="tab" aria-selected="false"><i class="fas fa-calendar-days" aria-hidden="true"></i><span>Duration</span></button>
                 </div>
 
                 <form id="mining-calculator-form" class="bhc-calc-form-v3" novalidate>
@@ -11679,7 +11678,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
                     </div>
 
                     <div class="plan-header-premium">
-                        <div class="plan-name">${safe(planName)}</div>
+                        <div class="plan-name-label" aria-label="${safe(planName)} contract">${safe(planName)}</div>
                         <div class="plan-return-line">
                             <span class="plan-return-value">+${percentage.toLocaleString()}%</span>
                             <span>After ${formatHours(durationHours)} hours</span>
@@ -12016,21 +12015,30 @@ function renderPremiumPlans(plansData) {
                     if (Array.isArray(c.projections) && c.projections.length) {
                         const r = c.recommendedPlan || c.projections[0];
                         const durationText = duration === 1 ? '1 month' : `${duration} months`;
-                        const summary = `<div class="bhc-calc-result-shell">
-                            <div class="bhc-calc-profit-card">
-                                <span class="bhc-calc-profit-label"><i class="fas fa-arrow-trend-up" aria-hidden="true"></i> Net profit</span>
-                                <strong class="bhc-calc-net-profit">${calculatorMoney(r?.totalProfitUSD)}</strong>
-                                <span class="bhc-calc-profit-sub">Estimated profit after the returned contract fees.</span>
-                                <div class="bhc-calc-profit-plan"><i class="fas fa-cube" aria-hidden="true"></i><span>Selected contract: <strong>${calculatorEscape(r?.planName || 'Contract')}</strong></span></div>
+                        const usedHashrate = r?.hashpower ?? r?.hashrate ?? r?.effectiveHashpower;
+                        const summary = `<div class="bhc-calc-result-priority">
+                            <div class="bhc-calc-hero-metric gross">
+                                <span><i class="fas fa-arrow-trend-up" aria-hidden="true"></i> Gross return</span>
+                                <strong>${calculatorMoney(r?.totalReturnUSD)}</strong>
+                                <small>Total return before contract fees</small>
                             </div>
-                            <div class="bhc-calc-result-metrics">
-                                ${calculatorResultMetric('Investment', calculatorMoney(c.investmentAmount), 'fas fa-wallet')}
-                                ${calculatorResultMetric('Gross return', calculatorMoney(r?.totalReturnUSD), 'fas fa-arrow-trend-up', 'is-gross')}
-                                ${calculatorResultMetric('Fees', calculatorMoney(r?.totalFeesUSD), 'fas fa-receipt', 'is-fee')}
-                                ${calculatorResultMetric('ROI', Number.isFinite(Number(r?.roiPercent)) ? `${r.roiPercent}%` : '--', 'fas fa-percent', 'is-roi')}
+                            <div class="bhc-calc-hero-metric net">
+                                <span><i class="fas fa-sack-dollar" aria-hidden="true"></i> Net return</span>
+                                <strong>${calculatorMoney(r?.totalProfitUSD)}</strong>
+                                <small>Estimated profit after fees</small>
+                            </div>
+                            <div class="bhc-calc-hero-metric hashrate">
+                                <span><i class="fas fa-microchip" aria-hidden="true"></i> Used hashrate</span>
+                                <strong>${calculatorNumber(usedHashrate)} TH/s</strong>
+                                <small>Hashpower used by the selected contract</small>
                             </div>
                         </div>
-                        <div class="bhc-calc-payout-line"><span>Final payout</span><strong class="green">${calculatorMoney(r?.finalPayoutUSD)}</strong></div>`;
+                        <div class="bhc-calc-support-grid">
+                            ${calculatorResultMetric('Investment', calculatorMoney(c.investmentAmount), 'fas fa-wallet')}
+                            ${calculatorResultMetric('Fees', calculatorMoney(r?.totalFeesUSD), 'fas fa-receipt', 'is-fee')}
+                            ${calculatorResultMetric('Final payout', calculatorMoney(r?.finalPayoutUSD), 'fas fa-money-bill-transfer')}
+                            ${calculatorResultMetric('ROI', Number.isFinite(Number(r?.roiPercent)) ? `${r.roiPercent}%` : '--', 'fas fa-percent', 'is-roi')}
+                        </div>`;
                         const projections = c.projections.map(option => calculatorProjectionCard(option, c.investmentAmount)).join('');
                         renderCalculatorResult(`${calculatorEscape(r?.planName || 'Contract')} estimate`, `For ${durationText} using a ${calculatorMoney(c.investmentAmount)} investment.`, `${summary}<div class="bhc-calc-section-title"><i class="fas fa-layer-group" aria-hidden="true"></i><span>Eligible contracts</span></div><div class="bhc-calc-contract-list">${projections}</div>`);
                     } else {
@@ -12056,7 +12064,7 @@ function renderPremiumPlans(plansData) {
                     </div>`;
                     const options = (c.options || []).map(calculatorHashrateCard).join('');
                     renderCalculatorResult(`${calculatorNumber(c.requestedTH)} TH/s estimate`, `The endpoint compared the requested capacity across compatible contracts.`, `${summary}<div class="bhc-calc-section-title"><i class="fas fa-list-check" aria-hidden="true"></i><span>Contract options</span></div><div class="bhc-calc-contract-list">${options || '<div class="bhc-calc-notice"><i class="fas fa-circle-info" aria-hidden="true"></i><div><strong>No compatible options returned</strong></div></div>'}</div>`);
-                } else if (miningCalculatorType === 'duration' && data.durationCalculation) {
+                } else if (false && miningCalculatorType === 'duration' && data.durationCalculation) {
                     const c = data.durationCalculation;
                     const r = c.recommendedPlan;
                     const durationText = duration === 1 ? '1 month' : `${duration} months`;
@@ -12096,12 +12104,12 @@ function renderPremiumPlans(plansData) {
             const title = document.getElementById('bhc-calc-mode-title');
             const help = document.getElementById('bhc-calc-mode-help');
             const copy = {
-                investment: ['Investment projection', 'See projected returns for an investment amount.'],
-                hashrate: ['Hashrate cost', 'Find the investment required to reach a target TH/s.'],
-                duration: ['Duration comparison', 'Compare projected outcomes across a selected time period.']
+                investment: ['Investment projection', 'Enter capital only. Hashrate is calculated from the selected contract.'],
+                hashrate: ['Hashrate projection', 'Enter hashrate only. Investment is calculated from the selected contract.']
             };
             if (investmentField) investmentField.hidden = miningCalculatorType !== 'investment';
             if (hashrateField) hashrateField.hidden = miningCalculatorType !== 'hashrate';
+            if (!copy[miningCalculatorType]) miningCalculatorType = 'investment';
             if (title) title.textContent = copy[miningCalculatorType][0];
             if (help) help.textContent = copy[miningCalculatorType][1];
         }
@@ -14003,7 +14011,7 @@ function renderPremiumPlans(plansData) {
 .bhc-calc-shell-v3 { display:grid; grid-template-columns:minmax(310px,.78fr) minmax(0,1.22fr); border:1px solid #252B33; border-radius:18px; overflow:hidden; background:#0B0F14; box-shadow:0 18px 55px rgba(0,0,0,.28); }
 .bhc-calc-controls-v3 { min-width:0; padding:clamp(20px,3vw,34px); border-right:1px solid #252B33; }
 .bhc-calc-results-v3 { min-width:0; padding:clamp(20px,3vw,34px); background:#070A0E; overflow:auto; }
-.bhc-calc-tabs-v3 { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:4px; margin-bottom:18px; border:1px solid #252B33; border-radius:11px; background:#0D1116; }
+.bhc-calc-tabs-v3 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; padding:4px; margin-bottom:18px; border:1px solid #252B33; border-radius:11px; background:#0D1116; }
 .bhc-calc-tab-v3 { min-height:44px; border:1px solid transparent; border-radius:8px; background:transparent; color:#9DA5B0; font:inherit; font-size:.75rem; font-weight:800; display:flex; align-items:center; justify-content:center; gap:7px; cursor:pointer; }
 .bhc-calc-tab-v3 i { color:#737D89; }
 .bhc-calc-tab-v3:hover { color:#fff; background:#12171D; }
@@ -14100,6 +14108,319 @@ body, body * { background-image:none !important; }
 @media (max-width:900px){ .bhc-calc-shell-v3{grid-template-columns:1fr;} .bhc-calc-controls-v3{border-right:0;border-bottom:1px solid #252B33;} }
 @media (max-width:700px){ .bhc-calc-results-v3 .bhc-calc-result-shell{grid-template-columns:1fr;} }
 @media (max-width:560px){ .bhc-calc-tabs-v3 span{font-size:.64rem;} .bhc-calc-shell-v3{border-radius:14px;} .bhc-calc-controls-v3,.bhc-calc-results-v3{padding:17px 13px;} .bhc-calc-actions-v3{grid-template-columns:1fr;} .bhc-calc-primary-v3,.bhc-calc-secondary-v3{width:100%;} .bhc-calc-duration-v3{gap:4px;} .plan-card-premium .plan-popular-corner{width:88px;height:88px;} .plan-card-premium .plan-popular-corner span{top:16px;right:0;width:58px;font-size:.43rem;} }
+</style>
+
+
+<style id="senior-calculator-plan-patch">
+/* ============================================================
+   SENIOR UI PATCH
+   - Calculator prioritises Gross Return, Net Return and Used Hashrate.
+   - Investment and Hashrate are mutually exclusive input modes.
+   - Duration remains a shared contract-duration control, not a mode.
+   - Plan headers use a restrained backend-colour gradient.
+   - Plan bodies stay on the site dark surface; inner borders appear
+     only on hover/focus/touch.
+   ============================================================ */
+
+.bhc-calculator-v3{
+    background:#080B0F;
+    color:#F5F7FA;
+}
+.bhc-calc-shell-v3{
+    width:100%;
+    min-width:0;
+    grid-template-columns:minmax(280px,.76fr) minmax(0,1.24fr);
+}
+.bhc-calc-tabs-v3{
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+}
+.bhc-calc-tab-v3{
+    min-width:0;
+    touch-action:manipulation;
+}
+.bhc-calc-input-panel-v3,
+.bhc-calc-results-v3,
+.bhc-calc-controls-v3{
+    min-width:0;
+}
+.bhc-calc-input-v3 input{
+    min-width:0;
+    width:100%;
+}
+.bhc-calc-results-v3{
+    overflow-x:hidden;
+}
+.bhc-calc-result-priority{
+    display:grid;
+    grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);
+    gap:10px;
+    margin:14px 0 10px;
+}
+.bhc-calc-hero-metric{
+    min-width:0;
+    padding:16px;
+    border-radius:13px;
+    background:#0C1015;
+    border:1px solid #252B33;
+    box-shadow:0 8px 22px rgba(0,0,0,.12);
+}
+.bhc-calc-hero-metric.gross{
+    border-color:rgba(96,165,250,.42);
+    background:linear-gradient(180deg,rgba(96,165,250,.10),#0C1015 68%);
+}
+.bhc-calc-hero-metric.net{
+    border-color:rgba(34,197,94,.34);
+    background:linear-gradient(180deg,rgba(34,197,94,.07),#0C1015 68%);
+}
+.bhc-calc-hero-metric.hashrate{
+    border-color:rgba(192,132,252,.34);
+    background:linear-gradient(180deg,rgba(192,132,252,.07),#0C1015 68%);
+}
+.bhc-calc-hero-metric span{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    color:#AAB2BC;
+    font-size:.66rem;
+    font-weight:900;
+    letter-spacing:.055em;
+    text-transform:uppercase;
+}
+.bhc-calc-hero-metric span i{font-size:.68rem;}
+.bhc-calc-hero-metric.gross span i{color:#60A5FA;}
+.bhc-calc-hero-metric.net span i{color:#22C55E;}
+.bhc-calc-hero-metric.hashrate span i{color:#C084FC;}
+.bhc-calc-hero-metric strong{
+    display:block;
+    margin-top:7px;
+    overflow-wrap:anywhere;
+    font-size:clamp(1.18rem,2.5vw,1.85rem);
+    line-height:1.05;
+    letter-spacing:-.035em;
+    font-variant-numeric:tabular-nums;
+}
+.bhc-calc-hero-metric.gross strong{color:#8EC5FF;}
+.bhc-calc-hero-metric.net strong{color:#4ADE80;}
+.bhc-calc-hero-metric.hashrate strong{color:#D8B4FE;}
+.bhc-calc-hero-metric small{
+    display:block;
+    margin-top:7px;
+    color:#68727E;
+    font-size:.59rem;
+    line-height:1.35;
+}
+.bhc-calc-support-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin:0 0 12px;
+}
+.bhc-calc-support-grid .bhc-calc-metric-v3{
+    min-width:0;
+}
+.bhc-calc-contract-card .bhc-calc-contract-metric strong{
+    overflow-wrap:anywhere;
+}
+.bhc-calc-contract-card .bhc-calc-contract-metric:nth-child(3) strong{
+    color:#8EC5FF;
+}
+.bhc-calc-contract-card .bhc-calc-contract-metric.profit strong{
+    color:#4ADE80 !important;
+}
+.bhc-calc-contract-footer{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:10px;
+    color:#7F8995;
+    font-size:.62rem;
+}
+.bhc-calc-contract-footer span{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+}
+.bhc-calc-contract-footer i{color:#737D89;}
+
+/* Plan presentation: backend colour only in a restrained top gradient. */
+.plan-card-premium{
+    background:#080B0F !important;
+    border:1px solid var(--border) !important;
+    border-radius:15px;
+    box-shadow:none !important;
+    transition:transform .22s ease,border-color .22s ease,background-color .22s ease;
+}
+.plan-card-premium .plan-header-premium{
+    position:relative;
+    isolation:isolate;
+    background:
+        linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--plan-color) 16%, transparent) 0%,
+            color-mix(in srgb, var(--plan-color) 6%, #080B0F) 44%,
+            #080B0F 100%
+        ) !important;
+    border-bottom:1px solid rgba(255,255,255,.055) !important;
+}
+.plan-card-premium .plan-header-premium::before{
+    content:"";
+    position:absolute;
+    inset:0 0 auto 0;
+    height:3px;
+    background:linear-gradient(90deg,transparent,var(--plan-color),transparent);
+    opacity:.82;
+    z-index:-1;
+}
+.plan-card-premium .plan-name-label{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    align-self:center;
+    max-width:100%;
+    padding:7px 13px;
+    border:1px solid color-mix(in srgb, var(--plan-color) 52%, transparent);
+    border-radius:999px;
+    background:color-mix(in srgb, var(--plan-color) 9%, #080B0F);
+    color:var(--plan-color);
+    font-size:clamp:.82rem,1.25vw,1.05rem);
+    font-weight:900;
+    line-height:1.15;
+    letter-spacing:-.015em;
+    text-align:center;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+.plan-card-premium .plan-return-line{
+    margin-top:8px;
+}
+.plan-card-premium .plan-return-value{
+    color:var(--plan-color) !important;
+}
+.plan-card-premium .plan-body-premium{
+    background:#080B0F !important;
+}
+.plan-card-premium .plan-metric,
+.plan-card-premium .plan-pair > div{
+    background:#080B0F !important;
+    border-color:transparent !important;
+    box-shadow:none !important;
+    transition:border-color .18s ease,background-color .18s ease;
+}
+.plan-card-premium:hover,
+.plan-card-premium:focus-within{
+    transform:translateY(-2px);
+    border-color:var(--plan-color) !important;
+    background:#080B0F !important;
+}
+.plan-card-premium:hover .plan-metric,
+.plan-card-premium:hover .plan-pair > div,
+.plan-card-premium:focus-within .plan-metric,
+.plan-card-premium:focus-within .plan-pair > div{
+    border-color:color-mix(in srgb, var(--plan-color) 28%, transparent) !important;
+    background:#0A0E13 !important;
+}
+.plan-card-premium:not(:hover) .plan-metric:hover,
+.plan-card-premium:not(:hover) .plan-pair > div:hover{
+    border-color:transparent !important;
+    background:#080B0F !important;
+}
+@media (hover:none){
+    .plan-card-premium .plan-metric:hover,
+    .plan-card-premium .plan-pair > div:hover{
+        border-color:transparent !important;
+        background:#080B0F !important;
+    }
+    .plan-card-premium:active{
+        border-color:var(--plan-color) !important;
+        transform:none;
+    }
+    .plan-card-premium:active .plan-metric,
+    .plan-card-premium:active .plan-pair > div{
+        border-color:color-mix(in srgb, var(--plan-color) 30%, transparent) !important;
+        background:#0A0E13 !important;
+    }
+}
+.plan-card-premium .plan-tier-badge,
+.plan-card-premium .plan-popular-label,
+.plan-card-premium .plan-value-label{
+    box-shadow:none !important;
+    backdrop-filter:blur(8px);
+}
+.plan-card-premium .plan-tier-badge{
+    background:rgba(8,11,15,.72) !important;
+    border-color:color-mix(in srgb, var(--plan-color) 42%, transparent) !important;
+    color:var(--plan-color) !important;
+}
+.plan-card-premium .plan-popular-label{
+    background:#D4AF37 !important;
+    border-color:#D4AF37 !important;
+    color:#080B0F !important;
+}
+.plan-card-premium.is-popular{
+    border-color:color-mix(in srgb, var(--plan-color) 48%, transparent) !important;
+}
+.plan-card-premium .plan-feature .feature-dot{
+    background:var(--plan-color) !important;
+}
+.plan-card-premium .plan-button-premium{
+    box-shadow:none !important;
+}
+
+/* Never allow the legacy fixed-width internals to cause horizontal overflow. */
+.plan-card-premium,
+.plan-card-premium *{
+    min-width:0;
+}
+.plan-card-premium .plan-pair strong{
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+@media (max-width:900px){
+    .bhc-calc-shell-v3{
+        grid-template-columns:1fr;
+    }
+    .bhc-calc-controls-v3{
+        border-right:0;
+        border-bottom:1px solid #252B33;
+    }
+    .bhc-calc-result-priority{
+        grid-template-columns:1fr 1fr;
+    }
+    .bhc-calc-hero-metric.gross{
+        grid-column:1 / -1;
+    }
+}
+@media (max-width:640px){
+    .bhc-calc-result-priority{
+        grid-template-columns:1fr;
+    }
+    .bhc-calc-hero-metric.gross{
+        grid-column:auto;
+    }
+    .bhc-calc-support-grid{
+        grid-template-columns:1fr 1fr;
+    }
+    .bhc-calc-tabs-v3{
+        width:100%;
+    }
+}
+@media (max-width:420px){
+    .bhc-calc-support-grid{
+        grid-template-columns:1fr;
+    }
+    .bhc-calc-hero-metric{
+        padding:14px;
+    }
+    .bhc-calc-hero-metric strong{
+        font-size:1.35rem;
+    }
+    .plan-card-premium .plan-name-label{
+        max-width:calc(100% - 8px);
+        font-size:.82rem;
+    }
+}
 </style>
 
 </body>
