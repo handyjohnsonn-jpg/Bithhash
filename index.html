@@ -11909,7 +11909,7 @@ function renderPremiumPlans(plansData) {
             empty.hidden = true;
             root.hidden = false;
             root.innerHTML = `<div class="bhc-calc-result-header"><div><span class="bhc-calc-result-kicker"><i class="fas fa-circle-check" aria-hidden="true"></i> Calculation complete</span><h3>${calculatorEscape(title)}</h3><p>${calculatorEscape(subtitle || '')}</p></div></div>${html}`;
-            results?.scrollIntoView({behavior:'smooth',block:'nearest'});
+            results?.scrollIntoView({behavior:'smooth',block:'start'});
         }
 
         function resetCalculatorResult() {
@@ -11948,7 +11948,7 @@ function renderPremiumPlans(plansData) {
                         const durationText=duration===1?'1 month':`${duration} months`;
                         const summary=`<div class="bhc-calc-result-shell"><div class="bhc-calc-profit-card"><span class="bhc-calc-profit-label"><i class="fas fa-arrow-trend-up"></i> Net profit</span><strong class="bhc-calc-net-profit">${calculatorMoney(r?.totalProfitUSD)}</strong><span class="bhc-calc-profit-sub">Projected profit after the contract fees included by the endpoint.</span><div class="bhc-calc-profit-plan"><i class="fas fa-cube"></i><span>Contract: <strong>${calculatorEscape(r?.planName||'Contract')}</strong></span></div></div><div class="bhc-calc-result-metrics">${calculatorResultMetric('Investment',calculatorMoney(c.investmentAmount),'fas fa-wallet')}${calculatorResultMetric('Gross return',calculatorMoney(r?.totalReturnUSD),'fas fa-arrow-trend-up','is-gross')}${calculatorResultMetric('Fees',calculatorMoney(r?.totalFeesUSD),'fas fa-receipt','is-fee')}${calculatorResultMetric('ROI',Number.isFinite(Number(r?.roiPercent))?`${r.roiPercent}%`:'--','fas fa-percent','is-roi')}</div></div><div class="bhc-calc-payout-line"><span><i class="fas fa-wallet"></i> Final payout</span><strong>${calculatorMoney(r?.finalPayoutUSD)}</strong></div>`;
                         const projections=c.projections.map(o=>calculatorProjectionCard(o,c.investmentAmount)).join('');
-                        renderCalculatorResult(`${calculatorEscape(r?.planName||'Contract')} estimate`,`For ${durationText} using ${calculatorMoney(c.investmentAmount)} investment.`,`${summary}<div class="bhc-calc-section-title"><i class="fas fa-layer-group"></i><span>Eligible contracts</span></div><div class="bhc-calc-contract-list">${projections}</div>`);
+                        renderCalculatorResult(`${r?.planName || 'Contract'} estimate`,`For ${durationText} using ${calculatorMoney(c.investmentAmount)} investment.`,`${summary}<div class="bhc-calc-section-title"><i class="fas fa-layer-group"></i><span>Eligible contracts</span></div><div class="bhc-calc-contract-list">${projections}</div>`);
                     }else{const rec=c.recommendation;renderCalculatorResult('Investment outside contract range','Adjust the amount to match an active contract.',`<div class="bhc-calc-notice"><i class="fas fa-circle-info"></i><div><strong>${calculatorEscape(rec?.closestPlan?.planName||'No matching contract')}</strong><span>${calculatorEscape(rec?.message||'Adjust the investment amount and calculate again.')}</span></div></div>`);}
                 } else if(miningCalculatorType==='hashrate'&&data.hashrateCalculation){
                     const c=data.hashrateCalculation,r=c.recommendedPlan;
@@ -11984,13 +11984,14 @@ function renderPremiumPlans(plansData) {
             if (!form || form.dataset.initialized === 'true') return;
             form.dataset.initialized = 'true';
 
-            document.querySelectorAll('.bhc-calc-tab').forEach(button => {
+            const tabs = form.closest('#mining-calculator')?.querySelectorAll('.bhc-calc-v2-tab') || [];
+            tabs.forEach(button => {
                 button.addEventListener('click', () => {
                     miningCalculatorType = button.dataset.calculatorType || 'investment';
-                    document.querySelectorAll('.bhc-calc-tab').forEach(b => {
-                        const active = b === button;
-                        b.classList.toggle('active', active);
-                        b.setAttribute('aria-selected', String(active));
+                    tabs.forEach(tab => {
+                        const active = tab === button;
+                        tab.classList.toggle('active', active);
+                        tab.setAttribute('aria-selected', String(active));
                     });
                     syncCalculatorMode();
                     resetCalculatorResult();
@@ -12002,36 +12003,45 @@ function renderPremiumPlans(plansData) {
             const investmentInput = document.getElementById('calculator-investment');
             const investmentRange = document.getElementById('bhc-investment-range');
             const syncInvestment = value => {
-                const n = Math.min(1000000, Math.max(50, Number(value) || 50));
+                const raw = Number(value);
+                const n = Number.isFinite(raw) ? Math.min(1000000, Math.max(50, raw)) : 50;
                 if (investmentInput) investmentInput.value = String(n);
                 if (investmentRange) investmentRange.value = String(n);
             };
+
             investmentInput?.addEventListener('input', () => {
                 const value = Number(investmentInput.value);
-                if (Number.isFinite(value)) investmentRange.value = String(Math.min(1000000, Math.max(50, value)));
+                if (Number.isFinite(value)) {
+                    investmentRange.value = String(Math.min(1000000, Math.max(50, value)));
+                }
             });
             investmentRange?.addEventListener('input', () => syncInvestment(investmentRange.value));
-            document.querySelectorAll('.bhc-calc-quick button[data-investment]').forEach(button => {
+
+            form.closest('#mining-calculator')?.querySelectorAll('.bhc-calc-v2-quick button[data-investment]').forEach(button => {
                 button.addEventListener('click', () => syncInvestment(button.dataset.investment));
             });
 
-            document.querySelectorAll('.bhc-calc-duration button[data-duration]').forEach(button => {
+            const durationButtons = form.closest('#mining-calculator')?.querySelectorAll('.bhc-calc-v2-duration button[data-duration]') || [];
+            durationButtons.forEach(button => {
                 button.addEventListener('click', () => {
                     const value = button.dataset.duration;
-                    document.getElementById('calculator-duration').value = value;
-                    document.querySelectorAll('.bhc-calc-duration button').forEach(b => b.classList.toggle('active', b === button));
+                    const select = document.getElementById('calculator-duration');
+                    if (select) select.value = value;
+                    durationButtons.forEach(b => b.classList.toggle('active', b === button));
+                    resetCalculatorResult();
                 });
             });
 
             form.addEventListener('submit', runMiningCalculator);
+
             document.getElementById('calculator-reset')?.addEventListener('click', () => {
-                if (investmentInput) investmentInput.value = '1000';
-                if (investmentRange) investmentRange.value = '1000';
+                syncInvestment(1000);
                 const hashInput = document.getElementById('calculator-hashrate');
                 if (hashInput) hashInput.value = '10';
-                document.getElementById('calculator-duration').value = '1';
-                document.querySelectorAll('.bhc-calc-duration button').forEach(b => b.classList.toggle('active', b.dataset.duration === '1'));
-                document.querySelectorAll('.bhc-calc-tab').forEach((b, i) => {
+                const durationSelect = document.getElementById('calculator-duration');
+                if (durationSelect) durationSelect.value = '1';
+                durationButtons.forEach(b => b.classList.toggle('active', b.dataset.duration === '1'));
+                tabs.forEach((b, i) => {
                     b.classList.toggle('active', i === 0);
                     b.setAttribute('aria-selected', String(i === 0));
                 });
@@ -12041,6 +12051,7 @@ function renderPremiumPlans(plansData) {
                 const message = document.getElementById('calculator-form-message');
                 if (message) message.textContent = '';
             });
+
             syncCalculatorMode();
         }
 
