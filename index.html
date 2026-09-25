@@ -9979,6 +9979,792 @@ body:has(#auth-buttons.active) .promo-banner-section {
 }
 </style>
 
+
+<style id="bithash-calculator-plans-definitive-ui">
+/* ============================================================
+   BitHash calculator + plans definitive presentation layer.
+   Visual-only patch. Existing calculator API, event handlers,
+   plan rendering, tracking and navigation remain untouched.
+   Calculator semantic palette: WHITE / GREEN / RED only.
+   ============================================================ */
+
+:root{
+    --bh-ui-bg:#080B0F;
+    --bh-ui-surface:#0B0F14;
+    --bh-ui-surface-2:#0E1319;
+    --bh-ui-surface-3:#11171E;
+    --bh-ui-line:rgba(255,255,255,.075);
+    --bh-ui-line-strong:rgba(255,255,255,.13);
+    --bh-ui-white:#FFFFFF;
+    --bh-ui-muted:#B7BDC6;
+    --bh-ui-dim:#6C7480;
+    --bh-ui-green:#22C55E;
+    --bh-ui-red:#EF4444;
+}
+
+/* =========================
+   CALCULATOR: shared dashboard frame
+   ========================= */
+#mining-calculator.bhc-calculator-v3{
+    background:var(--bh-ui-bg) !important;
+    padding:clamp(48px,6vw,76px) 0 !important;
+}
+
+#mining-calculator .bhc-calc-heading-v3{
+    max-width:860px;
+    margin:0 auto 28px;
+    text-align:center;
+}
+
+#mining-calculator .bhc-calc-kicker-v3{
+    color:var(--bh-ui-muted) !important;
+    font-size:.72rem !important;
+    font-weight:800 !important;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+}
+
+#mining-calculator .bhc-calc-heading-v3 h2{
+    color:var(--bh-ui-white) !important;
+    font-size:clamp(1.65rem,3vw,2.35rem) !important;
+    letter-spacing:-.035em;
+}
+
+#mining-calculator .bhc-calc-heading-v3 p{
+    color:var(--bh-ui-muted) !important;
+    max-width:720px;
+    margin:0 auto;
+}
+
+#mining-calculator .bhc-calc-shell-v3{
+    display:grid !important;
+    grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) !important;
+    gap:0 !important;
+    overflow:hidden !important;
+    border:1px solid var(--bh-ui-line-strong) !important;
+    border-radius:18px !important;
+    background:var(--bh-ui-surface) !important;
+    box-shadow:0 18px 42px rgba(0,0,0,.28) !important;
+}
+
+#mining-calculator .bhc-calc-controls-v3,
+#mining-calculator .bhc-calc-results-v3{
+    min-width:0 !important;
+    padding:clamp(20px,2.8vw,32px) !important;
+}
+
+#mining-calculator .bhc-calc-controls-v3{
+    background:var(--bh-ui-surface) !important;
+    border-right:1px solid var(--bh-ui-line) !important;
+}
+
+#mining-calculator .bhc-calc-results-v3{
+    background:#090D12 !important;
+    border:0 !important;
+}
+
+/* Calculator modes: red = capital/outflow, green = hashrate/mining. */
+#mining-calculator .bhc-calc-tabs-v3{
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:6px !important;
+    width:100% !important;
+    padding:5px !important;
+    margin-bottom:18px !important;
+    border:1px solid var(--bh-ui-line) !important;
+    border-radius:12px !important;
+    background:#080B0F !important;
+}
+
+#mining-calculator .bhc-calc-tab-v3{
+    min-width:0 !important;
+    min-height:44px !important;
+    border:1px solid transparent !important;
+    border-radius:8px !important;
+    background:transparent !important;
+    color:var(--bh-ui-muted) !important;
+    font-size:.76rem !important;
+    font-weight:800 !important;
+    transition:background-color .18s ease,border-color .18s ease,color .18s ease !important;
+}
+
+#mining-calculator .bhc-calc-tab-v3:hover{
+    background:var(--bh-ui-surface-3) !important;
+    color:var(--bh-ui-white) !important;
+}
+
+#mining-calculator .bhc-calc-tab-v3[data-calculator-type="investment"].active{
+    background:rgba(239,68,68,.10) !important;
+    border-color:rgba(239,68,68,.42) !important;
+    color:var(--bh-ui-red) !important;
+    box-shadow:none !important;
+}
+
+#mining-calculator .bhc-calc-tab-v3[data-calculator-type="hashrate"].active{
+    background:rgba(34,197,94,.10) !important;
+    border-color:rgba(34,197,94,.42) !important;
+    color:var(--bh-ui-green) !important;
+    box-shadow:none !important;
+}
+
+/* Remove colored icon noise. Icons inherit the semantic tab color. */
+#mining-calculator .bhc-calc-tab-v3 i{
+    color:currentColor !important;
+}
+
+/* Input panel */
+#mining-calculator .bhc-calc-input-panel-v3{
+    padding:18px !important;
+    border:1px solid var(--bh-ui-line) !important;
+    border-radius:14px !important;
+    background:#0D1218 !important;
+}
+
+#mining-calculator .bhc-calc-panel-title-v3{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding-bottom:15px !important;
+    border-bottom:1px solid var(--bh-ui-line) !important;
+}
+
+#mining-calculator .bhc-calc-panel-title-v3 span,
+#mining-calculator .bhc-calc-panel-title-v3 strong{
+    color:var(--bh-ui-white) !important;
+}
+
+#mining-calculator .bhc-calc-panel-title-v3 small{
+    color:var(--bh-ui-dim) !important;
+}
+
+#mining-calculator .bhc-calc-panel-icon-v3{
+    width:38px !important;
+    height:38px !important;
+    flex:0 0 38px !important;
+    display:grid !important;
+    place-items:center !important;
+    border:1px solid var(--bh-ui-line-strong) !important;
+    border-radius:10px !important;
+    background:#080B0F !important;
+    color:var(--bh-ui-white) !important;
+}
+
+#mining-calculator .bhc-calc-field-v3{
+    min-width:0;
+    margin-top:17px !important;
+}
+
+#mining-calculator .bhc-calc-label-v3{
+    color:var(--bh-ui-white) !important;
+    font-size:.73rem !important;
+    font-weight:700 !important;
+}
+
+#mining-calculator .bhc-calc-label-v3 i{
+    color:var(--bh-ui-white) !important;
+    display:inline-grid !important;
+}
+
+#mining-calculator .bhc-calc-label-v3 em{
+    color:var(--bh-ui-dim) !important;
+}
+
+#mining-calculator .bhc-calc-input-v3{
+    min-height:52px !important;
+    background:#080B0F !important;
+    border:1px solid var(--bh-ui-line-strong) !important;
+    border-radius:10px !important;
+}
+
+#mining-calculator .bhc-calc-input-v3:focus-within{
+    border-color:rgba(255,255,255,.55) !important;
+    box-shadow:0 0 0 3px rgba(255,255,255,.045) !important;
+}
+
+#mining-calculator .bhc-calc-input-v3 input{
+    min-width:0 !important;
+    width:100% !important;
+    color:var(--bh-ui-white) !important;
+}
+
+#mining-calculator .bhc-calc-input-v3 > span{
+    color:var(--bh-ui-white) !important;
+}
+
+#mining-calculator .bhc-calc-meta-v3{
+    color:var(--bh-ui-dim) !important;
+}
+
+/* Quick values and duration stay horizontal on phones. */
+#mining-calculator .bhc-calc-quick-v3,
+#mining-calculator .bhc-calc-duration-v3{
+    display:grid !important;
+    width:100% !important;
+    gap:7px !important;
+    margin-top:9px !important;
+}
+
+#mining-calculator .bhc-calc-quick-v3{
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+}
+
+#mining-calculator .bhc-calc-duration-v3{
+    grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+}
+
+#mining-calculator .bhc-calc-quick-v3 button,
+#mining-calculator .bhc-calc-duration-v3 button{
+    min-width:0 !important;
+    min-height:40px !important;
+    padding:6px 7px !important;
+    border:1px solid var(--bh-ui-line-strong) !important;
+    border-radius:8px !important;
+    background:#080B0F !important;
+    color:var(--bh-ui-muted) !important;
+    font-size:.64rem !important;
+    font-weight:700 !important;
+}
+
+#mining-calculator .bhc-calc-quick-v3 button:hover,
+#mining-calculator .bhc-calc-duration-v3 button:hover{
+    border-color:rgba(255,255,255,.38) !important;
+    color:var(--bh-ui-white) !important;
+}
+
+#mining-calculator .bhc-calc-quick-v3 button.active,
+#mining-calculator .bhc-calc-duration-v3 button.active{
+    background:rgba(255,255,255,.08) !important;
+    border-color:rgba(255,255,255,.55) !important;
+    color:var(--bh-ui-white) !important;
+}
+
+/* Actions: primary calculator action is green, reset is neutral white. */
+#mining-calculator .bhc-calc-actions-v3{
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) auto !important;
+    gap:9px !important;
+    margin-top:17px !important;
+}
+
+#mining-calculator .bhc-calc-primary-v3{
+    min-width:0 !important;
+    min-height:46px !important;
+    border:1px solid var(--bh-ui-green) !important;
+    border-radius:9px !important;
+    background:var(--bh-ui-green) !important;
+    color:#07100A !important;
+    font-weight:800 !important;
+}
+
+#mining-calculator .bhc-calc-primary-v3:hover{
+    background:#2BD96B !important;
+    border-color:#2BD96B !important;
+}
+
+#mining-calculator .bhc-calc-secondary-v3{
+    min-width:96px !important;
+    min-height:46px !important;
+    border:1px solid var(--bh-ui-line-strong) !important;
+    border-radius:9px !important;
+    background:transparent !important;
+    color:var(--bh-ui-white) !important;
+    font-weight:800 !important;
+}
+
+#mining-calculator .bhc-calc-secondary-v3:hover{
+    background:rgba(255,255,255,.045) !important;
+}
+
+#mining-calculator .bhc-calc-message-v3{
+    color:var(--bh-ui-red) !important;
+}
+
+#mining-calculator .bhc-calc-note-v3{
+    color:var(--bh-ui-dim) !important;
+}
+
+/* =========================
+   CALCULATOR RESULTS
+   ========================= */
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-empty-v3{
+    min-height:100% !important;
+    padding:8px !important;
+}
+
+#mining-calculator .bhc-calc-empty-icon-v3{
+    background:#0D1218 !important;
+    border:1px solid var(--bh-ui-line) !important;
+    color:var(--bh-ui-white) !important;
+}
+
+#mining-calculator .bhc-calc-empty-icon-v3 i{
+    color:var(--bh-ui-white) !important;
+    display:block !important;
+}
+
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-result-shell{
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:10px !important;
+}
+
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-profit-card,
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-metric-v3,
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-contract-card,
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-highlight{
+    min-width:0 !important;
+    background:#0D1218 !important;
+    border:1px solid var(--bh-ui-line) !important;
+    border-radius:11px !important;
+    box-shadow:none !important;
+}
+
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-profit-card{
+    border-color:rgba(34,197,94,.30) !important;
+}
+
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-metric-v3 strong,
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-contract-metric strong,
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-profit-value{
+    color:var(--bh-ui-white) !important;
+    font-variant-numeric:tabular-nums !important;
+    overflow-wrap:anywhere !important;
+}
+
+/* Cost / capital = red. Return / profit = green. Everything else = white. */
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-metric-v3.is-fee strong,
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-contract-metric.fee strong{
+    color:var(--bh-ui-red) !important;
+}
+
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-metric-v3.is-gross strong,
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-metric-v3.is-net strong,
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-metric-v3.is-payout strong,
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-metric-v3.is-roi strong,
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-contract-metric.profit strong{
+    color:var(--bh-ui-green) !important;
+}
+
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-contract-metric{
+    background:#080B0F !important;
+    border-color:var(--bh-ui-line) !important;
+}
+
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-contract-rate{
+    color:var(--bh-ui-green) !important;
+}
+
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-notice.error,
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-notice.error > i{
+    color:var(--bh-ui-red) !important;
+}
+
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-payout-line{
+    border-color:var(--bh-ui-line) !important;
+}
+
+#mining-calculator .bhc-calc-results-v3 .bhc-calc-payout-line strong.green{
+    color:var(--bh-ui-green) !important;
+}
+
+/* =========================
+   PLANS: dashboard-style premium cards
+   ========================= */
+#plans.plans-section{
+    background:var(--bh-ui-bg) !important;
+    padding:clamp(48px,6vw,76px) 0 !important;
+}
+
+#plans .section-title{
+    max-width:860px;
+    margin:0 auto 24px;
+    text-align:center;
+}
+
+#plans .section-title h2{
+    color:var(--bh-ui-white) !important;
+    font-size:clamp(1.65rem,3vw,2.35rem);
+    letter-spacing:-.035em;
+    margin:6px 0 8px;
+}
+
+#plans .section-title p{
+    color:var(--bh-ui-muted) !important;
+    max-width:720px;
+    margin:0 auto;
+}
+
+#plans .bh-plans-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    color:var(--bh-ui-muted);
+    font-size:.72rem;
+    font-weight:800;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+}
+
+#plans .plans-grid{
+    display:grid !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:16px !important;
+    margin-top:24px !important;
+    align-items:stretch !important;
+}
+
+#plans .plan-card-premium{
+    width:100% !important;
+    max-width:none !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    height:100% !important;
+    border:1px solid var(--bh-ui-line) !important;
+    border-radius:16px !important;
+    background:var(--bh-ui-surface) !important;
+    box-shadow:0 12px 30px rgba(0,0,0,.20) !important;
+    transition:transform .2s ease,border-color .2s ease,background-color .2s ease,box-shadow .2s ease !important;
+}
+
+#plans .plan-card-premium:hover{
+    transform:translateY(-3px);
+    border-color:rgba(247,166,0,.42) !important;
+    background:#0D1218 !important;
+    box-shadow:0 16px 34px rgba(0,0,0,.28) !important;
+}
+
+#plans .plan-card-premium .plan-header-premium,
+#plans .plan-card-premium .plan-body-premium{
+    background:transparent !important;
+}
+
+#plans .plan-card-premium .plan-header-premium{
+    min-height:108px !important;
+    padding:48px 18px 15px !important;
+    border-bottom:1px solid var(--bh-ui-line) !important;
+}
+
+#plans .plan-card-premium .plan-name-label{
+    border-color:rgba(247,166,0,.38) !important;
+    background:rgba(247,166,0,.06) !important;
+    color:var(--bh-ui-white) !important;
+}
+
+#plans .plan-card-premium .plan-tier-badge{
+    background:rgba(247,166,0,.06) !important;
+    border-color:rgba(247,166,0,.30) !important;
+    color:#F7A600 !important;
+}
+
+#plans .plan-card-premium .plan-value-label{
+    background:rgba(34,197,94,.10) !important;
+    border-color:rgba(34,197,94,.28) !important;
+    color:var(--bh-ui-green) !important;
+}
+
+#plans .plan-card-premium .plan-popular-label{
+    background:rgba(247,166,0,.10) !important;
+    border-color:rgba(247,166,0,.38) !important;
+    color:#F7A600 !important;
+}
+
+#plans .plan-card-premium .plan-return-line{
+    color:var(--bh-ui-muted) !important;
+}
+
+#plans .plan-card-premium .plan-return-value,
+#plans .plan-card-premium .highlight-positive,
+#plans .plan-card-premium .plan-returns-value{
+    color:var(--bh-ui-green) !important;
+}
+
+#plans .plan-card-premium .plan-body-premium{
+    padding:15px 18px 18px !important;
+    gap:11px !important;
+}
+
+#plans .plan-card-premium .plan-metrics{
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:8px !important;
+}
+
+#plans .plan-card-premium .plan-metric,
+#plans .plan-card-premium .plan-pair > div{
+    min-width:0 !important;
+    padding:10px 11px !important;
+    background:#0E1319 !important;
+    border:1px solid var(--bh-ui-line) !important;
+    border-radius:9px !important;
+    box-shadow:none !important;
+}
+
+#plans .plan-card-premium .plan-metric-wide{
+    grid-column:1 / -1 !important;
+}
+
+#plans .plan-card-premium .plan-metric-label{
+    color:var(--bh-ui-dim) !important;
+}
+
+#plans .plan-card-premium .plan-metric-label i{
+    color:#F7A600 !important;
+}
+
+#plans .plan-card-premium .plan-metric-value,
+#plans .plan-card-premium .plan-pair strong{
+    min-width:0 !important;
+    color:var(--bh-ui-white) !important;
+    overflow-wrap:anywhere !important;
+    font-variant-numeric:tabular-nums;
+}
+
+#plans .plan-card-premium .plan-pair{
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:7px !important;
+}
+
+#plans .plan-card-premium .plan-pair span{
+    color:var(--bh-ui-dim) !important;
+}
+
+#plans .plan-card-premium .plan-feature{
+    color:var(--bh-ui-muted) !important;
+}
+
+#plans .plan-card-premium .plan-feature .feature-dot{
+    background:#F7A600 !important;
+}
+
+#plans .plan-card-premium .plan-button-premium{
+    min-height:44px !important;
+    margin-top:auto !important;
+    border-radius:9px !important;
+}
+
+#plans .plan-card-premium .plan-button-premium.state-rent,
+#plans .plan-card-premium .plan-button-premium.state-action{
+    background:#F7A600 !important;
+    border-color:#F7A600 !important;
+    color:#080B0F !important;
+}
+
+#plans .plan-card-premium .plan-button-premium.state-rent:hover,
+#plans .plan-card-premium .plan-button-premium.state-action:hover{
+    background:#FFB11A !important;
+    border-color:#FFB11A !important;
+}
+
+#plans .plan-card-premium .plan-button-premium.state-login,
+#plans .plan-card-premium .plan-button-premium.state-secondary{
+    background:transparent !important;
+    border:1px solid var(--bh-ui-line-strong) !important;
+    color:var(--bh-ui-white) !important;
+}
+
+#plans .plan-card-premium .plan-button-premium.state-insufficient,
+#plans .plan-card-premium .plan-button-premium.state-disabled{
+    background:rgba(239,68,68,.08) !important;
+    border-color:rgba(239,68,68,.25) !important;
+    color:var(--bh-ui-red) !important;
+}
+
+#plans .plan-card-premium.is-popular{
+    border-color:rgba(247,166,0,.55) !important;
+}
+
+/* Desktop/tablet */
+@media (max-width:1100px){
+    #plans .plans-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    }
+
+    #mining-calculator .bhc-calc-shell-v3{
+        grid-template-columns:1fr !important;
+    }
+
+    #mining-calculator .bhc-calc-controls-v3{
+        border-right:0 !important;
+        border-bottom:1px solid var(--bh-ui-line) !important;
+    }
+}
+
+/* Phone: preserve horizontal relationships instead of a long vertical dump. */
+@media (max-width:700px){
+    #mining-calculator.bhc-calculator-v3,
+    #plans.plans-section{
+        padding:42px 0 !important;
+    }
+
+    #mining-calculator .bhc-calc-heading-v3,
+    #plans .section-title{
+        text-align:left;
+        margin-bottom:20px;
+    }
+
+    #mining-calculator .bhc-calc-controls-v3,
+    #mining-calculator .bhc-calc-results-v3{
+        padding:16px 13px !important;
+    }
+
+    #mining-calculator .bhc-calc-input-panel-v3{
+        padding:14px !important;
+    }
+
+    #mining-calculator .bhc-calc-quick-v3{
+        grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    }
+
+    #mining-calculator .bhc-calc-duration-v3{
+        grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+    }
+
+    #mining-calculator .bhc-calc-results-v3 .bhc-calc-result-shell{
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    }
+
+    #mining-calculator .bhc-calc-actions-v3{
+        grid-template-columns:minmax(0,1fr) minmax(96px,.38fr) !important;
+    }
+
+    /* Plans become one complete card per viewport, using the pagination
+       already implemented in index.html. */
+    #plans .plans-grid#plans-container{
+        display:none !important;
+    }
+
+    #plans .plans-scroll-container{
+        display:block !important;
+        width:100%;
+        overflow:hidden !important;
+        padding:4px 0 8px !important;
+        margin:0 !important;
+    }
+
+    #plans .plans-scroll-container .plans-grid{
+        display:flex !important;
+        flex-wrap:nowrap !important;
+        width:100% !important;
+        min-width:0 !important;
+        gap:0 !important;
+        margin:0 !important;
+        padding:0 !important;
+        transition:transform .35s ease !important;
+    }
+
+    #plans .plans-scroll-container .plan-card-premium{
+        flex:0 0 100% !important;
+        width:100% !important;
+        min-width:100% !important;
+        max-width:100% !important;
+        margin:0 !important;
+    }
+
+    #plans .plans-pagination{
+        display:flex !important;
+        align-items:center;
+        justify-content:center;
+        gap:10px;
+        margin-top:10px !important;
+    }
+
+    #plans .plans-pagination button{
+        width:34px !important;
+        height:34px !important;
+        border-radius:50% !important;
+        border:1px solid var(--bh-ui-line-strong) !important;
+        background:#0E1319 !important;
+        color:var(--bh-ui-white) !important;
+    }
+
+    #plans .plans-pagination-dot{
+        width:6px !important;
+        height:6px !important;
+        border-radius:50%;
+        background:var(--bh-ui-dim) !important;
+    }
+
+    #plans .plans-pagination-dot.active{
+        background:#F7A600 !important;
+        transform:scale(1.45);
+    }
+}
+
+@media (max-width:520px){
+    #mining-calculator .bhc-calc-tabs-v3{
+        gap:4px !important;
+    }
+
+    #mining-calculator .bhc-calc-tab-v3{
+        min-height:42px !important;
+        font-size:.68rem !important;
+    }
+
+    #mining-calculator .bhc-calc-actions-v3{
+        grid-template-columns:1fr 96px !important;
+    }
+
+    #mining-calculator .bhc-calc-results-v3 .bhc-calc-result-shell{
+        grid-template-columns:1fr 1fr !important;
+    }
+
+    #plans .plan-card-premium .plan-header-premium{
+        min-height:102px !important;
+        padding:46px 14px 13px !important;
+    }
+
+    #plans .plan-card-premium .plan-body-premium{
+        padding:14px 12px 13px !important;
+    }
+
+    #plans .plan-card-premium .plan-metric,
+    #plans .plan-card-premium .plan-pair > div{
+        padding:9px 9px !important;
+    }
+
+    #plans .plan-card-premium .plan-metric-value,
+    #plans .plan-card-premium .plan-pair strong{
+        font-size:.74rem !important;
+        white-space:nowrap;
+    }
+}
+
+@media (max-width:380px){
+    #mining-calculator .bhc-calc-actions-v3{
+        grid-template-columns:1fr !important;
+    }
+
+    #mining-calculator .bhc-calc-primary-v3,
+    #mining-calculator .bhc-calc-secondary-v3{
+        width:100% !important;
+    }
+
+    #mining-calculator .bhc-calc-results-v3 .bhc-calc-result-shell{
+        grid-template-columns:1fr 1fr !important;
+        gap:7px !important;
+    }
+
+    #mining-calculator .bhc-calc-quick-v3{
+        gap:5px !important;
+    }
+
+    #mining-calculator .bhc-calc-quick-v3 button,
+    #mining-calculator .bhc-calc-duration-v3 button{
+        padding-inline:5px !important;
+        font-size:.58rem !important;
+    }
+
+    #plans .plan-card-premium .plan-pair{
+        gap:5px !important;
+    }
+
+    #plans .plan-card-premium .plan-pair strong{
+        font-size:.66rem !important;
+    }
+}
+</style>
+
 </head>
 <body>
 
@@ -10546,7 +11332,8 @@ body:has(#auth-buttons.active) .promo-banner-section {
 <section class="plans-section" id="plans" data-analytics-section="plans">
         <div class="container">
             <div class="section-title" data-aos="fade-up">
-            
+                <span class="bh-plans-kicker"><i class="fas fa-cubes" aria-hidden="true"></i> Cloud mining contracts</span>
+                <h2>Choose your mining contract</h2>
                 <p>Each cloud mining contract operates under a distinct contract hash, tied to live ASIC miner deployments.</p>
                         <!-- Desktop Grid -->
             <div class="plans-grid" id="plans-container">
