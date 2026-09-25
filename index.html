@@ -9250,6 +9250,431 @@ body:has(#auth-buttons.active) .promo-banner-section {
     z-index:999 !important;
 }
 </style>
+
+<style id="bithash-premium-calculator-plans-final">
+/* ============================================================
+   BitHash Capital — Calculator + Plans presentation pass
+   Uses the dashboard surface system: one page background,
+   restrained borders, white typography, green/red semantics,
+   and the same BitHash gold for primary actions.
+   This layer intentionally overrides older presentation patches
+   without changing calculation/API behavior.
+   ============================================================ */
+
+:root{
+    --bhc-surface: var(--bg-base, #080B0F);
+    --bhc-border: var(--border, rgba(255,255,255,.06));
+    --bhc-border-strong: var(--border-strong, rgba(255,255,255,.12));
+    --bhc-white: var(--text-primary, #FFFFFF);
+    --bhc-muted: var(--text-secondary, #B7BDC6);
+    --bhc-dim: var(--text-muted, #6C7480);
+    --bhc-gold: #F7A600;
+    --bhc-gold-hover: #FFB11A;
+    --bhc-green: #22C55E;
+    --bhc-red: #EF4444;
+}
+
+/* ---------- CALCULATOR: flat dashboard surface ---------- */
+.bhc-calculator-v3{
+    background:var(--bhc-surface) !important;
+    color:var(--bhc-white);
+}
+.bhc-calculator-v3 .container{min-width:0;}
+.bhc-calc-heading-v3{margin-bottom:20px !important;}
+.bhc-calc-heading-v3 h2{
+    color:var(--bhc-white) !important;
+    letter-spacing:-.025em;
+}
+.bhc-calc-heading-v3 p{color:var(--bhc-muted) !important;}
+
+/* One surface. Sections are divided by borders, not colored cards. */
+.bhc-calc-shell-v3{
+    background:var(--bhc-surface) !important;
+    border:1px solid var(--bhc-border) !important;
+    border-radius:16px !important;
+    box-shadow:none !important;
+    overflow:hidden !important;
+    min-width:0;
+}
+.bhc-calc-controls-v3,
+.bhc-calc-results-v3{
+    background:var(--bhc-surface) !important;
+    min-width:0 !important;
+}
+.bhc-calc-controls-v3{border-right:1px solid var(--bhc-border) !important;}
+.bhc-calc-results-v3{border-left:0 !important;}
+
+/* Calculator tabs */
+.bhc-calc-tabs-v3{
+    background:var(--bhc-surface) !important;
+    border:1px solid var(--bhc-border) !important;
+    padding:3px !important;
+    gap:3px !important;
+}
+.bhc-calc-tab-v3{
+    color:var(--bhc-muted) !important;
+    background:transparent !important;
+    border:1px solid transparent !important;
+    box-shadow:none !important;
+}
+.bhc-calc-tab-v3:hover{
+    color:var(--bhc-white) !important;
+    background:rgba(255,255,255,.025) !important;
+}
+.bhc-calc-tab-v3.active{
+    color:#080B0F !important;
+    background:var(--bhc-gold) !important;
+    border-color:var(--bhc-gold) !important;
+    box-shadow:none !important;
+}
+.bhc-calc-tab-v3.active i{color:#080B0F !important;}
+
+/* Inputs remain neutral; no rainbow treatment. */
+.bhc-calc-input-panel-v3,
+.bhc-calc-field-v3,
+.bhc-calc-duration-v3,
+.bhc-calc-form-message,
+.bhc-calc-actions{
+    background:var(--bhc-surface) !important;
+}
+.bhc-calc-input-panel-v3{
+    border:1px solid var(--bhc-border) !important;
+    border-radius:12px !important;
+}
+.bhc-calc-panel-icon-v3{
+    background:transparent !important;
+    border:1px solid var(--bhc-border) !important;
+    color:var(--bhc-gold) !important;
+}
+.bhc-calc-label-v3,
+.bhc-calc-panel-title-v3 span,
+.bhc-calc-panel-title-v3 small{color:var(--bhc-muted) !important;}
+.bhc-calc-panel-title-v3 strong{color:var(--bhc-white) !important;}
+.bhc-calc-input-v3{
+    background:var(--bhc-surface) !important;
+    border:1px solid var(--bhc-border-strong) !important;
+    color:var(--bhc-white) !important;
+}
+.bhc-calc-input-v3:focus-within{
+    border-color:rgba(247,166,0,.55) !important;
+    box-shadow:0 0 0 3px rgba(247,166,0,.08) !important;
+}
+.bhc-calc-input-v3 input{color:var(--bhc-white) !important;}
+.bhc-calc-range-v3{accent-color:var(--bhc-gold) !important;}
+.bhc-calc-duration-v3 button{
+    color:var(--bhc-muted) !important;
+    background:var(--bhc-surface) !important;
+    border:1px solid var(--bhc-border) !important;
+}
+.bhc-calc-duration-v3 button:hover,
+.bhc-calc-duration-v3 button.active{
+    color:#080B0F !important;
+    background:var(--bhc-gold) !important;
+    border-color:var(--bhc-gold) !important;
+}
+
+/* Primary action stays the same BitHash gold used by the dashboard. */
+.bhc-calc-actions .bhc-calc-submit-v3,
+#calculator-submit{
+    background:var(--bhc-gold) !important;
+    border-color:var(--bhc-gold) !important;
+    color:#080B0F !important;
+    box-shadow:none !important;
+}
+.bhc-calc-actions .bhc-calc-submit-v3:hover,
+#calculator-submit:hover{
+    background:var(--bhc-gold-hover) !important;
+    border-color:var(--bhc-gold-hover) !important;
+}
+
+/* ---------- RESULT HIERARCHY ---------- */
+.bhc-calc-results-v3 .bhc-calc-result-header{
+    border-bottom:1px solid var(--bhc-border) !important;
+}
+.bhc-calc-result-header h3{color:var(--bhc-white) !important;}
+.bhc-calc-result-header p{color:var(--bhc-muted) !important;}
+
+.bhc-calc-primary-summary{
+    display:grid !important;
+    grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) !important;
+    gap:10px !important;
+    min-width:0;
+}
+
+/* Gross / requested capacity hero: neutral surface, semantic value. */
+.bhc-calc-gross-hero,
+.bhc-calc-hash-hero{
+    min-width:0 !important;
+    background:var(--bhc-surface) !important;
+    border:1px solid var(--bhc-border) !important;
+    border-radius:12px !important;
+    box-shadow:none !important;
+}
+.bhc-calc-gross-hero strong,
+.bhc-calc-hash-hero strong{color:var(--bhc-white) !important;}
+.bhc-calc-gross-hero .bhc-calc-hero-label,
+.bhc-calc-hash-hero .bhc-calc-hero-label{color:var(--bhc-muted) !important;}
+.bhc-calc-gross-hero .bhc-calc-hero-label i,
+.bhc-calc-hash-hero .bhc-calc-hero-label i{color:var(--bhc-green) !important;}
+.bhc-calc-hero-caption,
+.bhc-calc-hero-context{color:var(--bhc-dim) !important;}
+
+/* Green = return/profit. Red = fees/cost. White = neutral facts. */
+.bhc-calc-highlight,
+.bhc-calc-metric-v3,
+.bhc-calc-secondary-metrics > *,
+.bhc-calc-contract-card,
+.bhc-calc-contract-metric,
+.bhc-calc-payout-line,
+.bhc-calc-notice{
+    background:var(--bhc-surface) !important;
+    box-shadow:none !important;
+}
+.bhc-calc-highlight,
+.bhc-calc-metric-v3,
+.bhc-calc-contract-card,
+.bhc-calc-contract-metric,
+.bhc-calc-payout-line,
+.bhc-calc-notice{
+    border-color:var(--bhc-border) !important;
+}
+.bhc-calc-highlight span,
+.bhc-calc-metric-label,
+.bhc-calc-contract-metric span,
+.bhc-calc-contract-footer,
+.bhc-calc-profit-sub{color:var(--bhc-muted) !important;}
+.bhc-calc-highlight strong,
+.bhc-calc-metric-v3 strong,
+.bhc-calc-contract-metric strong,
+.bhc-calc-payout-line strong{color:var(--bhc-white) !important;}
+
+/* Positive transaction/result */
+.bhc-calc-highlight.is-net,
+.bhc-calc-highlight.is-profit,
+.bhc-calc-metric-v3.is-profit{
+    border-color:rgba(34,197,94,.32) !important;
+}
+.bhc-calc-highlight.is-net span i,
+.bhc-calc-highlight.is-net strong,
+.bhc-calc-highlight.is-profit span i,
+.bhc-calc-highlight.is-profit strong,
+.bhc-calc-metric-v3.is-profit strong{color:var(--bhc-green) !important;}
+
+/* Cost / fee transaction */
+.bhc-calc-highlight.is-rate,
+.bhc-calc-metric-v3.is-fee,
+.bhc-calc-contract-metric.fee{
+    border-color:rgba(239,68,68,.32) !important;
+}
+.bhc-calc-highlight.is-rate span i,
+.bhc-calc-highlight.is-rate strong,
+.bhc-calc-metric-v3.is-fee strong,
+.bhc-calc-contract-metric.fee strong{color:var(--bhc-red) !important;}
+
+/* Remove old blue, purple, cyan, orange and amber semantic accents. */
+.bhc-calc-metric-v3.is-capital strong,
+.bhc-calc-metric-v3.is-gross strong,
+.bhc-calc-metric-v3.is-roi strong,
+.bhc-calc-contract-name i,
+.bhc-calc-contract-footer i,
+.bhc-calc-section-title i,
+.bhc-calc-contract-rate{
+    color:var(--bhc-white) !important;
+}
+.bhc-calc-metric-v3.is-capital,
+.bhc-calc-metric-v3.is-gross,
+.bhc-calc-metric-v3.is-roi{
+    border-color:var(--bhc-border) !important;
+}
+
+/* Contract results become a horizontal result rail on small screens.
+   This prevents multiple contract cards from creating a long vertical dump. */
+.bhc-calc-contract-list{
+    display:flex !important;
+    gap:10px !important;
+    overflow-x:auto !important;
+    overflow-y:hidden !important;
+    scroll-snap-type:x mandatory;
+    scrollbar-width:none;
+    padding:2px 2px 8px !important;
+}
+.bhc-calc-contract-list::-webkit-scrollbar{display:none;}
+.bhc-calc-contract-list > .bhc-calc-contract-card{
+    flex:0 0 min(420px, calc(100% - 18px));
+    scroll-snap-align:start;
+    min-width:0;
+}
+
+/* ---------- PLANS: dashboard-style flat cards ---------- */
+.plans-section{
+    background:var(--bhc-surface) !important;
+}
+.plans-section .section-title h2{color:var(--bhc-white) !important;}
+.plans-section .section-title p{color:var(--bhc-muted) !important;}
+
+.plans-grid{
+    gap:14px !important;
+}
+.plans-grid .plan-card-premium{
+    background:var(--bhc-surface) !important;
+    border:1px solid var(--bhc-border) !important;
+    border-radius:14px !important;
+    box-shadow:none !important;
+    max-width:none !important;
+    min-width:0 !important;
+    overflow:hidden !important;
+    transform:none !important;
+}
+.plans-grid .plan-card-premium:hover{
+    background:var(--bhc-surface) !important;
+    border-color:var(--bhc-border-strong) !important;
+    box-shadow:none !important;
+    transform:translateY(-2px) !important;
+}
+
+/* No per-plan colored backgrounds. */
+.plan-card-premium .plan-header-premium,
+.plan-card-premium .plan-body-premium,
+.plan-card-premium .plan-metric,
+.plan-card-premium .plan-pair > div,
+.plan-card-premium .plan-feature{
+    background:var(--bhc-surface) !important;
+}
+.plan-card-premium .plan-header-premium{
+    border-bottom:1px solid var(--bhc-border) !important;
+}
+.plan-card-premium .plan-metric,
+.plan-card-premium .plan-pair > div,
+.plan-card-premium .plan-feature{
+    border:1px solid var(--bhc-border) !important;
+    border-radius:10px !important;
+    box-shadow:none !important;
+}
+.plan-card-premium .plan-name,
+.plan-card-premium .plan-return-value,
+.plan-card-premium .plan-pair strong,
+.plan-card-premium .plan-metric-value{color:var(--bhc-white) !important;}
+.plan-card-premium .plan-subtitle,
+.plan-card-premium .plan-metric-label,
+.plan-card-premium .plan-pair span,
+.plan-card-premium .plan-feature span:last-child{color:var(--bhc-muted) !important;}
+
+/* Plan return is positive. Plan purchase/action remains BitHash gold. */
+.plan-card-premium .plan-return-value{color:var(--bhc-green) !important;}
+.plan-card-premium .plan-feature .feature-dot{background:var(--bhc-green) !important;}
+.plan-card-premium .plan-button-premium.state-rent{
+    background:var(--bhc-gold) !important;
+    border-color:var(--bhc-gold) !important;
+    color:#080B0F !important;
+    box-shadow:none !important;
+}
+.plan-card-premium .plan-button-premium.state-rent:hover{
+    background:var(--bhc-gold-hover) !important;
+    border-color:var(--bhc-gold-hover) !important;
+}
+
+/* Popular/value indicators use the same dashboard gold, not plan colors. */
+.plan-card-premium.is-popular,
+.plan-card-premium.is-popular .plan-header-premium{
+    border-color:rgba(247,166,0,.42) !important;
+}
+.plan-card-premium .plan-popular-label{
+    background:var(--bhc-gold) !important;
+    border-color:var(--bhc-gold) !important;
+    color:#080B0F !important;
+}
+.plan-card-premium .plan-tier-badge,
+.plan-card-premium .plan-value-label{
+    background:var(--bhc-surface) !important;
+    border:1px solid var(--bhc-border-strong) !important;
+    color:var(--bhc-white) !important;
+}
+
+/* Keep long BTC/hashpower figures intact rather than wrapping into ugly stacks. */
+.plan-card-premium .plan-pair strong,
+.plan-card-premium .plan-metric-value,
+.plan-card-premium .plan-btc-value,
+.plan-card-premium .plan-returns-value{
+    white-space:nowrap !important;
+    overflow:hidden;
+    text-overflow:clip;
+    font-variant-numeric:tabular-nums;
+}
+
+/* Mobile plan pagination uses the same surface and border system. */
+.plans-scroll-container{
+    background:var(--bhc-surface) !important;
+}
+.plans-pagination button{
+    background:var(--bhc-surface) !important;
+    border:1px solid var(--bhc-border) !important;
+    color:var(--bhc-muted) !important;
+}
+.plans-pagination button:not(:disabled):hover{
+    color:#080B0F !important;
+    background:var(--bhc-gold) !important;
+    border-color:var(--bhc-gold) !important;
+}
+.plans-pagination-dot.active{background:var(--bhc-gold) !important;}
+
+/* ---------- RESPONSIVE CALCULATOR ---------- */
+@media (max-width:960px){
+    .bhc-calc-shell-v3{grid-template-columns:1fr !important;}
+    .bhc-calc-controls-v3{
+        border-right:0 !important;
+        border-bottom:1px solid var(--bhc-border) !important;
+    }
+    .bhc-calc-results-v3{position:static !important;}
+    .bhc-calc-primary-summary{
+        grid-template-columns:1fr !important;
+    }
+}
+@media (max-width:680px){
+    .bhc-calculator-v3{padding:42px 0 !important;}
+    .bhc-calc-shell-v3{border-radius:14px !important;}
+    .bhc-calc-controls-v3,
+    .bhc-calc-results-v3{padding:14px !important;}
+
+    /* Do NOT collapse calculator result highlights/metrics to one column. */
+    .bhc-calc-secondary-highlights{
+        display:grid !important;
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+        gap:8px !important;
+    }
+    .bhc-calc-secondary-metrics{
+        display:grid !important;
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+        gap:8px !important;
+    }
+    .bhc-calc-highlight,
+    .bhc-calc-metric-v3{
+        min-width:0 !important;
+    }
+    .bhc-calc-highlight strong{font-size:clamp(1rem,5vw,1.35rem) !important;}
+    .bhc-calc-metric-v3 strong{font-size:.76rem !important;}
+
+    /* Keep contract cards side-by-side as a swipeable rail. */
+    .bhc-calc-contract-list > .bhc-calc-contract-card{
+        flex-basis:88%;
+    }
+    .bhc-calc-contract-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    }
+    .bhc-calc-actions{grid-template-columns:1fr !important;}
+}
+@media (max-width:390px){
+    .bhc-calc-secondary-highlights,
+    .bhc-calc-secondary-metrics{
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    }
+    .bhc-calc-highlight{padding:10px !important;}
+    .bhc-calc-highlight strong{font-size:.95rem !important;}
+    .bhc-calc-metric-v3{padding:9px !important;}
+    .bhc-calc-metric-v3 strong{font-size:.68rem !important;}
+    .bhc-calc-contract-list > .bhc-calc-contract-card{flex-basis:92%;}
+}
+</style>
+
 </head>
 <body>
 
@@ -12275,7 +12700,7 @@ function renderPremiumPlans(plansData) {
             empty.hidden = true;
             root.hidden = false;
             root.innerHTML = `<div class="bhc-calc-result-header"><div><span class="bhc-calc-result-kicker"><i class="fas fa-circle-check" aria-hidden="true"></i> Calculation complete</span><h3>${calculatorEscape(title)}</h3><p>${calculatorEscape(subtitle || '')}</p></div></div>${html}`;
-            requestAnimationFrame(() => { if (window.innerWidth <= 900) document.getElementById('bhc-calc-results')?.scrollIntoView({ behavior:'smooth', block:'start' }); });
+            requestAnimationFrame(() => { const results = document.getElementById('bhc-calc-results'); if (results) results.classList.add('has-result'); });
         }
 
         function resetCalculatorResult() {
@@ -12285,7 +12710,7 @@ function renderPremiumPlans(plansData) {
             if (empty) empty.hidden = false;
         }
 
-        // Primary result hierarchy: Gross Return -> Net Profit -> Used Hashrate.
+        // Primary result hierarchy: Gross Return -> Net Profit -> Allocated Hashrate.
         // Capital and hashrate are mutually exclusive inputs; the selected mode is the
         // only input that is sent to the calculation service, while contract term remains shared.
         function calculatorPrimarySummary({ planName, grossReturn, netProfit, hashpower, investment, fees, duration, roi, finalPayout, eyebrow = 'Capital calculation' }) {
@@ -12306,7 +12731,7 @@ function renderPremiumPlans(plansData) {
                             <strong>${calculatorMoney(netProfit)}</strong>
                         </div>
                         <div class="bhc-calc-highlight is-hash">
-                            <span><i class="fas fa-microchip" aria-hidden="true"></i> Used hashrate</span>
+                            <span><i class="fas fa-microchip" aria-hidden="true"></i> Allocated hashrate</span>
                             <strong>${calculatorNumber(hashpower)} <small>TH/s</small></strong>
                         </div>
                     </div>
@@ -12391,7 +12816,7 @@ function renderPremiumPlans(plansData) {
                     const summary = `
                         <div class="bhc-calc-primary-summary hashrate-mode">
                             <div class="bhc-calc-hash-hero">
-                                <span class="bhc-calc-hero-label"><i class="fas fa-microchip" aria-hidden="true"></i> Used hashrate</span>
+                                <span class="bhc-calc-hero-label"><i class="fas fa-microchip" aria-hidden="true"></i> Allocated hashrate</span>
                                 <strong>${calculatorNumber(r?.hashpower ?? c.requestedTH)} <small>TH/s</small></strong>
                                 <span class="bhc-calc-hero-context">Target ${calculatorNumber(c.requestedTH)} TH/s · ${calculatorEscape(r?.planName || 'Selected contract')}</span>
                             </div>
@@ -12448,7 +12873,7 @@ function renderPremiumPlans(plansData) {
             const title = document.getElementById('bhc-calc-mode-title');
             const help = document.getElementById('bhc-calc-mode-help');
             const copy = {
-                investment: ['Capital projection', 'Enter capital to project gross return, net profit and used hashrate.'],
+                investment: ['Capital projection', 'Enter capital to project gross return, net profit and allocated hashrate.'],
                 hashrate: ['Hashrate cost', 'Enter hashrate to find the capital required.']
             };
             if (investmentField) investmentField.hidden = miningCalculatorType !== 'investment';
