@@ -2962,6 +2962,29 @@
             color: #000000;
             box-shadow: none;
             animation: none;
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 6px 18px 6px 22px;
+            border-radius: 0 0 0 20px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: #000000;
+            background: var(--gold);
+            background: linear-gradient(135deg, #FFD700 0%, #D4AF37 100%);
+            box-shadow: 0 2px 12px rgba(212, 175, 55, 0.5);
+            transform: none;
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 90px;
+            text-align: center;
+            line-height: 1.2;
+            pointer-events: none;
         }
 
         @keyframes pulseBadge {
@@ -3444,6 +3467,15 @@
                 padding: 3px 9px;
                 top: 11px;
                 right: 11px;
+            }
+
+            .plan-tier-badge.popular {
+                font-size: clamp(0.45rem, 1.8vw, 0.55rem);
+                padding: 4px 12px 4px 16px;
+                top: 0;
+                right: 0;
+                min-width: 70px;
+                border-radius: 0 0 0 16px;
             }
 
             .best-value-badge {
@@ -7003,6 +7035,530 @@
                 padding: 18px;
             }
         }
+
+        /* ============================================= */
+        /* MINING CALCULATOR SECTION - NEW */
+        /* ============================================= */
+        .calculator-section {
+            padding: 48px 0;
+            background: var(--bg-base);
+            position: relative;
+        }
+
+        .calculator-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            padding: 32px 28px;
+            transition: border-color 0.3s ease;
+        }
+
+        .calculator-container:hover {
+            border-color: rgba(247, 166, 0, 0.15);
+        }
+
+        .calculator-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .calculator-header h2 {
+            font-size: 1.8rem;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .calculator-header h2 i {
+            color: var(--accent);
+            font-size: 1.6rem;
+        }
+
+        .calculator-header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .calculator-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .calculator-tab {
+            padding: 10px 24px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .calculator-tab:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .calculator-tab.active {
+            background: var(--accent);
+            color: #000000;
+            border-color: var(--accent);
+        }
+
+        .calculator-tab i {
+            font-size: 0.85rem;
+        }
+
+        .calculator-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            align-items: start;
+        }
+
+        .calculator-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .calculator-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .calculator-form-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .calculator-form-group label i {
+            color: var(--accent);
+            font-size: 0.85rem;
+        }
+
+        .calculator-form-group input,
+        .calculator-form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: border-color 0.2s ease;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .calculator-form-group input:focus,
+        .calculator-form-group select:focus {
+            border-color: var(--accent);
+        }
+
+        .calculator-form-group input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .calculator-form-group .input-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .calculator-result {
+            background: var(--bg-hover);
+            border-radius: 14px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .calculator-result-placeholder {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .calculator-result-placeholder i {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 12px;
+            opacity: 0.4;
+        }
+
+        .calc-result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .calc-result-item {
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .calc-result-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .calc-result-label i {
+            font-size: 0.75rem;
+        }
+
+        .calc-result-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .calc-result-value.positive {
+            color: var(--positive);
+        }
+
+        .calc-result-value.accent {
+            color: var(--accent);
+        }
+
+        .calc-result-value.negative {
+            color: var(--negative);
+        }
+
+        .calc-result-value .unit {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-left: 2px;
+        }
+
+        /* Range display: minimum maximum then figure below */
+        .calc-range-display {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .calc-range-display .range-header {
+            display: flex;
+            gap: 12px;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .calc-range-display .range-header span {
+            min-width: 60px;
+        }
+
+        .calc-range-display .range-values {
+            display: flex;
+            gap: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .calc-range-display .range-values span {
+            min-width: 60px;
+        }
+
+        .calc-range-display .range-unit {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .calc-full-width {
+            grid-column: 1 / -1;
+        }
+
+        .calc-loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+        }
+
+        .calc-loading i {
+            font-size: 1.5rem;
+            animation: spin 1s linear infinite;
+            display: block;
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+
+        .calc-error {
+            text-align: center;
+            padding: 20px;
+            color: var(--negative);
+        }
+
+        .calc-error i {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .calc-submit-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 999px;
+            border: none;
+            background: var(--accent);
+            color: #000000;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .calc-submit-btn:hover:not(:disabled) {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .calc-submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        @media (max-width: 768px) {
+            .calculator-section {
+                padding: 32px 0;
+            }
+
+            .calculator-container {
+                padding: 20px 16px;
+                border-radius: 16px;
+            }
+
+            .calculator-header h2 {
+                font-size: 1.4rem;
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .calculator-header h2 i {
+                font-size: 1.3rem;
+            }
+
+            .calculator-header p {
+                font-size: 0.85rem;
+            }
+
+            .calculator-tabs {
+                gap: 6px;
+            }
+
+            .calculator-tab {
+                padding: 8px 16px;
+                font-size: 0.8rem;
+                flex: 1;
+                min-width: 0;
+                justify-content: center;
+            }
+
+            .calculator-tab i {
+                font-size: 0.75rem;
+            }
+
+            .calculator-body {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .calc-result-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .calc-result-item {
+                padding: 10px 12px;
+            }
+
+            .calc-result-value {
+                font-size: 0.95rem;
+            }
+
+            .calculator-form-group input,
+            .calculator-form-group select {
+                padding: 10px 14px;
+                font-size: 0.95rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .calculator-section {
+                padding: 24px 0;
+            }
+
+            .calculator-container {
+                padding: 16px 12px;
+                border-radius: 14px;
+            }
+
+            .calculator-header h2 {
+                font-size: 1.2rem;
+            }
+
+            .calculator-tab {
+                padding: 6px 12px;
+                font-size: 0.75rem;
+                gap: 4px;
+            }
+
+            .calculator-tab i {
+                font-size: 0.65rem;
+            }
+
+            .calc-result-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .calc-result-item {
+                padding: 8px 10px;
+            }
+
+            .calc-result-label {
+                font-size: 0.6rem;
+            }
+
+            .calc-result-value {
+                font-size: 0.85rem;
+            }
+
+            .calc-range-display .range-values {
+                font-size: 0.8rem;
+            }
+
+            .calc-range-display .range-header {
+                font-size: 0.55rem;
+            }
+        }
+
+        /* ============================================= */
+        /* PLAN RANGE DISPLAY - minimum maximum format */
+        /* ============================================= */
+        .plan-range-display {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .plan-range-display .range-header {
+            display: flex;
+            gap: 12px;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .plan-range-display .range-header span {
+            min-width: 50px;
+        }
+
+        .plan-range-display .range-values {
+            display: flex;
+            gap: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .plan-range-display .range-values span {
+            min-width: 50px;
+        }
+
+        .plan-range-display .range-unit {
+            font-size: 0.65rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .plan-contract-label {
+            display: inline-block;
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: rgba(247, 166, 0, 0.12);
+            color: var(--accent);
+            border: 1px solid rgba(247, 166, 0, 0.2);
+            margin-bottom: 4px;
+        }
+
+        /* ============================================= */
+        /* RESPONSIVE PLAN CARD RANGE FIX */
+        /* ============================================= */
+        .plan-metric-wide {
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 768px) {
+            .plan-range-display .range-values {
+                font-size: 0.75rem;
+            }
+
+            .plan-range-display .range-header {
+                font-size: 0.55rem;
+            }
+
+            .plan-contract-label {
+                font-size: 0.55rem;
+                padding: 2px 8px;
+            }
+        }
     </style>
 
 <style id="footer-mobile-order-fix">
@@ -7646,537 +8202,6 @@ body:has(#auth-buttons.active) .promo-banner-section {
         padding-top: var(--banner-control-gap) !important;
     }
 }
-
-/* ============================================= */
-/* NEW CALCULATOR SECTION STYLES */
-/* ============================================= */
-.calculator-section {
-    padding: 64px 0;
-    background: var(--bg-base);
-    position: relative;
-    overflow: hidden;
-}
-
-.calculator-container {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 0 20px;
-}
-
-.calculator-card {
-    background: var(--bg-hover);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 32px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-}
-
-.calculator-header {
-    text-align: center;
-    margin-bottom: 28px;
-}
-
-.calculator-header h2 {
-    font-size: 2rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: 8px;
-}
-
-.calculator-header p {
-    color: var(--text-secondary);
-    font-size: 1rem;
-    max-width: 600px;
-    margin: 0 auto;
-}
-
-.calculator-type-tabs {
-    display: flex;
-    gap: 8px;
-    justify-content: center;
-    margin-bottom: 28px;
-    flex-wrap: wrap;
-}
-
-.calc-type-tab {
-    padding: 10px 24px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: transparent;
-    color: var(--text-secondary);
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.calc-type-tab:hover {
-    border-color: var(--accent);
-    color: var(--text-primary);
-}
-
-.calc-type-tab.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #000000;
-}
-
-.calculator-inputs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    margin-bottom: 24px;
-}
-
-.calc-input-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.calc-input-group label {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.calc-input-group label i {
-    color: var(--accent);
-    font-size: 0.9rem;
-}
-
-.calc-input-group input,
-.calc-input-group select {
-    padding: 12px 16px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--bg-card);
-    color: var(--text-primary);
-    font-size: 1rem;
-    font-weight: 500;
-    outline: none;
-    transition: border-color 0.2s ease;
-    width: 100%;
-}
-
-.calc-input-group input:focus,
-.calc-input-group select:focus {
-    border-color: var(--accent);
-}
-
-.calc-input-group input::placeholder {
-    color: var(--text-muted);
-}
-
-.calc-input-hint {
-    font-size: 0.72rem;
-    color: var(--text-muted);
-    margin-top: 2px;
-}
-
-.calculator-actions {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-    margin-bottom: 28px;
-    flex-wrap: wrap;
-}
-
-.calculator-actions .btn {
-    min-width: 180px;
-    padding: 12px 28px;
-    font-size: 1rem;
-}
-
-.calculator-results {
-    display: none;
-}
-
-.calculator-results.visible {
-    display: block;
-}
-
-.results-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 14px;
-    margin-bottom: 20px;
-}
-
-.result-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 18px 16px;
-    text-align: center;
-    transition: border-color 0.2s ease;
-}
-
-.result-card:hover {
-    border-color: rgba(247, 166, 0, 0.25);
-}
-
-.result-card .result-label {
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--text-muted);
-    font-weight: 600;
-    margin-bottom: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-}
-
-.result-card .result-label i {
-    font-size: 0.8rem;
-}
-
-.result-card .result-value {
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    font-family: 'Manrope', sans-serif;
-    line-height: 1.2;
-}
-
-.result-card .result-value.positive {
-    color: #228B22;
-}
-
-.result-card .result-value.negative {
-    color: #FF0000;
-}
-
-.result-card .result-value.accent {
-    color: var(--accent);
-}
-
-.result-card .result-sub {
-    font-size: 0.72rem;
-    color: var(--text-muted);
-    margin-top: 2px;
-}
-
-.result-card.profit {
-    border-left: 3px solid #228B22;
-}
-
-.result-card.fees {
-    border-left: 3px solid #FF0000;
-}
-
-.result-card.net {
-    border-left: 3px solid var(--accent);
-}
-
-.result-card.payout {
-    border-left: 3px solid #4A90D9;
-}
-
-.result-card.hashpower {
-    border-left: 3px solid #9B59B6;
-}
-
-.calculator-breakdown {
-    margin-top: 20px;
-}
-
-.breakdown-toggle {
-    width: 100%;
-    padding: 12px;
-    background: var(--bg-hover);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    color: var(--text-secondary);
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-}
-
-.breakdown-toggle:hover {
-    border-color: var(--accent);
-    color: var(--text-primary);
-}
-
-.breakdown-content {
-    display: none;
-    margin-top: 12px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-}
-
-.breakdown-content.visible {
-    display: block;
-}
-
-.breakdown-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.breakdown-table th {
-    text-align: left;
-    padding: 10px 14px;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    background: var(--bg-hover);
-    border-bottom: 1px solid var(--border);
-}
-
-.breakdown-table td {
-    padding: 10px 14px;
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-    border-bottom: 1px solid var(--border);
-}
-
-.breakdown-table tr:last-child td {
-    border-bottom: none;
-}
-
-.breakdown-table td.positive {
-    color: #228B22;
-    font-weight: 600;
-}
-
-.breakdown-table td.negative {
-    color: #FF0000;
-    font-weight: 600;
-}
-
-.calculator-error {
-    display: none;
-    background: rgba(255, 0, 0, 0.1);
-    border: 1px solid rgba(255, 0, 0, 0.25);
-    border-radius: 10px;
-    padding: 14px 18px;
-    color: #FF0000;
-    font-size: 0.9rem;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.calculator-error.visible {
-    display: flex;
-}
-
-.calculator-loading {
-    display: none;
-    text-align: center;
-    padding: 20px;
-}
-
-.calculator-loading.visible {
-    display: block;
-}
-
-.calculator-loading i {
-    font-size: 2rem;
-    color: var(--accent);
-    animation: spin 1s linear infinite;
-}
-
-/* Range display for plan cards: minimum and maximum stacked horizontally */
-.range-horizontal {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 4px;
-    justify-content: center;
-    flex-wrap: nowrap;
-}
-
-.range-horizontal .range-min,
-.range-horizontal .range-max {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    white-space: nowrap;
-}
-
-.range-horizontal .range-separator {
-    color: var(--text-muted);
-    font-size: 0.7rem;
-}
-
-.range-horizontal .range-unit {
-    font-size: 0.65rem;
-    color: var(--text-muted);
-    font-weight: 400;
-}
-
-/* Diagonal popular badge */
-.plan-tier-badge.popular {
-    position: absolute;
-    top: 0;
-    right: 0;
-    padding: 6px 18px;
-    font-size: 0.6rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    z-index: 3;
-    background: var(--accent);
-    color: #000000;
-    border-radius: 0 0 0 12px;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 12% 100%);
-    padding-right: 24px;
-}
-
-.plan-tier-badge.popular::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%);
-    pointer-events: none;
-}
-
-/* Plan contract label styling */
-.plan-contract-label {
-    font-size: 0.7rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--text-muted);
-    margin-bottom: 2px;
-}
-
-/* Hashrate range display */
-.hashrate-range {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    flex-wrap: nowrap;
-}
-
-.hashrate-range .hr-min,
-.hashrate-range .hr-max {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    white-space: nowrap;
-}
-
-.hashrate-range .hr-separator {
-    color: var(--text-muted);
-    font-size: 0.7rem;
-}
-
-.hashrate-range .hr-unit {
-    font-size: 0.65rem;
-    color: var(--text-muted);
-    font-weight: 400;
-}
-
-@media (max-width: 768px) {
-    .calculator-card {
-        padding: 20px 16px;
-        border-radius: 16px;
-    }
-
-    .calculator-header h2 {
-        font-size: 1.5rem;
-    }
-
-    .calculator-inputs {
-        grid-template-columns: 1fr;
-        gap: 14px;
-    }
-
-    .calc-type-tab {
-        padding: 8px 16px;
-        font-size: 0.8rem;
-    }
-
-    .results-grid {
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-    }
-
-    .result-card {
-        padding: 14px 10px;
-    }
-
-    .result-card .result-value {
-        font-size: 1.05rem;
-    }
-
-    .calculator-actions .btn {
-        min-width: 140px;
-        padding: 10px 20px;
-        font-size: 0.9rem;
-    }
-}
-
-@media (max-width: 480px) {
-    .calculator-card {
-        padding: 16px 12px;
-    }
-
-    .calculator-header h2 {
-        font-size: 1.2rem;
-    }
-
-    .calculator-header p {
-        font-size: 0.85rem;
-    }
-
-    .calc-type-tab {
-        padding: 6px 12px;
-        font-size: 0.72rem;
-    }
-
-    .results-grid {
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-    }
-
-    .result-card {
-        padding: 12px 8px;
-    }
-
-    .result-card .result-value {
-        font-size: 0.9rem;
-    }
-
-    .calculator-actions {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .calculator-actions .btn {
-        width: 100%;
-        min-width: unset;
-    }
-
-    .breakdown-table th,
-    .breakdown-table td {
-        padding: 8px 10px;
-        font-size: 0.72rem;
-    }
-}
 </style>
 
 </head>
@@ -8674,97 +8699,37 @@ body:has(#auth-buttons.active) .promo-banner-section {
     </section>
 
     <!-- ============================================= -->
-    <!-- NEW CALCULATOR SECTION - RIGHT BEFORE PLANS -->
+    <!-- MINING CALCULATOR SECTION - NEW -->
     <!-- ============================================= -->
     <section class="calculator-section" id="calculator" data-analytics-section="calculator">
-        <div class="calculator-container">
-            <div class="calculator-card">
+        <div class="container">
+            <div class="calculator-container">
                 <div class="calculator-header">
-                    <h2><i class="fas fa-calculator" style="color: var(--accent); margin-right: 10px;"></i>Mining Calculator</h2>
-                    <p>Estimate your potential returns based on real-time Bitcoin mining economics</p>
+                    <h2><i class="fas fa-calculator"></i> Mining Calculator</h2>
+                    <p>Estimate your potential mining returns based on investment amount, hashrate, or duration.</p>
                 </div>
 
-                <div class="calculator-type-tabs" id="calc-type-tabs">
-                    <button class="calc-type-tab active" data-type="investment" data-analytics-event="calc_tab_investment">
+                <div class="calculator-tabs" id="calculator-tabs">
+                    <button class="calculator-tab active" data-type="investment" data-analytics-event="calc_tab_investment">
                         <i class="fas fa-dollar-sign"></i> Investment
                     </button>
-                    <button class="calc-type-tab" data-type="hashrate" data-analytics-event="calc_tab_hashrate">
+                    <button class="calculator-tab" data-type="hashrate" data-analytics-event="calc_tab_hashrate">
                         <i class="fas fa-microchip"></i> Hashrate
                     </button>
-                    <button class="calc-type-tab" data-type="duration" data-analytics-event="calc_tab_duration">
+                    <button class="calculator-tab" data-type="duration" data-analytics-event="calc_tab_duration">
                         <i class="fas fa-clock"></i> Duration
                     </button>
                 </div>
 
-                <div class="calculator-error" id="calc-error">
-                    <i class="fas fa-exclamation-circle"></i>
-                    <span id="calc-error-text"></span>
-                </div>
-
-                <div class="calculator-inputs" id="calc-inputs">
-                    <div class="calc-input-group" id="calc-input-investment">
-                        <label><i class="fas fa-dollar-sign"></i> Investment Amount (USD)</label>
-                        <input type="number" id="calc-investment" placeholder="Enter amount" min="50" step="50" value="500">
-                        <span class="calc-input-hint">Minimum $50 • Maximum $1,000,000</span>
+                <div class="calculator-body">
+                    <div class="calculator-form" id="calculator-form">
+                        <!-- Dynamic form inputs will be rendered here -->
                     </div>
 
-                    <div class="calc-input-group" id="calc-input-hashrate" style="display:none;">
-                        <label><i class="fas fa-microchip"></i> Desired Hashrate (TH/s)</label>
-                        <input type="number" id="calc-hashrate" placeholder="Enter TH/s" min="1" step="1" value="10">
-                        <span class="calc-input-hint">Enter the hashrate you want to rent</span>
-                    </div>
-
-                    <div class="calc-input-group">
-                        <label><i class="fas fa-clock"></i> Contract Duration</label>
-                        <select id="calc-duration">
-                            <option value="1">1 Month</option>
-                            <option value="3" selected>3 Months</option>
-                            <option value="6">6 Months</option>
-                            <option value="9">9 Months</option>
-                            <option value="12">12 Months</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="calculator-actions">
-                    <button class="btn btn-primary" id="calc-submit" data-analytics-event="calc_submit">
-                        <i class="fas fa-calculator"></i> Calculate
-                    </button>
-                    <button class="btn btn-outline" id="calc-reset" data-analytics-event="calc_reset">
-                        <i class="fas fa-undo"></i> Reset
-                    </button>
-                </div>
-
-                <div class="calculator-loading" id="calc-loading">
-                    <i class="fas fa-spinner"></i>
-                    <p style="color: var(--text-secondary); margin-top: 10px;">Calculating your returns...</p>
-                </div>
-
-                <div class="calculator-results" id="calc-results">
-                    <div class="results-grid" id="calc-results-grid">
-                        <!-- Results will be dynamically inserted here -->
-                    </div>
-
-                    <div class="calculator-breakdown" id="calc-breakdown">
-                        <button class="breakdown-toggle" id="calc-breakdown-toggle" data-analytics-event="calc_breakdown_toggle">
-                            <i class="fas fa-chart-bar"></i> View Monthly Breakdown
-                            <i class="fas fa-chevron-down" id="calc-breakdown-chevron"></i>
-                        </button>
-                        <div class="breakdown-content" id="calc-breakdown-content">
-                            <table class="breakdown-table">
-                                <thead>
-                                    <tr>
-                                        <th>Month</th>
-                                        <th>Starting Principal</th>
-                                        <th>Ending Value</th>
-                                        <th>Profit</th>
-                                        <th>Fees Paid</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="calc-breakdown-body">
-                                    <!-- Monthly breakdown rows -->
-                                </tbody>
-                            </table>
+                    <div class="calculator-result" id="calculator-result">
+                        <div class="calculator-result-placeholder">
+                            <i class="fas fa-chart-simple"></i>
+                            <p>Enter your parameters and click Calculate to see results.</p>
                         </div>
                     </div>
                 </div>
@@ -8778,9 +8743,8 @@ body:has(#auth-buttons.active) .promo-banner-section {
     <section class="plans-section" id="plans" data-analytics-section="plans">
         <div class="container">
             <div class="section-title" data-aos="fade-up">
-                <h2>Cloud Mining Contracts</h2>
+            
                 <p>Each cloud mining contract operates under a distinct contract hash, tied to live ASIC miner deployments.</p>
-            </div>
                         <!-- Desktop Grid -->
             <div class="plans-grid" id="plans-container">
                 <!-- Plans will be dynamically loaded here -->
@@ -10874,27 +10838,6 @@ body:has(#auth-buttons.active) .promo-banner-section {
                         </div>
                     ` : '';
 
-            // Parse min/max hashrate for range display
-            const minHash = parseFloat(plan.hashrate?.min) || 0;
-            const maxHash = parseFloat(plan.hashrate?.max) || 0;
-            const hashrateUnit = plan.hashrate?.unit || 'TH/s';
-
-            // Build hashrate range display (minimum & maximum horizontally)
-            const hashrateRangeHtml = `
-                <div class="plan-metric plan-metric-wide plan-hashpower-metric">
-                    <div class="plan-metric-label"><i class="fas fa-microchip" style="color: #9B59B6;"></i> Hashpower Range</div>
-                    <div class="plan-metric-value">
-                        <div class="hashrate-range">
-                            <span class="hr-min">${minHash > 0 ? formatNumberWithCommas(minHash) : '--'}</span>
-                            <span class="hr-separator">–</span>
-                            <span class="hr-max">${maxHash > 0 ? formatNumberWithCommas(maxHash) : '--'}</span>
-                            <span class="hr-unit">${hashrateUnit}</span>
-                        </div>
-                    </div>
-                    ${buildHashpowerVideo(plan)}
-                </div>
-            `;
-
             const metricsHtml = `
                     <div class="plan-metrics">
                         ${btcRangeHtml}
@@ -10910,14 +10853,18 @@ body:has(#auth-buttons.active) .promo-banner-section {
                             <div class="plan-metric-label"><i class="fas fa-clock" style="color: #4A90D9;"></i> Duration</div>
                             <div class="plan-metric-value">${plan.duration.hours}h</div>
                         </div>
-                        ${hashrateRangeHtml}
+                        <div class="plan-metric plan-metric-wide plan-hashpower-metric">
+                            <div class="plan-metric-label"><i class="fas fa-microchip" style="color: #9B59B6;"></i> Hashpower</div>
+                            <div class="plan-metric-value">${formatNumberWithCommas(plan.hashrate)} <span style="font-size:0.7rem;color:var(--text-muted);">TH/s</span></div>
+                            ${buildHashpowerVideo(plan)}
+                        </div>
                     </div>
                 `;
 
-            // Build features HTML - display all features provided by the backend
+            // Build features HTML
             const featuresHtml = plan.features && plan.features.length > 0 ? `
                     <div class="plan-features">
-                        ${plan.features.map(feature => `
+                        ${plan.features.slice(0, 6).map(feature => `
                                 <div class="plan-feature">
                                     <span class="feature-dot"></span>
                                     ${feature}
@@ -10986,7 +10933,7 @@ body:has(#auth-buttons.active) .promo-banner-section {
                     // Sufficient balance is the only plan-specific restriction.
                     buttonState = 'rent';
                     buttonText = 'Rent Hashrate';
-                    buttonTooltip = `Rent ${plan.hashrate?.display || ''} mining capacity`;
+                    buttonTooltip = `Rent ${plan.hashrate} TH/s mining capacity`;
                     disabled = false;
                 }
             } else {
@@ -11010,20 +10957,15 @@ body:has(#auth-buttons.active) .promo-banner-section {
 
             const disabledAttr = disabled ? 'disabled' : '';
 
-            // Contract label from plan name (extract tier label)
-            const contractLabel = plan.badge || plan.name || 'Standard Contract';
+            // Determine contract label based on tier
+            const contractLabel = plan.name || 'Standard Contract';
 
             return `
                     <div class="plan-card-premium ${popularClass}" data-aos="fade-up" data-aos-delay="${delay}" data-analytics-section="plan-${plan.id}">
                         ${isPopular ? '<span class="plan-tier-badge popular">Most Popular</span>' : ''}
-                        <span class="plan-tier-badge" style="background:${plan.bgColor};color:${plan.color};border:1px solid ${plan.borderColor};">
-                            ${plan.badge}
-                        </span>
                         ${bestValueBadge}
-
                         <div class="plan-header-premium" style="background:linear-gradient(135deg, ${plan.color}15 0%, transparent 100%);">
-                            <div class="plan-contract-label">${contractLabel}</div>
-                            <div class="plan-name">${plan.name}</div>
+                            <span class="plan-contract-label">${contractLabel}</span>
                             <div class="plan-subtitle">${plan.description || `${plan.badge} Cloud Mining`}</div>
                         </div>
 
@@ -11197,6 +11139,457 @@ body:has(#auth-buttons.active) .promo-banner-section {
         }
 
         // =============================================
+        // CALCULATOR FUNCTIONS - NEW
+        // =============================================
+        let currentCalcType = 'investment';
+        let currentCalcResult = null;
+
+        function initCalculator() {
+            const tabs = document.querySelectorAll('.calculator-tab');
+            const formContainer = document.getElementById('calculator-form');
+            const resultContainer = document.getElementById('calculator-result');
+
+            function renderForm(type) {
+                currentCalcType = type;
+
+                if (type === 'investment') {
+                    formContainer.innerHTML = `
+                        <div class="calculator-form-group">
+                            <label><i class="fas fa-dollar-sign"></i> Investment Amount (USD)</label>
+                            <input type="number" id="calc-investment" placeholder="Enter amount (min $50)" min="50" step="50" value="1000">
+                            <span class="input-hint">Minimum $50</span>
+                        </div>
+                        <div class="calculator-form-group">
+                            <label><i class="fas fa-clock"></i> Duration (Months)</label>
+                            <select id="calc-duration">
+                                <option value="1">1 Month</option>
+                                <option value="3">3 Months</option>
+                                <option value="6" selected>6 Months</option>
+                                <option value="9">9 Months</option>
+                                <option value="12">12 Months</option>
+                            </select>
+                        </div>
+                        <button class="calc-submit-btn" id="calc-submit" data-analytics-event="calc_submit_investment">
+                            <i class="fas fa-calculator"></i> Calculate Returns
+                        </button>
+                    `;
+                } else if (type === 'hashrate') {
+                    formContainer.innerHTML = `
+                        <div class="calculator-form-group">
+                            <label><i class="fas fa-microchip"></i> Desired Hashrate (TH/s)</label>
+                            <input type="number" id="calc-hashrate" placeholder="Enter TH/s" min="1" step="1" value="100">
+                            <span class="input-hint">Enter desired mining power</span>
+                        </div>
+                        <div class="calculator-form-group">
+                            <label><i class="fas fa-clock"></i> Duration (Months)</label>
+                            <select id="calc-duration">
+                                <option value="1">1 Month</option>
+                                <option value="3">3 Months</option>
+                                <option value="6" selected>6 Months</option>
+                                <option value="9">9 Months</option>
+                                <option value="12">12 Months</option>
+                            </select>
+                        </div>
+                        <button class="calc-submit-btn" id="calc-submit" data-analytics-event="calc_submit_hashrate">
+                            <i class="fas fa-calculator"></i> Calculate Cost
+                        </button>
+                    `;
+                } else if (type === 'duration') {
+                    formContainer.innerHTML = `
+                        <div class="calculator-form-group">
+                            <label><i class="fas fa-clock"></i> Duration (Months)</label>
+                            <select id="calc-duration">
+                                <option value="1">1 Month</option>
+                                <option value="3" selected>3 Months</option>
+                                <option value="6">6 Months</option>
+                                <option value="9">9 Months</option>
+                                <option value="12">12 Months</option>
+                            </select>
+                        </div>
+                        <div class="calculator-form-group">
+                            <label><i class="fas fa-coins"></i> Investment Amount (USD) - Optional</label>
+                            <input type="number" id="calc-investment" placeholder="Leave empty for minimum" min="50" step="50">
+                            <span class="input-hint">Leave empty to see minimum investment options</span>
+                        </div>
+                        <button class="calc-submit-btn" id="calc-submit" data-analytics-event="calc_submit_duration">
+                            <i class="fas fa-calculator"></i> Find Best Plans
+                        </button>
+                    `;
+                }
+
+                // Reset result
+                resultContainer.innerHTML = `
+                    <div class="calculator-result-placeholder">
+                        <i class="fas fa-chart-simple"></i>
+                        <p>Enter your parameters and click Calculate to see results.</p>
+                    </div>
+                `;
+
+                document.getElementById('calc-submit')?.addEventListener('click', function() {
+                    runCalculation();
+                });
+            }
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    renderForm(this.dataset.type);
+                });
+            });
+
+            // Initial render
+            renderForm('investment');
+        }
+
+        async function runCalculation() {
+            const resultContainer = document.getElementById('calculator-result');
+            const type = currentCalcType;
+
+            // Show loading
+            resultContainer.innerHTML = `
+                <div class="calc-loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Calculating...</p>
+                </div>
+            `;
+
+            try {
+                let payload = { calculationType: type };
+
+                if (type === 'investment') {
+                    const amount = parseFloat(document.getElementById('calc-investment')?.value);
+                    const duration = parseInt(document.getElementById('calc-duration')?.value);
+                    if (!amount || amount < 50) {
+                        resultContainer.innerHTML = `<div class="calc-error"><i class="fas fa-exclamation-circle"></i>Minimum investment is $50</div>`;
+                        return;
+                    }
+                    payload.investmentAmount = amount;
+                    payload.durationMonths = duration;
+                } else if (type === 'hashrate') {
+                    const hashrate = parseFloat(document.getElementById('calc-hashrate')?.value);
+                    const duration = parseInt(document.getElementById('calc-duration')?.value);
+                    if (!hashrate || hashrate <= 0) {
+                        resultContainer.innerHTML = `<div class="calc-error"><i class="fas fa-exclamation-circle"></i>Please enter a valid hashrate</div>`;
+                        return;
+                    }
+                    payload.hashrateTH = hashrate;
+                    payload.durationMonths = duration;
+                } else if (type === 'duration') {
+                    const duration = parseInt(document.getElementById('calc-duration')?.value);
+                    const amount = parseFloat(document.getElementById('calc-investment')?.value);
+                    payload.durationMonths = duration;
+                    if (amount && amount >= 50) {
+                        payload.investmentAmount = amount;
+                    }
+                }
+
+                const token = localStorage.getItem('jwtToken');
+                const headers = {
+                    'Content-Type': 'application/json'
+                };
+                if (token) {
+                    headers['Authorization'] = `Bearer ${token}`;
+                }
+
+                const response = await fetch('https://bithash-backend-hz1a.onrender.com/api/mining/calculator', {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const err = await response.json().catch(() => ({}));
+                    throw new Error(err.message || 'Calculation failed');
+                }
+
+                const data = await response.json();
+                currentCalcResult = data.data;
+
+                // Render results based on type
+                if (type === 'investment') {
+                    renderInvestmentResult(data.data);
+                } else if (type === 'hashrate') {
+                    renderHashrateResult(data.data);
+                } else if (type === 'duration') {
+                    renderDurationResult(data.data);
+                } else {
+                    renderOverviewResult(data.data);
+                }
+
+            } catch (error) {
+                resultContainer.innerHTML = `
+                    <div class="calc-error">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <p>${error.message || 'Unable to calculate. Please try again.'}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderInvestmentResult(result) {
+            const container = document.getElementById('calculator-result');
+            const inv = result.investmentCalculation;
+
+            if (!inv) {
+                container.innerHTML = `<div class="calc-error"><i class="fas fa-exclamation-circle"></i>No result data available</div>`;
+                return;
+            }
+
+            if (inv.recommendation) {
+                // No eligible plans
+                container.innerHTML = `
+                    <div style="text-align:center; padding:12px 0;">
+                        <div style="font-size:1.5rem; color:var(--accent); margin-bottom:12px;"><i class="fas fa-info-circle"></i></div>
+                        <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:16px;">${inv.recommendation.message}</p>
+                        <div class="calc-result-grid" style="grid-template-columns:1fr;">
+                            <div class="calc-result-item">
+                                <div class="calc-result-label"><i class="fas fa-coins" style="color:var(--accent);"></i> Closest Plan</div>
+                                <div class="calc-result-value accent">${inv.recommendation.closestPlan.planName}</div>
+                                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">
+                                    Min: ${formatUSD(inv.recommendation.closestPlan.minAmount)} | Max: ${formatUSD(inv.recommendation.closestPlan.maxAmount)}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Eligible plans exist
+            const plans = inv.projections || [];
+            const best = inv.recommendedPlan;
+
+            if (!best) {
+                container.innerHTML = `<div class="calc-error"><i class="fas fa-exclamation-circle"></i>No recommended plan available</div>`;
+                return;
+            }
+
+            const btcRange = best.totalProfitBTC !== undefined ? formatBTC5(best.totalProfitBTC) : '--';
+            const investmentBTC = inv.investmentBTC ? formatBTC5(inv.investmentBTC) : '--';
+
+            container.innerHTML = `
+                <div class="calc-result-grid">
+                    <div class="calc-result-item" style="grid-column:1/-1; border-color:rgba(247,166,0,0.25);">
+                        <div class="calc-result-label"><i class="fas fa-star" style="color:var(--accent);"></i> Recommended Plan</div>
+                        <div class="calc-result-value accent" style="font-size:1.2rem;">${best.planName}</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">${best.planPercentage}% per cycle · ${best.planDurationHours}h duration</div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-coins" style="color:var(--accent);"></i> Investment</div>
+                        <div class="calc-result-value">${formatUSD(best.investmentUSD)}</div>
+                        <div class="calc-range-display">
+                            <div class="range-values"><span>${investmentBTC}</span></div>
+                            <div class="range-unit">BTC</div>
+                        </div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-microchip" style="color:#9B59B6;"></i> Hashpower</div>
+                        <div class="calc-result-value accent">${formatNumberWithCommas(best.hashpower)} <span class="unit">TH/s</span></div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-arrow-up" style="color:var(--positive);"></i> Total Profit</div>
+                        <div class="calc-result-value positive">${formatUSD(best.totalProfitUSD)}</div>
+                        <div class="calc-range-display">
+                            <div class="range-values"><span>${btcRange}</span></div>
+                            <div class="range-unit">BTC</div>
+                        </div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-chart-line" style="color:var(--accent);"></i> ROI</div>
+                        <div class="calc-result-value accent">${best.roiPercent}%</div>
+                        <div style="font-size:0.7rem; color:var(--text-muted);">${best.roiPerMonth}% per month</div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-clock" style="color:#4A90D9;"></i> Duration</div>
+                        <div class="calc-result-value">${best.durationMonths} <span class="unit">months</span></div>
+                        <div style="font-size:0.7rem; color:var(--text-muted);">${best.cyclesPerMonth} cycles/month</div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-money-bill" style="color:var(--negative);"></i> Total Fees</div>
+                        <div class="calc-result-value negative">${formatUSD(best.totalFeesUSD)}</div>
+                        <div class="calc-range-display">
+                            <div class="range-values"><span>${best.totalFeesBTC !== undefined ? formatBTC5(best.totalFeesBTC) : '--'}</span></div>
+                            <div class="range-unit">BTC</div>
+                        </div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-piggy-bank" style="color:var(--accent);"></i> Final Payout</div>
+                        <div class="calc-result-value">${formatUSD(best.finalPayoutUSD)}</div>
+                        <div class="calc-range-display">
+                            <div class="range-values"><span>${best.finalPayoutBTC !== undefined ? formatBTC5(best.finalPayoutBTC) : '--'}</span></div>
+                            <div class="range-unit">BTC</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top:14px; font-size:0.75rem; color:var(--text-muted); text-align:center;">
+                    ${plans.length} eligible plan${plans.length > 1 ? 's' : ''} · Best profit selected
+                </div>
+            `;
+        }
+
+        function renderHashrateResult(result) {
+            const container = document.getElementById('calculator-result');
+            const hc = result.hashrateCalculation;
+
+            if (!hc) {
+                container.innerHTML = `<div class="calc-error"><i class="fas fa-exclamation-circle"></i>No result data available</div>`;
+                return;
+            }
+
+            const best = hc.recommendedPlan;
+
+            if (!best) {
+                container.innerHTML = `<div class="calc-error"><i class="fas fa-exclamation-circle"></i>No recommended plan available</div>`;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="calc-result-grid">
+                    <div class="calc-result-item" style="grid-column:1/-1; border-color:rgba(247,166,0,0.25);">
+                        <div class="calc-result-label"><i class="fas fa-star" style="color:var(--accent);"></i> Recommended Plan</div>
+                        <div class="calc-result-value accent" style="font-size:1.2rem;">${best.planName}</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">${best.reason}</div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-microchip" style="color:#9B59B6;"></i> Requested Hashrate</div>
+                        <div class="calc-result-value">${formatNumberWithCommas(hc.requestedTH)} <span class="unit">TH/s</span></div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-coins" style="color:var(--accent);"></i> Required Investment</div>
+                        <div class="calc-result-value">${formatUSD(best.investmentUSD)}</div>
+                        <div class="calc-range-display">
+                            <div class="range-values"><span>${best.investmentBTC !== undefined ? formatBTC5(best.investmentBTC) : '--'}</span></div>
+                            <div class="range-unit">BTC</div>
+                        </div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-dollar-sign" style="color:var(--accent);"></i> Cost per TH/s</div>
+                        <div class="calc-result-value accent">${formatUSD(best.costPerTHUSD)}</div>
+                        <div class="calc-range-display">
+                            <div class="range-values"><span>${best.costPerTHBTC !== undefined ? formatBTC5(best.costPerTHBTC) : '--'}</span></div>
+                            <div class="range-unit">BTC</div>
+                        </div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-arrow-up" style="color:var(--positive);"></i> Effective Hashpower</div>
+                        <div class="calc-result-value positive">${formatNumberWithCommas(best.hashpower)} <span class="unit">TH/s</span></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDurationResult(result) {
+            const container = document.getElementById('calculator-result');
+            const dc = result.durationCalculation;
+
+            if (!dc) {
+                container.innerHTML = `<div class="calc-error"><i class="fas fa-exclamation-circle"></i>No result data available</div>`;
+                return;
+            }
+
+            const best = dc.recommendedPlan;
+
+            if (!best) {
+                container.innerHTML = `<div class="calc-error"><i class="fas fa-exclamation-circle"></i>No recommended plan available</div>`;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="calc-result-grid">
+                    <div class="calc-result-item" style="grid-column:1/-1; border-color:rgba(247,166,0,0.25);">
+                        <div class="calc-result-label"><i class="fas fa-star" style="color:var(--accent);"></i> Best Plan for ${dc.durationMonths} Month${dc.durationMonths > 1 ? 's' : ''}</div>
+                        <div class="calc-result-value accent" style="font-size:1.2rem;">${best.planName}</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">${best.reason}</div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-coins" style="color:var(--accent);"></i> Min Investment</div>
+                        <div class="calc-result-value">${formatUSD(best.minInvestmentUSD)}</div>
+                        <div class="calc-range-display">
+                            <div class="range-values"><span>${best.minInvestmentBTC !== undefined ? formatBTC5(best.minInvestmentBTC) : '--'}</span></div>
+                            <div class="range-unit">BTC</div>
+                        </div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-microchip" style="color:#9B59B6;"></i> Hashpower</div>
+                        <div class="calc-result-value accent">${formatNumberWithCommas(best.hashpower)} <span class="unit">TH/s</span></div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-arrow-up" style="color:var(--positive);"></i> Total Profit</div>
+                        <div class="calc-result-value positive">${formatUSD(best.totalProfitUSD)}</div>
+                        <div class="calc-range-display">
+                            <div class="range-values"><span>${best.totalProfitBTC !== undefined ? formatBTC5(best.totalProfitBTC) : '--'}</span></div>
+                            <div class="range-unit">BTC</div>
+                        </div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-chart-line" style="color:var(--accent);"></i> ROI</div>
+                        <div class="calc-result-value accent">${best.roiPercent}%</div>
+                        <div style="font-size:0.7rem; color:var(--text-muted);">${best.roiPerMonth}% per month</div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-clock" style="color:#4A90D9;"></i> Cycles / Month</div>
+                        <div class="calc-result-value">${best.cyclesPerMonth}</div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-money-bill" style="color:var(--negative);"></i> Total Fees</div>
+                        <div class="calc-result-value negative">${formatUSD(best.totalFeesUSD)}</div>
+                        <div class="calc-range-display">
+                            <div class="range-values"><span>${best.totalFeesBTC !== undefined ? formatBTC5(best.totalFeesBTC) : '--'}</span></div>
+                            <div class="range-unit">BTC</div>
+                        </div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-piggy-bank" style="color:var(--accent);"></i> Final Payout</div>
+                        <div class="calc-result-value">${formatUSD(best.finalPayoutUSD)}</div>
+                        <div class="calc-range-display">
+                            <div class="range-values"><span>${best.finalPayoutBTC !== undefined ? formatBTC5(best.finalPayoutBTC) : '--'}</span></div>
+                            <div class="range-unit">BTC</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderOverviewResult(result) {
+            const container = document.getElementById('calculator-result');
+            const ov = result.overview;
+
+            if (!ov) {
+                container.innerHTML = `<div class="calc-error"><i class="fas fa-exclamation-circle"></i>No result data available</div>`;
+                return;
+            }
+
+            const best = ov.mostCostEffectivePlan;
+
+            container.innerHTML = `
+                <div class="calc-result-grid">
+                    <div class="calc-result-item" style="grid-column:1/-1; border-color:rgba(247,166,0,0.25);">
+                        <div class="calc-result-label"><i class="fas fa-star" style="color:var(--accent);"></i> Most Cost-Effective Plan</div>
+                        <div class="calc-result-value accent" style="font-size:1.2rem;">${best.planName}</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">${best.reason}</div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-dollar-sign" style="color:var(--accent);"></i> Cost per TH/s</div>
+                        <div class="calc-result-value accent">${formatUSD(best.costPerTHUSD)}</div>
+                        <div class="calc-range-display">
+                            <div class="range-values"><span>${best.costPerTHBTC !== undefined ? formatBTC5(best.costPerTHBTC) : '--'}</span></div>
+                            <div class="range-unit">BTC</div>
+                        </div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-coins" style="color:var(--accent);"></i> Min Investment</div>
+                        <div class="calc-result-value">${formatUSD(best.minInvestment)}</div>
+                    </div>
+                    <div class="calc-result-item">
+                        <div class="calc-result-label"><i class="fas fa-microchip" style="color:#9B59B6;"></i> Hashpower at Min</div>
+                        <div class="calc-result-value accent">${formatNumberWithCommas(best.hashpowerAtMin)} <span class="unit">TH/s</span></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =============================================
         // INITIALIZATION
         // =============================================
         window.addEventListener('load', function() {
@@ -11240,6 +11633,9 @@ body:has(#auth-buttons.active) .promo-banner-section {
 
                 initPromoCarousel();
                 checkPromoBannerVisibility();
+
+                // Initialize calculator
+                initCalculator();
 
                 const searchInput = document.getElementById('market-search-input');
                 if (searchInput) {
@@ -11318,364 +11714,8 @@ body:has(#auth-buttons.active) .promo-banner-section {
                 // Financing application submit
                 document.getElementById('submit-financing-application').addEventListener('click', submitFinancingApplication);
 
-                // Initialize calculator
-                initCalculator();
-
             }, 1000);
         });
-
-        // =============================================
-        // CALCULATOR FUNCTIONS
-        // =============================================
-        let calcCurrentType = 'investment';
-
-        function initCalculator() {
-            const tabs = document.querySelectorAll('.calc-type-tab');
-            const investmentInput = document.getElementById('calc-input-investment');
-            const hashrateInput = document.getElementById('calc-input-hashrate');
-            const calcInvestment = document.getElementById('calc-investment');
-            const calcHashrate = document.getElementById('calc-hashrate');
-            const calcDuration = document.getElementById('calc-duration');
-            const calcSubmit = document.getElementById('calc-submit');
-            const calcReset = document.getElementById('calc-reset');
-            const calcResults = document.getElementById('calc-results');
-            const calcError = document.getElementById('calc-error');
-            const calcErrorText = document.getElementById('calc-error-text');
-            const calcLoading = document.getElementById('calc-loading');
-            const calcResultsGrid = document.getElementById('calc-results-grid');
-            const calcBreakdownToggle = document.getElementById('calc-breakdown-toggle');
-            const calcBreakdownContent = document.getElementById('calc-breakdown-content');
-            const calcBreakdownBody = document.getElementById('calc-breakdown-body');
-            const calcBreakdownChevron = document.getElementById('calc-breakdown-chevron');
-
-            // Tab switching
-            tabs.forEach(tab => {
-                tab.addEventListener('click', function() {
-                    tabs.forEach(t => t.classList.remove('active'));
-                    this.classList.add('active');
-                    calcCurrentType = this.dataset.type;
-
-                    if (calcCurrentType === 'investment') {
-                        investmentInput.style.display = 'flex';
-                        hashrateInput.style.display = 'none';
-                    } else if (calcCurrentType === 'hashrate') {
-                        investmentInput.style.display = 'none';
-                        hashrateInput.style.display = 'flex';
-                    } else if (calcCurrentType === 'duration') {
-                        investmentInput.style.display = 'flex';
-                        hashrateInput.style.display = 'none';
-                    }
-
-                    calcResults.classList.remove('visible');
-                    calcError.classList.remove('visible');
-                });
-            });
-
-            // Calculate button
-            calcSubmit.addEventListener('click', async function() {
-                const duration = parseInt(calcDuration.value) || 3;
-
-                let investmentAmount = null;
-                let hashrateTH = null;
-
-                if (calcCurrentType === 'hashrate') {
-                    hashrateTH = parseFloat(calcHashrate.value);
-                    if (!hashrateTH || hashrateTH <= 0) {
-                        showCalcError('Please enter a valid hashrate greater than 0 TH/s');
-                        return;
-                    }
-                } else {
-                    investmentAmount = parseFloat(calcInvestment.value);
-                    if (!investmentAmount || investmentAmount < 50) {
-                        showCalcError('Minimum investment amount is $50');
-                        return;
-                    }
-                    if (investmentAmount > 1000000) {
-                        showCalcError('Maximum investment amount is $1,000,000');
-                        return;
-                    }
-                }
-
-                // Show loading
-                calcResults.classList.remove('visible');
-                calcError.classList.remove('visible');
-                calcLoading.classList.add('visible');
-
-                try {
-                    const response = await fetch('https://bithash-backend-hz1a.onrender.com/api/mining/calculator', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({
-                            calculationType: calcCurrentType,
-                            investmentAmount: investmentAmount,
-                            durationMonths: duration,
-                            hashrateTH: hashrateTH
-                        })
-                    });
-
-                    const data = await response.json();
-
-                    calcLoading.classList.remove('visible');
-
-                    if (!response.ok) {
-                        if (data.errors && Array.isArray(data.errors)) {
-                            showCalcError(data.errors.join('. '));
-                        } else {
-                            showCalcError(data.message || 'Calculation failed. Please try again.');
-                        }
-                        return;
-                    }
-
-                    if (data.status === 'success' && data.data) {
-                        renderCalcResults(data.data);
-                    } else {
-                        showCalcError('Invalid response from server. Please try again.');
-                    }
-
-                } catch (error) {
-                    calcLoading.classList.remove('visible');
-                    showCalcError('Unable to connect to the server. Please check your connection and try again.');
-                }
-            });
-
-            // Reset button
-            calcReset.addEventListener('click', function() {
-                calcInvestment.value = 500;
-                calcHashrate.value = 10;
-                calcDuration.value = 3;
-                calcResults.classList.remove('visible');
-                calcError.classList.remove('visible');
-                calcLoading.classList.remove('visible');
-                calcBreakdownContent.classList.remove('visible');
-                calcBreakdownChevron.style.transform = 'rotate(0deg)';
-            });
-
-            // Breakdown toggle
-            calcBreakdownToggle.addEventListener('click', function() {
-                calcBreakdownContent.classList.toggle('visible');
-                calcBreakdownChevron.style.transform = calcBreakdownContent.classList.contains('visible') ? 'rotate(180deg)' : 'rotate(0deg)';
-            });
-
-            // Enter key support
-            calcInvestment.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter') calcSubmit.click();
-            });
-            calcHashrate.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter') calcSubmit.click();
-            });
-        }
-
-        function showCalcError(message) {
-            const calcError = document.getElementById('calc-error');
-            const calcErrorText = document.getElementById('calc-error-text');
-            calcErrorText.textContent = message;
-            calcError.classList.add('visible');
-            calcError.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        function renderCalcResults(result) {
-            const calcResultsGrid = document.getElementById('calc-results-grid');
-            const calcResults = document.getElementById('calc-results');
-            const calcBreakdownBody = document.getElementById('calc-breakdown-body');
-            const calcBreakdown = document.getElementById('calc-breakdown');
-
-            let html = '';
-
-            if (result.calculationType === 'investment' && result.investmentCalculation) {
-                const inv = result.investmentCalculation;
-
-                if (inv.recommendedPlan) {
-                    const p = inv.recommendedPlan;
-
-                    html += `
-                        <div class="result-card net">
-                            <div class="result-label"><i class="fas fa-arrow-trend-up" style="color: #228B22;"></i> Net Profit</div>
-                            <div class="result-value positive">$${p.totalProfitUSD.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                            <div class="result-sub">${p.roiPercent}% ROI total</div>
-                        </div>
-                        <div class="result-card fees">
-                            <div class="result-label"><i class="fas fa-hand-holding-dollar" style="color: #FF0000;"></i> Total Fees</div>
-                            <div class="result-value negative">$${p.totalFeesUSD.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                            <div class="result-sub">Cycle fees paid</div>
-                        </div>
-                        <div class="result-card payout">
-                            <div class="result-label"><i class="fas fa-wallet" style="color: #4A90D9;"></i> Final Payout</div>
-                            <div class="result-value accent">$${p.finalPayoutUSD.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                            <div class="result-sub">${p.totalReturnBTC} BTC</div>
-                        </div>
-                        <div class="result-card hashpower">
-                            <div class="result-label"><i class="fas fa-microchip" style="color: #9B59B6;"></i> Hashpower</div>
-                            <div class="result-value">${p.hashpower} <span style="font-size:0.7rem;color:var(--text-muted);">TH/s</span></div>
-                            <div class="result-sub">${p.cyclesPerMonth} cycles/month</div>
-                        </div>
-                        <div class="result-card">
-                            <div class="result-label"><i class="fas fa-calendar" style="color: #F7A600;"></i> Duration</div>
-                            <div class="result-value">${p.durationMonths} <span style="font-size:0.7rem;color:var(--text-muted);">month(s)</span></div>
-                            <div class="result-sub">${p.durationHours}h per cycle</div>
-                        </div>
-                        <div class="result-card">
-                            <div class="result-label"><i class="fas fa-coins" style="color: #F7A600;"></i> Investment</div>
-                            <div class="result-value">$${p.investmentUSD.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                            <div class="result-sub">${p.investmentBTC} BTC</div>
-                        </div>
-                    `;
-
-                    // Build monthly breakdown
-                    if (p.monthlyBreakdown && p.monthlyBreakdown.length > 0) {
-                        calcBreakdown.style.display = 'block';
-                        let breakdownHtml = '';
-                        p.monthlyBreakdown.forEach(m => {
-                            breakdownHtml += `
-                                <tr>
-                                    <td>Month ${m.month}</td>
-                                    <td>$${m.startingPrincipalUSD.toLocaleString()}</td>
-                                    <td>$${m.endingValueUSD.toLocaleString()}</td>
-                                    <td class="positive">+$${m.profitUSD.toLocaleString()}</td>
-                                    <td class="negative">$${m.feesPaidUSD.toLocaleString()}</td>
-                                </tr>
-                            `;
-                        });
-                        calcBreakdownBody.innerHTML = breakdownHtml;
-                    } else {
-                        calcBreakdown.style.display = 'none';
-                    }
-
-                } else if (inv.recommendation) {
-                    html += `
-                        <div class="result-card">
-                            <div class="result-label"><i class="fas fa-exclamation-triangle" style="color: #FFB800;"></i> Recommendation</div>
-                            <div class="result-value" style="font-size:0.95rem;">${inv.recommendation.message}</div>
-                        </div>
-                    `;
-                    calcBreakdown.style.display = 'none';
-                }
-            } else if (result.calculationType === 'hashrate' && result.hashrateCalculation) {
-                const h = result.hashrateCalculation;
-
-                html += `
-                    <div class="result-card hashpower">
-                        <div class="result-label"><i class="fas fa-microchip" style="color: #9B59B6;"></i> Requested Hashrate</div>
-                        <div class="result-value">${h.requestedTH} <span style="font-size:0.7rem;color:var(--text-muted);">TH/s</span></div>
-                    </div>
-                `;
-
-                if (h.recommendedPlan) {
-                    const p = h.recommendedPlan;
-                    html += `
-                        <div class="result-card net">
-                            <div class="result-label"><i class="fas fa-arrow-trend-up" style="color: #228B22;"></i> Estimated Return</div>
-                            <div class="result-value positive">+$${(p.projection?.totalProfitUSD || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                            <div class="result-sub">${p.projection?.roiPercent || 0}% ROI</div>
-                        </div>
-                        <div class="result-card payout">
-                            <div class="result-label"><i class="fas fa-coins" style="color: #F7A600;"></i> Required Investment</div>
-                            <div class="result-value accent">$${p.investmentUSD.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                            <div class="result-sub">${p.planName}</div>
-                        </div>
-                        <div class="result-card">
-                            <div class="result-label"><i class="fas fa-hand-holding-dollar" style="color: #FF0000;"></i> Cost per TH/s</div>
-                            <div class="result-value">$${p.costPerTHUSD.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                        </div>
-                    `;
-
-                    if (p.projection?.monthlyBreakdown?.length > 0) {
-                        calcBreakdown.style.display = 'block';
-                        let breakdownHtml = '';
-                        p.projection.monthlyBreakdown.forEach(m => {
-                            breakdownHtml += `
-                                <tr>
-                                    <td>Month ${m.month}</td>
-                                    <td>$${m.startingPrincipalUSD.toLocaleString()}</td>
-                                    <td>$${m.endingValueUSD.toLocaleString()}</td>
-                                    <td class="positive">+$${m.profitUSD.toLocaleString()}</td>
-                                    <td class="negative">$${m.feesPaidUSD.toLocaleString()}</td>
-                                </tr>
-                            `;
-                        });
-                        calcBreakdownBody.innerHTML = breakdownHtml;
-                    } else {
-                        calcBreakdown.style.display = 'none';
-                    }
-                }
-            } else if (result.calculationType === 'duration' && result.durationCalculation) {
-                const d = result.durationCalculation;
-
-                if (d.recommendedPlan) {
-                    const p = d.recommendedPlan;
-                    html += `
-                        <div class="result-card net">
-                            <div class="result-label"><i class="fas fa-arrow-trend-up" style="color: #228B22;"></i> Net Profit</div>
-                            <div class="result-value positive">$${p.totalProfitUSD.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                            <div class="result-sub">${p.roiPercent}% total ROI</div>
-                        </div>
-                        <div class="result-card fees">
-                            <div class="result-label"><i class="fas fa-hand-holding-dollar" style="color: #FF0000;"></i> Total Fees</div>
-                            <div class="result-value negative">$${p.totalFeesUSD.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                        </div>
-                        <div class="result-card payout">
-                            <div class="result-label"><i class="fas fa-wallet" style="color: #4A90D9;"></i> Final Payout</div>
-                            <div class="result-value accent">$${p.finalPayoutUSD.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                        </div>
-                        <div class="result-card hashpower">
-                            <div class="result-label"><i class="fas fa-microchip" style="color: #9B59B6;"></i> Hashpower</div>
-                            <div class="result-value">${p.hashpower} <span style="font-size:0.7rem;color:var(--text-muted);">TH/s</span></div>
-                        </div>
-                        <div class="result-card">
-                            <div class="result-label"><i class="fas fa-calendar" style="color: #F7A600;"></i> Duration</div>
-                            <div class="result-value">${p.durationMonths} <span style="font-size:0.7rem;color:var(--text-muted);">month(s)</span></div>
-                        </div>
-                    `;
-
-                    if (p.monthlyBreakdown?.length > 0) {
-                        calcBreakdown.style.display = 'block';
-                        let breakdownHtml = '';
-                        p.monthlyBreakdown.forEach(m => {
-                            breakdownHtml += `
-                                <tr>
-                                    <td>Month ${m.month}</td>
-                                    <td>$${m.startingPrincipalUSD.toLocaleString()}</td>
-                                    <td>$${m.endingValueUSD.toLocaleString()}</td>
-                                    <td class="positive">+$${m.profitUSD.toLocaleString()}</td>
-                                    <td class="negative">$${m.feesPaidUSD.toLocaleString()}</td>
-                                </tr>
-                            `;
-                        });
-                        calcBreakdownBody.innerHTML = breakdownHtml;
-                    } else {
-                        calcBreakdown.style.display = 'none';
-                    }
-                }
-            } else if (result.overview) {
-                // Overview case
-                html += `
-                    <div class="result-card">
-                        <div class="result-label"><i class="fas fa-chart-pie" style="color: #F7A600;"></i> Available Plans</div>
-                        <div class="result-value">${result.overview.totalPlans}</div>
-                    </div>
-                `;
-                if (result.overview.mostCostEffectivePlan) {
-                    const p = result.overview.mostCostEffectivePlan;
-                    html += `
-                        <div class="result-card hashpower">
-                            <div class="result-label"><i class="fas fa-microchip" style="color: #9B59B6;"></i> Best Value Plan</div>
-                            <div class="result-value" style="font-size:0.95rem;">${p.planName}</div>
-                            <div class="result-sub">$${p.costPerTHUSD.toLocaleString()}/TH/s</div>
-                        </div>
-                    `;
-                }
-                calcBreakdown.style.display = 'none';
-            }
-
-            if (html) {
-                calcResultsGrid.innerHTML = html;
-                calcResults.classList.add('visible');
-                calcResults.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            } else {
-                showCalcError('No results could be generated. Please try different parameters.');
-            }
-        }
 
         // Financing application submit function
         async function submitFinancingApplication() {
