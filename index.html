@@ -12195,62 +12195,130 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 
 </body>
 
-<style id="bithash-hero-two-column-patch">
-/* HERO: desktop two-column composition; content left, platform image right. */
-.hero-section .hero-container {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(380px, 0.92fr) !important;
-    align-items: center !important;
-    gap: clamp(28px, 4vw, 64px) !important;
-    min-width: 0 !important;
-}
 
-.hero-section .hero-content,
-.hero-section .hero-integrated-image {
-    min-width: 0 !important;
-    width: 100% !important;
-}
+<style id="bithash-hero-two-column-final">
+/* =========================================================
+   HERO TWO-COLUMN FINAL PATCH — 2026-09-26
+   Desktop: hero copy/CTAs on the left, existing hero image on the right.
+   Mobile: normal single-column stack; no overlap and no content changes.
+   Layout-only: existing IDs, links, counters and image source are preserved.
+   ========================================================= */
 
-.hero-section .hero-content {
-    position: relative !important;
-    z-index: 2 !important;
-}
-
-.hero-section .hero-integrated-image {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    position: relative !important;
-    z-index: 1 !important;
-    overflow: hidden !important;
-}
-
-.hero-section .hero-integrated-image img {
-    display: block !important;
-    width: 100% !important;
-    max-width: 620px !important;
-    height: auto !important;
-    max-height: 520px !important;
-    object-fit: contain !important;
-    object-position: center !important;
-}
-
-/* Keep the hero readable when the viewport becomes narrower before mobile. */
-@media (min-width: 769px) and (max-width: 1050px) {
+@media (min-width: 769px) {
     .hero-section .hero-container {
-        grid-template-columns: minmax(0, 1fr) minmax(300px, 0.82fr) !important;
-        gap: 24px !important;
-    }
-}
-
-/* Mobile: stack content above image instead of squeezing or overlapping them. */
-@media (max-width: 768px) {
-    .hero-section .hero-container {
-        grid-template-columns: 1fr !important;
-        gap: 22px !important;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(360px, 0.95fr) !important;
+        align-items: center !important;
+        column-gap: clamp(28px, 4vw, 64px) !important;
+        row-gap: 0 !important;
+        max-width: 1280px !important;
+        width: 100% !important;
+        min-width: 0 !important;
     }
 
     .hero-section .hero-content {
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        text-align: left !important;
+    }
+
+    .hero-section .hero-content h1 {
+        max-width: none !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    .hero-section .hero-content p {
+        max-width: 700px !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    .hero-section .total-cloud-miners-display {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    .hero-section .cloud-miners-text,
+    .hero-section .cloud-miners-trust {
+        text-align: left !important;
+    }
+
+    .hero-section .hero-buttons {
+        justify-content: flex-start !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    .hero-section .hero-integrated-image {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        min-width: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+    }
+
+    .hero-section .hero-integrated-image img {
+        display: block !important;
+        width: 100% !important;
+        max-width: 620px !important;
+        height: auto !important;
+        max-height: 500px !important;
+        object-fit: contain !important;
+        object-position: center !important;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1050px) {
+    .hero-section .hero-container {
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 0.82fr) !important;
+        column-gap: 24px !important;
+        padding-left: 18px !important;
+        padding-right: 18px !important;
+    }
+
+    .hero-section .hero-content h1 {
+        font-size: clamp(2.2rem, 4vw, 2.8rem) !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-section .hero-container {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 20px !important;
+    }
+
+    .hero-section .hero-content {
+        width: 100% !important;
+        max-width: 900px !important;
+        margin: 0 auto !important;
+        text-align: center !important;
+    }
+
+    .hero-section .hero-content h1,
+    .hero-section .hero-content p {
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    .hero-section .total-cloud-miners-display {
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    .hero-section .cloud-miners-text,
+    .hero-section .cloud-miners-trust {
         text-align: center !important;
     }
 
@@ -12260,12 +12328,17 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 
     .hero-section .hero-integrated-image {
         width: 100% !important;
-        max-width: 100% !important;
+        max-width: 600px !important;
+        margin: 0 auto !important;
+        align-self: center !important;
     }
 
     .hero-section .hero-integrated-image img {
-        width: min(100%, 560px) !important;
+        width: 100% !important;
+        max-width: 560px !important;
+        height: auto !important;
         max-height: 360px !important;
+        object-fit: contain !important;
     }
 }
 </style>
