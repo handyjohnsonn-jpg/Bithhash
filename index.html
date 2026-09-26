@@ -6567,294 +6567,6 @@
             }
         })();
     </script>
-
-<style id="final-mobile-market-trading-patch">
-/* Full-width promotional banner: no side navigation controls or reserved arrow space. */
-.promo-banner-section,
-.promo-carousel-container,
-.promo-carousel,
-.promo-carousel-inner,
-.promo-slide {
-    width: 100% !important;
-    max-width: 100% !important;
-}
-.promo-carousel-container {
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-}
-.promo-carousel-arrow,
-#promoPrevBtn,
-#promoNextBtn {
-    display: none !important;
-    width: 0 !important;
-    min-width: 0 !important;
-    max-width: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    pointer-events: none !important;
-}
-@media (max-width: 768px) {
-    .promo-banner-section,
-    .promo-carousel-container,
-    .promo-carousel {
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-    }
-}
-
-/* Never clip Trending / Top Movers cards on narrow screens. */
-#trending-movers,
-#trending-movers .container,
-.market-panel,
-.market-panel .swiper,
-.market-panel .swiper-wrapper,
-.market-panel .swiper-slide {
-    min-width: 0 !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-}
-.market-panel .swiper {
-    width: 100% !important;
-    overflow: hidden !important;
-}
-.market-panel .swiper-slide {
-    width: 100% !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    display: flex !important;
-    justify-content: center !important;
-    overflow: visible !important;
-}
-.market-panel .swiper-slide > .card {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    box-sizing: border-box !important;
-    overflow: hidden !important;
-}
-@media (max-width: 559px) {
-    .market-panel .swiper-slide {
-        width: 100% !important;
-        padding-left: 4px !important;
-        padding-right: 4px !important;
-    }
-    .market-panel .swiper-slide > .card {
-        width: 100% !important;
-        max-width: calc(100% - 8px) !important;
-    }
-}
-
-/* Trading action states. */
-.order-action-disabled {
-    opacity: .55 !important;
-    cursor: not-allowed !important;
-    pointer-events: none !important;
-}
-</style>
-
-<script id="final-mobile-market-trading-patch-js">
-(function () {
-    'use strict';
-
-    const MIN_TRADE_USD = 10;
-    const BALANCE_URL = 'https://bithash-backend-hz1a.onrender.com/api/users/balances';
-    const POSITIONS_URL = 'https://bithash-backend-hz1a.onrender.com/api/trading/positions';
-
-    function getToken() {
-        return localStorage.getItem('jwtToken');
-    }
-
-    function normalizeSymbol(value) {
-        return String(value || '').trim().toLowerCase();
-    }
-
-    function numeric(value) {
-        const n = Number(value);
-        return Number.isFinite(n) ? n : 0;
-    }
-
-    /* Accept common balance payload shapes without changing the backend contract. */
-    function findAssetBalance(payload, symbol) {
-        const wanted = normalizeSymbol(symbol);
-        const containers = [payload, payload?.balances, payload?.assets, payload?.wallets, payload?.data, payload?.data?.balances, payload?.data?.assets];
-        for (const container of containers) {
-            if (!container) continue;
-            if (Array.isArray(container)) {
-                for (const item of container) {
-                    if (normalizeSymbol(item?.symbol || item?.asset || item?.currency || item?.coin) === wanted) {
-                        return numeric(item?.available ?? item?.free ?? item?.balance ?? item?.amount ?? item?.quantity);
-                    }
-                }
-            } else if (typeof container === 'object') {
-                for (const [key, value] of Object.entries(container)) {
-                    if (normalizeSymbol(key) === wanted) {
-                        if (typeof value === 'number' || typeof value === 'string') return numeric(value);
-                        return numeric(value?.available ?? value?.free ?? value?.balance ?? value?.amount ?? value?.quantity);
-                    }
-                }
-            }
-        }
-        return null;
-    }
-
-    async function getTradingEligibility(symbol, side, price) {
-        const token = getToken();
-        if (!token) return { allowed: false, reason: 'Please login to trade.' };
-
-        const headers = { 'Authorization': 'Bearer ' + token };
-        try {
-            const balanceResponse = await fetch(BALANCE_URL, { headers });
-            if (!balanceResponse.ok) return { allowed: false, reason: 'Unable to verify your available balance.' };
-            const balanceData = await balanceResponse.json();
-
-            const usdBalance = numeric(balanceData?.main ?? balanceData?.data?.main ?? balanceData?.usd ?? balanceData?.data?.usd);
-
-            if (side === 'buy') {
-                return usdBalance >= MIN_TRADE_USD
-                    ? { allowed: true, usdBalance }
-                    : { allowed: false, reason: 'You need at least $10 available USD balance to buy.' , usdBalance };
-            }
-
-            /* For selling, require at least $10 worth of the selected crypto. */
-            const directCryptoBalance = findAssetBalance(balanceData, symbol);
-            if (directCryptoBalance !== null) {
-                const assetValue = directCryptoBalance * numeric(price);
-                return assetValue >= MIN_TRADE_USD
-                    ? { allowed: true, assetBalance: directCryptoBalance, assetValue }
-                    : { allowed: false, reason: 'You need at least $10 worth of this crypto to sell.', assetBalance: directCryptoBalance, assetValue };
-            }
-
-            /* Fallback to the authenticated positions endpoint when crypto balances are separate. */
-            const positionResponse = await fetch(POSITIONS_URL, { headers });
-            if (positionResponse.ok) {
-                const positions = await positionResponse.json();
-                const list = Array.isArray(positions) ? positions : (positions?.data || positions?.positions || []);
-                const position = list.find(p => normalizeSymbol(p?.symbol || p?.asset || p?.coin) === normalizeSymbol(symbol));
-                const amount = numeric(position?.quantity ?? position?.units ?? position?.assetAmount ?? position?.cryptoAmount);
-                const assetValue = amount * numeric(price);
-                if (amount > 0) {
-                    return assetValue >= MIN_TRADE_USD
-                        ? { allowed: true, assetBalance: amount, assetValue }
-                        : { allowed: false, reason: 'You need at least $10 worth of this crypto to sell.', assetBalance: amount, assetValue };
-                }
-            }
-
-            return { allowed: false, reason: 'You do not have enough of this crypto to sell.' };
-        } catch (error) {
-            return { allowed: false, reason: 'Unable to verify your trading balance. Please try again.' };
-        }
-    }
-
-    async function guardedOpenTrade(symbol, side) {
-        const asset = (typeof allMarketAssets !== 'undefined' && allMarketAssets.find(a => a.symbol === symbol)) ||
-                      (typeof topAssets !== 'undefined' && topAssets.find(a => a.symbol === symbol));
-        const price = numeric(asset?.current_price);
-        const result = await getTradingEligibility(symbol, side, price);
-        if (!result.allowed) {
-            if (typeof showNotification === 'function') showNotification('error', side === 'buy' ? 'Buy Unavailable' : 'Sell Unavailable', result.reason);
-            return false;
-        }
-        if (side === 'buy' && typeof openBuyModal === 'function') openBuyModal(symbol);
-        if (side === 'sell' && typeof openSellModal === 'function') openSellModal(symbol);
-        return true;
-    }
-
-    /* Replace the card Buy handler with the authenticated/balance-aware gate. */
-    window.__guardedOpenTrade = guardedOpenTrade;
-
-    const originalOpenBuyModal = window.openBuyModal;
-    const originalOpenSellModal = window.openSellModal;
-    window.openBuyModal = async function (symbol) {
-        const asset = (typeof allMarketAssets !== 'undefined' && allMarketAssets.find(a => a.symbol === symbol)) ||
-                      (typeof topAssets !== 'undefined' && topAssets.find(a => a.symbol === symbol));
-        const result = await getTradingEligibility(symbol, 'buy', numeric(asset?.current_price));
-        if (!result.allowed) {
-            if (typeof showNotification === 'function') showNotification('error', 'Buy Unavailable', result.reason);
-            return;
-        }
-        if (typeof originalOpenBuyModal === 'function') originalOpenBuyModal(symbol);
-    };
-    window.openSellModal = async function (symbol) {
-        const asset = (typeof allMarketAssets !== 'undefined' && allMarketAssets.find(a => a.symbol === symbol)) ||
-                      (typeof topAssets !== 'undefined' && topAssets.find(a => a.symbol === symbol));
-        const result = await getTradingEligibility(symbol, 'sell', numeric(asset?.current_price));
-        if (!result.allowed) {
-            if (typeof showNotification === 'function') showNotification('error', 'Sell Unavailable', result.reason);
-            return;
-        }
-        if (typeof originalOpenSellModal === 'function') originalOpenSellModal(symbol);
-    };
-
-    /* Re-check immediately before the order is submitted. */
-    const originalExecuteOrder = window.executeOrder;
-    window.executeOrder = async function () {
-        const symbol = typeof currentModalAsset !== 'undefined' ? currentModalAsset?.symbol : null;
-        const price = typeof currentModalAsset !== 'undefined' ? numeric(currentModalAsset?.current_price) : numeric(document.getElementById('order-price')?.value);
-        const side = typeof currentOrderTab !== 'undefined' ? currentOrderTab : 'buy';
-        if (!symbol) {
-            if (typeof showNotification === 'function') showNotification('error', 'Trading Error', 'No asset selected.');
-            return;
-        }
-        const result = await getTradingEligibility(symbol, side, price);
-        if (!result.allowed) {
-            if (typeof showNotification === 'function') showNotification('error', side === 'buy' ? 'Buy Unavailable' : 'Sell Unavailable', result.reason);
-            return;
-        }
-        if (typeof originalExecuteOrder === 'function') return originalExecuteOrder();
-    };
-
-
-    async function setOrderButtonEligibility() {
-        const btn = document.getElementById('order-action-btn');
-        if (!btn) return;
-        const symbol = typeof currentModalAsset !== 'undefined' ? currentModalAsset?.symbol : null;
-        const price = typeof currentModalAsset !== 'undefined' ? numeric(currentModalAsset?.current_price) : numeric(document.getElementById('order-price')?.value);
-        const side = typeof currentOrderTab !== 'undefined' ? currentOrderTab : 'buy';
-        if (!symbol) return;
-        btn.disabled = true;
-        btn.classList.add('order-action-disabled');
-        const result = await getTradingEligibility(symbol, side, price);
-        if (result.allowed) {
-            btn.disabled = false;
-            btn.classList.remove('order-action-disabled');
-            btn.innerHTML = side === 'buy' ? 'Buy' : 'Sell';
-            btn.title = '';
-        } else {
-            btn.disabled = true;
-            btn.classList.add('order-action-disabled');
-            btn.innerHTML = getToken() ? (side === 'buy' ? 'Buy — $10 min balance' : 'Sell — $10 crypto balance') : 'Login to Trade';
-            btn.title = result.reason;
-        }
-    }
-
-    const originalSwitchOrderTab = window.switchOrderTab;
-    window.switchOrderTab = function (tab) {
-        if (typeof originalSwitchOrderTab === 'function') originalSwitchOrderTab(tab);
-        setOrderButtonEligibility();
-    };
-
-    const originalUpdateOrderBalanceInfo = window.updateOrderBalanceInfo;
-    window.updateOrderBalanceInfo = async function () {
-        if (typeof originalUpdateOrderBalanceInfo === 'function') await originalUpdateOrderBalanceInfo();
-        await setOrderButtonEligibility();
-    };
-
-    /* Remove banner arrow elements even if an older cached DOM/template restores them. */
-    function removePromoArrows() {
-        document.getElementById('promoPrevBtn')?.remove();
-        document.getElementById('promoNextBtn')?.remove();
-    }
-
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', removePromoArrows, { once: true });
-    else removePromoArrows();
-})();
-</script>
-
 </head>
 <body>
 
@@ -7144,6 +6856,9 @@
     <!-- Enhanced Promotional Banner Section -->
     <div class="promo-banner-section" id="promoBannerSection" data-analytics-section="promo-banner">
         <div class="promo-carousel-container">
+            <button class="promo-carousel-arrow left" id="promoPrevBtn" aria-label="Previous banner" data-analytics-event="promo_prev_click">
+                <i class="fas fa-chevron-left"></i>
+            </button>
 
             <div class="promo-carousel">
                 <div class="promo-carousel-inner" id="promoCarouselInner">
@@ -7233,6 +6948,10 @@
                     </div>
                 </div>
             </div>
+
+            <button class="promo-carousel-arrow right" id="promoNextBtn" aria-label="Next banner" data-analytics-event="promo_next_click">
+                <i class="fas fa-chevron-right"></i>
+            </button>
 
             <div class="promo-carousel-dots" id="promoCarouselDots">
                 <span class="promo-dot active" data-index="0" data-analytics-event="promo_dot_0"></span>
@@ -8247,8 +7966,8 @@
                   </td>
                 <td>
                     <div class="action-buttons">
-                        <button class="btn-buy" onclick="event.stopPropagation(); openBuyModal('${symbol}')" data-analytics-event="market_buy_${symbol}">Buy</button>
-                        <button class="btn-sell" onclick="event.stopPropagation(); openSellModal('${symbol}')" data-analytics-event="market_sell_${symbol}">Sell</button>
+                        <button class="btn-buy trade-locked" disabled data-trade-symbol="${symbol}" data-trade-side="buy" onclick="event.stopPropagation(); openBuyModal('${symbol}')" data-analytics-event="market_buy_${symbol}">Buy</button>
+                        <button class="btn-sell trade-locked" disabled data-trade-symbol="${symbol}" data-trade-side="sell" onclick="event.stopPropagation(); openSellModal('${symbol}')" data-analytics-event="market_sell_${symbol}">Sell</button>
                     </div>
                   </td>
             `;
@@ -8680,6 +8399,14 @@
                 actionBtn.classList.add('sell');
                 actionBtn.innerHTML = 'Sell';
             }
+
+            const symbol = currentModalAsset && currentModalAsset.symbol;
+            if (window.applyTradeButtonState && symbol) {
+                window.applyTradeButtonState(actionBtn, symbol, tab);
+            } else {
+                actionBtn.disabled = true;
+                actionBtn.classList.add('trade-locked');
+            }
         }
 
         async function updateOrderBalanceInfo() {
@@ -8710,6 +8437,15 @@
             } catch (error) {
                 availableSpan.textContent = '$0.00';
                 estimatedSpan.textContent = '0.000000';
+            }
+
+            if (window.refreshTradeEligibility) {
+                await window.refreshTradeEligibility();
+                const symbol = currentModalAsset && currentModalAsset.symbol;
+                const actionBtn = document.getElementById('order-action-btn');
+                if (actionBtn && symbol && window.applyTradeButtonState) {
+                    window.applyTradeButtonState(actionBtn, symbol, currentOrderTab);
+                }
             }
 
             const amountInput = document.getElementById('order-amount');
@@ -8743,6 +8479,15 @@
             const amount = parseFloat(document.getElementById('order-amount').value);
             const price = parseFloat(document.getElementById('order-price').value);
             const side = currentOrderTab;
+
+            const eligibility = window.getTradeEligibility
+                ? window.getTradeEligibility(currentModalAsset && currentModalAsset.symbol, side)
+                : { allowed: false, reason: 'Trading balance could not be verified' };
+
+            if (!eligibility.allowed) {
+                showNotification('warning', eligibility.reason.includes('Login') ? 'Login Required' : 'Insufficient Crypto Balance', eligibility.reason);
+                return;
+            }
 
             if (!amount || amount < 10) {
                 showNotification('error', 'Invalid Amount', 'Minimum order amount is $10');
@@ -11407,7 +11152,7 @@
                             <canvas class="chart" id="${chartId}"></canvas>
                             <div class="footer">
                                 <div><h3>${priceFormatted}</h3><span class="${changeClass}">${changeSign}${change.toFixed(2)}% 24H</span></div>
-                                <button class="btn-buy-small" type="button">Buy</button>
+                                <button class="btn-buy-small trade-locked" type="button" disabled data-trade-symbol="${coin.symbol}" data-trade-side="buy">Buy</button>
                             </div>
                         </div>`;
                     wrapper.appendChild(card);
@@ -11431,7 +11176,7 @@
                 marketPanelSwipers[type] = new Swiper(swiperEl, {
                     slidesPerView: 1,
                     spaceBetween: 12,
-                    centeredSlides: false,
+                    centeredSlides: true,
                     pagination: { el: `#${type}-swiper-pagination`, clickable: true },
                     breakpoints: {
                         560: { slidesPerView: 2, centeredSlides: false },
@@ -11441,37 +11186,19 @@
                 });
             }
 
-
-            /* A disabled Buy button is shown on market cards when the user is logged out.
-               Logged-in users are checked against the current main/USD balance. */
-            (async function refreshCardBuyButtons() {
-                const token = getToken();
-                const buttons = wrapper.querySelectorAll('.btn-buy-small');
-                if (!buttons.length) return;
-                if (!token) {
-                    buttons.forEach(btn => { btn.disabled = true; btn.title = 'Login to trade'; btn.setAttribute('aria-disabled', 'true'); });
-                    return;
-                }
-                try {
-                    const response = await fetch(BALANCE_URL, { headers: { 'Authorization': 'Bearer ' + token } });
-                    const data = response.ok ? await response.json() : null;
-                    const balance = numeric(data?.main ?? data?.data?.main ?? data?.usd ?? data?.data?.usd);
-                    buttons.forEach(btn => {
-                        const disabled = balance < MIN_TRADE_USD;
-                        btn.disabled = disabled;
-                        btn.setAttribute('aria-disabled', String(disabled));
-                        btn.title = disabled ? 'Minimum $10 available USD balance required' : 'Buy';
-                    });
-                } catch (e) {
-                    buttons.forEach(btn => { btn.disabled = true; btn.title = 'Unable to verify balance'; btn.setAttribute('aria-disabled', 'true'); });
-                }
-            })();
-
             wrapper.querySelectorAll('.card').forEach(cardEl => {
                 cardEl.addEventListener('click', (e) => {
                     if (e.target.closest('.btn-buy-small')) {
                         e.stopPropagation();
+                        const button = e.target.closest('.btn-buy-small');
                         const symbol = cardEl.getAttribute('data-symbol');
+                        const eligibility = window.getTradeEligibility ? window.getTradeEligibility(symbol, 'buy') : { allowed: false, reason: 'Checking crypto balance...' };
+                        if (!eligibility.allowed) {
+                            if (typeof window.showNotification === 'function') {
+                                window.showNotification('warning', eligibility.reason.includes('Login') ? 'Login Required' : 'Insufficient Crypto Balance', eligibility.reason);
+                            }
+                            return;
+                        }
                         if (symbol) openBuyModal(symbol);
                         return;
                     }
@@ -12688,404 +12415,6 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 })();
 </script>
 
-
-
-<!-- =========================================================
-     BitHash FINAL PATCH — MOBILE BANNER + CRYPTO TRADE GUARDS
-     2026-09-26
-     - Removes promo side arrows and their reserved side space.
-     - Makes Trending / Top Movers cards fully visible on small screens.
-     - Prevents Buy/Sell trading actions unless authenticated and
-       the user has at least $10 of the required balance.
-     ========================================================= -->
-<style id="bithash-final-mobile-trading-patch">
-    /* ---------- Promotional banner: full viewport width ---------- */
-    .promo-carousel-container {
-        max-width: 100% !important;
-        width: 100% !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-        box-sizing: border-box !important;
-    }
-
-    .promo-carousel-arrow,
-    #promoPrevBtn,
-    #promoNextBtn {
-        display: none !important;
-        visibility: hidden !important;
-        pointer-events: none !important;
-    }
-
-    .promo-carousel {
-        width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-    }
-
-    .promo-slide {
-        width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-    }
-
-    @media (max-width: 992px) {
-        .promo-carousel-container,
-        .promo-carousel {
-            padding-left: 0 !important;
-            padding-right: 0 !important;
-            margin-left: 0 !important;
-            margin-right: 0 !important;
-        }
-    }
-
-    @media (max-width: 768px) {
-        .promo-carousel-container,
-        .promo-carousel {
-            width: 100vw !important;
-            max-width: 100vw !important;
-            margin-left: 0 !important;
-            margin-right: 0 !important;
-            padding-left: 0 !important;
-            padding-right: 0 !important;
-            border-radius: 0 !important;
-        }
-
-        .promo-slide {
-            border-radius: 0 !important;
-        }
-    }
-
-    /* ---------- Trending / Top Movers: never slice card edges ---------- */
-    #trending-movers,
-    #trending-movers .container,
-    #trending-movers .market-panels,
-    #trending-movers .market-panel,
-    #trending-movers .carousel-container,
-    #trending-movers .market-swiper {
-        min-width: 0 !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-    }
-
-    #trending-movers .market-swiper {
-        width: 100% !important;
-        overflow: hidden !important;
-        padding: 0 !important;
-    }
-
-    #trending-movers .market-swiper .swiper-wrapper {
-        align-items: stretch !important;
-    }
-
-    #trending-movers .market-swiper .swiper-slide {
-        min-width: 0 !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-        height: auto !important;
-        display: flex !important;
-        align-items: stretch !important;
-    }
-
-    #trending-movers .market-swiper .swiper-slide > .card {
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        margin: 0 !important;
-        box-sizing: border-box !important;
-        overflow: hidden !important;
-    }
-
-    #trending-movers .market-swiper .card .header,
-    #trending-movers .market-swiper .card .footer {
-        min-width: 0 !important;
-        width: 100% !important;
-        box-sizing: border-box !important;
-    }
-
-    #trending-movers .market-swiper .card .header > div,
-    #trending-movers .market-swiper .card .footer > div {
-        min-width: 0 !important;
-    }
-
-    #trending-movers .market-swiper .card h4,
-    #trending-movers .market-swiper .card h3,
-    #trending-movers .market-swiper .card span {
-        overflow-wrap: anywhere !important;
-        word-break: break-word !important;
-    }
-
-    #trending-movers .market-swiper .card .chart {
-        display: block !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-    }
-
-    @media (max-width: 559px) {
-        #trending-movers .market-panels {
-            grid-template-columns: minmax(0, 1fr) !important;
-        }
-
-        #trending-movers .market-panel {
-            min-width: 0 !important;
-            width: 100% !important;
-            overflow: visible !important;
-        }
-
-        #trending-movers .market-swiper {
-            width: 100% !important;
-            overflow: hidden !important;
-        }
-
-        #trending-movers .market-swiper .swiper-slide {
-            width: 100% !important;
-            flex: 0 0 100% !important;
-        }
-
-        #trending-movers .market-swiper .card {
-            width: 100% !important;
-            max-width: 100% !important;
-        }
-    }
-
-    /* Trade buttons that fail the client-side pre-check are visibly disabled. */
-    .btn-trade-locked,
-    .btn-buy-small.btn-trade-locked,
-    .btn-buy.btn-trade-locked,
-    .btn-sell.btn-trade-locked {
-        opacity: 0.48 !important;
-        cursor: not-allowed !important;
-    }
-</style>
-
-<script id="bithash-final-mobile-trading-patch-js">
-(function () {
-    'use strict';
-
-    const MIN_TRADE_USD = 10;
-    const BALANCE_URL = 'https://bithash-backend-hz1a.onrender.com/api/users/balances';
-    const POSITIONS_URL = 'https://bithash-backend-hz1a.onrender.com/api/trading/positions';
-
-    function getToken() {
-        return localStorage.getItem('jwtToken');
-    }
-
-    function notifyLogin() {
-        if (typeof showNotification === 'function') {
-            showNotification('error', 'Login Required', 'Please login before trading.');
-        }
-        return false;
-    }
-
-    function notifyMinimumBalance() {
-        if (typeof showNotification === 'function') {
-            showNotification('error', 'Insufficient Balance', 'You need at least $10 of available balance to trade.');
-        }
-        return false;
-    }
-
-    async function getTradingEligibility(symbol, side, price) {
-        const token = getToken();
-        if (!token) return { ok: false, reason: 'login' };
-
-        try {
-            const headers = { 'Authorization': `Bearer ${token}` };
-
-            if (side === 'buy') {
-                const response = await fetch(BALANCE_URL, { headers, cache: 'no-store' });
-                if (!response.ok) return { ok: false, reason: 'balance' };
-
-                const data = await response.json();
-                const mainBalance = Number(data.main) || 0;
-                return mainBalance >= MIN_TRADE_USD
-                    ? { ok: true, balance: mainBalance }
-                    : { ok: false, reason: 'insufficient', balance: mainBalance };
-            }
-
-            /*
-             * Sell eligibility is asset-specific: the user must hold enough
-             * of the selected crypto for its current USD value to be >= $10.
-             */
-            const response = await fetch(POSITIONS_URL, { headers, cache: 'no-store' });
-            if (!response.ok) return { ok: false, reason: 'balance' };
-
-            const payload = await response.json();
-            const positions = Array.isArray(payload)
-                ? payload
-                : (payload.data?.positions || payload.positions || []);
-
-            const position = positions.find(p =>
-                String(p.symbol || '').toLowerCase() === String(symbol || '').toLowerCase()
-            );
-
-            const quantity = Number(position?.amount ?? position?.quantity ?? position?.size ?? 0) || 0;
-            const assetValue = quantity * (Number(price) || 0);
-
-            return assetValue >= MIN_TRADE_USD
-                ? { ok: true, balance: assetValue }
-                : { ok: false, reason: 'insufficient', balance: assetValue };
-        } catch (error) {
-            return { ok: false, reason: 'balance' };
-        }
-    }
-
-    async function guardTrade(symbol, side, price) {
-        const token = getToken();
-        if (!token) return notifyLogin();
-
-        const result = await getTradingEligibility(symbol, side, price);
-        if (result.ok) return true;
-
-        if (result.reason === 'login') return notifyLogin();
-        if (result.reason === 'insufficient') return notifyMinimumBalance();
-
-        if (typeof showNotification === 'function') {
-            showNotification('error', 'Trading Unavailable', 'Your available balance could not be verified. Please try again.');
-        }
-        return false;
-    }
-
-    /* Remove the actual banner buttons as well as hiding them in CSS. */
-    function removePromoArrows() {
-        document.querySelectorAll('#promoPrevBtn, #promoNextBtn, .promo-carousel-arrow').forEach(el => el.remove());
-    }
-
-    /* Make Swiper itself obey the full-width mobile card rule. */
-    function normalizeMarketSwipers() {
-        ['trending', 'movers'].forEach(type => {
-            const swiper = window.marketPanelSwipers && window.marketPanelSwipers[type];
-            if (!swiper) return;
-
-            try {
-                if (window.innerWidth < 560) {
-                    swiper.params.slidesPerView = 1;
-                    swiper.params.centeredSlides = false;
-                    swiper.params.spaceBetween = 0;
-                }
-                swiper.updateSize();
-                swiper.updateSlides();
-                swiper.updateProgress();
-                swiper.updateSlidesClasses();
-            } catch (_) {}
-        });
-    }
-
-    /*
-     * Gate the existing market-card Buy action before it can open the modal.
-     * This replaces the existing card click handler with a guarded version.
-     */
-    function bindMarketCardTradeGuards() {
-        document.querySelectorAll('#trending-movers .market-swiper .card').forEach(card => {
-            if (card.dataset.tradeGuardBound === '1') return;
-            card.dataset.tradeGuardBound = '1';
-
-            const button = card.querySelector('.btn-buy-small');
-            if (!button) return;
-
-            const symbol = card.getAttribute('data-symbol');
-            const asset = (window.allTrendingAssets || []).find(a =>
-                String(a.symbol || '').toLowerCase() === String(symbol || '').toLowerCase()
-            );
-            const price = Number(asset?.current_price || 0);
-
-            button.addEventListener('click', async function (event) {
-                event.preventDefault();
-                event.stopPropagation();
-
-                const allowed = await guardTrade(symbol, 'buy', price);
-                if (!allowed) return;
-
-                if (typeof openBuyModal === 'function') openBuyModal(symbol);
-            }, true);
-        });
-    }
-
-    /*
-     * Wrap the global modal entry points too, so Buy/Sell cannot bypass the
-     * card-level guard through another control elsewhere on the page.
-     */
-    function installGlobalTradeGuards() {
-        if (window.__bithashTradeGuardsInstalled) return;
-        window.__bithashTradeGuardsInstalled = true;
-
-        const originalOpenBuy = window.openBuyModal;
-        const originalOpenSell = window.openSellModal;
-
-        if (typeof originalOpenBuy === 'function') {
-            window.openBuyModal = async function (symbol) {
-                const assets = window.allMarketAssets || [];
-                const top = window.topAssets || [];
-                const asset = assets.find(a => a.symbol === symbol) || top.find(a => a.symbol === symbol);
-                const allowed = await guardTrade(symbol, 'buy', Number(asset?.current_price || 0));
-                if (!allowed) return;
-                return originalOpenBuy(symbol);
-            };
-        }
-
-        if (typeof originalOpenSell === 'function') {
-            window.openSellModal = async function (symbol) {
-                const assets = window.allMarketAssets || [];
-                const top = window.topAssets || [];
-                const asset = assets.find(a => a.symbol === symbol) || top.find(a => a.symbol === symbol);
-                const allowed = await guardTrade(symbol, 'sell', Number(asset?.current_price || 0));
-                if (!allowed) return;
-                return originalOpenSell(symbol);
-            };
-        }
-    }
-
-    /* Re-enforce the final execution check immediately before order submission. */
-    function installExecutionGuard() {
-        if (window.__bithashExecuteGuardInstalled) return;
-        if (typeof window.executeOrder !== 'function') return;
-        window.__bithashExecuteGuardInstalled = true;
-
-        const originalExecuteOrder = window.executeOrder;
-        window.executeOrder = async function () {
-            const token = getToken();
-            if (!token) return notifyLogin();
-
-            const asset = window.currentModalAsset;
-            const side = window.currentOrderTab || 'buy';
-            const price = Number(document.getElementById('order-price')?.value || asset?.current_price || 0);
-            const symbol = asset?.symbol;
-
-            const allowed = await guardTrade(symbol, side, price);
-            if (!allowed) return;
-
-            return originalExecuteOrder();
-        };
-    }
-
-    function boot() {
-        removePromoArrows();
-        installGlobalTradeGuards();
-        installExecutionGuard();
-        normalizeMarketSwipers();
-        bindMarketCardTradeGuards();
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', boot, { once: true });
-    } else {
-        boot();
-    }
-
-    window.addEventListener('resize', normalizeMarketSwipers, { passive: true });
-
-    /* Dynamic market cards are recreated after every market refresh/search/page. */
-    const observer = new MutationObserver(() => {
-        removePromoArrows();
-        installGlobalTradeGuards();
-        installExecutionGuard();
-        normalizeMarketSwipers();
-        bindMarketCardTradeGuards();
-    });
-
-    observer.observe(document.body, { childList: true, subtree: true });
-})();
-</script>
-
 </body>
 
 
@@ -13235,5 +12564,346 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
     }
 }
 </style>
+
+
+
+<!-- BitHash trade/banner/mobile-card patch — 2026-09-26 -->
+<style id="bithash-trade-ui-patch-2026-09-26">
+    /* Remove only the side navigation arrows from the promotional banner.
+       Dots and the existing automatic rotation remain unchanged. */
+    #promoBannerSection .promo-carousel-arrow,
+    #promoPrevBtn,
+    #promoNextBtn {
+        display: none !important;
+        pointer-events: none !important;
+    }
+
+    /* Keep the banner centered after the side controls are removed. */
+    #promoBannerSection .promo-carousel-container {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    /* Mobile: never allow a crypto card to be clipped by the swiper. */
+    #trending-movers .market-panel .swiper,
+    #trending-movers .market-panel .swiper-wrapper,
+    #trending-movers .market-panel .swiper-slide {
+        overflow: visible !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    #trending-movers .market-panel .swiper {
+        overflow: hidden !important;
+        padding-left: 2px !important;
+        padding-right: 2px !important;
+    }
+
+    #trending-movers .market-panel .swiper-slide {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 2px !important;
+    }
+
+    #trending-movers .market-panel .card {
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+    }
+
+    /* Disabled trade buttons are visibly non-interactive. */
+    .btn-buy.trade-locked,
+    .btn-sell.trade-locked,
+    .btn-buy-small.trade-locked,
+    .order-action-btn.trade-locked {
+        opacity: .45 !important;
+        cursor: not-allowed !important;
+        filter: grayscale(.25);
+        transform: none !important;
+    }
+
+    .btn-buy.trade-locked:hover,
+    .btn-sell.trade-locked:hover,
+    .btn-buy-small.trade-locked:hover,
+    .order-action-btn.trade-locked:hover {
+        transform: none !important;
+    }
+
+    @media (max-width: 768px) {
+        #promoBannerSection .promo-carousel-container {
+            padding-left: 12px !important;
+            padding-right: 12px !important;
+        }
+
+        #trending-movers .market-panel .swiper {
+            padding-left: 1px !important;
+            padding-right: 1px !important;
+        }
+
+        #trending-movers .market-panel .swiper-slide {
+            padding-left: 1px !important;
+            padding-right: 1px !important;
+        }
+    }
+</style>
+
+<script id="bithash-trade-eligibility-patch-2026-09-26">
+(function () {
+    'use strict';
+
+    const TRADE_MIN_USD = 10;
+    const BALANCES_URL = 'https://bithash-backend-hz1a.onrender.com/api/users/balances';
+    const POSITIONS_URL = 'https://bithash-backend-hz1a.onrender.com/api/trading/positions';
+
+    window.tradeEligibility = window.tradeEligibility || {
+        loggedIn: false,
+        btcBalance: 0,
+        positions: [],
+        ready: false
+    };
+
+    function numeric(value) {
+        const n = Number(value);
+        return Number.isFinite(n) ? n : 0;
+    }
+
+    function normalizeSymbol(value) {
+        return String(value || '').trim().toLowerCase();
+    }
+
+    let marketAssetCache = [];
+
+    function findAsset(symbol) {
+        const wanted = normalizeSymbol(symbol);
+        const collections = [
+            marketAssetCache,
+            window.allTrendingAssets,
+            window.allMarketAssets,
+            window.topAssets
+        ];
+        for (const list of collections) {
+            if (!Array.isArray(list)) continue;
+            const found = list.find(asset => normalizeSymbol(asset.symbol) === wanted);
+            if (found) return found;
+        }
+        return null;
+    }
+
+    function btcUsdPrice() {
+        const btc = findAsset('btc');
+        return numeric(btc && btc.current_price);
+    }
+
+    function positionUsdValue(position, asset) {
+        if (!position) return 0;
+
+        // Prefer explicit USD-value fields when the API supplies them.
+        const explicit = [
+            position.valueUsd,
+            position.usdValue,
+            position.marketValueUsd,
+            position.amountUsd,
+            position.notionalUsd
+        ];
+        for (const value of explicit) {
+            if (Number.isFinite(Number(value))) return Math.max(0, Number(value));
+        }
+
+        // The existing page renders position.amount as a dollar value,
+        // so preserve that backend contract when no explicit value exists.
+        if (Number.isFinite(Number(position.amount)) && position.price == null && position.current_price == null) {
+            return Math.max(0, Number(position.amount));
+        }
+
+        const quantity = numeric(position.quantity ?? position.qty ?? position.amount);
+        const price = numeric(position.current_price ?? position.price ?? (asset && asset.current_price));
+        return quantity > 0 && price > 0 ? quantity * price : 0;
+    }
+
+    function getPositionUsdValue(symbol) {
+        const wanted = normalizeSymbol(symbol);
+        const asset = findAsset(wanted);
+        let total = 0;
+
+        (window.tradeEligibility.positions || []).forEach(position => {
+            if (normalizeSymbol(position.symbol || position.asset || position.currency) !== wanted) return;
+            total += positionUsdValue(position, asset);
+        });
+
+        return total;
+    }
+
+    function getBuyFundingUsdValue() {
+        const btcPrice = btcUsdPrice();
+        const btc = numeric(window.tradeEligibility.btcBalance);
+        return btcPrice > 0 ? btc * btcPrice : 0;
+    }
+
+    function eligibilityFor(symbol, side) {
+        if (!window.tradeEligibility.loggedIn) {
+            return {
+                allowed: false,
+                reason: 'Login required to trade'
+            };
+        }
+
+        if (!window.tradeEligibility.ready) {
+            return {
+                allowed: false,
+                reason: 'Checking crypto balance...'
+            };
+        }
+
+        if (side === 'sell') {
+            const value = getPositionUsdValue(symbol);
+            return value >= TRADE_MIN_USD
+                ? { allowed: true, reason: '' }
+                : { allowed: false, reason: `You need at least $${TRADE_MIN_USD} worth of ${String(symbol).toUpperCase()} to sell` };
+        }
+
+        // No fiat balance is used for buying. The platform's BTC balance is
+        // the crypto funding balance, valued against the live BTC price.
+        const fundingValue = getBuyFundingUsdValue();
+        return fundingValue >= TRADE_MIN_USD
+            ? { allowed: true, reason: '' }
+            : { allowed: false, reason: `You need at least $${TRADE_MIN_USD} worth of BTC to buy` };
+    }
+
+    function applyButtonState(button, symbol, side) {
+        if (!button) return;
+        const result = eligibilityFor(symbol, side);
+        button.disabled = !result.allowed;
+        button.classList.toggle('trade-locked', !result.allowed);
+        button.setAttribute('aria-disabled', result.allowed ? 'false' : 'true');
+        button.title = result.allowed ? `${side === 'sell' ? 'Sell' : 'Buy'} ${String(symbol).toUpperCase()}` : result.reason;
+        button.dataset.tradeLocked = result.allowed ? '0' : '1';
+    }
+
+    function applyMarketTradeButtonStates() {
+        document.querySelectorAll('.btn-buy[data-trade-symbol], .btn-sell[data-trade-symbol], .btn-buy-small[data-trade-symbol], .btn-sell-small[data-trade-symbol]')
+            .forEach(button => {
+                const symbol = button.dataset.tradeSymbol;
+                const side = button.dataset.tradeSide || (button.classList.contains('btn-sell') || button.classList.contains('btn-sell-small') ? 'sell' : 'buy');
+                applyButtonState(button, symbol, side);
+            });
+    }
+
+    async function refreshMarketAssetCache() {
+        try {
+            const response = await fetch('https://bithash-backend-hz1a.onrender.com/api/market/assets', { cache: 'no-store' });
+            if (response.ok) {
+                const data = await response.json();
+                marketAssetCache = Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : []);
+            }
+        } catch (error) {
+            // Keep the last known cache. Eligibility remains fail-closed if pricing is unavailable.
+        }
+    }
+
+    async function refreshTradeEligibility() {
+        const token = localStorage.getItem('jwtToken');
+        window.tradeEligibility.loggedIn = !!token;
+        window.tradeEligibility.ready = false;
+        window.tradeEligibility.btcBalance = 0;
+        window.tradeEligibility.positions = [];
+
+        if (!token) {
+            applyMarketTradeButtonStates();
+            return;
+        }
+
+        await refreshMarketAssetCache();
+
+        try {
+            const headers = { 'Authorization': `Bearer ${token}` };
+            const [balanceResponse, positionsResponse] = await Promise.all([
+                fetch(BALANCES_URL, { headers }),
+                fetch(POSITIONS_URL, { headers })
+            ]);
+
+            if (!balanceResponse.ok || !positionsResponse.ok) throw new Error('Unable to verify trading balances');
+
+            const balanceData = await balanceResponse.json();
+            const positionsData = await positionsResponse.json();
+
+            window.tradeEligibility.btcBalance = numeric(balanceData.main);
+            window.tradeEligibility.positions = Array.isArray(positionsData) ? positionsData : [];
+            window.tradeEligibility.ready = true;
+        } catch (error) {
+            // Fail closed: an unverified balance must never enable a trade button.
+            window.tradeEligibility.ready = false;
+        }
+
+        applyMarketTradeButtonStates();
+    }
+
+    window.applyTradeButtonState = applyButtonState;
+    window.refreshTradeEligibility = refreshTradeEligibility;
+    window.getTradeEligibility = eligibilityFor;
+
+    // Remove the side arrows from the DOM as well as hiding them in CSS.
+    function removeBannerArrows() {
+        document.getElementById('promoPrevBtn')?.remove();
+        document.getElementById('promoNextBtn')?.remove();
+    }
+
+    function bootTradePatch() {
+        removeBannerArrows();
+        refreshTradeEligibility();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootTradePatch, { once: true });
+    } else {
+        bootTradePatch();
+    }
+
+    // Keep eligibility synchronized after login/logout and after market data refreshes.
+    window.addEventListener('storage', function (event) {
+        if (event.key === 'jwtToken') refreshTradeEligibility();
+    });
+
+    const marketObserver = new MutationObserver(function () {
+        applyMarketTradeButtonStates();
+    });
+
+    if (document.getElementById('trending-movers')) {
+        marketObserver.observe(document.getElementById('trending-movers'), { childList: true, subtree: true });
+    }
+
+    // Recheck after market prices/positions can have changed, while remaining conservative.
+    setInterval(refreshTradeEligibility, 15000);
+
+    const originalRenderMarketPanel = window.renderMarketPanel;
+    if (typeof originalRenderMarketPanel === 'function') {
+        window.renderMarketPanel = function (type) {
+            const result = originalRenderMarketPanel.apply(this, arguments);
+            applyMarketTradeButtonStates();
+            return result;
+        };
+    }
+
+    // Guard market buttons even if a stale handler or cached markup remains.
+    document.addEventListener('click', function (event) {
+        const button = event.target.closest('.btn-buy[data-trade-symbol], .btn-sell[data-trade-symbol], .btn-buy-small[data-trade-symbol], .btn-sell-small[data-trade-symbol]');
+        if (!button) return;
+
+        const symbol = button.dataset.tradeSymbol;
+        const side = button.dataset.tradeSide || (button.classList.contains('btn-sell') || button.classList.contains('btn-sell-small') ? 'sell' : 'buy');
+        const result = eligibilityFor(symbol, side);
+
+        if (!result.allowed) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (typeof window.showNotification === 'function') {
+                window.showNotification('warning', result.reason.includes('Login') ? 'Login Required' : 'Insufficient Crypto Balance', result.reason);
+            }
+        }
+    }, true);
+})();
+</script>
 
 </html>
