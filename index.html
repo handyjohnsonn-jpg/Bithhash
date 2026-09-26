@@ -1857,30 +1857,25 @@
             font-size: 0.85rem;
         }
 
-        /* ============================================================ */
-        /* FIX: USER BALANCE CONTAINER NOW LIVES INSIDE THE HEADER      */
-        /* It mirrors .auth-buttons positioning exactly:                 */
-        /*   Desktop: inline flex, top-right of header                   */
-        /*   Mobile:  full-width row below header content (flex-wrap)    */
-        /* ============================================================ */
+        /* ============================================= */
+        /* FIX: BALANCE NOW LIVES INSIDE HEADER WHERE AUTH BUTTONS WERE */
+        /* Removed separate fixed positioning so it occupies the exact same
+           flex position/space as auth buttons on both PC and mobile. */
+        /* ============================================= */
         .user-balance-container {
             display: none;
             align-items: center;
             gap: 10px;
-            margin-left: auto;
+            margin-left: 12px;
             flex-shrink: 0;
             width: auto;
-            background: transparent;
-            padding: 0;
-            position: static;
-            border-bottom: none;
         }
 
         .user-balances {
             display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            flex-wrap: nowrap;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
             align-items: center;
         }
 
@@ -1888,17 +1883,17 @@
             background: rgba(247, 166, 0, 0.1);
             border: 1px solid rgba(247, 166, 0, 0.3);
             border-radius: 12px;
-            padding: 6px 12px;
+            padding: 8px 16px;
             font-weight: 600;
             cursor: pointer;
             transition: var(--transition);
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 0.85rem;
+            gap: 12px;
+            font-size: 0.9rem;
             white-space: nowrap;
             min-width: fit-content;
-            max-width: 240px;
+            max-width: 280px;
             overflow: hidden;
             text-overflow: ellipsis;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
@@ -1911,7 +1906,7 @@
         }
 
         .user-balance i {
-            font-size: 0.95rem;
+            font-size: 1rem;
             color: var(--accent);
         }
 
@@ -1919,19 +1914,19 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             color: var(--dark);
             width: 100%;
         }
 
         .balance-asset-logo {
-            width: 18px;
-            height: 18px;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
             object-fit: cover;
         }
 
-        /* Mobile: balance container becomes a full-width row below header content */
+        /* Mobile: balance container matches where auth buttons were positioned */
         @media (max-width: 768px) {
             .user-balance-container {
                 order: 3;
@@ -1939,12 +1934,16 @@
                 justify-content: center;
                 margin-top: 15px;
                 margin-left: 0;
-                gap: 12px;
+                display: none;
+            }
+
+            .user-balance-container.active {
+                display: flex;
             }
 
             .user-balances {
-                justify-content: center;
                 gap: 12px;
+                justify-content: center;
             }
 
             .user-balance {
@@ -1968,7 +1967,6 @@
         @media (max-width: 480px) {
             .user-balance-container {
                 margin-top: 12px;
-                gap: 8px;
             }
 
             .user-balances {
@@ -5687,20 +5685,11 @@
             --banner-control-gap: 20px;
         }
 
-        .user-balance-container {
-            top: var(--site-header-height);
-            border-bottom: none !important;
-        }
-
+        /* FIX: balance container now lives inside header; only header height matters */
         .promo-banner-section {
             margin-top: var(--site-header-height) !important;
             margin-bottom: var(--banner-control-gap) !important;
             border-bottom: none !important;
-        }
-
-        /* FIX #1: when balance bar is visible, push banner down by bar height */
-        body.has-balance-bar .promo-banner-section {
-            margin-top: calc(var(--site-header-height) + var(--balance-bar-gap)) !important;
         }
 
         /* FIX #2: mobile auth buttons no longer overlay banner */
@@ -5716,10 +5705,6 @@
                 padding-bottom: 10px !important;
             }
 
-            body.has-balance-bar .promo-banner-section {
-                margin-top: calc(var(--site-header-height) + var(--balance-bar-gap)) !important;
-            }
-
             .hero-section {
                 padding-top: var(--banner-control-gap) !important;
             }
@@ -5731,10 +5716,6 @@
                 margin-bottom: var(--banner-control-gap) !important;
                 padding-top: 8px !important;
                 padding-bottom: 8px !important;
-            }
-
-            body.has-balance-bar .promo-banner-section {
-                margin-top: calc(var(--site-header-height) + var(--balance-bar-gap)) !important;
             }
 
             .hero-section {
@@ -5814,10 +5795,6 @@
             }
 
             .auth-buttons.active {
-                display: flex;
-            }
-
-            .user-balance-container.active {
                 display: flex;
             }
 
@@ -6844,7 +6821,21 @@
                 </div>
             </div>
 
-            <!-- FIX: User Balance Container now lives inside the header, as a sibling of auth-buttons -->
+            <!-- FIX: Auth buttons and balance container now share the same slot inside header.
+                 On PC: both sit at far-right (order 999).
+                 On mobile: both wrap below header content (order 3, full width, centered).
+                 When logged in, balance container replaces auth buttons in that same slot. -->
+            <div class="auth-buttons" id="auth-buttons">
+                <button class="btn btn-outline" onclick="window.location.href='login'" data-analytics-event="header_login_click">
+                    <i class="fas fa-right-to-bracket" aria-hidden="true"></i>
+                    <span>Login</span>
+                </button>
+                <button class="btn btn-primary" onclick="window.location.href='signup'" data-analytics-event="header_signup_click">
+                    <i class="fas fa-user-plus" aria-hidden="true"></i>
+                    <span>Sign Up</span>
+                </button>
+            </div>
+
             <div class="user-balance-container" id="user-balance-container" data-analytics-section="user-balance">
                 <div class="user-balances">
                     <div class="user-balance" id="main-balance" onclick="redirectToDashboard()" data-analytics-event="main_balance_click">
@@ -6864,17 +6855,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <div class="auth-buttons" id="auth-buttons">
-                <button class="btn btn-outline" onclick="window.location.href='login'" data-analytics-event="header_login_click">
-                    <i class="fas fa-right-to-bracket" aria-hidden="true"></i>
-                    <span>Login</span>
-                </button>
-                <button class="btn btn-primary" onclick="window.location.href='signup'" data-analytics-event="header_signup_click">
-                    <i class="fas fa-user-plus" aria-hidden="true"></i>
-                    <span>Sign Up</span>
-                </button>
             </div>
         </div>
     </header>
@@ -7595,14 +7575,11 @@
         let allFiatCurrencies = [];
         let userPreferences = { fiatCurrency: 'USD' };
 
-        // FIX: the balance container now lives inside the header.
-        // The body-level "has-balance-bar" flag is kept for backward compatibility
-        // but is no longer required for banner spacing, because the header's own
-        // height already accounts for the balance row on mobile.
+        // FIX: track when balance container is visible so header layout can be measured
         function updateBalanceBarFlag() {
             const container = document.getElementById('user-balance-container');
             if (!container) return;
-            const visible = getComputedStyle(container).display !== 'none';
+            const visible = container.style.display && container.style.display !== 'none';
             document.body.classList.toggle('has-balance-bar', !!visible);
         }
 
@@ -11292,10 +11269,6 @@
         margin-bottom: 10px !important;
     }
 
-    .user-balance-container {
-        top: var(--measured-header-height) !important;
-    }
-
     @media (max-width: 768px) {
         header,
         header.scrolled {
@@ -11587,7 +11560,6 @@
 
 <style id="bithash-final-stability-patch">
 :root{--bh-fixed-gap:16px;--bh-balance-lift:6px}
-.user-balance-container{top:calc(var(--measured-header-height,72px) - var(--bh-balance-lift))!important;z-index:999!important}
 .promo-banner-section{margin-top:calc(var(--measured-header-height,72px) + var(--measured-balance-height,0px) + var(--bh-fixed-gap))!important;margin-bottom:var(--bh-fixed-gap)!important;padding-top:15px!important;padding-bottom:15px!important;position:relative!important;z-index:100!important}
 .promo-carousel,.promo-slide,.promo-slide-media,.promo-slide-content{position:relative}
 .promo-close-banner{top:10px!important;right:10px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;z-index:1000!important;pointer-events:auto!important;border:1px solid rgba(255,255,255,.28)!important;background:rgba(8,11,15,.82)!important;color:#fff!important;border-radius:50%!important;box-shadow:0 5px 18px rgba(0,0,0,.35)!important}
@@ -11600,7 +11572,7 @@
 .plan-card-premium.popular-plan .plan-tier-badge.popular{display:none!important}
 .plan-card-premium.popular-plan .plan-tier-badge.gold-tier{right:92px!important;top:18px!important;z-index:21!important}
 .plan-card-premium.popular-plan .plan-header-premium{padding-top:56px!important}
-@media(max-width:768px){.user-balance-container{top:calc(var(--measured-header-height,72px) - var(--bh-balance-lift))!important}.promo-banner-section{margin-top:calc(var(--measured-header-height,72px) + var(--measured-balance-height,0px) + var(--bh-fixed-gap))!important;margin-bottom:var(--bh-fixed-gap)!important;padding-top:15px!important;padding-bottom:15px!important}.market-search-container{flex:1 1 220px!important;width:auto!important}.plan-card-premium.popular-plan::before{top:13px!important;right:-51px!important;width:170px!important;height:32px!important;font-size:.58rem!important}.plan-card-premium.popular-plan .plan-tier-badge.gold-tier{right:78px!important;top:15px!important}}
+@media(max-width:768px){.promo-banner-section{margin-top:calc(var(--measured-header-height,72px) + var(--measured-balance-height,0px) + var(--bh-fixed-gap))!important;margin-bottom:var(--bh-fixed-gap)!important;padding-top:15px!important;padding-bottom:15px!important}.market-search-container{flex:1 1 220px!important;width:auto!important}.plan-card-premium.popular-plan::before{top:13px!important;right:-51px!important;width:170px!important;height:32px!important;font-size:.58rem!important}.plan-card-premium.popular-plan .plan-tier-badge.gold-tier{right:78px!important;top:15px!important}}
 @media(max-width:520px){.market-cap-header{flex-direction:column!important;align-items:stretch!important;gap:10px!important}.market-search-container{width:100%!important;flex:0 0 auto!important}.plan-card-premium.popular-plan .plan-header-premium{padding-top:54px!important}}
 </style>
 <script id="bithash-final-stability-js">
@@ -11631,11 +11603,6 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 /* ---------------------------------------------------------
    HEADER / BALANCE / BANNER CLEARANCE
    --------------------------------------------------------- */
-.user-balance-container {
-    /* Keep the balance bar below the fixed header. */
-    top: var(--measured-header-height, 72px) !important;
-}
-
 .promo-banner-section {
     /* Header + balance are fixed, so reserve exactly their measured height
        plus a small positive safety gap. */
@@ -11965,10 +11932,6 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 :root {
     --bh-final-gap: 4px;
     --bh-final-mobile-gap: 4px;
-}
-
-.user-balance-container {
-    top: var(--measured-header-height, 72px) !important;
 }
 
 .promo-banner-section {
