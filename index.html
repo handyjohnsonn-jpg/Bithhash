@@ -11603,157 +11603,307 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 </script>
 \n<style id="bithash-requested-layout-patch">
 /* =========================================================
-   REQUESTED LAYOUT PATCH — 2026-09-26
-   - Reduce banner/control clearance without using overlap/negative offsets
-   - Desktop market panels: Trending left / Top Movers right
-   - Independent search + pagination state for each panel
-   - Narrow mining strip slightly
-   - Desktop dashboard: metric group left / 7d performance right
+   REQUESTED LAYOUT PATCH — 2026-09-26 / STABLE-V2
+   Layout-only changes. Existing data/API/transaction logic is untouched.
    ========================================================= */
 
 :root {
-    --bh-fixed-gap: 10px;
-    --bh-mobile-fixed-gap: 8px;
+    /* Small positive clearances: never use negative overlap. */
+    --bh-fixed-gap: 6px;
+    --bh-mobile-fixed-gap: 6px;
 }
 
-/* Keep header/balance/banner in normal measured flow. Only reduce excess clearance. */
+/* ---------------------------------------------------------
+   HEADER / BALANCE / BANNER CLEARANCE
+   --------------------------------------------------------- */
+.user-balance-container {
+    /* Keep the balance bar below the fixed header. */
+    top: var(--measured-header-height, 72px) !important;
+}
+
 .promo-banner-section {
+    /* Header + balance are fixed, so reserve exactly their measured height
+       plus a small positive safety gap. */
+    margin-top: calc(
+        var(--measured-header-height, 72px) +
+        var(--measured-balance-height, 0px) +
+        var(--bh-fixed-gap)
+    ) !important;
     margin-bottom: var(--bh-fixed-gap) !important;
 }
 
 @media (max-width: 768px) {
     .promo-banner-section {
+        margin-top: calc(
+            var(--measured-header-height, 72px) +
+            var(--measured-balance-height, 0px) +
+            var(--bh-mobile-fixed-gap)
+        ) !important;
         margin-bottom: var(--bh-mobile-fixed-gap) !important;
-        padding-top: 10px !important;
-        padding-bottom: 10px !important;
-    }
-    .hero-section {
-        padding-top: var(--bh-mobile-fixed-gap) !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
     }
 }
 
-/* Mining strip: slightly narrower on desktop, still fluid on smaller screens. */
+/* ---------------------------------------------------------
+   MINING STRIP — SLIGHTLY NARROWER, NEVER OVERFLOWING
+   --------------------------------------------------------- */
 @media (min-width: 769px) {
     .mining-strip .golden-card {
-        width: calc(100% - 32px) !important;
-        max-width: 1400px !important;
+        width: calc(100% - 40px) !important;
+        max-width: 1380px !important;
         margin-left: auto !important;
         margin-right: auto !important;
     }
 }
 
-/* Dashboard: three live metrics grouped on the left, 7d performance on the right. */
+/* ---------------------------------------------------------
+   MINING DASHBOARD
+   Desktop: metrics on the left, 7d chart on the right.
+   Explicit heights prevent Chart.js percentage-height feedback loops.
+   --------------------------------------------------------- */
 .dashboard-preview-layout {
-    display: grid;
-    grid-template-columns: minmax(280px, 0.78fr) minmax(0, 1.22fr);
-    gap: 16px;
-    margin-top: 10px;
-    align-items: stretch;
+    display: grid !important;
+    grid-template-columns: minmax(300px, 0.78fr) minmax(0, 1.22fr) !important;
+    gap: 16px !important;
+    margin-top: 10px !important;
+    align-items: stretch !important;
+    min-width: 0 !important;
 }
 
 .dashboard-preview-stats {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 16px;
-    min-width: 0;
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    min-width: 0 !important;
+    height: 320px !important;
+    min-height: 320px !important;
 }
 
 .dashboard-preview-layout .dashboard-preview-card {
-    min-width: 0;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
 }
 
 .dashboard-preview-layout .dashboard-preview-chart {
-    grid-column: auto;
-    height: auto;
-    min-height: 100%;
+    grid-column: auto !important;
+    width: 100% !important;
+    height: 320px !important;
+    min-height: 320px !important;
+    max-height: 320px !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
 }
 
-/* Independent desktop Trending / Top Movers panels. */
+.dashboard-preview-layout .dashboard-preview-chart canvas {
+    display: block !important;
+    width: 100% !important;
+    height: calc(100% - 28px) !important;
+    max-height: calc(100% - 28px) !important;
+}
+
+@media (max-width: 1100px) and (min-width: 769px) {
+    .dashboard-preview-layout {
+        grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.1fr) !important;
+    }
+
+    .dashboard-preview-stats,
+    .dashboard-preview-layout .dashboard-preview-chart {
+        height: 290px !important;
+        min-height: 290px !important;
+        max-height: 290px !important;
+    }
+}
+
+/* ---------------------------------------------------------
+   TRENDING / TOP MOVERS
+   Desktop: two independent panels, left and right.
+   Mobile: stacked panels; each keeps its own search/pagination.
+   --------------------------------------------------------- */
 .market-section {
     margin: 38px 0 26px !important;
 }
 
 .market-panels {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 18px;
-    align-items: stretch;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 18px !important;
+    align-items: stretch !important;
+    min-width: 0 !important;
 }
 
 .market-panel {
-    min-width: 0;
-    padding: 16px;
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    background: var(--bg-base);
-    overflow: hidden;
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 16px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 18px !important;
+    background: var(--bg-base) !important;
+    overflow: hidden !important;
 }
 
 .market-panel-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 10px;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    margin-bottom: 10px !important;
+    min-width: 0 !important;
 }
 
 .market-panel-header h2 {
-    margin: 0;
-    color: var(--text-primary);
-    font-size: 1.05rem;
-    font-weight: 700;
-    white-space: nowrap;
+    margin: 0 !important;
+    color: var(--text-primary) !important;
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
 }
 
 .market-panel-search {
-    flex: 0 1 230px;
-    min-width: 0;
+    flex: 0 1 230px !important;
+    width: 230px !important;
+    min-width: 0 !important;
 }
 
 .market-panel-search .market-search-box {
-    width: 100%;
-    min-width: 0;
+    width: 100% !important;
+    min-width: 0 !important;
 }
 
 .market-panel .carousel-container,
-.market-panel .market-swiper {
-    width: 100%;
-    min-width: 0;
+.market-panel .market-swiper,
+.market-panel .swiper {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
 }
 
 .market-panel .swiper {
-    padding: 6px 0 26px;
+    padding: 6px 0 26px !important;
+    overflow: hidden !important;
+}
+
+.market-panel .swiper-wrapper {
+    min-width: 0 !important;
 }
 
 .market-panel .card {
-    width: 100%;
-    max-width: none;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
 }
 
 .market-panel-pagination {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    padding-top: 2px;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    padding-top: 2px !important;
 }
 
 .market-panel-pagination .pagination-btn {
-    min-width: 82px;
-    height: 36px;
-    padding: 0 12px;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    font-family: inherit;
+    min-width: 82px !important;
+    height: 36px !important;
+    padding: 0 12px !important;
+    border-radius: 999px !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    font-family: inherit !important;
 }
 
 .market-panel-pagination .pagination-info {
-    min-width: 42px;
-    text-align: center;
-    color: var(--text-secondary);
-    font-size: 0.78rem;
-    font-variant-numeric: tabular-nums;
+    min-width: 42px !important;
+    text-align: center !important;
+    color: var(--text-secondary) !important;
+    font-size: 0.78rem !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+@media (max-width: 768px) {
+    .dashboard-preview-layout {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    .dashboard-preview-stats {
+        grid-template-columns: 1fr 1fr !important;
+        grid-template-rows: auto auto !important;
+        gap: 10px !important;
+        height: auto !important;
+        min-height: 0 !important;
+    }
+
+    .dashboard-preview-layout .dashboard-preview-card {
+        height: auto !important;
+        min-height: 104px !important;
+    }
+
+    /* The third metric occupies the full row on narrow screens. */
+    .dashboard-preview-stats .dashboard-preview-card:nth-child(3) {
+        grid-column: 1 / -1 !important;
+    }
+
+    .dashboard-preview-layout .dashboard-preview-chart {
+        grid-column: 1 / -1 !important;
+        height: 190px !important;
+        min-height: 190px !important;
+        max-height: 190px !important;
+    }
+
+    .dashboard-preview-layout .dashboard-preview-chart canvas {
+        height: calc(100% - 26px) !important;
+        max-height: calc(100% - 26px) !important;
+    }
+
+    .market-panels {
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+    }
+
+    .market-panel {
+        padding: 12px !important;
+        border-radius: 16px !important;
+    }
+
+    .market-panel-header {
+        align-items: stretch !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+    }
+
+    .market-panel-search {
+        flex: 1 1 auto !important;
+        width: 100% !important;
+    }
+
+    .market-panel .card {
+        max-width: 320px !important;
+        margin: 0 auto !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-preview-stats {
+        gap: 8px !important;
+    }
+
+    .dashboard-preview-layout .dashboard-preview-card {
+        min-height: 96px !important;
+        padding: 12px 10px !important;
+    }
+
+    .dashboard-preview-layout .dashboard-preview-chart {
+        height: 160px !important;
+        min-height: 160px !important;
+        max-height: 160px !important;
+    }
+
+    .market-panel-pagination {
+        gap: 8px !important;
+    }
 }
 
 .sr-only {
@@ -11766,65 +11916,6 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
     clip: rect(0, 0, 0, 0) !important;
     white-space: nowrap !important;
     border: 0 !important;
-}
-
-@media (max-width: 768px) {
-    .dashboard-preview-layout {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
-
-    .dashboard-preview-stats {
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-    }
-
-    .dashboard-preview-layout .dashboard-preview-chart {
-        grid-column: 1 / -1;
-        min-height: 160px;
-        height: 160px;
-    }
-
-    .market-panels {
-        grid-template-columns: 1fr;
-        gap: 14px;
-    }
-
-    .market-panel {
-        padding: 12px;
-        border-radius: 16px;
-    }
-
-    .market-panel-header {
-        align-items: stretch;
-        flex-direction: column;
-        gap: 8px;
-    }
-
-    .market-panel-search {
-        flex: 1 1 auto;
-        width: 100%;
-    }
-
-    .market-panel .card {
-        max-width: 320px;
-        margin: 0 auto;
-    }
-}
-
-@media (max-width: 480px) {
-    .dashboard-preview-stats {
-        gap: 10px;
-    }
-
-    .dashboard-preview-layout .dashboard-preview-chart {
-        height: 140px;
-        min-height: 140px;
-    }
-
-    .market-panel-pagination {
-        gap: 8px;
-    }
 }
 </style>
 
