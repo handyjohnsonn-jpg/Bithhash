@@ -9276,26 +9276,41 @@
                 </div>
             ` : '';
 
-            // FIX #15: user can only rent if enough BALANCE (BTC holdings converted to USD)
+            // FIX #15/#17: rental eligibility is BTC-based, never USD-based.
+            // The button state is only a UI hint; a fresh BTC balance check is
+            // performed immediately before navigation by the final rent guard.
             let buttonState = 'login';
             let buttonText = 'Login to Rent Hashrate';
             let buttonTooltip = 'Please login to rent hashrate';
             let disabled = true;
 
             if (userContext && userContext.isLoggedIn) {
-                const mainBalance = Number(userContext.mainBalance?.usd) || 0;
-                const maturedBalance = Number(userContext.maturedBalance?.usd) || 0;
-                // backend already returns usd equivalents of full portfolio
-                const totalBalanceUSD = mainBalance + maturedBalance;
-                const minimumRequired = Number(plan.minAmount?.usd) || 0;
-                const hasSufficientBalance = totalBalanceUSD >= minimumRequired;
+                const minimumRequiredBTC = Number(
+                    plan.minAmountBTC ??
+                    plan.investmentBTC ??
+                    plan.btcRange?.min ??
+                    plan.minAmount?.btc ??
+                    0
+                );
+                const cachedMainBTC = Number(userBalances?.main);
+                const cachedMaturedBTC = Number(userBalances?.matured);
+                const cachedBTC = (Number.isFinite(cachedMainBTC) ? cachedMainBTC : 0) +
+                    (Number.isFinite(cachedMaturedBTC) ? cachedMaturedBTC : 0);
+                const hasCachedBTCBalance = Number.isFinite(cachedMainBTC) || Number.isFinite(cachedMaturedBTC);
 
-                if (!hasSufficientBalance) {
+                if (!(minimumRequiredBTC > 0)) {
                     buttonState = 'insufficient';
-                    buttonText = `Need $${minimumRequired.toLocaleString()}`;
-                    buttonTooltip = `Required balance for this contract: $${minimumRequired.toLocaleString()}`;
+                    buttonText = 'BTC Requirement Unavailable';
+                    buttonTooltip = 'This contract does not expose a valid BTC minimum. Rental is blocked.';
+                    disabled = true;
+                } else if (hasCachedBTCBalance && cachedBTC < minimumRequiredBTC) {
+                    buttonState = 'insufficient';
+                    buttonText = `Need ${minimumRequiredBTC.toFixed(5)} BTC`;
+                    buttonTooltip = `Required BTC balance for this contract: ${minimumRequiredBTC.toFixed(5)} BTC`;
                     disabled = true;
                 } else {
+                    /* If the cached balance is not ready yet, leave the CTA
+                       actionable and let the mandatory live BTC check decide. */
                     buttonState = 'rent';
                     buttonText = 'Rent Hashrate';
                     buttonTooltip = `Rent ${plan.hashrate?.display || hashMaxFormatted} mining capacity`;
@@ -9328,6 +9343,8 @@
                 duration: plan.duration,
                 minAmount: plan.minAmount,
                 maxAmount: plan.maxAmount,
+                minAmountBTC: minBTC,
+                maxAmountBTC: maxBTC,
                 hashrate: plan.hashrate,
                 features: plan.features
             }));
@@ -11606,9 +11623,9 @@
 
 
 <style id="bithash-final-stability-patch">
-:root{--bh-fixed-gap:16px;--bh-balance-lift:6px}
-.user-balance-container{top:calc(var(--measured-header-height,72px) - var(--bh-balance-lift))!important;z-index:999!important}
-.promo-banner-section{margin-top:calc(var(--measured-header-height,72px) + var(--measured-balance-height,0px) + var(--bh-fixed-gap))!important;margin-bottom:var(--bh-fixed-gap)!important;padding-top:15px!important;padding-bottom:15px!important;position:relative!important;z-index:100!important}
+:root{--bh-fixed-gap:12px;--bh-balance-lift:0px}
+.user-balance-container{top:calc(var(--measured-header-height,72px) + var(--bh-balance-lift))!important;z-index:999!important}
+.promo-banner-section{margin-top:calc(var(--measured-header-height,72px) + var(--measured-balance-height,0px) + var(--bh-fixed-gap))!important;margin-bottom:8px!important;padding-top:12px!important;padding-bottom:12px!important;position:relative!important;z-index:100!important}
 .promo-carousel,.promo-slide,.promo-slide-media,.promo-slide-content{position:relative}
 .promo-close-banner{top:10px!important;right:10px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;z-index:1000!important;pointer-events:auto!important;border:1px solid rgba(255,255,255,.28)!important;background:rgba(8,11,15,.82)!important;color:#fff!important;border-radius:50%!important;box-shadow:0 5px 18px rgba(0,0,0,.35)!important}
 .market-cap-header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:18px!important}
@@ -11620,9 +11637,61 @@
 .plan-card-premium.popular-plan .plan-tier-badge.popular{display:none!important}
 .plan-card-premium.popular-plan .plan-tier-badge.gold-tier{right:92px!important;top:18px!important;z-index:21!important}
 .plan-card-premium.popular-plan .plan-header-premium{padding-top:56px!important}
-@media(max-width:768px){.user-balance-container{top:calc(var(--measured-header-height,72px) - var(--bh-balance-lift))!important}.promo-banner-section{margin-top:calc(var(--measured-header-height,72px) + var(--measured-balance-height,0px) + var(--bh-fixed-gap))!important;margin-bottom:var(--bh-fixed-gap)!important;padding-top:15px!important;padding-bottom:15px!important}.market-search-container{flex:1 1 220px!important;width:auto!important}.plan-card-premium.popular-plan::before{top:13px!important;right:-51px!important;width:170px!important;height:32px!important;font-size:.58rem!important}.plan-card-premium.popular-plan .plan-tier-badge.gold-tier{right:78px!important;top:15px!important}}
+@media(max-width:768px){.user-balance-container{top:calc(var(--measured-header-height,72px) + var(--bh-balance-lift))!important}.promo-banner-section{margin-top:calc(var(--measured-header-height,72px) + var(--measured-balance-height,0px) + var(--bh-fixed-gap))!important;margin-bottom:8px!important;padding-top:10px!important;padding-bottom:10px!important}.market-search-container{flex:1 1 220px!important;width:auto!important}.plan-card-premium.popular-plan::before{top:13px!important;right:-51px!important;width:170px!important;height:32px!important;font-size:.58rem!important}.plan-card-premium.popular-plan .plan-tier-badge.gold-tier{right:78px!important;top:15px!important}}
 @media(max-width:520px){.market-cap-header{flex-direction:column!important;align-items:stretch!important;gap:10px!important}.market-search-container{width:100%!important;flex:0 0 auto!important}.plan-card-premium.popular-plan .plan-header-premium{padding-top:54px!important}}
 </style>
+
+<style id="bithash-final-layout-and-eligibility-patch">
+/* Desktop: keep the fixed balance bar below the header and reserve its real
+   measured height before the banner. This prevents balance controls from
+   sitting on top of the banner without changing the banner carousel itself. */
+@media (min-width:769px){
+    .user-balance-container{
+        top:var(--measured-header-height,72px)!important;
+    }
+    .promo-banner-section{
+        margin-top:calc(var(--measured-header-height,72px) + var(--measured-balance-height,0px) + 12px)!important;
+        margin-bottom:8px!important;
+    }
+
+    /* Reduce the visual gap between neighboring sections without collapsing
+       their internal content spacing. */
+    .promo-banner-section + .hero-section{
+        padding-top:24px!important;
+    }
+    .hero-section + .mining-strip{
+        padding-top:18px!important;
+    }
+    .mining-strip + .mining-calculator-section{
+        padding-top:42px!important;
+    }
+}
+
+/* Keep mobile behavior measured as well; no banner content/height changes. */
+@media (max-width:768px){
+    .user-balance-container{
+        top:var(--measured-header-height,72px)!important;
+    }
+    .promo-banner-section{
+        margin-top:calc(var(--measured-header-height,72px) + var(--measured-balance-height,0px) + 10px)!important;
+        margin-bottom:8px!important;
+    }
+}
+
+/* BTC figures in the plan card stay readable on one line. */
+.plan-range-cell-value,
+.plan-metric-value{
+    white-space:nowrap!important;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+/* The insufficient state must communicate the BTC requirement, not USD. */
+.plan-button-premium.state-insufficient{
+    white-space:nowrap;
+}
+</style>
+
 <script id="bithash-final-stability-js">
 (function(){'use strict';
 let layoutFrame=0;
