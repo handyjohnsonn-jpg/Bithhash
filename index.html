@@ -6172,186 +6172,63 @@
         })();
     </script>
 
-    <style id="bithash-layout-and-premium-calculator-patch">
-        /* Header/banner stack: measure the real fixed header instead of assuming 72px. */
+    <style id="senior-ui-layout-patch">
+        /* Header/banner spacing: reserve real vertical space instead of allowing
+           fixed controls to sit over the promotional banner. */
         :root {
             --site-header-height: 72px;
-            --balance-bar-height: 0px;
-            --banner-control-gap: 16px;
+            --control-safe-gap: 14px;
+            --balance-bar-height: 54px;
+            --mobile-header-height: 72px;
+            --mobile-auth-row-height: 52px;
         }
 
-        @media (max-width: 768px) {
-            header {
-                height: auto !important;
-                min-height: 72px;
-            }
+        .promo-banner-section {
+            margin-top: calc(var(--site-header-height) + var(--control-safe-gap)) !important;
+            padding-top: 15px;
+        }
 
-            .header-container {
-                height: auto !important;
-                min-height: 72px;
-            }
-
-            .auth-buttons {
-                margin-top: 14px !important;
-                margin-bottom: 4px;
-            }
+        body.balance-visible .promo-banner-section {
+            margin-top: calc(
+                var(--site-header-height) +
+                var(--balance-bar-height) +
+                var(--control-safe-gap)
+            ) !important;
         }
 
         .user-balance-container {
             top: var(--site-header-height) !important;
+            min-height: var(--balance-bar-height);
+            padding-top: 8px;
+            padding-bottom: 8px;
         }
 
-        .promo-banner-section {
-            margin-top: calc(var(--site-header-height) + var(--banner-control-gap)) !important;
-        }
-
-        body.bithash-authenticated .promo-banner-section {
-            margin-top: calc(var(--site-header-height) + var(--balance-bar-height) + var(--banner-control-gap)) !important;
-        }
-
-        /* Keep the hero clear of the banner without creating a large gap. */
-        .promo-banner-section + .hero-section {
-            padding-top: var(--banner-control-gap) !important;
-        }
-
-        /* Premium, contained plan range presentation. */
-        .plan-metrics {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            align-items: stretch;
-        }
-
-        .plan-metric-wide,
-        .plan-range-metric {
-            grid-column: 1 / -1;
-        }
-
-        .plan-range-metric {
-            min-width: 0;
-            overflow: hidden;
-        }
-
-        .plan-range-headings,
-        .plan-range-values {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            gap: 10px;
-            width: 100%;
-        }
-
-        .plan-range-headings {
-            margin-top: 7px;
-            color: var(--text-muted);
-            font-size: 0.62rem;
-            font-weight: 700;
-            letter-spacing: 0.55px;
-            text-transform: uppercase;
-        }
-
-        .plan-range-values {
-            margin-top: 3px;
-            font-size: clamp(0.76rem, 1.15vw, 0.98rem);
-            font-weight: 700;
-            color: var(--text-primary);
-            font-variant-numeric: tabular-nums;
-        }
-
-        .plan-range-headings span,
-        .plan-range-values span {
-            min-width: 0;
-            overflow-wrap: anywhere;
-            word-break: normal;
-        }
-
-        .plan-range-headings span:nth-child(2),
-        .plan-range-values span:nth-child(2) {
-            text-align: right;
-        }
-
-        .plan-range-values span {
-            white-space: normal;
-        }
-
-        /* Prevent plan internals from forcing the card wider than the viewport. */
-        .plan-card-premium,
-        .plan-body-premium,
-        .plan-metrics,
-        .plan-metric {
-            min-width: 0;
-        }
-
-        .plan-metric-value {
-            white-space: normal;
-            overflow-wrap: anywhere;
-            word-break: break-word;
-        }
-
-        .plan-btc-value {
-            white-space: normal !important;
-        }
-
-        @media (max-width: 768px) {
-            .plans-scroll-container .plan-card-premium {
-                width: 100%;
-                min-width: 0;
-                max-width: 100%;
-            }
-
-            .plan-range-headings,
-            .plan-range-values {
-                gap: 8px;
-            }
-
-            .plan-range-values {
-                font-size: clamp(0.72rem, 3.2vw, 0.92rem);
-                line-height: 1.3;
-            }
-
-            .plan-range-headings {
-                font-size: clamp(0.56rem, 2vw, 0.64rem);
-            }
-        }
-
-        @media (max-width: 380px) {
-            .plan-range-headings,
-            .plan-range-values {
-                gap: 6px;
-            }
-
-            .plan-range-values {
-                font-size: 0.70rem;
-            }
-        }
-
-        /* Calculator: remove icon treatment and give the module a cleaner premium surface. */
+        /* Premium calculator without decorative icons. */
         .mining-calculator-section {
             padding: 72px 0;
         }
 
         .calculator-header {
-            margin-bottom: 34px;
+            margin-bottom: 32px;
         }
 
         .calculator-header h2 {
-            letter-spacing: -0.035em;
-            font-size: clamp(1.75rem, 3vw, 2.35rem);
-        }
-
-        .calculator-header p {
-            line-height: 1.7;
+            letter-spacing: -0.03em;
         }
 
         .calculator-container {
-            gap: 22px;
+            gap: 24px;
             align-items: stretch;
         }
 
         .calculator-inputs,
         .calculator-results {
-            background: rgba(255,255,255,0.018);
-            border: 1px solid rgba(255,255,255,0.085);
+            background:
+                linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.015)),
+                var(--bg-base);
+            border: 1px solid rgba(255,255,255,0.09);
+            box-shadow: 0 18px 50px rgba(0,0,0,0.22);
             border-radius: 20px;
-            box-shadow: 0 18px 50px rgba(0,0,0,0.20);
-            min-width: 0;
         }
 
         .calculator-inputs {
@@ -6360,65 +6237,59 @@
 
         .calculator-results {
             padding: 30px;
+            min-height: 100%;
         }
 
         .calculator-mode-tabs {
-            gap: 4px;
-            padding: 4px;
-            margin-bottom: 26px;
             background: rgba(255,255,255,0.025);
-            border-color: rgba(255,255,255,0.07);
+            border-color: rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 5px;
         }
 
         .calculator-mode-tab {
-            min-height: 44px;
-            border-radius: 9px;
+            min-height: 46px;
+            border-radius: 10px;
             letter-spacing: 0.01em;
         }
 
         .calculator-mode-tab.active {
-            box-shadow: 0 6px 18px rgba(247,166,0,0.18);
+            box-shadow: 0 8px 20px rgba(247,166,0,0.18);
         }
 
         .calculator-inputs .input-label {
-            gap: 0;
+            display: block;
             margin-bottom: 9px;
-        }
-
-        .calculator-inputs .input-label i,
-        .calculator-mode-tab i,
-        .calculator-submit-btn i,
-        .calculator-results .empty-icon,
-        .result-header i {
-            display: none !important;
+            letter-spacing: 0.08em;
+            font-size: 0.72rem;
         }
 
         .calculator-input-wrapper {
-            min-width: 0;
-            min-height: 58px;
+            min-height: 56px;
             border-radius: 13px;
             background: rgba(255,255,255,0.025);
-            border-color: rgba(255,255,255,0.085);
+            border-color: rgba(255,255,255,0.09);
         }
 
-        .calculator-input-wrapper input {
-            min-width: 0;
-        }
-
-        .calculator-duration-options {
-            gap: 7px;
-        }
-
-        .calculator-duration-btn {
-            min-height: 46px;
+        .calculator-input-wrapper:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(247,166,0,0.10);
         }
 
         .calculator-submit-btn {
-            min-height: 56px;
+            min-height: 54px;
             border-radius: 13px;
-            margin-top: 12px;
             letter-spacing: 0.01em;
-            box-shadow: 0 10px 24px rgba(247,166,0,0.12);
+            box-shadow: 0 12px 28px rgba(247,166,0,0.16);
+        }
+
+        .calculator-results.empty-state {
+            justify-content: center;
+            padding: 42px 30px;
+        }
+
+        .calculator-results.empty-state h3 {
+            margin-top: 0;
         }
 
         .result-header {
@@ -6426,49 +6297,178 @@
             padding-bottom: 17px;
         }
 
-        .result-header h3 {
-            font-size: 1.05rem;
-        }
-
         .result-grid {
             gap: 12px;
-            min-width: 0;
         }
 
         .result-item {
             min-width: 0;
-            border: 1px solid rgba(255,255,255,0.045);
+            border: 1px solid rgba(255,255,255,0.055);
             background: rgba(255,255,255,0.025);
             border-radius: 12px;
         }
 
-        .result-value {
+        .result-grid-hashrate {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        /* Min/max plan presentation: headings sit beside each other,
+           complete values sit directly beneath them. */
+        .plan-metrics {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: stretch;
+        }
+
+        .plan-metric-range {
+            min-width: 0;
+            grid-column: 1 / -1;
+        }
+
+        .plan-metric-label {
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .plan-range-values {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .plan-range-column {
+            min-width: 0;
+            padding: 10px 11px;
+            border-radius: 9px;
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(255,255,255,0.045);
+        }
+
+        .plan-range-heading {
+            display: block;
+            font-size: 0.62rem;
+            line-height: 1.2;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 5px;
+        }
+
+        .plan-range-number {
+            display: block;
+            min-width: 0;
+            font-size: clamp(0.76rem, 1.05vw, 0.94rem);
+            line-height: 1.25;
+            font-weight: 650;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
             overflow-wrap: anywhere;
             word-break: break-word;
         }
 
-        .calculator-hashrate-results {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+        .plan-metric-value {
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .plan-feature,
+        .plan-header-premium,
+        .plan-body-premium {
+            min-width: 0;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .plan-btc-value {
+            white-space: normal !important;
+        }
+
+        @media (min-width: 769px) {
+            .plan-card-premium {
+                max-width: none;
+            }
         }
 
         @media (max-width: 768px) {
-            .mining-calculator-section {
-                padding: 52px 0;
+            :root {
+                --mobile-header-height: 72px;
+                --mobile-auth-row-height: 52px;
+                --control-safe-gap: 12px;
+            }
+
+            header {
+                height: auto;
+                min-height: var(--mobile-header-height);
+            }
+
+            .header-container {
+                min-height: var(--mobile-header-height);
+                height: auto;
+                flex-wrap: wrap;
+                align-content: center;
+            }
+
+            .auth-buttons {
+                order: 3;
+                width: 100%;
+                flex: 0 0 100%;
+                min-height: var(--mobile-auth-row-height);
+                margin-top: 8px !important;
+                margin-left: 0;
+                padding: 0 0 8px;
+                align-items: center;
+                justify-content: center;
+            }
+
+            body.auth-visible .promo-banner-section {
+                margin-top: calc(
+                    var(--mobile-header-height) +
+                    var(--mobile-auth-row-height) +
+                    var(--control-safe-gap)
+                ) !important;
+            }
+
+            body.balance-visible .promo-banner-section {
+                margin-top: calc(
+                    var(--mobile-header-height) +
+                    var(--balance-bar-height) +
+                    var(--control-safe-gap)
+                ) !important;
+            }
+
+            .user-balance-container {
+                top: var(--mobile-header-height) !important;
+                min-height: var(--balance-bar-height);
+            }
+
+            .promo-banner-section {
+                margin-top: calc(var(--mobile-header-height) + var(--control-safe-gap)) !important;
             }
 
             .calculator-container {
-                gap: 16px;
+                gap: 18px;
             }
 
             .calculator-inputs,
             .calculator-results {
-                border-radius: 17px;
                 padding: 22px 18px;
+                border-radius: 17px;
+            }
+
+            .calculator-header {
+                margin-bottom: 25px;
+            }
+
+            .calculator-header h2 {
+                font-size: clamp(1.5rem, 7vw, 1.9rem);
             }
 
             .calculator-mode-tab {
-                min-height: 42px;
+                min-height: 44px;
                 padding: 10px 8px;
+                font-size: 0.76rem;
             }
 
             .calculator-duration-options {
@@ -6480,24 +6480,86 @@
                 padding-left: 2px;
                 padding-right: 2px;
             }
+
+            .result-grid-hashrate {
+                grid-template-columns: 1fr;
+            }
+
+            .plans-grid {
+                width: 100%;
+            }
+
+            .plan-card-premium {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .plan-body-premium {
+                min-width: 0;
+            }
+
+            .plan-metrics {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .plan-metric {
+                min-width: 0;
+                overflow: hidden;
+            }
+
+            .plan-range-values {
+                gap: 7px;
+            }
+
+            .plan-range-column {
+                padding: 9px 8px;
+            }
+
+            .plan-range-number {
+                font-size: clamp(0.69rem, 3.15vw, 0.86rem);
+            }
         }
 
         @media (max-width: 480px) {
+            .auth-buttons {
+                gap: 7px;
+            }
+
+            .auth-buttons .btn {
+                min-width: 0;
+                padding: 7px 10px;
+                font-size: 0.75rem;
+            }
+
             .calculator-inputs,
             .calculator-results {
-                padding: 20px 15px;
+                padding: 20px 14px;
             }
 
             .calculator-mode-tab {
-                font-size: 0.72rem;
+                font-size: 0.7rem;
             }
 
-            .calculator-duration-btn {
-                font-size: 0.68rem;
+            .plan-body-premium {
+                padding-left: 12px;
+                padding-right: 12px;
             }
 
-            .calculator-hashrate-results {
-                grid-template-columns: 1fr 1fr;
+            .plan-range-values {
+                gap: 6px;
+            }
+
+            .plan-range-column {
+                padding: 8px 7px;
+            }
+
+            .plan-range-heading {
+                font-size: 0.56rem;
+            }
+
+            .plan-range-number {
+                font-size: clamp(0.64rem, 3.2vw, 0.8rem);
+                line-height: 1.22;
             }
         }
     </style>
@@ -6987,9 +7049,7 @@
                     </div>
 
                     <div class="calculator-field" id="investment-field">
-                        <label class="input-label">
-                            Investment Amount
-                        </label>
+                        <label class="input-label">Investment Amount</label>
                         <div class="calculator-input-wrapper">
                             <span class="currency-symbol">$</span>
                             <input type="number" id="calculator-investment" placeholder="Enter amount" min="50" max="1000000" step="50" value="1000">
@@ -6997,9 +7057,7 @@
                     </div>
 
                     <div class="calculator-field" id="hashrate-field" style="display: none;">
-                        <label class="input-label">
-                            Target Hashrate
-                        </label>
+                        <label class="input-label">Target Hashrate</label>
                         <div class="calculator-input-wrapper">
                             <input type="number" id="calculator-hashrate" placeholder="Enter TH/s" min="0.0001" step="0.0001" value="10">
                             <span class="input-suffix">TH/s</span>
@@ -7007,9 +7065,7 @@
                     </div>
 
                     <div class="calculator-field">
-                        <label class="input-label">
-                            Contract Duration
-                        </label>
+                        <label class="input-label">Contract Duration</label>
                         <div class="calculator-duration-options">
                             <button class="calculator-duration-btn active" data-duration="1" type="button">1M</button>
                             <button class="calculator-duration-btn" data-duration="3" type="button">3M</button>
@@ -7490,6 +7546,8 @@
                 } else {
                     document.getElementById('auth-buttons').style.display = 'flex';
                     document.getElementById('user-balance-container').style.display = 'none';
+                    document.body.classList.add('auth-visible');
+                    document.body.classList.remove('balance-visible');
                 }
             } catch (error) {
                 // Silent catch
@@ -9037,61 +9095,48 @@
             const popularClass = isPopular ? 'popular-plan' : '';
             const bestValueBadge = isBestValue ? '<span class="best-value-badge">Best Value</span>' : '';
 
-            // Build metrics HTML with min-max ranges
+            // Build metrics HTML with responsive minimum / maximum columns.
             const minAmount = Number(plan.minAmount?.usd || 0);
             const maxAmount = Number(plan.maxAmount?.usd || 0);
-            // Min-Max BTC range
+
             const minBTC = Number(plan.minAmountBTC || plan.investmentBTC || plan.btcRange?.min || 0);
             const maxBTC = Number(plan.maxAmountBTC || plan.btcRange?.max || 0);
 
-            // Min-Max Hashrate range (TH/s)
             const hashMin = Number(plan.hashrate?.min || plan.hashrateMin || 0);
             const hashMax = Number(plan.hashrate?.max || plan.hashrateMax || 0);
             const hashUnit = plan.hashrate?.unit || 'TH/s';
 
-            const rangeMetric = (label, minValue, maxValue, valueClass = '') => `
-                <div class="plan-metric plan-range-metric ${valueClass}">
+            const rangeMetric = (label, minValue, maxValue, unit = '') => `
+                <div class="plan-metric plan-metric-range">
                     <div class="plan-metric-label">${label}</div>
-                    <div class="plan-range-headings">
-                        <span>Minimum</span>
-                        <span>Maximum</span>
-                    </div>
                     <div class="plan-range-values">
-                        <span>${minValue}</span>
-                        <span>${maxValue}</span>
+                        <div class="plan-range-column">
+                            <span class="plan-range-heading">Minimum</span>
+                            <span class="plan-range-number">${minValue}${unit ? ` ${unit}` : ''}</span>
+                        </div>
+                        <div class="plan-range-column">
+                            <span class="plan-range-heading">Maximum</span>
+                            <span class="plan-range-number">${maxValue}${unit ? ` ${unit}` : ''}</span>
+                        </div>
                     </div>
                 </div>
             `;
 
             const metricsHtml = `
-                    <div class="plan-metrics">
-                        ${rangeMetric(
-                            'Investment',
-                            `$${minAmount.toLocaleString()}`,
-                            `$${maxAmount.toLocaleString()}`
-                        )}
-                        ${rangeMetric(
-                            'Bitcoin',
-                            `${minBTC.toFixed(5)} BTC`,
-                            `${maxBTC.toFixed(5)} BTC`,
-                            'plan-btc-range'
-                        )}
-                        <div class="plan-metric">
-                            <div class="plan-metric-label">Return</div>
-                            <div class="plan-metric-value highlight-positive">+${plan.percentage}%</div>
-                        </div>
-                        <div class="plan-metric">
-                            <div class="plan-metric-label">Duration</div>
-                            <div class="plan-metric-value">${plan.duration.hours}h</div>
-                        </div>
-                        ${rangeMetric(
-                            'Hashpower',
-                            `${formatNumberWithCommas(hashMin)} ${hashUnit}`,
-                            `${formatNumberWithCommas(hashMax)} ${hashUnit}`,
-                            'plan-hashrate-range'
-                        )}
+                <div class="plan-metrics">
+                    ${rangeMetric('Investment', `$${minAmount.toLocaleString()}`, `$${maxAmount.toLocaleString()}`)}
+                    ${rangeMetric('Bitcoin', minBTC.toFixed(5), maxBTC.toFixed(5), 'BTC')}
+                    <div class="plan-metric">
+                        <div class="plan-metric-label">Return</div>
+                        <div class="plan-metric-value highlight-positive">+${plan.percentage}%</div>
                     </div>
-                `;
+                    <div class="plan-metric">
+                        <div class="plan-metric-label">Duration</div>
+                        <div class="plan-metric-value">${plan.duration.hours}h</div>
+                    </div>
+                    ${rangeMetric('Hashpower', formatNumberWithCommas(hashMin), formatNumberWithCommas(hashMax), hashUnit)}
+                </div>
+            `;
 
             // Build features HTML
             const featuresHtml = plan.features && plan.features.length > 0 ? `
@@ -9483,26 +9528,28 @@
                         roi = recommendedHash.roiPercent || 0;
                     }
 
+                    const resultTitle = recommended.planName || recommendedHash.planName || 'Contract Estimate';
+
                     if (calculatorMode === 'hashrate') {
                         resultsContainer.innerHTML = `
                             <div class="result-header">
-                                <h3>${recommendedHash.planName || 'Hashrate Estimate'}</h3>
+                                <h3>${resultTitle}</h3>
                             </div>
-                            <div class="result-grid calculator-hashrate-results">
-                                <div class="result-item">
-                                    <div class="result-label">Hashrate</div>
-                                    <div class="result-value hashrate">${formatNumberWithCommas(hashrateValue)} TH/s</div>
-                                </div>
+                            <div class="result-grid result-grid-hashrate">
                                 <div class="result-item">
                                     <div class="result-label">Capital</div>
                                     <div class="result-value capital">${formatMoney(capital)}</div>
+                                </div>
+                                <div class="result-item">
+                                    <div class="result-label">Hashrate</div>
+                                    <div class="result-value hashrate">${formatNumberWithCommas(hashrateValue)} TH/s</div>
                                 </div>
                             </div>
                         `;
                     } else {
                         resultsContainer.innerHTML = `
                             <div class="result-header">
-                                <h3>${recommended.planName || 'Contract Estimate'}</h3>
+                                <h3>${resultTitle}</h3>
                             </div>
                             <div class="result-grid">
                                 <div class="result-item full-width">
@@ -9677,7 +9724,6 @@
         async function submitFinancingApplication() {
             try {
                 const token = localStorage.getItem('jwtToken');
-                document.body.classList.remove('bithash-authenticated');
                 if (!token) { handleSessionExpired(); return; }
 
                 const amount = parseFloat(document.getElementById('financing-request-amount').value);
@@ -10208,29 +10254,12 @@
 
         document.addEventListener('DOMContentLoaded', fetchBTCNews);
 
-        function updateBitHashHeaderLayout() {
-            const header = document.querySelector('header');
-            const balanceBar = document.getElementById('user-balance-container');
-            if (!header) return;
-
-            const headerHeight = Math.ceil(header.getBoundingClientRect().height);
-            const balanceVisible = balanceBar && getComputedStyle(balanceBar).display !== 'none';
-            const balanceHeight = balanceVisible ? Math.ceil(balanceBar.getBoundingClientRect().height) : 0;
-
-            document.documentElement.style.setProperty('--site-header-height', `${headerHeight}px`);
-            document.documentElement.style.setProperty('--balance-bar-height', `${balanceHeight}px`);
-        }
-
-        window.addEventListener('resize', updateBitHashHeaderLayout);
-
         async function checkAuthState() {
             try {
                 const token = localStorage.getItem('jwtToken');
-                document.body.classList.remove('bithash-authenticated');
                 if (!token) {
                     document.getElementById('auth-buttons').style.display = 'flex';
                     document.getElementById('user-balance-container').style.display = 'none';
-                    updateBitHashHeaderLayout();
                     return;
                 }
 
@@ -10244,8 +10273,8 @@
                     const userData = await response.json();
                     document.getElementById('auth-buttons').style.display = 'none';
                     document.getElementById('user-balance-container').style.display = 'block';
-                    document.body.classList.add('bithash-authenticated');
-                    updateBitHashHeaderLayout();
+                    document.body.classList.add('balance-visible');
+                    document.body.classList.remove('auth-visible');
 
                     await fetchAndUpdateBalances();
 
@@ -10260,15 +10289,12 @@
                     localStorage.removeItem('jwtToken');
                     document.getElementById('auth-buttons').style.display = 'flex';
                     document.getElementById('user-balance-container').style.display = 'none';
-                    updateBitHashHeaderLayout();
+                    document.body.classList.add('auth-visible');
+                    document.body.classList.remove('balance-visible');
                     showNotification('error', 'Session Expired', 'Your session has expired. Please login again.');
                     await loadFinancingContent();
                 }
             } catch (error) {
-                document.getElementById('auth-buttons').style.display = 'flex';
-                document.getElementById('user-balance-container').style.display = 'none';
-                document.body.classList.remove('bithash-authenticated');
-                updateBitHashHeaderLayout();
                 showNotification('error', 'Session Error', 'Failed to verify your session. Please login again.');
                 await loadFinancingContent();
             }
