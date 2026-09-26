@@ -9410,8 +9410,15 @@
             const disabledAttr = disabled ? 'disabled' : '';
 
             // FIX #16: transmit full plan data via data-* attributes for downstream
+            // FIX: always emit a valid identifier. Prefer _id (updated backend),
+            // otherwise fall back to the plan name so cloudmining.html can
+            // resolve the plan even before the backend is redeployed.
+            const stablePlanId = (plan && plan._id)
+                ? String(plan._id)
+                : String((plan && plan.name) || '');
+
             const planPayload = encodeURIComponent(JSON.stringify({
-                planId: plan.id,
+                planId: stablePlanId,
                 name: plan.name,
                 percentage: plan.percentage,
                 duration: plan.duration,
@@ -9444,10 +9451,10 @@
                             ${returnsHtml}
 
                             <button class="${buttonClass}"
-                                    data-plan-id="${plan._id}"
+                                    data-plan-id="${stablePlanId}"
                                     data-plan-name="${plan.name}"
                                     data-plan-payload="${planPayload}"
-                                    data-analytics-event="plan_${plan.id}_rent"
+                                    data-analytics-event="plan_${plan.id || stablePlanId}_rent"
                                     ${disabledAttr}
                                     title="${buttonTooltip}">
                                 ${buttonText}
@@ -9507,9 +9514,16 @@
             document.querySelectorAll('.plan-button-premium').forEach(btn => {
                 btn.addEventListener('click', function(e) {
                     e.stopPropagation();
-                    const planId = this.dataset.planId;
+                    let planId = this.dataset.planId;
                     const planName = this.dataset.planName;
                     const planPayload = this.dataset.planPayload || '';
+
+                    // FIX: defensive fallback. If the backend did not supply an id,
+                    // fall back to the plan name so cloudmining.html can resolve
+                    // the plan without producing a "Missing plan information" error.
+                    if (!planId || planId === 'undefined' || planId === 'null' || planId === '') {
+                        planId = planName;
+                    }
 
                     if (this.disabled) {
                         if (this.classList.contains('state-insufficient')) {
@@ -9600,9 +9614,23 @@
 
         // FIX #16: transmit ALL plan data via URL
         function redirectToCloudMining(planId, planName, planPayload) {
+            // FIX: never navigate with an invalid identifier. Fall back to the
+            // plan name if the id is absent or malformed. This prevents the
+            // "Missing plan information" error on cloudmining.html.
+            let safeId = planId;
+            if (!safeId || safeId === 'undefined' || safeId === 'null' || safeId === '') {
+                safeId = planName;
+            }
+            if (!safeId || safeId === 'undefined' || safeId === 'null' || safeId === '') {
+                if (typeof showNotification === 'function') {
+                    showNotification('error', 'Plan Error', 'This plan is missing an identifier. Please refresh the page.');
+                }
+                return;
+            }
+
             const sessionToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
             const payload = planPayload || '';
-            const url = `cloudmining.html?plan=${encodeURIComponent(planId)}&name=${encodeURIComponent(planName)}&data=${payload}&session=${sessionToken}&t=${Date.now()}`;
+            const url = `cloudmining.html?plan=${encodeURIComponent(safeId)}&name=${encodeURIComponent(planName)}&data=${payload}&session=${sessionToken}&t=${Date.now()}`;
             window.location.href = url;
         }
 
@@ -9735,7 +9763,7 @@
                                 <h3>Recommended Contract</h3>
                             </div>
                             <div style="margin-bottom: 16px;">
-                                <span class="plan-tier-badge" style="position: static; display: inline-block;">${recommendedHash.planName || recommendedHash.plan?.name || 'Hashrate Estimate'}</span>
+                                <span class="plan-tier-badge" style="position: static; display: inline-block; background: var(--accent); color: #000000; border: 1px solid var(--accent); border-radius: 20px; padding: 4px 16px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">${recommendedHash.planName || recommendedHash.plan?.name || 'Hashrate Estimate'}</span>
                             </div>
                             <div class="result-grid">
                                 <div class="result-item">
@@ -9773,7 +9801,7 @@
                             <h3>Recommended Contract</h3>
                         </div>
                         <div style="margin-bottom: 16px;">
-                            <span class="plan-tier-badge" style="position: static; display: inline-block;">${recommended.planName || 'Contract Estimate'}</span>
+                            <span class="plan-tier-badge" style="position: static; display: inline-block; background: var(--accent); color: #000000; border: 1px solid var(--accent); border-radius: 20px; padding: 4px 16px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">${recommended.planName || 'Contract Estimate'}</span>
                         </div>
                         <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px; text-align: left;">
                             <i class="fas fa-info-circle" style="color: var(--accent); margin-right: 6px;"></i>
@@ -11651,7 +11679,7 @@ if(window.ResizeObserver){const ro=new ResizeObserver(syncFixedLayers);const bin
 function readBTC(v){if(typeof v==='number')return Number.isFinite(v)?v:0;if(!v||typeof v!=='object')return 0;for(const k of ['btc','BTC','bitcoin','amountBTC','btcAmount','availableBTC','availableBtc','amount']){const n=Number(v[k]);if(Number.isFinite(n)&&n>=0)return n}return 0}
 function requiredBTC(btn){try{const p=decodeURIComponent(btn.dataset.planPayload||'');const x=p?JSON.parse(p):{};return Number(x.minAmountBTC??x.investmentBTC??x.btcRange?.min??x.minAmount?.btc??0)}catch(_){return 0}}
 async function verifyBTC(btn){const token=localStorage.getItem('jwtToken');if(!token){window.location.href='login';return false}const req=requiredBTC(btn);if(!(req>0)){showNotification('error','BTC requirement unavailable','This contract does not expose a valid BTC minimum. Rental has been blocked.');return false}try{const res=await fetch('https://bithash-backend-hz1a.onrender.com/api/users/balances',{headers:{Authorization:`Bearer ${token}`},cache:'no-store'});if(!res.ok)throw new Error('balance request failed');const d=await res.json();const total=readBTC(d.main)+readBTC(d.matured);if(total+1e-12<req){showNotification('warning','Insufficient BTC balance',`You need at least ${req.toFixed(5)} BTC to rent this contract. Your available BTC is ${total.toFixed(5)} BTC.`);return false}return true}catch(e){showNotification('error','BTC balance could not be verified','Rental is blocked until your Bitcoin balance can be verified.');return false}}
-function bindRentGuard(){document.addEventListener('click',async function(e){const b=e.target.closest('.plan-button-premium.state-rent');if(!b||b.dataset.bhRentChecking==='1')return;e.preventDefault();e.stopImmediatePropagation();b.dataset.bhRentChecking='1';b.disabled=true;const original=b.innerHTML;b.innerHTML='<i class="fas fa-spinner fa-spin"></i> Verifying BTC...';const ok=await verifyBTC(b);if(ok){const id=b.dataset.planId,name=b.dataset.planName,p=b.dataset.planPayload||'';if(typeof redirectToCloudMining==='function')redirectToCloudMining(id,name,p)}else{b.disabled=false;b.innerHTML=original;delete b.dataset.bhRentChecking}},true)}
+function bindRentGuard(){document.addEventListener('click',async function(e){const b=e.target.closest('.plan-button-premium.state-rent');if(!b||b.dataset.bhRentChecking==='1')return;e.preventDefault();e.stopImmediatePropagation();b.dataset.bhRentChecking='1';b.disabled=true;const original=b.innerHTML;b.innerHTML='<i class="fas fa-spinner fa-spin"></i> Verifying BTC...';const ok=await verifyBTC(b);if(ok){let id=b.dataset.planId;const name=b.dataset.planName,p=b.dataset.planPayload||'';if(!id||id==='undefined'||id==='null'||id===''){id=name}if(typeof redirectToCloudMining==='function')redirectToCloudMining(id,name,p)}else{b.disabled=false;b.innerHTML=original;delete b.dataset.bhRentChecking}},true)}
 function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
 </script>
@@ -13180,5 +13208,21 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
     }
 })();
 </script>
+
+<!-- BitHash PC header spacing patch: slight gap between download button and balances -->
+<style id="bithash-pc-header-spacing-final">
+    /* PC only: small breathing room between the Download App button and the balance/auth slot */
+    @media (min-width: 769px) {
+        #main-header .app-download-wrapper {
+            margin-right: 10px !important;
+        }
+        #main-header .user-balance-container {
+            margin-left: 10px !important;
+        }
+        #main-header .auth-buttons {
+            margin-left: 10px !important;
+        }
+    }
+</style>
 
 </html>
