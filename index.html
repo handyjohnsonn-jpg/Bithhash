@@ -1247,22 +1247,38 @@
             position: absolute;
             top: 0;
             right: 0;
-            width: 140px;
-            height: 40px;
-            background: linear-gradient(135deg, var(--accent), #FFD700);
-            color: #000000;
-            font-size: 0.65rem;
+            width: 156px;
+            height: 42px;
+            background: linear-gradient(135deg, #F7A600 0%, #FFD45A 55%, #D4AF37 100%);
+            color: #080B0F;
+            font-size: 0.62rem;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.9px;
             display: flex;
             align-items: center;
             justify-content: center;
-            transform: translate(30px, -10px) rotate(45deg);
-            z-index: 3;
+            clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+            z-index: 8;
             pointer-events: none;
-            box-shadow: 0 4px 12px rgba(247, 166, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 6px 18px rgba(247, 166, 0, 0.22);
+            border-left: 1px solid rgba(255, 255, 255, 0.18);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        /* Keep the contract tier badge visible instead of letting the ribbon cover it. */
+        .plan-card-premium.popular-plan > .plan-tier-badge:not(.popular) {
+            top: 15px;
+            right: 50%;
+            transform: translateX(50%);
+            z-index: 10;
+            white-space: nowrap;
+        }
+
+        .plan-card-premium.popular-plan .best-value-badge {
+            left: 14px;
+            top: 15px;
+            z-index: 10;
         }
 
         /* Mobile plan pagination */
@@ -1459,11 +1475,10 @@
 
             /* FIX #2: mobile popular badge adjustment */
             .plan-card-premium.popular-plan::before {
-                width: 120px;
-                height: 34px;
-                font-size: 0.55rem;
-                transform: translate(25px, -8px) rotate(45deg);
-                letter-spacing: 0.6px;
+                width: 132px;
+                height: 36px;
+                font-size: 0.52rem;
+                letter-spacing: 0.65px;
             }
         }
 
@@ -1503,11 +1518,14 @@
 
             /* FIX #2: mobile popular badge adjustment for very small screens */
             .plan-card-premium.popular-plan::before {
-                width: 100px;
-                height: 30px;
-                font-size: 0.48rem;
-                transform: translate(18px, -6px) rotate(45deg);
-                letter-spacing: 0.4px;
+                width: 112px;
+                height: 32px;
+                font-size: 0.45rem;
+                letter-spacing: 0.35px;
+            }
+
+            .plan-card-premium.popular-plan > .plan-tier-badge:not(.popular) {
+                top: 12px;
             }
         }
 
@@ -7295,9 +7313,10 @@
         <div class="container">
             <div class="market-cap-header">
                 <h2>Prices by Market Cap</h2>
-                <div class="market-search-container">
-                    <input type="text" class="market-search-box" id="market-search-input" placeholder="Search coin..." aria-label="Search cryptocurrencies">
-                </div>
+            </div>
+
+            <div class="trending-controls-top market-cap-search-top">
+                <input type="text" id="market-search-input" class="market-search-box" placeholder="Search coin..." aria-label="Search coins by name or symbol">
             </div>
 
             <div class="market-table-container">
@@ -7560,7 +7579,7 @@
         // =============================================
         // ENHANCED BALANCE FETCHING
         // =============================================
-        let userBalances = { main: 0, matured: 0 };\n        window.userBalances = userBalances;
+        let userBalances = { main: 0, matured: 0 };
         let allFiatCurrencies = [];
         let userPreferences = { fiatCurrency: 'USD' };
 
@@ -7709,7 +7728,7 @@
         const BACKEND_API_URL = 'https://bithash-backend-hz1a.onrender.com/api/market/assets';
 
         let currentPrices = {};
-        let currentBTCPrice = 43000;\n        window.currentBTCPrice = currentBTCPrice;
+        let currentBTCPrice = 43000;
         let apiRetryCount = 0;
         const MAX_RETRIES = 5;
         const RETRY_DELAY = 30000;
@@ -7756,14 +7775,13 @@
 
                         allMarketAssets.forEach(asset => {
                             currentPrices[asset.id] = { usd: asset.current_price };
-                            if (asset.symbol === 'btc') { currentBTCPrice = asset.current_price || 43000; window.currentBTCPrice = currentBTCPrice; }
+                            if (asset.symbol === 'btc') currentBTCPrice = asset.current_price || 43000;
                         });
 
                         applyMarketSearch();
                         document.getElementById('market-empty-state').style.display = 'none';
                         document.getElementById('market-table').style.display = 'table';
-                        document.getElementById('market-pagination').style.display = 'flex';
-                        document.getElementById('market-pagination-bottom').style.display = 'flex';
+                                document.getElementById('market-pagination-bottom').style.display = 'flex';
 
                         if (marketDataInterval) clearInterval(marketDataInterval);
                         marketDataInterval = setInterval(() => fetchMarketDataFromBackend(), 30000);
@@ -7801,8 +7819,7 @@
                         applyMarketSearch();
                         document.getElementById('market-empty-state').style.display = 'none';
                         document.getElementById('market-table').style.display = 'table';
-                        document.getElementById('market-pagination').style.display = 'flex';
-                        document.getElementById('market-pagination-bottom').style.display = 'flex';
+                                document.getElementById('market-pagination-bottom').style.display = 'flex';
                     }
                 }
             }, 15000);
@@ -7897,7 +7914,6 @@
         function showEmptyMarketState() {
             document.getElementById('market-table').style.display = 'none';
             document.getElementById('market-empty-state').style.display = 'block';
-            document.getElementById('market-pagination').style.display = 'none';
             document.getElementById('market-pagination-bottom').style.display = 'none';
             allMarketAssets = [];
             filteredMarketAssets = [];
@@ -7907,10 +7923,7 @@
             if (!filteredMarketAssets || filteredMarketAssets.length === 0) {
                 const tbody = document.getElementById('market-table-body');
                 tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:40px;">No assets found</td></tr>';
-                document.getElementById('market-page-info').textContent = `0/0`;
                 document.getElementById('market-page-info-bottom').textContent = `0/0`;
-                document.getElementById('market-prev').disabled = true;
-                document.getElementById('market-next').disabled = true;
                 document.getElementById('market-prev-bottom').disabled = true;
                 document.getElementById('market-next-bottom').disabled = true;
                 return;
@@ -7998,10 +8011,7 @@
             });
 
             const totalPages = Math.ceil(filteredMarketAssets.length / marketAssetsPerPage);
-            document.getElementById('market-page-info').textContent = `${marketPage}/${totalPages || 1}`;
             document.getElementById('market-page-info-bottom').textContent = `${marketPage}/${totalPages || 1}`;
-            document.getElementById('market-prev').disabled = marketPage === 1;
-            document.getElementById('market-next').disabled = marketPage === totalPages || totalPages === 0;
             document.getElementById('market-prev-bottom').disabled = marketPage === 1;
             document.getElementById('market-next-bottom').disabled = marketPage === totalPages || totalPages === 0;
         }
@@ -9158,84 +9168,6 @@
         }
 
         // ============================================================
-        // BTC RENT ELIGIBILITY HELPERS
-        // ============================================================
-        function numericOrNull(value) {
-            const n = Number(value);
-            return Number.isFinite(n) ? n : null;
-        }
-
-        function getPlanRequiredBTC(plan) {
-            const directCandidates = [
-                plan?.minAmountBTC,
-                plan?.investmentBTC,
-                plan?.btcRange?.min,
-                plan?.minBTC,
-                plan?.minimumBTC
-            ];
-
-            for (const value of directCandidates) {
-                const n = numericOrNull(value);
-                if (n !== null && n > 0) return n;
-            }
-
-            // If the API only supplies the USD minimum, derive the BTC
-            // requirement from the current BTC/USD market price. This remains
-            // a BTC-denominated eligibility check.
-            const minimumUSD = numericOrNull(plan?.minAmount?.usd);
-            const btcPrice = numericOrNull(currentBTCPrice);
-            if (minimumUSD !== null && minimumUSD > 0 && btcPrice !== null && btcPrice > 0) {
-                return minimumUSD / btcPrice;
-            }
-
-            return 0;
-        }
-
-        function getAvailableBTCBalance(userContext) {
-            if (!userContext) return 0;
-
-            // Prefer explicit BTC fields returned by the backend.
-            const directCandidates = [
-                userContext?.btcBalance,
-                userContext?.bitcoinBalance,
-                userContext?.availableBTC,
-                userContext?.balances?.btc,
-                userContext?.balances?.BTC
-            ];
-
-            for (const value of directCandidates) {
-                const n = numericOrNull(value);
-                if (n !== null && n >= 0) return n;
-            }
-
-            const mainBTC = numericOrNull(
-                userContext?.mainBalance?.btc ??
-                userContext?.mainBalance?.BTC ??
-                userContext?.mainBalance?.bitcoin
-            );
-            const maturedBTC = numericOrNull(
-                userContext?.maturedBalance?.btc ??
-                userContext?.maturedBalance?.BTC ??
-                userContext?.maturedBalance?.bitcoin
-            );
-
-            if (mainBTC !== null || maturedBTC !== null) {
-                return Math.max(0, (mainBTC || 0) + (maturedBTC || 0));
-            }
-
-            // Last-resort conversion when the API exposes only USD balances.
-            // The final comparison is still BTC-to-BTC, never USD-to-USD.
-            const mainUSD = numericOrNull(userContext?.mainBalance?.usd) || 0;
-            const maturedUSD = numericOrNull(userContext?.maturedBalance?.usd) || 0;
-            const btcPrice = numericOrNull(currentBTCPrice);
-            if (btcPrice !== null && btcPrice > 0) {
-                return Math.max(0, mainUSD + maturedUSD) / btcPrice;
-            }
-
-            return 0;
-        }
-
-        // ============================================================
         // buildPlanCard - MIN-MAX RANGE FORMAT
         // ============================================================
         function buildPlanCard(plan, index, marketContext, userContext) {
@@ -9252,9 +9184,20 @@
             const minAmountFormatted = '$' + minAmount.toLocaleString('en-US');
             const maxAmountFormatted = '$' + maxAmount.toLocaleString('en-US');
 
-            // Min-Max BTC range
-            const minBTC = Number(plan.minAmountBTC || plan.investmentBTC || plan.btcRange?.min || 0);
-            const maxBTC = Number(plan.maxAmountBTC || plan.btcRange?.max || 0);
+            // Min-Max BTC range. The API normally supplies explicit BTC values.
+            // If an older response only has USD minima, derive the BTC threshold
+            // from the live BTC price so eligibility is still BTC-to-BTC.
+            const liveBTCPriceForPlan = Number(
+                typeof currentBTCPrice !== 'undefined' ? currentBTCPrice : 0
+            );
+            const explicitMinBTC = Number(plan.minAmountBTC || plan.investmentBTC || plan.btcRange?.min || 0);
+            const explicitMaxBTC = Number(plan.maxAmountBTC || plan.btcRange?.max || 0);
+            const minBTC = explicitMinBTC > 0
+                ? explicitMinBTC
+                : (minAmount > 0 && liveBTCPriceForPlan > 0 ? minAmount / liveBTCPriceForPlan : 0);
+            const maxBTC = explicitMaxBTC > 0
+                ? explicitMaxBTC
+                : (maxAmount > 0 && liveBTCPriceForPlan > 0 ? maxAmount / liveBTCPriceForPlan : 0);
             const minBTCFormatted = minBTC.toFixed(5) + ' BTC';
             const maxBTCFormatted = maxBTC.toFixed(5) + ' BTC';
 
@@ -9362,28 +9305,43 @@
                 </div>
             ` : '';
 
-            // BTC-ONLY RENT ELIGIBILITY
-            // A user may rent a contract only when the available Bitcoin balance
-            // covers that contract's minimum BTC requirement. USD alone is never
-            // used as the final eligibility check.
+            // FIX #15/#19: renting is gated by the plan's BTC minimum, not merely
+            // by a generic USD balance. The balance re-check is also performed at click time.
             let buttonState = 'login';
             let buttonText = 'Login to Rent Hashrate';
             let buttonTooltip = 'Please login to rent hashrate';
             let disabled = true;
 
             if (userContext && userContext.isLoggedIn) {
-                const requiredBTC = getPlanRequiredBTC(plan);
-                const availableBTC = getAvailableBTCBalance(userContext);
+                const minimumRequiredBTC = minBTC;
+                const mainBalanceUSD = Number(userContext.mainBalance?.usd) || 0;
+                const maturedBalanceUSD = Number(userContext.maturedBalance?.usd) || 0;
+                const totalBalanceUSD = mainBalanceUSD + maturedBalanceUSD;
 
-                if (requiredBTC <= 0) {
+                // Prefer an explicit BTC balance supplied by the backend. If this
+                // page only has fiat balances, use the live BTC market price to
+                // calculate the equivalent BTC amount and still compare BTC-to-BTC.
+                let availableBTC = Number(userContext.btcBalance);
+                if (!Number.isFinite(availableBTC)) {
+                    const liveBTCPrice = Number(
+                        typeof currentBTCPrice !== 'undefined' ? currentBTCPrice : 0
+                    );
+                    availableBTC = liveBTCPrice > 0 ? totalBalanceUSD / liveBTCPrice : NaN;
+                }
+
+                const hasSufficientBTC =
+                    Number.isFinite(availableBTC) &&
+                    Number.isFinite(minimumRequiredBTC) &&
+                    availableBTC + 1e-12 >= minimumRequiredBTC;
+
+                if (!hasSufficientBTC) {
                     buttonState = 'insufficient';
-                    buttonText = 'BTC Requirement Unavailable';
-                    buttonTooltip = 'This contract cannot be rented until its Bitcoin requirement is available.';
-                    disabled = true;
-                } else if (!Number.isFinite(availableBTC) || availableBTC < requiredBTC) {
-                    buttonState = 'insufficient';
-                    buttonText = `Need ${formatBTC5(requiredBTC)} BTC`;
-                    buttonTooltip = `Required Bitcoin balance: ${formatBTC5(requiredBTC)} BTC. Available: ${formatBTC5(Math.max(0, availableBTC || 0))} BTC`;
+                    buttonText = minimumRequiredBTC > 0
+                        ? `Need ${minimumRequiredBTC.toFixed(5)} BTC`
+                        : 'BTC Balance Required';
+                    buttonTooltip = minimumRequiredBTC > 0
+                        ? `Required Bitcoin balance for this contract: ${minimumRequiredBTC.toFixed(5)} BTC`
+                        : 'A valid Bitcoin balance is required for this contract';
                     disabled = true;
                 } else {
                     buttonState = 'rent';
@@ -9418,6 +9376,10 @@
                 duration: plan.duration,
                 minAmount: plan.minAmount,
                 maxAmount: plan.maxAmount,
+                minAmountBTC: plan.minAmountBTC,
+                maxAmountBTC: plan.maxAmountBTC,
+                investmentBTC: plan.investmentBTC,
+                btcRange: plan.btcRange,
                 hashrate: plan.hashrate,
                 features: plan.features
             }));
@@ -9510,7 +9472,7 @@
 
                     if (this.disabled) {
                         if (this.classList.contains('state-insufficient')) {
-                            showNotification('warning', 'Insufficient Balance', 'Please deposit funds to rent hashrate.');
+                            showNotification('warning', 'Insufficient Bitcoin Balance', 'Please deposit enough Bitcoin to meet this contract\'s minimum BTC requirement.');
                             window.location.href = 'deposit';
                         } else if (this.classList.contains('state-login')) {
                             showNotification('warning', 'Login Required', 'Please login to rent hashrate.');
@@ -9865,10 +9827,6 @@
 
                 await fetchMarketDataFromBackend();
 
-                // Re-render plan eligibility once the live BTC/USD price is available.
-                // This keeps BTC-denominated requirements accurate after the market load.
-                await loadPlansData();
-
                 if (localStorage.getItem('jwtToken')) {
                     await loadFinancingContent();
                 } else {
@@ -9903,21 +9861,6 @@
                         applyMarketSearch();
                     });
                 }
-
-                document.getElementById('market-prev').addEventListener('click', () => {
-                    if (marketPage > 1) {
-                        marketPage--;
-                        renderMarketTable();
-                    }
-                });
-
-                document.getElementById('market-next').addEventListener('click', () => {
-                    const totalPages = Math.ceil(filteredMarketAssets.length / marketAssetsPerPage);
-                    if (marketPage < totalPages) {
-                        marketPage++;
-                        renderMarketTable();
-                    }
-                });
 
                 document.getElementById('market-prev-bottom').addEventListener('click', () => {
                     if (marketPage > 1) {
@@ -11687,8 +11630,29 @@
     const startObserver = () => {
         const header = document.querySelector('header');
         const balance = document.getElementById('user-balance-container');
-        if (header) observer.observe(header, { attributes: true, attributeFilter: ['class', 'style'] });
-        if (balance) observer.observe(balance, { attributes: true, attributeFilter: ['class', 'style'] });
+        const auth = document.getElementById('auth-buttons');
+
+        if (header) observer.observe(header, {
+            attributes: true,
+            attributeFilter: ['class', 'style']
+        });
+        if (balance) observer.observe(balance, {
+            attributes: true,
+            attributeFilter: ['class', 'style']
+        });
+        if (auth) observer.observe(auth, {
+            attributes: true,
+            attributeFilter: ['class', 'style']
+        });
+
+        if (typeof ResizeObserver !== 'undefined') {
+            const resizeObserver = new ResizeObserver(scheduleLayoutMeasurement);
+            if (header) resizeObserver.observe(header);
+            if (balance) resizeObserver.observe(balance);
+            if (auth) resizeObserver.observe(auth);
+        }
+
+        scheduleLayoutMeasurement();
     };
 
     if (document.readyState === 'loading') {
@@ -11714,373 +11678,383 @@
 </script>
 
 
-<!-- BitHash final UX/layout + BTC eligibility patch -->
-<style id="bithash-final-patch">
+<!-- BitHash final UI/eligibility patch -->
+<style id="bithash-final-ui-patch">
     :root {
-        --banner-safe-gap-final: 20px;
+        --banner-safe-gap: 20px;
     }
 
-    /* The header remains fixed; the balance row now participates in normal
-       document flow so it can never sit on top of the promotional banner. */
-    .user-balance-container {
-        position: relative !important;
-        top: auto !important;
-        left: auto !important;
-        right: auto !important;
-        z-index: 900 !important;
-        margin-top: var(--measured-header-height, 72px) !important;
-        width: 100% !important;
-        border-bottom: 0 !important;
-        box-shadow: none !important;
-    }
-
-    /* Auth buttons live inside the fixed header. The banner starts only after
-       the complete header (including expanded mobile auth controls) plus a
-       consistent premium breathing space. */
+    /* The header owns its real height on mobile; the banner starts only after
+       header + visible balance bar + a consistent 20px breathing room. */
     .promo-banner-section {
-        margin-top: calc(var(--measured-header-height, 72px) + var(--banner-safe-gap-final)) !important;
-        margin-bottom: var(--banner-safe-gap-final) !important;
-        padding-top: 0 !important;
-        padding-bottom: 0 !important;
-        overflow: visible !important;
-        z-index: 99 !important;
-    }
-
-    body.has-balance-bar .promo-banner-section {
-        margin-top: var(--banner-safe-gap-final) !important;
+        margin-top: calc(var(--measured-header-height) + var(--measured-balance-height) + var(--banner-safe-gap)) !important;
+        margin-bottom: var(--banner-safe-gap) !important;
+        z-index: 99;
     }
 
     .promo-carousel-container {
-        overflow: visible !important;
+        overflow: visible;
     }
 
     .promo-carousel {
-        overflow: hidden !important;
-        position: relative !important;
+        overflow: hidden;
     }
 
     .promo-slide {
-        position: relative !important;
+        height: auto;
+        max-height: none;
         min-height: 150px;
-        max-height: none !important;
-        overflow: hidden !important;
     }
 
-    /* Always keep the dismiss control inside a safe inset of the banner. */
     .promo-close-banner {
-        top: 10px !important;
-        right: 10px !important;
         width: 32px !important;
         height: 32px !important;
-        min-width: 32px !important;
-        min-height: 32px !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
+        top: 10px !important;
+        right: 10px !important;
         z-index: 100 !important;
-        opacity: 1 !important;
-        visibility: visible !important;
-        pointer-events: auto !important;
-        background: rgba(5, 8, 12, 0.82) !important;
-        border: 1px solid rgba(255,255,255,0.18) !important;
+        background: rgba(8, 11, 15, 0.82) !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
         color: #fff !important;
+        opacity: 1 !important;
+        box-shadow: 0 4px 14px rgba(0,0,0,.35);
+        pointer-events: auto !important;
     }
 
     .promo-close-banner i {
-        display: block !important;
-        line-height: 1 !important;
-    }
-
-    /* Market-cap controls: one clean header row like the Trending section.
-       Pagination belongs below the table only. */
-    .market-cap-header {
-        align-items: center !important;
-        justify-content: space-between !important;
-        gap: 16px !important;
-    }
-
-    .market-search-container {
-        margin-left: auto !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: flex-end !important;
-    }
-
-    .market-search-container .market-search-box {
-        width: 220px;
-        margin: 0 !important;
-    }
-
-    .market-pagination {
-        display: none !important;
-    }
-
-    .market-pagination-bottom {
-        display: flex !important;
-    }
-
-    /* Modern premium diagonal Most Popular treatment. It deliberately cuts
-       into the card edge instead of competing with the plan title. */
-    .plan-card-premium.popular-plan {
-        overflow: hidden !important;
-    }
-
-    .plan-card-premium.popular-plan .plan-tier-badge.popular {
-        display: none !important;
-    }
-
-    .plan-card-premium.popular-plan::before {
-        content: "MOST POPULAR";
-        position: absolute;
-        top: 18px;
-        right: -42px;
-        width: 172px;
-        height: 34px;
-        padding: 0;
-        background: linear-gradient(135deg, #F7A600 0%, #FFD54A 100%);
-        color: #111;
-        border: 1px solid rgba(255,255,255,0.18);
-        box-shadow: 0 8px 22px rgba(247,166,0,0.22);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.62rem;
-        line-height: 1;
-        font-weight: 800;
-        letter-spacing: 1px;
-        transform: rotate(45deg);
-        transform-origin: center;
-        z-index: 8;
         pointer-events: none;
     }
 
-    /* Gold plan label stays clear of the diagonal badge. */
-    .plan-card-premium.popular-plan .plan-tier-badge:not(.popular) {
-        right: 16px !important;
-        left: auto !important;
-        top: 48px !important;
-        z-index: 9 !important;
-        transform: none !important;
+    .promo-close-banner:hover {
+        background: var(--accent) !important;
+        color: #080B0F !important;
+        border-color: var(--accent) !important;
     }
 
-    .plan-card-premium.popular-plan .plan-header-premium {
-        padding-top: 66px !important;
+    /* Market-cap search is intentionally on its own row, exactly like the
+       search control in Trending / Top Movers. */
+    .market-cap-search-top {
+        width: 100%;
+        margin: 0 0 20px;
     }
 
-    @media (min-width: 769px) {
-        .promo-close-banner {
-            right: 12px !important;
-        }
+    .market-cap-search-top .market-search-box {
+        width: min(320px, 100%);
+        max-width: 320px;
+    }
+
+    /* Keep only the bottom market pagination. */
+    #market-pagination {
+        display: none !important;
+    }
+
+    /* Premium corner-cut ribbon. The contract tier label stays centered. */
+    .plan-card-premium.popular-plan::before {
+        width: 158px;
+        height: 44px;
+        clip-path: polygon(17% 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .plan-card-premium.popular-plan > .plan-tier-badge:not(.popular) {
+        right: 50% !important;
+        transform: translateX(50%) !important;
+        top: 15px !important;
+        z-index: 12 !important;
     }
 
     @media (max-width: 768px) {
-        .promo-banner-section {
-            margin-top: calc(var(--measured-header-height, 72px) + var(--banner-safe-gap-final)) !important;
-            margin-bottom: var(--banner-safe-gap-final) !important;
+        header,
+        header.scrolled {
+            height: auto !important;
+            min-height: 72px !important;
         }
 
-        body.has-balance-bar .promo-banner-section {
-            margin-top: var(--banner-safe-gap-final) !important;
+        .header-container {
+            height: auto !important;
+            min-height: 72px !important;
+        }
+
+        .auth-buttons {
+            position: static !important;
+            width: 100%;
+            margin-top: 15px !important;
+            padding-bottom: 8px;
+        }
+
+        .promo-banner-section {
+            margin-top: calc(var(--measured-header-height) + var(--measured-balance-height) + var(--banner-safe-gap)) !important;
+            margin-bottom: var(--banner-safe-gap) !important;
         }
 
         .promo-slide {
-            min-height: 154px !important;
+            min-height: 150px;
+            height: auto;
+            max-height: none;
+            overflow: visible;
+        }
+
+        .promo-carousel {
+            overflow: hidden;
         }
 
         .promo-close-banner {
-            top: 8px !important;
-            right: 8px !important;
             width: 30px !important;
             height: 30px !important;
-            min-width: 30px !important;
-            min-height: 30px !important;
-            font-size: 0.78rem !important;
+            top: 8px !important;
+            right: 8px !important;
         }
 
-        .market-cap-header {
-            align-items: center !important;
+        .market-cap-search-top {
+            margin-bottom: 16px;
         }
 
-        .market-search-container {
-            width: auto !important;
-            margin-left: auto !important;
-        }
-
-        .market-search-container .market-search-box {
-            width: min(220px, 52vw) !important;
+        .market-cap-search-top .market-search-box {
+            width: 100%;
+            max-width: 320px;
         }
 
         .plan-card-premium.popular-plan::before {
-            top: 16px;
-            right: -38px;
-            width: 150px;
-            height: 31px;
-            font-size: 0.55rem;
-            letter-spacing: 0.8px;
+            width: 136px;
+            height: 37px;
+            font-size: 0.52rem;
+            letter-spacing: 0.65px;
         }
 
-        .plan-card-premium.popular-plan .plan-tier-badge:not(.popular) {
-            right: 12px !important;
-            top: 45px !important;
-        }
-
-        .plan-card-premium.popular-plan .plan-header-premium {
-            padding-top: 62px !important;
+        .plan-card-premium.popular-plan > .plan-tier-badge:not(.popular) {
+            top: 12px !important;
         }
     }
 
     @media (max-width: 480px) {
+        .auth-buttons {
+            margin-top: 12px !important;
+            padding-bottom: 6px;
+        }
+
         .promo-banner-section {
-            margin-bottom: 20px !important;
+            margin-top: calc(var(--measured-header-height) + var(--measured-balance-height) + var(--banner-safe-gap)) !important;
         }
 
         .promo-slide {
-            min-height: 150px !important;
+            min-height: 145px;
         }
 
         .promo-close-banner {
-            top: 7px !important;
-            right: 7px !important;
             width: 28px !important;
             height: 28px !important;
-            min-width: 28px !important;
-            min-height: 28px !important;
-        }
-
-        .market-cap-header {
-            gap: 10px !important;
-        }
-
-        .market-cap-header h2 {
-            flex: 1 1 auto;
-            min-width: 0;
-        }
-
-        .market-search-container {
-            flex: 0 0 auto;
-        }
-
-        .market-search-container .market-search-box {
-            width: 150px !important;
+            top: 7px !important;
+            right: 7px !important;
+            font-size: 0.72rem !important;
         }
 
         .plan-card-premium.popular-plan::before {
-            top: 14px;
-            right: -36px;
-            width: 140px;
-            height: 29px;
-            font-size: 0.5rem;
-        }
-
-        .plan-card-premium.popular-plan .plan-tier-badge:not(.popular) {
-            right: 10px !important;
-            top: 42px !important;
+            width: 116px;
+            height: 33px;
+            font-size: 0.44rem;
+            letter-spacing: 0.35px;
         }
     }
 </style>
 
-<script id="bithash-final-patch-js">
+<script id="bithash-final-eligibility-patch">
 (function () {
     'use strict';
 
-    // Re-measure the real header after mobile auth/menu expansion. The banner
-    // then uses the measured value instead of a hard-coded 72px assumption.
-    function syncBitHashLayout() {
-        const root = document.documentElement;
-        const header = document.querySelector('header');
-        const balance = document.getElementById('user-balance-container');
+    const BALANCE_ENDPOINT = 'https://bithash-backend-hz1a.onrender.com/api/users/balances';
 
-        const headerHeight = header
-            ? Math.ceil(header.getBoundingClientRect().height)
-            : 72;
-
-        const balanceVisible = balance &&
-            getComputedStyle(balance).display !== 'none';
-
-        const balanceHeight = balanceVisible
-            ? Math.ceil(balance.getBoundingClientRect().height)
-            : 0;
-
-        root.style.setProperty('--measured-header-height', headerHeight + 'px');
-        root.style.setProperty('--measured-balance-height', balanceHeight + 'px');
-
-        document.body.classList.toggle('has-balance-bar', !!balanceVisible);
+    function finiteNumber(value) {
+        const n = Number(value);
+        return Number.isFinite(n) && n >= 0 ? n : null;
     }
 
-    function scheduleBitHashLayoutSync() {
-        requestAnimationFrame(syncBitHashLayout);
+    function readBtcBalance(data) {
+        const candidates = [
+            data?.btcBalance,
+            data?.bitcoinBalance,
+            data?.btc,
+            data?.bitcoin,
+            data?.balances?.btc,
+            data?.balances?.bitcoin,
+            data?.data?.btcBalance,
+            data?.data?.bitcoinBalance,
+            data?.data?.btc,
+            data?.data?.bitcoin,
+            data?.data?.balances?.btc,
+            data?.data?.balances?.bitcoin,
+            data?.wallet?.btc,
+            data?.wallet?.bitcoin
+        ];
+
+        for (const value of candidates) {
+            const n = finiteNumber(value);
+            if (n !== null) return n;
+        }
+        return null;
     }
 
-    window.addEventListener('load', scheduleBitHashLayoutSync, { passive: true });
-    window.addEventListener('resize', scheduleBitHashLayoutSync, { passive: true });
-    window.addEventListener('orientationchange', scheduleBitHashLayoutSync, { passive: true });
+    function readUsdBalance(data) {
+        const main = finiteNumber(data?.main) ?? finiteNumber(data?.data?.main) ?? 0;
+        const matured = finiteNumber(data?.matured) ?? finiteNumber(data?.data?.matured) ?? 0;
+        return main + matured;
+    }
 
-    document.addEventListener('DOMContentLoaded', function () {
-        scheduleBitHashLayoutSync();
+    async function fetchRentBalance() {
+        const token = localStorage.getItem('jwtToken');
+        if (!token) return null;
 
-        const header = document.querySelector('header');
-        const balance = document.getElementById('user-balance-container');
-
-        if (header) {
-            new MutationObserver(scheduleBitHashLayoutSync).observe(header, {
-                attributes: true,
-                attributeFilter: ['class', 'style']
-            });
-        }
-
-        if (balance) {
-            new MutationObserver(scheduleBitHashLayoutSync).observe(balance, {
-                attributes: true,
-                attributeFilter: ['class', 'style']
-            });
-        }
-    });
-
-    // The plans endpoint is authoritative for plan data, while this client-side
-    // guard prevents the Rent button from becoming active unless BTC coverage
-    // is present. The backend must still enforce the same rule server-side.
-    window.refreshBTCPlanEligibility = function () {
-        document.querySelectorAll('.plan-card-premium').forEach(function (card) {
-            const button = card.querySelector('.plan-button-premium');
-            if (!button) return;
-
-            let payload = {};
-            try {
-                payload = JSON.parse(decodeURIComponent(button.dataset.planPayload || '{}'));
-            } catch (_) {
-                return;
-            }
-
-            const requiredCandidates = [
-                payload?.minAmountBTC,
-                payload?.investmentBTC,
-                payload?.btcRange?.min
-            ].map(Number).filter(Number.isFinite).filter(v => v > 0);
-
-            const requiredBTC = requiredCandidates[0] ||
-                ((Number(payload?.minAmount?.usd) || 0) / (Number(window.currentBTCPrice || 0) || 0));
-
-            if (!(requiredBTC > 0)) return;
-
-            // Prefer the balances object maintained by the page.
-            const main = Number(window.userBalances?.main);
-            const matured = Number(window.userBalances?.matured);
-            const btcPrice = Number(window.currentBTCPrice || 0);
-
-            if (Number.isFinite(main) && Number.isFinite(matured) && btcPrice > 0) {
-                const availableBTC = (Math.max(0, main) + Math.max(0, matured)) / btcPrice;
-
-                if (availableBTC < requiredBTC) {
-                    button.disabled = true;
-                    button.classList.remove('state-rent');
-                    button.classList.add('state-insufficient');
-                    button.textContent = 'Need ' + requiredBTC.toFixed(5) + ' BTC';
-                    button.title = 'Required Bitcoin balance: ' + requiredBTC.toFixed(5) +
-                        ' BTC. Available: ' + availableBTC.toFixed(5) + ' BTC';
-                }
-            }
+        const response = await fetch(BALANCE_ENDPOINT, {
+            headers: { 'Authorization': `Bearer ${token}` },
+            cache: 'no-store'
         });
+
+        if (!response.ok) throw new Error(`Balance request failed: ${response.status}`);
+        return response.json();
+    }
+
+    function resolveBtcBalance(data) {
+        const directBTC = readBtcBalance(data);
+        if (directBTC !== null) {
+            return { btc: directBTC, source: 'backend-btc' };
+        }
+
+        /* The current page's balances endpoint exposes main/matured fiat
+           balances, while the plan endpoint exposes minimum BTC amounts.
+           Convert the available fiat balance using the live BTC price already
+           maintained by the market module. This prevents a USD-only threshold
+           check from deciding eligibility. */
+        const btcPrice = finiteNumber(window.currentBTCPrice) || finiteNumber(
+            typeof currentBTCPrice !== 'undefined' ? currentBTCPrice : null
+        );
+
+        if (!btcPrice || btcPrice <= 0) return { btc: null, source: 'unavailable' };
+
+        return {
+            btc: readUsdBalance(data) / btcPrice,
+            source: 'fiat-to-btc-equivalent'
+        };
+    }
+
+    function getPlanMinBTC(plan) {
+        const direct = finiteNumber(
+            plan?.minAmountBTC ??
+            plan?.investmentBTC ??
+            plan?.btcRange?.min
+        );
+        if (direct !== null) return direct;
+
+        const usd = finiteNumber(plan?.minAmount?.usd);
+        const btcPrice = finiteNumber(window.currentBTCPrice) || finiteNumber(
+            typeof currentBTCPrice !== 'undefined' ? currentBTCPrice : null
+        );
+
+        return usd !== null && btcPrice > 0 ? usd / btcPrice : null;
+    }
+
+    async function hydratePlanBTCEligibility(plansData) {
+        const userContext = plansData?.userContext;
+        if (!userContext?.isLoggedIn) return plansData;
+
+        try {
+            const balanceData = await fetchRentBalance();
+            const resolved = resolveBtcBalance(balanceData);
+
+            plansData.userContext = {
+                ...userContext,
+                btcBalance: resolved.btc,
+                btcBalanceSource: resolved.source
+            };
+        } catch (error) {
+            plansData.userContext = {
+                ...userContext,
+                btcBalance: null,
+                btcBalanceSource: 'unavailable'
+            };
+        }
+
+        return plansData;
+    }
+
+    /* Re-check the balance immediately before opening the contract page so a
+       stale plan-card state cannot grant access after the balance changes. */
+    window.verifyPlanBtcBalanceBeforeRent = async function (planPayload) {
+        const token = localStorage.getItem('jwtToken');
+        if (!token) {
+            window.location.href = 'login';
+            return false;
+        }
+
+        let plan;
+        try {
+            plan = typeof planPayload === 'string'
+                ? JSON.parse(decodeURIComponent(planPayload))
+                : planPayload;
+        } catch {
+            showNotification('error', 'Contract Error', 'The selected mining contract could not be verified.');
+            return false;
+        }
+
+        const requiredBTC = getPlanMinBTC(plan);
+        if (requiredBTC === null) {
+            showNotification('error', 'Eligibility Unavailable', 'The Bitcoin requirement for this contract could not be verified.');
+            return false;
+        }
+
+        try {
+            const balanceData = await fetchRentBalance();
+            const resolved = resolveBtcBalance(balanceData);
+
+            if (resolved.btc === null) {
+                showNotification('warning', 'BTC Balance Unavailable', 'Your Bitcoin balance could not be verified. Please refresh and try again.');
+                return false;
+            }
+
+            if (resolved.btc + 1e-12 < requiredBTC) {
+                showNotification(
+                    'warning',
+                    'Insufficient Bitcoin Balance',
+                    `This contract requires at least ${requiredBTC.toFixed(5)} BTC.`
+                );
+                window.location.href = 'deposit';
+                return false;
+            }
+
+            return true;
+        } catch (error) {
+            showNotification('warning', 'Balance Verification Failed', 'Your Bitcoin balance could not be verified. Please try again.');
+            return false;
+        }
     };
+
+    /* Patch the existing renderer's card state at the source by wrapping the
+       plan button click handler through event delegation. */
+    document.addEventListener('click', async function (event) {
+        const button = event.target.closest('.plan-button-premium');
+        if (!button || button.disabled || !button.classList.contains('state-rent')) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        const planId = button.dataset.planId;
+        const planName = button.dataset.planName;
+        const payload = button.dataset.planPayload || '';
+
+        const allowed = await window.verifyPlanBtcBalanceBeforeRent(payload);
+        if (allowed && typeof redirectToCloudMining === 'function') {
+            redirectToCloudMining(planId, planName, payload);
+        }
+    }, true);
+
+    /* Re-render plan eligibility when the balance changes, without changing
+       the existing API contract. */
+    const originalFetchAndUpdateBalances = window.fetchAndUpdateBalances;
+    if (typeof originalFetchAndUpdateBalances === 'function') {
+        window.fetchAndUpdateBalances = async function () {
+            const result = await originalFetchAndUpdateBalances.apply(this, arguments);
+            if (typeof window.loadPlansData === 'function') {
+                setTimeout(() => window.loadPlansData(), 0);
+            }
+            return result;
+        };
+    }
 })();
 </script>
 
