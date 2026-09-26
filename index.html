@@ -719,6 +719,40 @@
             color: #FFFFFF;
         }
 
+        /* ============================================= */
+        /* FIX #1: CALCULATOR RESULT VIEW ON MOBILE - PREMIUM BACK BUTTON */
+        /* ============================================= */
+        .calculator-result-view {
+            display: none;
+        }
+
+        .calculator-back-btn {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            margin-bottom: 20px;
+        }
+
+        .calculator-back-btn:hover {
+            background: var(--accent);
+            color: #000000;
+            border-color: var(--accent);
+        }
+
+        .calculator-back-btn i {
+            font-size: 0.8rem;
+        }
+
         /* Mobile calculator */
         @media (max-width: 768px) {
             .mining-calculator-section {
@@ -772,6 +806,23 @@
 
             .result-value {
                 font-size: 0.95rem;
+            }
+
+            /* FIX #1: on mobile, hide inputs and show results full screen */
+            .calculator-container.show-results .calculator-inputs {
+                display: none;
+            }
+
+            .calculator-container.show-results .calculator-results {
+                display: flex;
+            }
+
+            .calculator-container.show-results .calculator-back-btn {
+                display: inline-flex;
+            }
+
+            .calculator-container:not(.show-results) .calculator-results {
+                display: none;
             }
         }
 
@@ -1184,6 +1235,36 @@
             z-index: 2;
         }
 
+        /* ============================================= */
+        /* FIX #2: PREMIUM DIAGONAL "MOST POPULAR" BADGE */
+        /* ============================================= */
+        .plan-card-premium.popular-plan .plan-tier-badge.popular {
+            display: none; /* Hide old badge */
+        }
+
+        .plan-card-premium.popular-plan::before {
+            content: "MOST POPULAR";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 140px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent), #FFD700);
+            color: #000000;
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: translate(30px, -10px) rotate(45deg);
+            z-index: 3;
+            pointer-events: none;
+            box-shadow: 0 4px 12px rgba(247, 166, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
         /* Mobile plan pagination */
         .plans-pagination {
             display: none;
@@ -1375,6 +1456,15 @@
                 display: flex;
                 margin-top: 16px;
             }
+
+            /* FIX #2: mobile popular badge adjustment */
+            .plan-card-premium.popular-plan::before {
+                width: 120px;
+                height: 34px;
+                font-size: 0.55rem;
+                transform: translate(25px, -8px) rotate(45deg);
+                letter-spacing: 0.6px;
+            }
         }
 
         @media (min-width: 769px) {
@@ -1410,6 +1500,15 @@
             .plan-range-row {
                 gap: 6px;
             }
+
+            /* FIX #2: mobile popular badge adjustment for very small screens */
+            .plan-card-premium.popular-plan::before {
+                width: 100px;
+                height: 30px;
+                font-size: 0.48rem;
+                transform: translate(18px, -6px) rotate(45deg);
+                letter-spacing: 0.4px;
+            }
         }
 
         @media (hover: none) {
@@ -1419,6 +1518,48 @@
 
             .plan-button-premium:hover::before {
                 left: -100%;
+            }
+        }
+
+        /* ============================================= */
+        /* FIX #3: PLAN TITLE AND SUBTITLE CENTERED SLIGHTLY DOWN */
+        /* ============================================= */
+        .plan-header-premium {
+            padding: 48px 24px 20px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            justify-content: center;
+            min-height: 120px;
+        }
+
+        .plan-header-premium .plan-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+            letter-spacing: -0.3px;
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            text-align: center;
+        }
+
+        .plan-header-premium .plan-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .plan-header-premium {
+                padding: 40px 18px 16px;
+                min-height: 100px;
             }
         }
 
@@ -3098,6 +3239,23 @@
             opacity: 0.7;
         }
 
+        /* ============================================= */
+        /* FIX #4: MARKET CAP PAGINATION AT BOTTOM */
+        /* ============================================= */
+        .market-pagination-bottom {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 24px;
+            padding: 16px 0;
+        }
+
+        .market-pagination-bottom .pagination-btn {
+            min-width: 100px;
+            height: 42px;
+        }
+
         @media (max-width: 768px) {
             .market-table th,
             .market-table td {
@@ -3132,6 +3290,11 @@
 
             .market-search-box {
                 width: 100%;
+            }
+
+            .market-pagination-bottom {
+                margin-top: 16px;
+                padding: 12px 0;
             }
         }
 
@@ -3517,7 +3680,9 @@
             opacity: 0.9;
         }
 
-        /* Footer - EXACT COPY FROM DASHBOARD PAGE */
+        /* ============================================= */
+        /* FIX #7: FOOTER - NO BORDERS, CONTACT BELOW SOCIAL */
+        /* ============================================= */
         footer#contact {
             position: relative;
             width: 100vw;
@@ -3752,17 +3917,32 @@
             white-space: nowrap;
         }
 
+        /* FIX #7: Footer contact below social on mobile and small screens */
         @media (max-width: 900px) {
             .footer-container {
-                grid-template-columns: 1fr;
-                gap: 28px;
+                display: flex;
+                flex-direction: column;
+                gap: 0;
                 padding: 34px 0 28px;
             }
 
+            .footer-about {
+                max-width: none;
+            }
+
+            .footer-social {
+                margin-bottom: 20px;
+            }
+
             .footer-contact {
-                padding: 24px 0 0;
+                padding: 0;
                 border-left: none;
                 border-top: none;
+                margin-top: 0;
+            }
+
+            .footer-title {
+                margin-bottom: 12px;
             }
         }
 
@@ -4884,6 +5064,22 @@
 
         .swiper-pagination-bullet-active {
             background: var(--accent);
+        }
+
+        /* FIX #5: Center trending cards on mobile */
+        @media (max-width: 768px) {
+            .swiper-wrapper {
+                justify-content: center;
+            }
+            .swiper-slide {
+                display: flex;
+                justify-content: center;
+            }
+            .card {
+                width: 100%;
+                max-width: 320px;
+                margin: 0 auto;
+            }
         }
 
         /* Asset Detail Modal */
@@ -6273,6 +6469,65 @@
                 gap: 10px;
             }
         }
+
+        /* ============================================= */
+        /* FIX #6: FULL WIDTH UTILIZATION ON MOBILE */
+        /* ============================================= */
+        @media (max-width: 768px) {
+            .container {
+                padding-left: 12px;
+                padding-right: 12px;
+                max-width: 100%;
+            }
+
+            .hero-container {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+
+            .market-cap-section .container,
+            .market-section .container,
+            .plans-section .container,
+            .mining-strip .container,
+            .mining-calculator-section .container,
+            .dashboard-preview-section .container,
+            .about-section .container,
+            .how-it-works-section .container,
+            .btc-news-section .container,
+            .cta-section .container,
+            .financing-section .container {
+                padding-left: 8px;
+                padding-right: 8px;
+                max-width: 100%;
+            }
+
+            .footer-container {
+                padding-left: 0;
+                padding-right: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+
+            .market-cap-section .container,
+            .market-section .container,
+            .plans-section .container,
+            .mining-strip .container,
+            .mining-calculator-section .container,
+            .dashboard-preview-section .container,
+            .about-section .container,
+            .how-it-works-section .container,
+            .btc-news-section .container,
+            .cta-section .container,
+            .financing-section .container {
+                padding-left: 6px;
+                padding-right: 6px;
+            }
+        }
     </style>
 
     <script>
@@ -6794,7 +7049,7 @@
                 <p>Estimate your potential returns before you commit. Adjust the investment amount and contract duration to see projected outcomes.</p>
             </div>
 
-            <div class="calculator-container">
+            <div class="calculator-container" id="calculator-container">
                 <div class="calculator-inputs">
                     <div class="calculator-mode-tabs">
                         <button class="calculator-mode-tab active" data-mode="investment" type="button">
@@ -7042,7 +7297,11 @@
                 <h2>Prices by Market Cap</h2>
                 <div class="market-search-container">
                     <input type="text" class="market-search-box" id="market-search-input" placeholder="Search coin...">
-                    <!-- FIX: Pagination moved to bottom of section -->
+                    <div class="market-pagination" id="market-pagination" style="display: none;">
+                        <button class="pagination-btn" id="market-prev" disabled data-analytics-event="market_prev_page">Previous</button>
+                        <span class="pagination-info" id="market-page-info">1/6</span>
+                        <button class="pagination-btn" id="market-next" data-analytics-event="market_next_page">Next</button>
+                    </div>
                 </div>
             </div>
 
@@ -7073,11 +7332,11 @@
                 </div>
             </div>
 
-            <!-- FIX: Pagination positioned at the bottom of the section -->
-            <div class="market-pagination" id="market-pagination" style="display: flex; justify-content: center; margin-top: 24px;">
-                <button class="pagination-btn" id="market-prev" disabled data-analytics-event="market_prev_page">Previous</button>
-                <span class="pagination-info" id="market-page-info" style="margin: 0 16px;">1/6</span>
-                <button class="pagination-btn" id="market-next" data-analytics-event="market_next_page">Next</button>
+            <!-- FIX #4: Market cap pagination at bottom -->
+            <div class="market-pagination-bottom" id="market-pagination-bottom">
+                <button class="pagination-btn" id="market-prev-bottom" disabled data-analytics-event="market_prev_page_bottom">Previous</button>
+                <span class="pagination-info" id="market-page-info-bottom">1/6</span>
+                <button class="pagination-btn" id="market-next-bottom" data-analytics-event="market_next_page_bottom">Next</button>
             </div>
         </div>
     </section>
@@ -7509,6 +7768,7 @@
                         document.getElementById('market-empty-state').style.display = 'none';
                         document.getElementById('market-table').style.display = 'table';
                         document.getElementById('market-pagination').style.display = 'flex';
+                        document.getElementById('market-pagination-bottom').style.display = 'flex';
 
                         if (marketDataInterval) clearInterval(marketDataInterval);
                         marketDataInterval = setInterval(() => fetchMarketDataFromBackend(), 30000);
@@ -7547,6 +7807,7 @@
                         document.getElementById('market-empty-state').style.display = 'none';
                         document.getElementById('market-table').style.display = 'table';
                         document.getElementById('market-pagination').style.display = 'flex';
+                        document.getElementById('market-pagination-bottom').style.display = 'flex';
                     }
                 }
             }, 15000);
@@ -7642,6 +7903,7 @@
             document.getElementById('market-table').style.display = 'none';
             document.getElementById('market-empty-state').style.display = 'block';
             document.getElementById('market-pagination').style.display = 'none';
+            document.getElementById('market-pagination-bottom').style.display = 'none';
             allMarketAssets = [];
             filteredMarketAssets = [];
         }
@@ -7651,8 +7913,11 @@
                 const tbody = document.getElementById('market-table-body');
                 tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:40px;">No assets found</td></tr>';
                 document.getElementById('market-page-info').textContent = `0/0`;
+                document.getElementById('market-page-info-bottom').textContent = `0/0`;
                 document.getElementById('market-prev').disabled = true;
                 document.getElementById('market-next').disabled = true;
+                document.getElementById('market-prev-bottom').disabled = true;
+                document.getElementById('market-next-bottom').disabled = true;
                 return;
             }
 
@@ -7739,8 +8004,11 @@
 
             const totalPages = Math.ceil(filteredMarketAssets.length / marketAssetsPerPage);
             document.getElementById('market-page-info').textContent = `${marketPage}/${totalPages || 1}`;
+            document.getElementById('market-page-info-bottom').textContent = `${marketPage}/${totalPages || 1}`;
             document.getElementById('market-prev').disabled = marketPage === 1;
             document.getElementById('market-next').disabled = marketPage === totalPages || totalPages === 0;
+            document.getElementById('market-prev-bottom').disabled = marketPage === 1;
+            document.getElementById('market-next-bottom').disabled = marketPage === totalPages || totalPages === 0;
         }
 
         function createMiniChart(containerId, priceData, isPositive) {
@@ -9261,6 +9529,7 @@
         // =============================================
         // CALCULATOR FUNCTIONALITY
         // FIX #9: hashrate mode hides all fields except Capital and Hashrate
+        // FIX #1: on mobile, hide inputs and show results full screen
         // =============================================
         const MINING_CALCULATOR_ENDPOINT = 'https://bithash-backend-hz1a.onrender.com/api/mining/calculator';
         let calculatorMode = 'investment';
@@ -9272,6 +9541,7 @@
             const durationBtns = document.querySelectorAll('.calculator-duration-btn');
             const submitBtn = document.getElementById('calculator-submit');
             const resultsContainer = document.getElementById('calculator-results');
+            const calculatorContainer = document.getElementById('calculator-container');
 
             // Mode switching
             modeTabs.forEach(tab => {
@@ -9396,10 +9666,15 @@
                             </div>
                         `;
                         resultsContainer.classList.remove('empty-state');
+
+                        // FIX #1: on mobile, show results view
+                        if (window.innerWidth <= 768) {
+                            calculatorContainer.classList.add('show-results');
+                        }
                         return;
                     }
 
-                    // Investment mode → full breakdown
+                    // Investment mode → full breakdown with duration in labels
                     let grossReturn = recommended.totalReturnUSD || 0;
                     let netProfit = recommended.totalProfitUSD || 0;
                     let fees = recommended.totalFeesUSD || 0;
@@ -9408,18 +9683,23 @@
                     let finalPayout = recommended.finalPayoutUSD || 0;
                     let roi = recommended.roiPercent || 0;
 
+                    // FIX #3: add duration labels and recommended contract note
                     resultsContainer.innerHTML = `
                         <div class="result-header">
                             <i class="fas fa-circle-check"></i>
-                            <h3>${recommended.planName || 'Contract Estimate'}</h3>
+                            <h3>Recommended Contract: ${recommended.planName || 'Contract Estimate'}</h3>
                         </div>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px; text-align: left;">
+                            <i class="fas fa-info-circle" style="color: var(--accent); margin-right: 6px;"></i>
+                            Projection for a ${duration}-month contract
+                        </p>
                         <div class="result-grid">
                             <div class="result-item full-width">
-                                <div class="result-label">Gross Return</div>
+                                <div class="result-label">Gross Return (${duration} Month)</div>
                                 <div class="result-value gross-return">${formatMoney(grossReturn)}</div>
                             </div>
                             <div class="result-item">
-                                <div class="result-label">Net Return</div>
+                                <div class="result-label">Net Return (${duration} Month)</div>
                                 <div class="result-value net-return">${formatMoney(netProfit)}</div>
                             </div>
                             <div class="result-item">
@@ -9439,12 +9719,17 @@
                                 <div class="result-value gross-return">${formatMoney(finalPayout)}</div>
                             </div>
                             <div class="result-item full-width">
-                                <div class="result-label">ROI</div>
+                                <div class="result-label">ROI (${duration} Month)</div>
                                 <div class="result-value net-return">${roi}%</div>
                             </div>
                         </div>
                     `;
                     resultsContainer.classList.remove('empty-state');
+
+                    // FIX #1: on mobile, show results view
+                    if (window.innerWidth <= 768) {
+                        calculatorContainer.classList.add('show-results');
+                    }
 
                 } catch (error) {
                     resultsContainer.innerHTML = `
@@ -9460,6 +9745,22 @@
                     submitBtn.innerHTML = '<i class="fas fa-chart-line"></i> Calculate Projection';
                 }
             });
+
+            // FIX #1: back button to return to inputs on mobile
+            // Create back button dynamically if it doesn't exist
+            if (!document.getElementById('calculator-back-btn')) {
+                const backBtn = document.createElement('button');
+                backBtn.id = 'calculator-back-btn';
+                backBtn.className = 'calculator-back-btn';
+                backBtn.innerHTML = '<i class="fas fa-arrow-left"></i> Back to Calculator';
+                backBtn.addEventListener('click', function() {
+                    calculatorContainer.classList.remove('show-results');
+                });
+
+                // Insert back button before the results container
+                const resultsParent = resultsContainer.parentNode;
+                resultsParent.insertBefore(backBtn, resultsContainer);
+            }
         }
 
         function formatMoney(value) {
@@ -9530,6 +9831,21 @@
                 });
 
                 document.getElementById('market-next').addEventListener('click', () => {
+                    const totalPages = Math.ceil(filteredMarketAssets.length / marketAssetsPerPage);
+                    if (marketPage < totalPages) {
+                        marketPage++;
+                        renderMarketTable();
+                    }
+                });
+
+                document.getElementById('market-prev-bottom').addEventListener('click', () => {
+                    if (marketPage > 1) {
+                        marketPage--;
+                        renderMarketTable();
+                    }
+                });
+
+                document.getElementById('market-next-bottom').addEventListener('click', () => {
                     const totalPages = Math.ceil(filteredMarketAssets.length / marketAssetsPerPage);
                     if (marketPage < totalPages) {
                         marketPage++;
@@ -10812,6 +11128,7 @@
         }
 
         // FIX #13: render trending with search on top, arrows on bottom
+        // FIX #5: center cards on mobile
         function renderTrendingCarousel(data) {
             const wrapper = document.getElementById('swiper-wrapper');
             if (!wrapper) return;
@@ -10887,8 +11204,12 @@
             swiperInstance = new Swiper('.mySwiper', {
                 slidesPerView: 1,
                 spaceBetween: 16,
+                centeredSlides: true,
                 pagination: { el: '.swiper-pagination', clickable: true },
-                breakpoints: { 640: { slidesPerView: 2 }, 1024: { slidesPerView: 4 } },
+                breakpoints: {
+                    640: { slidesPerView: 2, centeredSlides: false },
+                    1024: { slidesPerView: 4, centeredSlides: false }
+                },
                 autoplay: { delay: 5000, disableOnInteraction: false }
             });
             document.querySelectorAll('.card').forEach(cardEl => {
@@ -11002,8 +11323,6 @@
         }
     </script>
     <script src="tracker.js"></script>
-
-
 
 <!-- BitHash responsive layout patch: banner spacing, mobile content, news, footer and calculator -->
 <style id="bithash-responsive-patch">
