@@ -6123,7 +6123,208 @@
                 font-size: 0.7rem;
             }
         }
-    </style>
+    
+        /* ============================================================
+           BitHash responsive safety / premium contract UI patch
+           ============================================================ */
+        :root {
+            --banner-control-safe-space: 0px;
+            --mining-strip-border: rgba(212, 175, 55, 0.2);
+        }
+
+        /* The banner itself remains untouched: no crop, no object-position change. */
+        .promo-banner-section {
+            margin-top: calc(var(--site-header-height) + var(--banner-control-safe-space)) !important;
+        }
+
+        .promo-slide,
+        .promo-carousel,
+        .promo-slide-media {
+            box-sizing: border-box;
+        }
+
+        /* Plan ranges: Minimum / Maximum headers are horizontal, values sit directly below. */
+        .plan-metric-wide.plan-range-metric {
+            grid-column: 1 / -1;
+            min-width: 0;
+        }
+
+        .plan-range-head,
+        .plan-range-values {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 12px;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .plan-range-head {
+            margin-top: 4px;
+            color: var(--text-muted);
+            font-size: 0.64rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.55px;
+        }
+
+        .plan-range-head span,
+        .plan-range-values span {
+            min-width: 0;
+            text-align: center;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .plan-range-values {
+            margin-top: 3px;
+            color: var(--text-primary);
+            font-size: clamp(0.70rem, 1.15vw, 0.96rem);
+            font-weight: 700;
+        }
+
+        .plan-range-values span {
+            overflow: visible;
+            text-overflow: clip;
+        }
+
+        .plan-feature-text {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .plan-card-premium {
+            min-width: 0;
+        }
+
+        /* Calculator uses the same base surface and gold border treatment as the mining strip. */
+        .mining-calculator-section {
+            background: var(--bg-base) !important;
+        }
+
+        .calculator-inputs,
+        .calculator-results {
+            background: var(--bg-base) !important;
+            border: 1px solid var(--mining-strip-border) !important;
+            border-radius: 20px !important;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .calculator-inputs .input-label i,
+        .calculator-mode-tab i,
+        .calculator-submit-btn i,
+        .calculator-results .empty-icon i,
+        .result-header i {
+            display: none !important;
+        }
+
+        .calculator-inputs .input-label {
+            gap: 0;
+        }
+
+        .calculator-mode-tabs {
+            border-color: var(--mining-strip-border);
+        }
+
+        .calculator-mode-tab {
+            gap: 0;
+        }
+
+        .calculator-input-wrapper:focus-within,
+        .calculator-duration-btn.active {
+            border-color: var(--accent);
+        }
+
+        /* Trending / Top Movers: search directly under tabs; controls stay at bottom. */
+        .crypto-pagination-below {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            width: 100%;
+            margin-top: 8px !important;
+            padding-top: 4px;
+        }
+
+        .trending-search-row {
+            width: 100%;
+        }
+
+        .trending-search-row .market-search-box {
+            width: 100% !important;
+            max-width: none;
+            min-height: 42px;
+            border-radius: 12px;
+        }
+
+        .trending-pagination-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            width: 100%;
+        }
+
+        .trending-pagination-controls .pagination-btn {
+            flex: 0 0 40px;
+        }
+
+        @media (max-width: 768px) {
+            .plan-range-head,
+            .plan-range-values {
+                gap: 8px;
+            }
+
+            .plan-range-head {
+                font-size: 0.58rem;
+            }
+
+            .plan-range-values {
+                font-size: clamp(0.64rem, 2.75vw, 0.82rem);
+            }
+
+            .plan-metric {
+                min-width: 0;
+            }
+
+            .plan-range-values span {
+                white-space: nowrap;
+            }
+
+            .calculator-inputs,
+            .calculator-results {
+                border-radius: 16px !important;
+            }
+
+            .crypto-pagination-below {
+                gap: 12px;
+            }
+
+            .trending-search-row .market-search-box {
+                min-height: 40px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .plan-range-head,
+            .plan-range-values {
+                gap: 5px;
+            }
+
+            .plan-range-values {
+                font-size: 0.61rem;
+            }
+        }
+
+        /* Logged-in balance strip is fixed below the header, so reserve only its real height. */
+        body.has-balance-overlay .promo-banner-section {
+            margin-top: calc(var(--site-header-height) + var(--banner-control-safe-space)) !important;
+        }
+
+        @media (max-width: 768px) {
+            body.has-mobile-auth-overlay .promo-banner-section {
+                margin-top: calc(var(--site-header-height) + var(--banner-control-safe-space)) !important;
+            }
+        }
+</style>
 
     <script>
         (function () {
@@ -6171,143 +6372,6 @@
             }
         })();
     </script>
-
-    <style id="premium-layout-patch-v2">
-        :root { --site-header-height: 72px; --top-control-safe-gap: 8px; }
-        .promo-banner-section { margin-top: var(--site-header-height) !important; }
-
-        @media (max-width:768px) {
-            header.mobile-auth-visible { height:126px !important; }
-            header.mobile-auth-visible .header-container { height:100%; }
-        }
-
-        .plans-grid,.plans-scroll-container,.plans-scroll-container .plans-grid,
-        .plan-card-premium,.plan-body-premium,.plan-metrics,.plan-metric {
-            min-width:0; max-width:100%;
-        }
-        .plan-card-premium { overflow:hidden; }
-        .plan-metric-value,.plan-range-values span,.plan-feature,.plan-returns-value {
-            overflow-wrap:anywhere; word-break:break-word; white-space:normal !important;
-        }
-        .plan-range-metric { gap:8px; }
-        .plan-range-head,.plan-range-values {
-            display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-            column-gap:12px; width:100%;
-        }
-        .plan-range-head {
-            margin-top:2px; padding-top:7px; border-top:1px solid var(--border);
-            color:var(--text-muted); font-size:.62rem; font-weight:700;
-            letter-spacing:.5px; text-transform:uppercase;
-        }
-        .plan-range-head span,.plan-range-values span { min-width:0; }
-        .plan-range-head span:last-child,.plan-range-values span:last-child { text-align:right; }
-        .plan-range-values {
-            color:var(--text-primary); font-size:clamp(.72rem,1.1vw,.95rem);
-            font-weight:700; line-height:1.35; font-variant-numeric:tabular-nums;
-        }
-
-        .mining-calculator-section { background:var(--bg-base) !important; }
-        .mining-calculator-section .calculator-inputs,
-        .mining-calculator-section .calculator-results {
-            background:var(--bg-base) !important;
-            border:1px solid rgba(212,175,55,.2) !important;
-            border-radius:20px !important;
-            box-shadow:0 8px 30px rgba(0,0,0,.3) !important;
-        }
-        .mining-calculator-section .calculator-inputs,
-        .mining-calculator-section .calculator-results { padding:28px; }
-        .mining-calculator-section .calculator-input-wrapper,
-        .mining-calculator-section .calculator-mode-tabs,
-        .mining-calculator-section .calculator-duration-btn,
-        .mining-calculator-section .result-item {
-            background:rgba(255,255,255,.025);
-            border-color:rgba(212,175,55,.14);
-        }
-        .mining-calculator-section .calculator-input-wrapper:focus-within,
-        .mining-calculator-section .calculator-duration-btn:hover:not(.active) {
-            border-color:rgba(212,175,55,.55);
-        }
-        .mining-calculator-section .calculator-mode-tab.active,
-        .mining-calculator-section .calculator-duration-btn.active,
-        .mining-calculator-section .calculator-submit-btn {
-            background:var(--accent); border-color:var(--accent); color:#000;
-        }
-        .mining-calculator-section .calculator-submit-btn {
-            border-radius:12px; box-shadow:0 8px 22px rgba(247,166,0,.12);
-        }
-        .mining-calculator-section i,.mining-calculator-section .empty-icon { display:none !important; }
-        .mining-calculator-section .input-label,.mining-calculator-section .result-header { gap:0; }
-
-        #trending-pagination.crypto-pagination-below {
-            width:100%; display:flex; flex-direction:column; align-items:stretch;
-            gap:14px; margin-top:20px !important;
-        }
-        #trending-pagination .trending-pagination-search {
-            width:100%; display:flex; justify-content:center;
-        }
-        #trending-pagination .trending-pagination-search .market-search-box {
-            width:min(420px,100%); margin:0;
-        }
-        #trending-pagination .trending-pagination-controls {
-            width:100%; display:flex; justify-content:center; align-items:center; gap:14px;
-        }
-        #trending-pagination .pagination-btn { flex:0 0 40px; }
-        #trending-pagination .pagination-info { min-width:54px; text-align:center; }
-
-        @media (max-width:768px) {
-            .mining-calculator-section .calculator-inputs,
-            .mining-calculator-section .calculator-results { padding:22px 18px; }
-            .plan-range-head { font-size:.58rem; }
-            .plan-range-values { font-size:clamp(.68rem,3vw,.88rem); }
-        }
-        @media (max-width:380px) {
-            .plan-range-head,.plan-range-values { column-gap:7px; }
-            .plan-range-values { font-size:.66rem; }
-            #trending-pagination.crypto-pagination-below { gap:12px; }
-            #trending-pagination .trending-pagination-controls { gap:10px; }
-        }
-    </style>
-    <script>
-        (function initTopControlClearance() {
-            function syncTopControlsSpacing() {
-                const header=document.querySelector('header');
-                const auth=document.getElementById('auth-buttons');
-                const balance=document.getElementById('user-balance-container');
-                const promo=document.getElementById('promoBannerSection');
-                if(!header||!auth||!balance||!promo)return;
-
-                const isMobile=window.matchMedia('(max-width:768px)').matches;
-                const authVisible=getComputedStyle(auth).display!=='none';
-                const balanceVisible=getComputedStyle(balance).display!=='none';
-
-                header.classList.toggle('mobile-auth-visible',isMobile&&authVisible);
-
-                const headerHeight=header.offsetHeight||72;
-                const balanceHeight=balanceVisible?balance.offsetHeight:0;
-                const safeGap=((authVisible&&isMobile)||balanceVisible)?8:0;
-                promo.style.marginTop=`${headerHeight+balanceHeight+safeGap}px`;
-            }
-
-            function bind() {
-                const auth=document.getElementById('auth-buttons');
-                const balance=document.getElementById('user-balance-container');
-                if(!auth||!balance){requestAnimationFrame(bind);return;}
-
-                const observer=new MutationObserver(syncTopControlsSpacing);
-                observer.observe(auth,{attributes:true,attributeFilter:['style','class']});
-                observer.observe(balance,{attributes:true,attributeFilter:['style','class']});
-                window.addEventListener('resize',syncTopControlsSpacing,{passive:true});
-                window.addEventListener('load',syncTopControlsSpacing,{once:true});
-                syncTopControlsSpacing();
-                window.syncTopControlsSpacing=syncTopControlsSpacing;
-            }
-
-            if(document.readyState==='loading'){
-                document.addEventListener('DOMContentLoaded',bind,{once:true});
-            }else{bind();}
-        })();
-    </script>
-
 </head>
 <body>
 
@@ -6794,7 +6858,6 @@
 
                     <div class="calculator-field" id="investment-field">
                         <label class="input-label">
-                            <i class="fas fa-dollar-sign"></i>
                             Investment Amount
                         </label>
                         <div class="calculator-input-wrapper">
@@ -6805,7 +6868,6 @@
 
                     <div class="calculator-field" id="hashrate-field" style="display: none;">
                         <label class="input-label">
-                            <i class="fas fa-microchip"></i>
                             Target Hashrate
                         </label>
                         <div class="calculator-input-wrapper">
@@ -6816,7 +6878,6 @@
 
                     <div class="calculator-field">
                         <label class="input-label">
-                            <i class="fas fa-clock"></i>
                             Contract Duration
                         </label>
                         <div class="calculator-duration-options">
@@ -6829,12 +6890,12 @@
                     </div>
 
                     <button class="calculator-submit-btn" id="calculator-submit" type="button">
-                        <i class="fas fa-chart-line"></i>
                         Calculate Projection
                     </button>
                 </div>
 
                 <div class="calculator-results empty-state" id="calculator-results">
+                    <div class="empty-icon"></div>
                     <h3>Your projection appears here</h3>
                     <p>Run a calculation to see projected returns based on current contract terms.</p>
                 </div>
@@ -7279,7 +7340,6 @@
 
                 if (!token) {
                     if (userBalanceContainer) userBalanceContainer.style.display = 'none';
-                    if (window.syncTopControlsSpacing) window.syncTopControlsSpacing();
                     return;
                 }
 
@@ -7298,7 +7358,6 @@
                     updateBalancesWithFiat();
 
                     if (userBalanceContainer) userBalanceContainer.style.display = 'block';
-                    if (window.syncTopControlsSpacing) window.syncTopControlsSpacing();
                 } else {
                     document.getElementById('auth-buttons').style.display = 'flex';
                     document.getElementById('user-balance-container').style.display = 'none';
@@ -8425,11 +8484,8 @@
         }
 
         function formatNumberWithCommas(num) {
-            if (num === undefined || num === null || !Number.isFinite(Number(num))) return '--';
-            return new Intl.NumberFormat('en-US', {
-                useGrouping: true,
-                maximumFractionDigits: 20
-            }).format(Number(num));
+            if (num === undefined || num === null || isNaN(num)) return '--';
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         }
 
         // =============================================
@@ -8848,60 +8904,74 @@
             const isPopular = plan.isPopular || plan.tier === 'gold';
             const isBestValue = plan.isBestValue || plan.tier === 'standard';
             const delay = (index + 1) * 100;
-
             const popularClass = isPopular ? 'popular-plan' : '';
             const bestValueBadge = isBestValue ? '<span class="best-value-badge">Best Value</span>' : '';
 
-            // Build metrics with explicit Minimum / Maximum columns.
             const minAmount = Number(plan.minAmount?.usd || 0);
             const maxAmount = Number(plan.maxAmount?.usd || 0);
-            const minBTC = Number(plan.minAmountBTC || plan.investmentBTC || plan.btcRange?.min || 0);
+            const minBTC = Number(plan.minAmountBTC || plan.btcRange?.min || 0);
             const maxBTC = Number(plan.maxAmountBTC || plan.btcRange?.max || 0);
             const hashMin = Number(plan.hashrate?.min || plan.hashrateMin || 0);
             const hashMax = Number(plan.hashrate?.max || plan.hashrateMax || 0);
             const hashUnit = plan.hashrate?.unit || 'TH/s';
 
+            const formatWholeAmount = (value) => {
+                if (!Number.isFinite(value)) return '0';
+                return Number.isInteger(value)
+                    ? value.toLocaleString('en-US')
+                    : value.toLocaleString('en-US', { maximumFractionDigits: 8 });
+            };
+
+            const formatBTCAmount = (value) => Number.isFinite(value) ? value.toFixed(5) : '0.00000';
+
+            const formatHashrate = (value) => {
+                if (!Number.isFinite(value)) return '0';
+                if (value >= 1000) return value.toLocaleString('en-US', { maximumFractionDigits: 0 });
+                return value.toLocaleString('en-US', { maximumFractionDigits: 4 });
+            };
+
+            const rangeMetric = (label, icon, min, max, formatter, suffix = '') => `
+                <div class="plan-metric plan-metric-wide plan-range-metric">
+                    <div class="plan-metric-label"><i class="${icon}" aria-hidden="true"></i> ${label}</div>
+                    <div class="plan-range-head" aria-hidden="true">
+                        <span>Minimum</span>
+                        <span>Maximum</span>
+                    </div>
+                    <div class="plan-range-values">
+                        <span>${formatter(min)}${suffix}</span>
+                        <span>${formatter(max)}${suffix}</span>
+                    </div>
+                </div>
+            `;
+
             const metricsHtml = `
-                    <div class="plan-metrics">
-                        <div class="plan-metric plan-metric-wide plan-range-metric">
-                            <div class="plan-metric-label">Investment</div>
-                            <div class="plan-range-head"><span>Minimum</span><span>Maximum</span></div>
-                            <div class="plan-range-values"><span>$${formatNumberWithCommas(minAmount)}</span><span>$${formatNumberWithCommas(maxAmount)}</span></div>
-                        </div>
-                        <div class="plan-metric plan-metric-wide plan-range-metric">
-                            <div class="plan-metric-label">Bitcoin</div>
-                            <div class="plan-range-head"><span>Minimum</span><span>Maximum</span></div>
-                            <div class="plan-range-values"><span>${formatNumberWithCommas(minBTC)} BTC</span><span>${formatNumberWithCommas(maxBTC)} BTC</span></div>
-                        </div>
-                        <div class="plan-metric">
-                            <div class="plan-metric-label">Return</div>
-                            <div class="plan-metric-value highlight-positive">+${plan.percentage}%</div>
-                        </div>
-                        <div class="plan-metric">
-                            <div class="plan-metric-label">Duration</div>
-                            <div class="plan-metric-value">${plan.duration.hours}h</div>
-                        </div>
-                        <div class="plan-metric plan-metric-wide plan-range-metric">
-                            <div class="plan-metric-label">Hashpower</div>
-                            <div class="plan-range-head"><span>Minimum</span><span>Maximum</span></div>
-                            <div class="plan-range-values"><span>${formatNumberWithCommas(hashMin)} ${hashUnit}</span><span>${formatNumberWithCommas(hashMax)} ${hashUnit}</span></div>
-                        </div>
+                <div class="plan-metrics">
+                    ${rangeMetric('Investment', 'fas fa-coins', minAmount, maxAmount, value => '$' + formatWholeAmount(value))}
+                    ${rangeMetric('Bitcoin', 'fab fa-bitcoin', minBTC, maxBTC, formatBTCAmount, ' BTC')}
+                    <div class="plan-metric">
+                        <div class="plan-metric-label"><i class="fas fa-arrow-up" aria-hidden="true"></i> Return</div>
+                        <div class="plan-metric-value highlight-positive">+${plan.percentage}%</div>
                     </div>
-                `;
-
-            // Build features HTML
-            const featuresHtml = plan.features && plan.features.length > 0 ? `
-                    <div class="plan-features">
-                        ${plan.features.slice(0, 4).map(feature => `
-                                <div class="plan-feature">
-                                    <span class="feature-dot"></span>
-                                    ${feature}
-                                </div>
-                            `).join('')}
+                    <div class="plan-metric">
+                        <div class="plan-metric-label"><i class="fas fa-clock" aria-hidden="true"></i> Duration</div>
+                        <div class="plan-metric-value">${plan.duration?.hours || 0}h</div>
                     </div>
-                ` : '';
+                    ${rangeMetric('Hashpower', 'fas fa-microchip', hashMin, hashMax, formatHashrate, ` ${hashUnit}`)}
+                </div>
+            `;
 
-            // Daily return range
+            // Render every feature returned by the contracts endpoint; do not truncate the API payload.
+            const featuresHtml = Array.isArray(plan.features) && plan.features.length > 0 ? `
+                <div class="plan-features">
+                    ${plan.features.map(feature => `
+                        <div class="plan-feature">
+                            <span class="feature-dot"></span>
+                            <span class="plan-feature-text">${escapeHtmlAttribute(String(feature))}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            ` : '';
+
             function getPlanDailyReturnRange(plan) {
                 const daily = plan?.estimatedReturns?.daily;
                 const candidates = [
@@ -8913,11 +8983,9 @@
                     plan?.estimatedDailyReturnRange?.display,
                     plan?.estimatedDailyReturnRange
                 ];
-
                 const display = candidates.find(value =>
                     typeof value === 'string' && value.trim().length > 0
                 );
-
                 return display ? formatBTCText5(display.trim()) : '';
             }
 
@@ -8932,78 +9000,73 @@
                 </div>
             ` : '';
 
-            // Determine button state
+            // Gate the actionable rent state by the endpoint's permission plus the live balance.
             let buttonState = 'login';
             let buttonText = 'Login to Rent Hashrate';
             let buttonTooltip = 'Please login to rent hashrate';
             let disabled = true;
 
-            if (userContext && userContext.isLoggedIn) {
-                const mainBalance = Number(userContext.mainBalance?.usd) || 0;
-                const maturedBalance = Number(userContext.maturedBalance?.usd) || 0;
-                const totalBalance = mainBalance + maturedBalance;
-                const minimumRequired = Number(plan.minAmount?.usd) || 0;
-                const hasSufficientBalance = totalBalance >= minimumRequired;
+            if (userContext?.isLoggedIn) {
+                const totalBalanceUSD =
+                    (Number(userContext.mainBalance?.usd) || 0) +
+                    (Number(userContext.maturedBalance?.usd) || 0);
+                const minimumRequiredUSD = minAmount;
+                const hasSufficientBalance = totalBalanceUSD >= minimumRequiredUSD;
 
                 if (!hasSufficientBalance) {
                     buttonState = 'insufficient';
-                    buttonText = `Need $${minimumRequired.toLocaleString()}`;
-                    buttonTooltip = `Required balance for this plan: $${minimumRequired.toLocaleString()}`;
-                    disabled = true;
+                    buttonText = `Need $${formatWholeAmount(minimumRequiredUSD)}`;
+                    buttonTooltip = `Required balance for this contract: $${formatWholeAmount(minimumRequiredUSD)}`;
+                } else if (plan.canRent === false || userContext.canRent === false) {
+                    buttonState = plan.buttonState === 'kyc_required'
+                        ? 'kyc-required'
+                        : plan.buttonState === 'transaction_required'
+                            ? 'transaction-required'
+                            : 'restricted';
+                    buttonText = plan.buttonText || 'Eligibility Required';
+                    buttonTooltip = plan.buttonTooltip || 'Additional account eligibility is required';
                 } else {
                     buttonState = 'rent';
                     buttonText = 'Rent Hashrate';
-                    buttonTooltip = `Rent ${plan.hashrate} mining capacity`;
+                    buttonTooltip = `Rent ${plan.name || 'mining contract'} capacity`;
                     disabled = false;
                 }
-            } else {
-                buttonState = 'login';
-                buttonText = 'Login to Rent Hashrate';
-                buttonTooltip = 'Please login to rent hashrate';
-                disabled = true;
             }
 
             let buttonClass = 'plan-button-premium';
-            if (buttonState === 'rent') {
-                buttonClass += ' state-rent';
-                if (isPopular) buttonClass += ' popular-btn';
-            } else if (buttonState === 'login') {
-                buttonClass += ' state-login';
-            } else if (buttonState === 'insufficient') {
-                buttonClass += ' state-insufficient';
-            }
-
-            const disabledAttr = disabled ? 'disabled' : '';
+            if (buttonState === 'rent') buttonClass += ' state-rent' + (isPopular ? ' popular-btn' : '');
+            else if (buttonState === 'login') buttonClass += ' state-login';
+            else buttonClass += ' state-insufficient';
 
             return `
-                    <div class="plan-card-premium ${popularClass}" data-aos="fade-up" data-aos-delay="${delay}" data-analytics-section="plan-${plan.id}">
-                        <span class="plan-tier-badge" style="background:${plan.bgColor};color:${plan.color};border:1px solid ${plan.borderColor};">
-                            ${plan.badge}
-                        </span>
-                        ${isPopular ? '<span class="plan-tier-badge popular">Most Popular</span>' : ''}
-                        ${bestValueBadge}
+                <div class="plan-card-premium ${popularClass}" data-aos="fade-up" data-aos-delay="${delay}" data-analytics-section="contract-${plan.id || plan.planId || ''}">
+                    <span class="plan-tier-badge" style="background:${plan.bgColor};color:${plan.color};border:1px solid ${plan.borderColor};">
+                        ${plan.badge}
+                    </span>
+                    ${isPopular ? '<span class="plan-tier-badge popular">Most Popular</span>' : ''}
+                    ${bestValueBadge}
 
-                        <div class="plan-header-premium" style="background:linear-gradient(135deg, ${plan.color}15 0%, transparent 100%);">
-                            <div class="plan-name">${plan.name}</div>
-                            <div class="plan-subtitle">${plan.description || `${plan.badge} Cloud Mining`}</div>
-                        </div>
-
-                        <div class="plan-body-premium">
-                            ${metricsHtml}
-                            ${featuresHtml}
-                            ${returnsHtml}
-
-                            <button class="${buttonClass}"
-                                    data-plan-id="${plan.id}"
-                                    data-plan-name="${plan.name}"
-                                    data-analytics-event="plan_${plan.id}_rent"
-                                    ${disabledAttr}
-                                    title="${buttonTooltip}">
-                                ${buttonText}
-                            </button>
-                        </div>
+                    <div class="plan-header-premium" style="background:linear-gradient(135deg, ${plan.color}15 0%, transparent 100%);">
+                        <div class="plan-name">${plan.name || 'Mining Contract'}</div>
+                        <div class="plan-subtitle">${plan.description || 'SHA-256 mining contract'}</div>
                     </div>
-                `;
+
+                    <div class="plan-body-premium">
+                        ${metricsHtml}
+                        ${featuresHtml}
+                        ${returnsHtml}
+
+                        <button class="${buttonClass}"
+                                data-plan-id="${plan.id || plan.planId || ''}"
+                                data-plan-name="${plan.name || 'Mining Contract'}"
+                                data-analytics-event="contract_${plan.id || plan.planId || ''}_rent"
+                                ${disabled ? 'disabled' : ''}
+                                title="${buttonTooltip}">
+                            ${buttonText}
+                        </button>
+                    </div>
+                </div>
+            `;
         }
 
         // =============================================
@@ -9011,6 +9074,7 @@
         // =============================================
         function renderPremiumPlans(plansData) {
             const { plans, marketContext, userContext, estimatedReturns } = plansData;
+            window.__bitHashPlansById = Object.fromEntries((plans || []).map(plan => [String(plan.id || plan.planId), plan]));
 
             if (!plans || plans.length === 0) {
                 const emptyHtml = `
@@ -9142,8 +9206,21 @@
 
         function redirectToCloudMining(planId, planName) {
             const sessionToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-            const url = `cloudmining.html?plan=${planId}&name=${encodeURIComponent(planName)}&session=${sessionToken}&t=${Date.now()}`;
-            window.location.href = url;
+            const plan = window.__bitHashPlansById?.[String(planId)] || null;
+            const params = new URLSearchParams({
+                plan: String(planId || ''),
+                name: String(planName || plan?.name || 'Mining Contract'),
+                session: sessionToken,
+                t: String(Date.now())
+            });
+
+            // Carry the complete plan payload returned by /api/plans so the destination
+            // page receives the same contract data that was rendered here.
+            if (plan) {
+                params.set('planData', JSON.stringify(plan));
+            }
+
+            window.location.href = `cloudmining.html?${params.toString()}`;
         }
 
         // =============================================
@@ -9177,6 +9254,7 @@
 
                     // Reset results
                     resultsContainer.innerHTML = `
+                        <div class="empty-icon"></div>
                         <h3>Your projection appears here</h3>
                         <p>Run a calculation to see projected returns based on current contract terms.</p>
                     `;
@@ -9201,9 +9279,7 @@
                 // Validate
                 if (calculatorMode === 'investment' && (!investment || investment < 50)) {
                     resultsContainer.innerHTML = `
-                        <div class="empty-icon" style="color: var(--negative);">
-                            <i class="fas fa-exclamation-triangle"></i>
-                        </div>
+                        <div class="empty-icon" style="color: var(--negative);"></div>
                         <h3 style="color: var(--negative);">Invalid Investment</h3>
                         <p>Please enter an investment amount between $50 and $1,000,000.</p>
                     `;
@@ -9213,9 +9289,7 @@
 
                 if (calculatorMode === 'hashrate' && (!hashrate || hashrate <= 0)) {
                     resultsContainer.innerHTML = `
-                        <div class="empty-icon" style="color: var(--negative);">
-                            <i class="fas fa-exclamation-triangle"></i>
-                        </div>
+                        <div class="empty-icon" style="color: var(--negative);"></div>
                         <h3 style="color: var(--negative);">Invalid Hashrate</h3>
                         <p>Please enter a hashrate greater than zero.</p>
                     `;
@@ -9258,6 +9332,7 @@
                     const hashrateCalc = calcData.hashrateCalculation || {};
                     const recommendedHash = hashrateCalc.recommendedPlan || {};
 
+                    // Determine values based on mode
                     let grossReturn = 0;
                     let netProfit = 0;
                     let fees = 0;
@@ -9287,12 +9362,12 @@
                     const resultItems = calculatorMode === 'hashrate'
                         ? `
                             <div class="result-item">
-                                <div class="result-label">Hashrate</div>
-                                <div class="result-value hashrate">${formatNumberWithCommas(hashrateValue)} TH/s</div>
-                            </div>
-                            <div class="result-item">
                                 <div class="result-label">Capital</div>
                                 <div class="result-value capital">${formatMoney(capital)}</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">Hashrate</div>
+                                <div class="result-value hashrate">${formatNumberWithCommas(hashrateValue)} TH/s</div>
                             </div>
                         `
                         : `
@@ -9330,15 +9405,15 @@
                         <div class="result-header">
                             <h3>${recommended.planName || recommendedHash.planName || 'Contract Estimate'}</h3>
                         </div>
-                        <div class="result-grid">${resultItems}</div>
+                        <div class="result-grid">
+                            ${resultItems}
+                        </div>
                     `;
                     resultsContainer.classList.remove('empty-state');
 
                 } catch (error) {
                     resultsContainer.innerHTML = `
-                        <div class="empty-icon" style="color: var(--negative);">
-                            <i class="fas fa-exclamation-triangle"></i>
-                        </div>
+                        <div class="empty-icon" style="color: var(--negative);"></div>
                         <h3 style="color: var(--negative);">Calculation Failed</h3>
                         <p>${error.message || 'Unable to complete the calculation. Please try again.'}</p>
                     `;
@@ -10729,15 +10804,15 @@
                 if (container) container.appendChild(paginationDiv);
             }
             paginationDiv.innerHTML = `
-                <div class="trending-pagination-search">
-                    <input type="text" id="trending-search" class="market-search-box" placeholder="Search crypto..." aria-label="Search crypto">
-                </div>
-                <div class="trending-pagination-controls">
-                    <button class="pagination-btn" id="trending-prev" ${trendingPage === 1 ? 'disabled' : ''} data-analytics-event="trending_prev" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
-                    <span class="pagination-info">${trendingPage}/${totalPages || 1}</span>
-                    <button class="pagination-btn" id="trending-next" ${trendingPage === totalPages || totalPages === 0 ? 'disabled' : ''} data-analytics-event="trending_next" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
-                </div>
-            `;
+                        <div class="trending-search-row">
+                            <input type="text" id="trending-search" class="market-search-box" placeholder="Search crypto..." aria-label="Search crypto">
+                        </div>
+                        <div class="trending-pagination-controls">
+                            <button class="pagination-btn" id="trending-prev" ${trendingPage === 1 ? 'disabled' : ''} data-analytics-event="trending_prev"><i class="fas fa-chevron-left"></i></button>
+                            <span class="pagination-info">${trendingPage}/${totalPages || 1}</span>
+                            <button class="pagination-btn" id="trending-next" ${trendingPage === totalPages || totalPages === 0 ? 'disabled' : ''} data-analytics-event="trending_next"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    `;
 
             const prevBtnTrending = document.getElementById('trending-prev');
             const nextBtnTrending = document.getElementById('trending-next');
@@ -10848,7 +10923,59 @@
             initCookieConsent();
         });
     </script>
-    <script src="tracker.js"></script>
+    <script src="tracker.js">
+        // ============================================================
+        // Responsive header/banner collision guard
+        // ============================================================
+        function syncBannerControlSpacing() {
+            const root = document.documentElement;
+            const balance = document.getElementById('user-balance-container');
+            const auth = document.getElementById('auth-buttons');
+
+            const balanceVisible = !!balance && getComputedStyle(balance).display !== 'none';
+            const authVisible = !!auth && getComputedStyle(auth).display !== 'none';
+
+            document.body.classList.toggle('has-balance-overlay', balanceVisible);
+            document.body.classList.toggle('has-mobile-auth-overlay', authVisible);
+
+            const header = document.querySelector('header');
+            const headerBaseHeight = 72;
+            let safeSpace = 0;
+            if (balanceVisible) {
+                safeSpace = Math.max(10, balance.offsetHeight + 10);
+            } else if (authVisible && window.innerWidth <= 768) {
+                const expandedHeaderHeight = header ? header.offsetHeight : headerBaseHeight;
+                safeSpace = Math.max(10, (expandedHeaderHeight - headerBaseHeight) + 10);
+            }
+
+            root.style.setProperty('--banner-control-safe-space', `${Math.round(safeSpace)}px`);
+        }
+
+        function initBannerControlSpacingObserver() {
+            syncBannerControlSpacing();
+
+            const balance = document.getElementById('user-balance-container');
+            const auth = document.getElementById('auth-buttons');
+
+            if (balance) {
+                new MutationObserver(syncBannerControlSpacing).observe(balance, {
+                    attributes: true,
+                    attributeFilter: ['style', 'class']
+                });
+            }
+
+            if (auth) {
+                new MutationObserver(syncBannerControlSpacing).observe(auth, {
+                    attributes: true,
+                    attributeFilter: ['style', 'class']
+                });
+            }
+
+            window.addEventListener('resize', syncBannerControlSpacing, { passive: true });
+        }
+
+        document.addEventListener('DOMContentLoaded', initBannerControlSpacingObserver);
+</script>
 
 </body>
 </html>
