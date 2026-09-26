@@ -925,6 +925,16 @@
             animation: none;
         }
 
+        /* FIX #4: popular badge diagonal cut at the edge */
+        .plan-card-premium.popular-plan .plan-tier-badge.popular {
+            top: 0;
+            right: 0;
+            border-radius: 0 20px 0 20px;
+            padding: 6px 20px;
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 12% 100%);
+            font-size: 0.65rem;
+        }
+
         .plan-header-premium {
             padding: 28px 24px 20px 24px;
             position: relative;
@@ -933,6 +943,8 @@
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
+            align-items: center;
+            text-align: center;
         }
 
         .plan-header-premium .plan-name {
@@ -6273,6 +6285,259 @@
                 gap: 10px;
             }
         }
+
+        /* ============================================= */
+        /* ADDITIONAL FIXES FOR SPECIFIC REQUESTS      */
+        /* ============================================= */
+
+        /* FIX: Ensure the X button to close the banner is always visible */
+        .promo-close-banner {
+            z-index: 25;
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* FIX: Use buttons instead of arrows for pagination in plans, market cap, and trending */
+        .plans-pagination button {
+            /* already styled as text buttons */
+        }
+
+        .market-pagination .pagination-btn {
+            /* already styled as text buttons */
+        }
+
+        .trending-controls-bottom .pagination-btn {
+            /* already styled as text buttons */
+        }
+
+        /* FIX: Calculator on mobile - hide inputs and show results when calculating */
+        @media (max-width: 768px) {
+            .calculator-container {
+                grid-template-columns: 1fr;
+            }
+
+            .calculator-inputs.calculating {
+                display: none;
+            }
+
+            .calculator-results.calculating {
+                display: flex;
+            }
+
+            .calculator-results.empty-state {
+                display: flex;
+            }
+        }
+
+        /* FIX: Plan card header text centered and moved down */
+        .plan-header-premium {
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding-top: 40px;
+        }
+
+        .plan-header-premium .plan-name {
+            text-align: center;
+        }
+
+        .plan-header-premium .plan-subtitle {
+            text-align: center;
+        }
+
+        /* FIX: Most popular badge diagonal cut */
+        .plan-card-premium.popular-plan .plan-tier-badge.popular {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 12% 100%);
+        }
+
+        /* FIX: Trending cards centered on mobile */
+        @media (max-width: 768px) {
+            .swiper {
+                padding: 10px 0 20px;
+            }
+
+            .swiper-wrapper {
+                display: flex;
+                justify-content: center;
+            }
+
+            .swiper-slide {
+                display: flex;
+                justify-content: center;
+            }
+
+            .card {
+                margin: 0 auto;
+                width: 280px;
+                max-width: 90vw;
+            }
+        }
+
+        /* FIX: Market cap pagination at the bottom */
+        .market-cap-section .market-pagination {
+            display: none;
+        }
+
+        .market-cap-section .market-pagination-bottom {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            align-items: center;
+            margin-top: 20px;
+            padding: 12px 0;
+        }
+
+        .market-cap-section .market-pagination-bottom .pagination-btn {
+            min-width: 90px;
+            height: 40px;
+            padding: 0 16px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* FIX: Full width mobile layout */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 12px;
+                max-width: 100%;
+            }
+
+            .header-container {
+                padding: 10px 12px;
+            }
+
+            .hero-container {
+                padding: 0 12px;
+            }
+
+            .about-container {
+                padding: 0;
+            }
+
+            .plans-grid {
+                gap: 12px;
+            }
+
+            .dashboard-preview-grid {
+                gap: 10px;
+            }
+
+            .news-grid {
+                gap: 12px;
+            }
+
+            .steps-container {
+                gap: 12px;
+            }
+
+            .financing-premium-container {
+                padding: 0;
+            }
+
+            .footer-container {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .market-section .container {
+                padding: 0 12px;
+            }
+
+            .market-cap-section .container {
+                padding: 0 12px;
+            }
+
+            .btc-news-section .container {
+                padding: 0 12px;
+            }
+
+            .financing-section .container {
+                padding: 0 12px;
+            }
+
+            .about-section .container {
+                padding: 0 12px;
+            }
+
+            .how-it-works-section .container {
+                padding: 0 12px;
+            }
+
+            .dashboard-preview-section .container {
+                padding: 0 12px;
+            }
+
+            .mining-calculator-section .container {
+                padding: 0 12px;
+            }
+
+            .mining-strip .container {
+                padding: 0 12px;
+            }
+
+            .cta-section .container {
+                padding: 0 12px;
+            }
+
+            .promo-carousel-container {
+                padding: 0 30px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 8px;
+            }
+
+            .header-container {
+                padding: 8px 10px;
+            }
+
+            .hero-container {
+                padding: 0 10px;
+            }
+
+            .promo-carousel-container {
+                padding: 0 28px;
+            }
+
+            .footer-container {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+        }
+
+        /* FIX: Footer no borders */
+        footer#contact,
+        footer#contact .footer-bottom,
+        footer#contact .footer-legal,
+        footer#contact .footer-container {
+            border-top: none !important;
+            border-bottom: none !important;
+        }
+
+        /* FIX: Hide the old market pagination in the header and show at bottom */
+        .market-cap-header .market-pagination {
+            display: none;
+        }
+
+        /* FIX: Ensure market table is full width on mobile */
+        @media (max-width: 768px) {
+            .market-table-container {
+                width: 100%;
+                overflow-x: auto;
+            }
+
+            .market-table {
+                min-width: 900px;
+            }
+        }
     </style>
 
     <script>
@@ -6795,7 +7060,7 @@
             </div>
 
             <div class="calculator-container">
-                <div class="calculator-inputs">
+                <div class="calculator-inputs" id="calculator-inputs">
                     <div class="calculator-mode-tabs">
                         <button class="calculator-mode-tab active" data-mode="investment" type="button">
                             <i class="fas fa-dollar-sign"></i>
@@ -7075,6 +7340,13 @@
                     <p>Market data is refreshing soon</p>
                     <p class="sub-message">Please check back in a moment</p>
                 </div>
+            </div>
+
+            <!-- FIX: Market cap pagination at the bottom -->
+            <div class="market-pagination-bottom" id="market-pagination-bottom">
+                <button class="pagination-btn" id="market-prev-bottom" disabled data-analytics-event="market_prev_page_bottom">Previous</button>
+                <span class="pagination-info" id="market-page-info-bottom">1/6</span>
+                <button class="pagination-btn" id="market-next-bottom" data-analytics-event="market_next_page_bottom">Next</button>
             </div>
         </div>
     </section>
@@ -7650,6 +7922,13 @@
                 document.getElementById('market-page-info').textContent = `0/0`;
                 document.getElementById('market-prev').disabled = true;
                 document.getElementById('market-next').disabled = true;
+                // Also update bottom pagination
+                const bottomInfo = document.getElementById('market-page-info-bottom');
+                if (bottomInfo) bottomInfo.textContent = `0/0`;
+                const bottomPrev = document.getElementById('market-prev-bottom');
+                const bottomNext = document.getElementById('market-next-bottom');
+                if (bottomPrev) bottomPrev.disabled = true;
+                if (bottomNext) bottomNext.disabled = true;
                 return;
             }
 
@@ -7738,6 +8017,14 @@
             document.getElementById('market-page-info').textContent = `${marketPage}/${totalPages || 1}`;
             document.getElementById('market-prev').disabled = marketPage === 1;
             document.getElementById('market-next').disabled = marketPage === totalPages || totalPages === 0;
+
+            // Update bottom pagination
+            const bottomInfo = document.getElementById('market-page-info-bottom');
+            if (bottomInfo) bottomInfo.textContent = `${marketPage}/${totalPages || 1}`;
+            const bottomPrev = document.getElementById('market-prev-bottom');
+            const bottomNext = document.getElementById('market-next-bottom');
+            if (bottomPrev) bottomPrev.disabled = marketPage === 1;
+            if (bottomNext) bottomNext.disabled = marketPage === totalPages || totalPages === 0;
         }
 
         function createMiniChart(containerId, priceData, isPositive) {
@@ -9269,6 +9556,7 @@
             const durationBtns = document.querySelectorAll('.calculator-duration-btn');
             const submitBtn = document.getElementById('calculator-submit');
             const resultsContainer = document.getElementById('calculator-results');
+            const inputsContainer = document.getElementById('calculator-inputs');
 
             // Mode switching
             modeTabs.forEach(tab => {
@@ -9455,6 +9743,12 @@
                 } finally {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = '<i class="fas fa-chart-line"></i> Calculate Projection';
+
+                    // FIX #9: On mobile, hide inputs and show results after calculation
+                    if (window.innerWidth <= 768) {
+                        inputsContainer.classList.add('calculating');
+                        resultsContainer.classList.add('calculating');
+                    }
                 }
             });
         }
@@ -9533,6 +9827,27 @@
                         renderMarketTable();
                     }
                 });
+
+                // FIX: Market cap pagination at the bottom
+                const marketPrevBottom = document.getElementById('market-prev-bottom');
+                const marketNextBottom = document.getElementById('market-next-bottom');
+                if (marketPrevBottom) {
+                    marketPrevBottom.addEventListener('click', () => {
+                        if (marketPage > 1) {
+                            marketPage--;
+                            renderMarketTable();
+                        }
+                    });
+                }
+                if (marketNextBottom) {
+                    marketNextBottom.addEventListener('click', () => {
+                        const totalPages = Math.ceil(filteredMarketAssets.length / marketAssetsPerPage);
+                        if (marketPage < totalPages) {
+                            marketPage++;
+                            renderMarketTable();
+                        }
+                    });
+                }
 
                 document.getElementById('asset-modal-close').addEventListener('click', closeAssetDetailModal);
 
@@ -10999,8 +11314,6 @@
         }
     </script>
     <script src="tracker.js"></script>
-
-
 
 <!-- BitHash responsive layout patch: banner spacing, mobile content, news, footer and calculator -->
 <style id="bithash-responsive-patch">
