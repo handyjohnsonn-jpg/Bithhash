@@ -5656,22 +5656,9 @@
         }
 
         /* ============================================= */
-        /* FINAL LAYOUT STABILITY PATCH
-           - keeps the fixed header/balance bar out of the promo banner
-           - uses the real rendered balance height
-           - adds only a slight desktop breathing gap
-           - reduces excessive vertical gaps between neighboring sections
-        */
+        /* FIX #1/#2: LAYOUT SPACING PATCH */
+        /* Reserved safe gap between fixed bars and promo banner + auth buttons */
         /* ============================================= */
-        :root {
-            --site-header-height: 72px;
-            --banner-control-gap: 10px;
-            --balance-bar-gap: 10px;
-            --section-gap-tight: 28px;
-            --measured-header-height: 72px;
-            --measured-balance-height: 0px;
-        }
-
         header,
         header.scrolled {
             border-bottom: none !important;
@@ -5681,93 +5668,63 @@
             border: none !important;
         }
 
+        :root {
+            --site-header-height: 72px;
+            --banner-control-gap: 20px;
+        }
+
         .user-balance-container {
-            top: var(--measured-header-height, var(--site-header-height)) !important;
+            top: var(--site-header-height);
             border-bottom: none !important;
         }
 
         .promo-banner-section {
-            margin-top: var(--measured-header-height, var(--site-header-height)) !important;
+            margin-top: var(--site-header-height) !important;
             margin-bottom: var(--banner-control-gap) !important;
             border-bottom: none !important;
         }
 
+        /* FIX #1: when balance bar is visible, push banner down by bar height */
         body.has-balance-bar .promo-banner-section {
-            margin-top: calc(
-                var(--measured-header-height, var(--site-header-height)) +
-                var(--measured-balance-height, 0px) +
-                var(--banner-control-gap)
-            ) !important;
+            margin-top: calc(var(--site-header-height) + var(--balance-bar-gap)) !important;
         }
 
-        /* Neighboring major sections: remove accumulated whitespace without
-           changing their internal component layout. */
-        .market-section,
-        .market-cap-section,
-        .plans-section,
-        .dashboard-preview-section,
-        .about-section,
-        .how-it-works-section,
-        .btc-news-section,
-        .cta-section,
-        .financing-section,
-        .mining-strip,
-        .mining-calculator-section {
-            margin-top: 0 !important;
-            margin-bottom: 0 !important;
-        }
-
-        .plans-section { padding-top: 42px !important; padding-bottom: 42px !important; }
-        .mining-strip { padding-top: 22px !important; padding-bottom: 22px !important; }
-        .mining-calculator-section { padding-top: 42px !important; padding-bottom: 42px !important; }
-
+        /* FIX #2: mobile auth buttons no longer overlay banner */
         @media (max-width: 768px) {
             .auth-buttons {
                 position: static;
             }
 
             .promo-banner-section {
-                margin-top: var(--measured-header-height, var(--site-header-height)) !important;
-                margin-bottom: 8px !important;
+                margin-top: var(--site-header-height) !important;
+                margin-bottom: var(--banner-control-gap) !important;
                 padding-top: 10px !important;
                 padding-bottom: 10px !important;
             }
 
             body.has-balance-bar .promo-banner-section {
-                margin-top: calc(
-                    var(--measured-header-height, var(--site-header-height)) +
-                    var(--measured-balance-height, 0px) +
-                    8px
-                ) !important;
+                margin-top: calc(var(--site-header-height) + var(--balance-bar-gap)) !important;
             }
 
             .hero-section {
-                padding-top: 8px !important;
+                padding-top: var(--banner-control-gap) !important;
             }
-
-            .plans-section { padding-top: 32px !important; padding-bottom: 32px !important; }
-            .mining-strip { padding-top: 18px !important; padding-bottom: 18px !important; }
-            .mining-calculator-section { padding-top: 32px !important; padding-bottom: 32px !important; }
         }
 
         @media (max-width: 480px) {
             .promo-banner-section {
-                margin-top: var(--measured-header-height, var(--site-header-height)) !important;
-                margin-bottom: 6px !important;
+                margin-top: var(--site-header-height) !important;
+                margin-bottom: var(--banner-control-gap) !important;
                 padding-top: 8px !important;
                 padding-bottom: 8px !important;
             }
 
             body.has-balance-bar .promo-banner-section {
-                margin-top: calc(
-                    var(--measured-header-height, var(--site-header-height)) +
-                    var(--measured-balance-height, 0px) +
-                    6px
-                ) !important;
+                margin-top: calc(var(--site-header-height) + var(--balance-bar-gap)) !important;
             }
 
             .hero-section {
-                padding-top: 6px !important;
+                padding-top: var(--banner-control-gap) !important;
             }
         }
 
@@ -6619,161 +6576,6 @@
             }
         })();
     </script>
-
-    <!-- ============================================= -->
-    <!-- NEW PATCH STYLES FOR REQUESTED CHANGES ONLY -->
-    <!-- ============================================= -->
-    <style id="bithash-requested-patch">
-        /* === CHANGE 1: Reduce spacing between banner and auth buttons on mobile === */
-        @media (max-width: 768px) {
-            /* Reduce top padding of promo banner section slightly */
-            .promo-banner-section {
-                padding-top: 6px !important;
-                margin-bottom: 6px !important;
-            }
-            /* Auth buttons are hidden on mobile by default; when active, reduce gap */
-            .auth-buttons {
-                margin-top: 8px !important;
-            }
-        }
-        @media (max-width: 480px) {
-            .promo-banner-section {
-                padding-top: 4px !important;
-                margin-bottom: 4px !important;
-            }
-            .auth-buttons {
-                margin-top: 6px !important;
-            }
-        }
-
-        /* === CHANGE 2: Reduce spacing between banner and balance buttons on mobile and PC === */
-        /* On PC */
-        body.has-balance-bar .promo-banner-section {
-            margin-top: calc(
-                var(--measured-header-height, var(--site-header-height)) +
-                var(--measured-balance-height, 0px) +
-                6px
-            ) !important;
-        }
-        /* On mobile */
-        @media (max-width: 768px) {
-            body.has-balance-bar .promo-banner-section {
-                margin-top: calc(
-                    var(--measured-header-height, var(--site-header-height)) +
-                    var(--measured-balance-height, 0px) +
-                    6px
-                ) !important;
-            }
-        }
-        @media (max-width: 480px) {
-            body.has-balance-bar .promo-banner-section {
-                margin-top: calc(
-                    var(--measured-header-height, var(--site-header-height)) +
-                    var(--measured-balance-height, 0px) +
-                    4px
-                ) !important;
-            }
-        }
-
-        /* === CHANGE 3: PC Hero Section - Text left, Image right === */
-        @media (min-width: 1025px) {
-            .hero-container {
-                display: grid !important;
-                grid-template-columns: 1fr 1fr !important;
-                align-items: center !important;
-                gap: 40px !important;
-                max-width: 1200px !important;
-                padding: 0 20px !important;
-            }
-
-            .hero-content {
-                max-width: 100% !important;
-                margin: 0 !important;
-                text-align: left !important;
-            }
-
-            .hero-content h1 {
-                font-size: 3rem !important;
-                margin-left: 0 !important;
-                margin-right: 0 !important;
-                max-width: 100% !important;
-                text-align: left !important;
-            }
-
-            .hero-content p {
-                font-size: 1.2rem !important;
-                margin-left: 0 !important;
-                margin-right: 0 !important;
-                max-width: 100% !important;
-                text-align: left !important;
-            }
-
-            .total-cloud-miners-display {
-                margin: 25px 0 35px !important;
-                padding: 15px 0 !important;
-                text-align: left !important;
-            }
-
-            .cloud-miners-text {
-                font-size: 3rem !important;
-                text-align: left !important;
-            }
-
-            .cloud-miners-trust {
-                text-align: left !important;
-            }
-
-            .hero-buttons {
-                justify-content: flex-start !important;
-                margin: 30px 0 20px !important;
-            }
-
-            .hero-integrated-image {
-                width: 100% !important;
-                max-width: 100% !important;
-                margin: 0 !important;
-                opacity: 0.9 !important;
-                filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3)) !important;
-            }
-
-            .hero-integrated-image img {
-                width: 100% !important;
-                height: auto !important;
-                display: block !important;
-                object-fit: contain !important;
-            }
-        }
-
-        /* === CHANGE 4: Reduce width of mining strip slightly === */
-        .mining-strip .golden-card {
-            max-width: 1100px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        /* === CHANGE 5: Dashboard preview - Current Hashrate/Rewards/Contracts on one side, Mining Performance on the opposite === */
-        @media (min-width: 1025px) {
-            .dashboard-preview-grid {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 16px;
-                align-items: stretch;
-            }
-
-            /* Wrap the three cards in a left column (they stack) */
-            .dashboard-preview-card {
-                grid-column: 1 / 2;
-            }
-
-            /* The chart takes the right side, full height of the row */
-            .dashboard-preview-chart {
-                grid-column: 2 / 3;
-                grid-row: 1 / 3; /* span the three cards */
-                height: auto;
-                min-height: 200px;
-            }
-        }
-    </style>
 </head>
 <body>
 
@@ -7352,21 +7154,23 @@
             <div class="section-title" data-aos="fade-up">
                 <h2>Mining Dashboard</h2>
             </div>
-            <div class="dashboard-preview-grid" id="dashboard-preview-grid">
-                <div class="dashboard-preview-card">
-                    <div class="dash-card-label"><i class="fas fa-microchip" style="color: #9B59B6;"></i> Current Hashrate</div>
-                    <div class="dash-card-value" id="dash-hashrate">-- <span class="unit">PH/s</span></div>
-                    <div class="dash-card-change positive" id="dash-hashrate-change">+0.00%</div>
-                </div>
-                <div class="dashboard-preview-card">
-                    <div class="dash-card-label"><i class="fab fa-bitcoin" style="color: #F7931A;"></i> Mining Rewards (24h)</div>
-                    <div class="dash-card-value" id="dash-rewards">-- <span class="unit">BTC</span></div>
-                    <div class="dash-card-change positive" id="dash-rewards-change">+0.00%</div>
-                </div>
-                <div class="dashboard-preview-card">
-                    <div class="dash-card-label"><i class="fas fa-file-contract" style="color: #4A90D9;"></i> Active Contracts</div>
-                    <div class="dash-card-value" id="dash-contracts">--</div>
-                    <div class="dashboard-preview-status"></div>
+            <div class="dashboard-preview-layout" id="dashboard-preview-grid">
+                <div class="dashboard-preview-stats">
+                    <div class="dashboard-preview-card">
+                        <div class="dash-card-label"><i class="fas fa-microchip" style="color: #9B59B6;"></i> Current Hashrate</div>
+                        <div class="dash-card-value" id="dash-hashrate">-- <span class="unit">PH/s</span></div>
+                        <div class="dash-card-change positive" id="dash-hashrate-change">+0.00%</div>
+                    </div>
+                    <div class="dashboard-preview-card">
+                        <div class="dash-card-label"><i class="fab fa-bitcoin" style="color: #F7931A;"></i> Mining Rewards (24h)</div>
+                        <div class="dash-card-value" id="dash-rewards">-- <span class="unit">BTC</span></div>
+                        <div class="dash-card-change positive" id="dash-rewards-change">+0.00%</div>
+                    </div>
+                    <div class="dashboard-preview-card">
+                        <div class="dash-card-label"><i class="fas fa-file-contract" style="color: #4A90D9;"></i> Active Contracts</div>
+                        <div class="dash-card-value" id="dash-contracts">--</div>
+                        <div class="dashboard-preview-status"></div>
+                    </div>
                 </div>
                 <div class="dashboard-preview-chart">
                     <div class="dash-card-label" style="margin-bottom:8px;"><i class="fas fa-chart-line" style="color: var(--gold-light);"></i> Mining Performance (7d)</div>
@@ -7459,31 +7263,48 @@
     <!-- Trending / Top Movers -->
     <section class="market-section" id="trending-movers" data-analytics-section="trending-movers">
         <div class="container">
-            <div class="tabs">
-                <button class="active" id="trendingTabBtn" data-analytics-event="trending_tab">Trending</button>
-                <button id="topMoversTabBtn" data-analytics-event="top_movers_tab">Top Movers</button>
-            </div>
+            <div class="market-panels">
+                <section class="market-panel" id="trending-panel" aria-labelledby="trending-panel-title">
+                    <div class="market-panel-header">
+                        <h2 id="trending-panel-title">Trending</h2>
+                        <div class="market-panel-search">
+                            <label class="sr-only" for="trending-search">Search trending cryptocurrencies</label>
+                            <input type="text" id="trending-search" class="market-search-box" placeholder="Search trending..." autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="carousel-container">
+                        <div class="swiper market-swiper" id="trending-swiper">
+                            <div class="swiper-wrapper" id="trending-swiper-wrapper"></div>
+                            <div class="swiper-pagination" id="trending-swiper-pagination"></div>
+                        </div>
+                    </div>
+                    <div class="market-panel-pagination">
+                        <button class="pagination-btn" id="trending-prev" disabled type="button">Previous</button>
+                        <span class="pagination-info" id="trending-page-info">1/1</span>
+                        <button class="pagination-btn" id="trending-next" disabled type="button">Next</button>
+                    </div>
+                </section>
 
-            <!-- FIX #13: search on top, arrows at bottom -->
-            <div class="trending-controls-top">
-                <input type="text" id="trending-search" class="market-search-box" placeholder="Search crypto...">
-            </div>
-
-            <div class="carousel-container">
-                <div class="swiper mySwiper">
-                    <div class="swiper-wrapper" id="swiper-wrapper"></div>
-                    <div class="swiper-pagination"></div>
-                </div>
-            </div>
-
-            <div class="trending-controls-bottom" id="trending-pagination">
-                <button class="pagination-btn" id="trending-prev" disabled data-analytics-event="trending_prev">
-                    Previous
-                </button>
-                <span class="pagination-info" id="trending-page-info">1/1</span>
-                <button class="pagination-btn" id="trending-next" disabled data-analytics-event="trending_next">
-                    Next
-                </button>
+                <section class="market-panel" id="movers-panel" aria-labelledby="movers-panel-title">
+                    <div class="market-panel-header">
+                        <h2 id="movers-panel-title">Top Movers</h2>
+                        <div class="market-panel-search">
+                            <label class="sr-only" for="movers-search">Search top movers</label>
+                            <input type="text" id="movers-search" class="market-search-box" placeholder="Search top movers..." autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="carousel-container">
+                        <div class="swiper market-swiper" id="movers-swiper">
+                            <div class="swiper-wrapper" id="movers-swiper-wrapper"></div>
+                            <div class="swiper-pagination" id="movers-swiper-pagination"></div>
+                        </div>
+                    </div>
+                    <div class="market-panel-pagination">
+                        <button class="pagination-btn" id="movers-prev" disabled type="button">Previous</button>
+                        <span class="pagination-info" id="movers-page-info">1/1</span>
+                        <button class="pagination-btn" id="movers-next" disabled type="button">Next</button>
+                    </div>
+                </section>
             </div>
         </div>
     </section>
@@ -9474,52 +9295,24 @@
                 </div>
             ` : '';
 
-            // FINAL RENTAL ELIGIBILITY:
-            // The UI gate is based on the contract's required BTC amount, not USD.
-            // A second no-store BTC balance verification runs immediately before navigation.
+            // FIX #15: user can only rent if enough BALANCE (BTC holdings converted to USD)
             let buttonState = 'login';
             let buttonText = 'Login to Rent Hashrate';
             let buttonTooltip = 'Please login to rent hashrate';
             let disabled = true;
 
-            const requiredPlanBTC = Number(
-                plan.minAmountBTC ??
-                plan.investmentBTC ??
-                plan.btcRange?.min ??
-                plan.minAmount?.btc ??
-                0
-            );
-
             if (userContext && userContext.isLoggedIn) {
-                const availableMainBTC = Number(
-                    userContext.mainBalance?.btc ??
-                    userContext.mainBalance?.BTC ??
-                    userContext.mainBalance?.bitcoin ??
-                    userContext.mainBalance?.amountBTC ??
-                    0
-                ) || 0;
+                const mainBalance = Number(userContext.mainBalance?.usd) || 0;
+                const maturedBalance = Number(userContext.maturedBalance?.usd) || 0;
+                // backend already returns usd equivalents of full portfolio
+                const totalBalanceUSD = mainBalance + maturedBalance;
+                const minimumRequired = Number(plan.minAmount?.usd) || 0;
+                const hasSufficientBalance = totalBalanceUSD >= minimumRequired;
 
-                const availableMaturedBTC = Number(
-                    userContext.maturedBalance?.btc ??
-                    userContext.maturedBalance?.BTC ??
-                    userContext.maturedBalance?.bitcoin ??
-                    userContext.maturedBalance?.amountBTC ??
-                    0
-                ) || 0;
-
-                const availableBTC = availableMainBTC + availableMaturedBTC;
-                const hasValidRequirement = Number.isFinite(requiredPlanBTC) && requiredPlanBTC > 0;
-                const hasSufficientBTC = hasValidRequirement && availableBTC + 1e-12 >= requiredPlanBTC;
-
-                if (!hasValidRequirement) {
+                if (!hasSufficientBalance) {
                     buttonState = 'insufficient';
-                    buttonText = 'BTC Requirement Unavailable';
-                    buttonTooltip = 'This contract does not expose a valid BTC minimum. Rental is blocked.';
-                    disabled = true;
-                } else if (!hasSufficientBTC) {
-                    buttonState = 'insufficient';
-                    buttonText = `Need ${requiredPlanBTC.toFixed(5)} BTC`;
-                    buttonTooltip = `Required BTC for this contract: ${requiredPlanBTC.toFixed(5)} BTC`;
+                    buttonText = `Need $${minimumRequired.toLocaleString()}`;
+                    buttonTooltip = `Required balance for this contract: $${minimumRequired.toLocaleString()}`;
                     disabled = true;
                 } else {
                     buttonState = 'rent';
@@ -9554,10 +9347,6 @@
                 duration: plan.duration,
                 minAmount: plan.minAmount,
                 maxAmount: plan.maxAmount,
-                minAmountBTC: plan.minAmountBTC,
-                maxAmountBTC: plan.maxAmountBTC,
-                investmentBTC: plan.investmentBTC,
-                btcRange: plan.btcRange,
                 hashrate: plan.hashrate,
                 features: plan.features
             }));
@@ -11230,11 +11019,16 @@
         }
 
         let currentTrendingData = [];
-        let activeTab = 'trending';
-        let swiperInstance = null;
         let updateInterval = null;
         let trendingBackendIsResponding = false;
         let trendingFallbackInterval = null;
+        let allTrendingAssets = [];
+        const marketPanelState = {
+            trending: { page: 1, search: '' },
+            movers: { page: 1, search: '' }
+        };
+        const marketPanelSwipers = { trending: null, movers: null };
+        const marketPerPage = 5;
 
         async function fetchTrendingData() {
             try {
@@ -11248,17 +11042,13 @@
                         }
                         trendingBackendIsResponding = true;
                         return data.data.slice(0, 50);
-                    } else {
-                        throw new Error('No trending data from backend');
                     }
-                } else {
-                    throw new Error('Failed to fetch trending data');
+                    throw new Error('No trending data from backend');
                 }
+                throw new Error('Failed to fetch trending data');
             } catch (error) {
                 trendingBackendIsResponding = false;
-                if (!trendingFallbackInterval) {
-                    startTrendingFallbackFetching();
-                }
+                if (!trendingFallbackInterval) startTrendingFallbackFetching();
                 return [];
             }
         }
@@ -11270,161 +11060,105 @@
                     const fallbackData = await fetchFallbackMarketData();
                     if (fallbackData && fallbackData.length > 0) {
                         allTrendingAssets = fallbackData.slice(0, 50);
-                        filteredTrendingAssets = [...allTrendingAssets];
-                        trendingPage = 1;
-                        if (allTrendingAssets && allTrendingAssets.length > 0) {
-                            renderTrendingCarousel(filteredTrendingAssets);
-                        } else {
-                            const wrapper = document.getElementById('swiper-wrapper');
-                            if (wrapper) wrapper.innerHTML = '<div class="empty-market-message" style="padding:40px; text-align:center;">Data is refreshing soon</div>';
-                        }
+                        renderAllMarketPanels();
                     }
                 }
             }, 15000);
-        }
-
-        let trendingPage = 1;
-        const trendingPerPage = 5;
-        let allTrendingAssets = [];
-        let filteredTrendingAssets = [];
-        let trendingSearchTerm = '';
-
-        async function initTrendingMovers() {
-            const data = await fetchTrendingData();
-            allTrendingAssets = data;
-            filteredTrendingAssets = [...allTrendingAssets];
-            trendingPage = 1;
-            if (allTrendingAssets && allTrendingAssets.length > 0) {
-                renderTrendingCarousel(filteredTrendingAssets);
-            } else {
-                const wrapper = document.getElementById('swiper-wrapper');
-                if (wrapper) wrapper.innerHTML = '<div class="empty-market-message" style="padding:40px; text-align:center;">Data is refreshing soon</div>';
-            }
-            if (updateInterval) clearInterval(updateInterval);
-            updateInterval = setInterval(async () => {
-                const newData = await fetchTrendingData();
-                if (newData && newData.length) {
-                    allTrendingAssets = newData;
-                    filteredTrendingAssets = [...allTrendingAssets];
-                    applyTrendingSearch();
-                }
-            }, 15000);
-        }
-
-        function applyTrendingSearch() {
-            if (!trendingSearchTerm.trim()) {
-                filteredTrendingAssets = [...allTrendingAssets];
-            } else {
-                const term = trendingSearchTerm.toLowerCase();
-                filteredTrendingAssets = allTrendingAssets.filter(asset =>
-                    asset.name?.toLowerCase().includes(term) ||
-                    asset.symbol?.toLowerCase().includes(term)
-                );
-            }
-            trendingPage = 1;
-            renderTrendingCarousel(filteredTrendingAssets);
         }
 
         function getTopMovers(data) {
-            return [...data].sort((a, b) => Math.abs(b.price_change_percentage_24h) - Math.abs(a.price_change_percentage_24h));
+            return [...data].sort((a, b) => Math.abs(b.price_change_percentage_24h || 0) - Math.abs(a.price_change_percentage_24h || 0));
         }
 
-        // FIX #13: render trending with search on top, arrows on bottom
-        // FIX #5: center cards on mobile
-        function renderTrendingCarousel(data) {
-            const wrapper = document.getElementById('swiper-wrapper');
-            if (!wrapper) return;
-            if (!data || data.length === 0) {
-                wrapper.innerHTML = '<div class="empty-market-message" style="padding:40px; text-align:center;">Data is refreshing soon</div>';
-                return;
-            }
-            let itemsToShow = activeTab === 'trending' ? data : getTopMovers(data);
+        function getPanelItems(type) {
+            const state = marketPanelState[type];
+            const source = type === 'trending' ? allTrendingAssets : getTopMovers(allTrendingAssets);
+            const term = state.search.trim().toLowerCase();
+            if (!term) return source;
+            return source.filter(asset =>
+                asset.name?.toLowerCase().includes(term) ||
+                asset.symbol?.toLowerCase().includes(term)
+            );
+        }
 
-            const start = (trendingPage - 1) * trendingPerPage;
-            const end = start + trendingPerPage;
-            const pageItems = itemsToShow.slice(start, end);
+        function renderMarketPanel(type) {
+            const state = marketPanelState[type];
+            const wrapper = document.getElementById(`${type}-swiper-wrapper`);
+            const prev = document.getElementById(`${type}-prev`);
+            const next = document.getElementById(`${type}-next`);
+            const info = document.getElementById(`${type}-page-info`);
+            if (!wrapper) return;
+
+            const items = getPanelItems(type);
+            const totalPages = Math.max(1, Math.ceil(items.length / marketPerPage));
+            state.page = Math.min(Math.max(1, state.page), totalPages);
+            const start = (state.page - 1) * marketPerPage;
+            const pageItems = items.slice(start, start + marketPerPage);
 
             wrapper.innerHTML = '';
-            pageItems.forEach(coin => {
-                const card = document.createElement('div');
-                card.className = 'swiper-slide';
-                const change = coin.price_change_percentage_24h || 0;
-                const changeClass = change >= 0 ? 'positive' : 'negative';
-                const changeSign = change >= 0 ? '+' : '';
-                const priceFormatted = formatUSD(coin.current_price);
-                const chartId = `spark-${coin.id}-${Date.now()}-${Math.random()}`;
-                card.innerHTML = `
-                            <div class="card" data-symbol="${coin.symbol}" data-name="${coin.name}">
-                                <div class="header">
-                                    <img src="${coin.image}" alt="${coin.name}" onerror="this.src='https://assets.coingecko.com/coins/images/1/large/bitcoin.png'">
-                                    <div>
-                                        <h4>${coin.name}</h4>
-                                        <span>${coin.symbol.toUpperCase()}</span>
-                                    </div>
-                                </div>
-                                <canvas class="chart" id="${chartId}"></canvas>
-                                <div class="footer">
-                                    <div>
-                                        <h3>${priceFormatted}</h3>
-                                        <span class="${changeClass}">${changeSign}${change.toFixed(2)}% 24H</span>
-                                    </div>
-                                    <button class="btn-buy-small" data-analytics-event="trending_buy_${coin.symbol}">Buy</button>
-                                </div>
+            if (!pageItems.length) {
+                wrapper.innerHTML = '<div class="empty-market-message" style="padding:40px; text-align:center; width:100%;">No matching assets found</div>';
+            } else {
+                pageItems.forEach(coin => {
+                    const card = document.createElement('div');
+                    card.className = 'swiper-slide';
+                    const change = Number(coin.price_change_percentage_24h || 0);
+                    const changeClass = change >= 0 ? 'positive' : 'negative';
+                    const changeSign = change >= 0 ? '+' : '';
+                    const priceFormatted = formatUSD(coin.current_price);
+                    const chartId = `spark-${type}-${coin.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+                    card.innerHTML = `
+                        <div class="card" data-symbol="${coin.symbol}" data-name="${coin.name}">
+                            <div class="header">
+                                <img src="${coin.image}" alt="${coin.name}" onerror="this.src='https://assets.coingecko.com/coins/images/1/large/bitcoin.png'">
+                                <div><h4>${coin.name}</h4><span>${coin.symbol.toUpperCase()}</span></div>
                             </div>
-                        `;
-                wrapper.appendChild(card);
-                setTimeout(() => {
-                    const canvasElem = document.getElementById(chartId);
-                    if (canvasElem && coin.sparkline_in_7d && coin.sparkline_in_7d.price) {
-                        drawSparkline(canvasElem, coin.sparkline_in_7d.price, change >= 0);
-                    }
-                }, 50);
-            });
-
-            const totalPages = Math.ceil(itemsToShow.length / trendingPerPage);
-            const prevBtnTrending = document.getElementById('trending-prev');
-            const nextBtnTrending = document.getElementById('trending-next');
-            const trendingPageInfo = document.getElementById('trending-page-info');
-
-            if (trendingPageInfo) {
-                trendingPageInfo.textContent = `${trendingPage}/${totalPages || 1}`;
-            }
-            if (prevBtnTrending) prevBtnTrending.disabled = (trendingPage <= 1);
-            if (nextBtnTrending) nextBtnTrending.disabled = (trendingPage >= totalPages || totalPages === 0);
-
-            // Bind search input (only once)
-            const searchInputTrending = document.getElementById('trending-search');
-            if (searchInputTrending && !searchInputTrending.dataset.bound) {
-                searchInputTrending.dataset.bound = '1';
-                searchInputTrending.addEventListener('input', (e) => {
-                    trendingSearchTerm = e.target.value;
-                    applyTrendingSearch();
+                            <canvas class="chart" id="${chartId}"></canvas>
+                            <div class="footer">
+                                <div><h3>${priceFormatted}</h3><span class="${changeClass}">${changeSign}${change.toFixed(2)}% 24H</span></div>
+                                <button class="btn-buy-small" type="button">Buy</button>
+                            </div>
+                        </div>`;
+                    wrapper.appendChild(card);
+                    setTimeout(() => {
+                        const canvas = document.getElementById(chartId);
+                        if (canvas && coin.sparkline_in_7d?.price) drawSparkline(canvas, coin.sparkline_in_7d.price, change >= 0);
+                    }, 50);
                 });
             }
 
-            if (swiperInstance) swiperInstance.destroy(true, true);
-            swiperInstance = new Swiper('.mySwiper', {
-                slidesPerView: 1,
-                spaceBetween: 16,
-                centeredSlides: true,
-                pagination: { el: '.swiper-pagination', clickable: true },
-                breakpoints: {
-                    640: { slidesPerView: 2, centeredSlides: false },
-                    1024: { slidesPerView: 4, centeredSlides: false }
-                },
-                autoplay: { delay: 5000, disableOnInteraction: false }
-            });
-            document.querySelectorAll('.card').forEach(cardEl => {
-                const newCardEl = cardEl.cloneNode(true);
-                cardEl.parentNode.replaceChild(newCardEl, cardEl);
-                newCardEl.addEventListener('click', (e) => {
-                    if (e.target.classList.contains('btn-buy-small')) {
+            if (info) info.textContent = `${state.page}/${totalPages}`;
+            if (prev) prev.disabled = state.page <= 1;
+            if (next) next.disabled = state.page >= totalPages || totalPages === 0;
+
+            if (marketPanelSwipers[type]) {
+                marketPanelSwipers[type].destroy(true, true);
+                marketPanelSwipers[type] = null;
+            }
+            const swiperEl = document.getElementById(`${type}-swiper`);
+            if (swiperEl && pageItems.length) {
+                marketPanelSwipers[type] = new Swiper(swiperEl, {
+                    slidesPerView: 1,
+                    spaceBetween: 12,
+                    centeredSlides: true,
+                    pagination: { el: `#${type}-swiper-pagination`, clickable: true },
+                    breakpoints: {
+                        560: { slidesPerView: 2, centeredSlides: false },
+                        1100: { slidesPerView: 2, centeredSlides: false }
+                    },
+                    autoplay: { delay: 5000, disableOnInteraction: false }
+                });
+            }
+
+            wrapper.querySelectorAll('.card').forEach(cardEl => {
+                cardEl.addEventListener('click', (e) => {
+                    if (e.target.closest('.btn-buy-small')) {
                         e.stopPropagation();
-                        const symbol = newCardEl.getAttribute('data-symbol');
+                        const symbol = cardEl.getAttribute('data-symbol');
                         if (symbol) openBuyModal(symbol);
                         return;
                     }
-                    const symbol = newCardEl.getAttribute('data-symbol');
+                    const symbol = cardEl.getAttribute('data-symbol');
                     if (symbol) {
                         const sessionId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
                         window.location.href = `trading.html?symbol=${symbol}&session=${sessionId}&t=${Date.now()}`;
@@ -11433,32 +11167,56 @@
             });
         }
 
-        // FIX #13: page buttons at bottom, wired once
-        (function bindTrendingPaginationOnce() {
-            const prevBtnTrending = document.getElementById('trending-prev');
-            const nextBtnTrending = document.getElementById('trending-next');
+        function renderAllMarketPanels() {
+            renderMarketPanel('trending');
+            renderMarketPanel('movers');
+        }
 
-            if (prevBtnTrending && !prevBtnTrending.dataset.bound) {
-                prevBtnTrending.dataset.bound = '1';
-                prevBtnTrending.addEventListener('click', () => {
-                    if (trendingPage > 1) {
-                        trendingPage--;
-                        renderTrendingCarousel(filteredTrendingAssets);
-                    }
+        function bindMarketPanelControls(type) {
+            const state = marketPanelState[type];
+            const search = document.getElementById(`${type}-search`);
+            const prev = document.getElementById(`${type}-prev`);
+            const next = document.getElementById(`${type}-next`);
+            if (search && !search.dataset.bound) {
+                search.dataset.bound = '1';
+                search.addEventListener('input', e => {
+                    state.search = e.target.value;
+                    state.page = 1;
+                    renderMarketPanel(type);
                 });
             }
-            if (nextBtnTrending && !nextBtnTrending.dataset.bound) {
-                nextBtnTrending.dataset.bound = '1';
-                nextBtnTrending.addEventListener('click', () => {
-                    const items = activeTab === 'trending' ? filteredTrendingAssets : getTopMovers(filteredTrendingAssets);
-                    const total = Math.ceil(items.length / trendingPerPage);
-                    if (trendingPage < total) {
-                        trendingPage++;
-                        renderTrendingCarousel(filteredTrendingAssets);
-                    }
+            if (prev && !prev.dataset.bound) {
+                prev.dataset.bound = '1';
+                prev.addEventListener('click', () => { if (state.page > 1) { state.page--; renderMarketPanel(type); } });
+            }
+            if (next && !next.dataset.bound) {
+                next.dataset.bound = '1';
+                next.addEventListener('click', () => {
+                    const total = Math.ceil(getPanelItems(type).length / marketPerPage);
+                    if (state.page < total) { state.page++; renderMarketPanel(type); }
                 });
             }
-        })();
+        }
+
+        async function initTrendingMovers() {
+            bindMarketPanelControls('trending');
+            bindMarketPanelControls('movers');
+            const data = await fetchTrendingData();
+            if (data && data.length) {
+                allTrendingAssets = data;
+                renderAllMarketPanels();
+            } else {
+                renderAllMarketPanels();
+            }
+            if (updateInterval) clearInterval(updateInterval);
+            updateInterval = setInterval(async () => {
+                const newData = await fetchTrendingData();
+                if (newData && newData.length) {
+                    allTrendingAssets = newData;
+                    renderAllMarketPanels();
+                }
+            }, 15000);
+        }
 
         function drawSparkline(canvas, priceData, isPositive) {
             if (!canvas || !priceData || !priceData.length) return;
@@ -11481,29 +11239,6 @@
             grad.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.fillStyle = grad;
             ctx.fill();
-        }
-
-        const trendingTabBtn = document.getElementById('trendingTabBtn');
-        const topMoversTabBtn = document.getElementById('topMoversTabBtn');
-        if (trendingTabBtn) {
-            trendingTabBtn.addEventListener('click', () => {
-                activeTab = 'trending';
-                trendingPage = 1;
-                trendingTabBtn.classList.add('active');
-                if (topMoversTabBtn) topMoversTabBtn.classList.remove('active');
-                if (filteredTrendingAssets.length) renderTrendingCarousel(filteredTrendingAssets);
-                else initTrendingMovers();
-            });
-        }
-        if (topMoversTabBtn) {
-            topMoversTabBtn.addEventListener('click', () => {
-                activeTab = 'movers';
-                trendingPage = 1;
-                topMoversTabBtn.classList.add('active');
-                if (trendingTabBtn) trendingTabBtn.classList.remove('active');
-                if (filteredTrendingAssets.length) renderTrendingCarousel(filteredTrendingAssets);
-                else initTrendingMovers();
-            });
         }
 
         window.showNotification = showNotification;
@@ -11854,192 +11589,262 @@
 @media(max-width:520px){.market-cap-header{flex-direction:column!important;align-items:stretch!important;gap:10px!important}.market-search-container{width:100%!important;flex:0 0 auto!important}.plan-card-premium.popular-plan .plan-header-premium{padding-top:54px!important}}
 </style>
 <script id="bithash-final-stability-js">
+(function(){'use strict';
+let layoutFrame=0;
+function syncFixedLayers(){cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(function(){const r=document.documentElement,h=document.querySelector('header'),b=document.getElementById('user-balance-container');const hh=h?Math.ceil(h.getBoundingClientRect().height):72;const visible=b&&getComputedStyle(b).display!=='none';const bh=visible?Math.ceil(b.getBoundingClientRect().height):0;r.style.setProperty('--measured-header-height',hh+'px');r.style.setProperty('--measured-balance-height',bh+'px')})}
+window.addEventListener('load',syncFixedLayers,{passive:true});window.addEventListener('resize',syncFixedLayers,{passive:true});window.addEventListener('orientationchange',syncFixedLayers,{passive:true});
+if(window.ResizeObserver){const ro=new ResizeObserver(syncFixedLayers);const bind=()=>{const h=document.querySelector('header'),b=document.getElementById('user-balance-container');if(h)ro.observe(h);if(b)ro.observe(b)};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind()}
+function readBTC(v){if(typeof v==='number')return Number.isFinite(v)?v:0;if(!v||typeof v!=='object')return 0;for(const k of ['btc','BTC','bitcoin','amountBTC','btcAmount','availableBTC','availableBtc','amount']){const n=Number(v[k]);if(Number.isFinite(n)&&n>=0)return n}return 0}
+function requiredBTC(btn){try{const p=decodeURIComponent(btn.dataset.planPayload||'');const x=p?JSON.parse(p):{};return Number(x.minAmountBTC??x.investmentBTC??x.btcRange?.min??x.minAmount?.btc??0)}catch(_){return 0}}
+async function verifyBTC(btn){const token=localStorage.getItem('jwtToken');if(!token){window.location.href='login';return false}const req=requiredBTC(btn);if(!(req>0)){showNotification('error','BTC requirement unavailable','This contract does not expose a valid BTC minimum. Rental has been blocked.');return false}try{const res=await fetch('https://bithash-backend-hz1a.onrender.com/api/users/balances',{headers:{Authorization:`Bearer ${token}`},cache:'no-store'});if(!res.ok)throw new Error('balance request failed');const d=await res.json();const total=readBTC(d.main)+readBTC(d.matured);if(total+1e-12<req){showNotification('warning','Insufficient BTC balance',`You need at least ${req.toFixed(5)} BTC to rent this contract. Your available BTC is ${total.toFixed(5)} BTC.`);return false}return true}catch(e){showNotification('error','BTC balance could not be verified','Rental is blocked until your Bitcoin balance can be verified.');return false}}
+function bindRentGuard(){document.addEventListener('click',async function(e){const b=e.target.closest('.plan-button-premium.state-rent');if(!b||b.dataset.bhRentChecking==='1')return;e.preventDefault();e.stopImmediatePropagation();b.dataset.bhRentChecking='1';b.disabled=true;const original=b.innerHTML;b.innerHTML='<i class="fas fa-spinner fa-spin"></i> Verifying BTC...';const ok=await verifyBTC(b);if(ok){const id=b.dataset.planId,name=b.dataset.planName,p=b.dataset.planPayload||'';if(typeof redirectToCloudMining==='function')redirectToCloudMining(id,name,p)}else{b.disabled=false;b.innerHTML=original;delete b.dataset.bhRentChecking}},true)}
+function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+})();
+</script>
+\n<style id="bithash-requested-layout-patch">
+/* =========================================================
+   REQUESTED LAYOUT PATCH — 2026-09-26
+   - Reduce banner/control clearance without using overlap/negative offsets
+   - Desktop market panels: Trending left / Top Movers right
+   - Independent search + pagination state for each panel
+   - Narrow mining strip slightly
+   - Desktop dashboard: metric group left / 7d performance right
+   ========================================================= */
+
+:root {
+    --bh-fixed-gap: 10px;
+    --bh-mobile-fixed-gap: 8px;
+}
+
+/* Keep header/balance/banner in normal measured flow. Only reduce excess clearance. */
+.promo-banner-section {
+    margin-bottom: var(--bh-fixed-gap) !important;
+}
+
+@media (max-width: 768px) {
+    .promo-banner-section {
+        margin-bottom: var(--bh-mobile-fixed-gap) !important;
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+    }
+    .hero-section {
+        padding-top: var(--bh-mobile-fixed-gap) !important;
+    }
+}
+
+/* Mining strip: slightly narrower on desktop, still fluid on smaller screens. */
+@media (min-width: 769px) {
+    .mining-strip .golden-card {
+        width: calc(100% - 32px) !important;
+        max-width: 1400px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+}
+
+/* Dashboard: three live metrics grouped on the left, 7d performance on the right. */
+.dashboard-preview-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.78fr) minmax(0, 1.22fr);
+    gap: 16px;
+    margin-top: 10px;
+    align-items: stretch;
+}
+
+.dashboard-preview-stats {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    min-width: 0;
+}
+
+.dashboard-preview-layout .dashboard-preview-card {
+    min-width: 0;
+}
+
+.dashboard-preview-layout .dashboard-preview-chart {
+    grid-column: auto;
+    height: auto;
+    min-height: 100%;
+}
+
+/* Independent desktop Trending / Top Movers panels. */
+.market-section {
+    margin: 38px 0 26px !important;
+}
+
+.market-panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: stretch;
+}
+
+.market-panel {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--bg-base);
+    overflow: hidden;
+}
+
+.market-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.market-panel-header h2 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.05rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.market-panel-search {
+    flex: 0 1 230px;
+    min-width: 0;
+}
+
+.market-panel-search .market-search-box {
+    width: 100%;
+    min-width: 0;
+}
+
+.market-panel .carousel-container,
+.market-panel .market-swiper {
+    width: 100%;
+    min-width: 0;
+}
+
+.market-panel .swiper {
+    padding: 6px 0 26px;
+}
+
+.market-panel .card {
+    width: 100%;
+    max-width: none;
+}
+
+.market-panel-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding-top: 2px;
+}
+
+.market-panel-pagination .pagination-btn {
+    min-width: 82px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-family: inherit;
+}
+
+.market-panel-pagination .pagination-info {
+    min-width: 42px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+@media (max-width: 768px) {
+    .dashboard-preview-layout {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .dashboard-preview-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .dashboard-preview-layout .dashboard-preview-chart {
+        grid-column: 1 / -1;
+        min-height: 160px;
+        height: 160px;
+    }
+
+    .market-panels {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .market-panel {
+        padding: 12px;
+        border-radius: 16px;
+    }
+
+    .market-panel-header {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .market-panel-search {
+        flex: 1 1 auto;
+        width: 100%;
+    }
+
+    .market-panel .card {
+        max-width: 320px;
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-preview-stats {
+        gap: 10px;
+    }
+
+    .dashboard-preview-layout .dashboard-preview-chart {
+        height: 140px;
+        min-height: 140px;
+    }
+
+    .market-panel-pagination {
+        gap: 8px;
+    }
+}
+</style>
+
+<script id="bithash-requested-layout-init">
 (function () {
     'use strict';
-
-    let layoutFrame = 0;
-
-    function syncFixedLayers() {
-        cancelAnimationFrame(layoutFrame);
-        layoutFrame = requestAnimationFrame(function () {
-            const root = document.documentElement;
-            const header = document.querySelector('header');
-            const balance = document.getElementById('user-balance-container');
-
-            const headerHeight = header
-                ? Math.ceil(header.getBoundingClientRect().height)
-                : 72;
-
-            const balanceStyle = balance ? getComputedStyle(balance) : null;
-            const visible = !!balance &&
-                balanceStyle &&
-                balanceStyle.display !== 'none' &&
-                balanceStyle.visibility !== 'hidden';
-
-            const balanceHeight = visible
-                ? Math.ceil(balance.getBoundingClientRect().height)
-                : 0;
-
-            root.style.setProperty('--measured-header-height', headerHeight + 'px');
-            root.style.setProperty('--measured-balance-height', balanceHeight + 'px');
-
-            document.body.classList.toggle('has-balance-bar', visible);
-        });
-    }
-
-    window.addEventListener('load', syncFixedLayers, { passive: true });
-    window.addEventListener('resize', syncFixedLayers, { passive: true });
-    window.addEventListener('orientationchange', syncFixedLayers, { passive: true });
-
-    if (window.ResizeObserver) {
-        const ro = new ResizeObserver(syncFixedLayers);
-        const bindObservers = function () {
-            const header = document.querySelector('header');
-            const balance = document.getElementById('user-balance-container');
-            if (header) ro.observe(header);
-            if (balance) ro.observe(balance);
-        };
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', bindObservers, { once: true });
-        } else {
-            bindObservers();
-        }
-    }
-
-    function readBTC(value) {
-        if (typeof value === 'number') {
-            return Number.isFinite(value) && value >= 0 ? value : 0;
-        }
-
-        if (!value || typeof value !== 'object') return 0;
-
-        for (const key of [
-            'btc', 'BTC', 'bitcoin', 'amountBTC', 'btcAmount',
-            'availableBTC', 'availableBtc', 'amount'
-        ]) {
-            const number = Number(value[key]);
-            if (Number.isFinite(number) && number >= 0) return number;
-        }
-
-        return 0;
-    }
-
-    function requiredBTC(button) {
-        try {
-            const raw = decodeURIComponent(button.dataset.planPayload || '');
-            const plan = raw ? JSON.parse(raw) : {};
-
-            return Number(
-                plan.minAmountBTC ??
-                plan.investmentBTC ??
-                plan.btcRange?.min ??
-                plan.minAmount?.btc ??
-                0
-            );
-        } catch (_) {
-            return 0;
-        }
-    }
-
-    async function verifyBTC(button) {
-        const token = localStorage.getItem('jwtToken');
-
-        if (!token) {
-            window.location.href = 'login';
-            return false;
-        }
-
-        const required = requiredBTC(button);
-
-        if (!(required > 0)) {
-            showNotification(
-                'error',
-                'BTC requirement unavailable',
-                'This contract does not expose a valid BTC minimum. Rental has been blocked.'
-            );
-            return false;
-        }
-
-        try {
-            const response = await fetch(
-                'https://bithash-backend-hz1a.onrender.com/api/users/balances',
-                {
-                    headers: { Authorization: `Bearer ${token}` },
-                    cache: 'no-store'
-                }
-            );
-
-            if (!response.ok) {
-                throw new Error('balance request failed');
+    /* The main page loader already calls initTrendingMovers(). This guard only
+       ensures controls are ready if the page is restored from bfcache. */
+    function ensureMarketPanels() {
+        if (typeof initTrendingMovers === 'function') {
+            const trending = document.getElementById('trending-search');
+            const movers = document.getElementById('movers-search');
+            if (trending && movers && !trending.dataset.bound && !movers.dataset.bound) {
+                initTrendingMovers();
             }
-
-            const data = await response.json();
-            const totalBTC = readBTC(data.main) + readBTC(data.matured);
-
-            if (totalBTC + 1e-12 < required) {
-                showNotification(
-                    'warning',
-                    'Insufficient BTC balance',
-                    `You need at least ${required.toFixed(5)} BTC to rent this contract. Your available BTC is ${totalBTC.toFixed(5)} BTC.`
-                );
-                return false;
-            }
-
-            return true;
-        } catch (error) {
-            showNotification(
-                'error',
-                'BTC balance could not be verified',
-                'Rental is blocked until your Bitcoin balance can be verified.'
-            );
-            return false;
         }
     }
-
-    function bindRentGuard() {
-        document.addEventListener('click', async function (event) {
-            const button = event.target.closest('.plan-button-premium.state-rent');
-
-            if (!button || button.dataset.bhRentChecking === '1') return;
-
-            event.preventDefault();
-            event.stopImmediatePropagation();
-
-            button.dataset.bhRentChecking = '1';
-            button.disabled = true;
-
-            const originalHTML = button.innerHTML;
-            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying BTC...';
-
-            const verified = await verifyBTC(button);
-
-            if (verified) {
-                const id = button.dataset.planId;
-                const name = button.dataset.planName;
-                const payload = button.dataset.planPayload || '';
-
-                if (typeof redirectToCloudMining === 'function') {
-                    redirectToCloudMining(id, name, payload);
-                }
-            } else {
-                button.disabled = false;
-                button.innerHTML = originalHTML;
-                delete button.dataset.bhRentChecking;
-            }
-        }, true);
-    }
-
-    function boot() {
-        syncFixedLayers();
-        bindRentGuard();
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', boot, { once: true });
-    } else {
-        boot();
-    }
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) ensureMarketPanels();
+    });
 })();
 </script>
 </body>
