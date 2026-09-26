@@ -725,45 +725,6 @@
                 padding: 40px 0;
             }
 
-            .calculator-container {
-                width: 100%;
-                min-width: 0;
-            }
-
-            .calculator-inputs,
-            .calculator-results {
-                min-width: 0;
-                width: 100%;
-            }
-
-            .calculator-mode-tabs,
-            .calculator-duration-options {
-                width: 100%;
-                min-width: 0;
-            }
-
-            .calculator-mode-tab,
-            .calculator-duration-btn {
-                min-width: 0;
-                overflow: hidden;
-            }
-
-            .calculator-mode-tab span {
-                min-width: 0;
-                overflow-wrap: anywhere;
-                text-align: center;
-            }
-
-            .calculator-input-wrapper {
-                width: 100%;
-                min-width: 0;
-            }
-
-            .calculator-input-wrapper input {
-                min-width: 0;
-                width: 100%;
-            }
-
             .calculator-header h2 {
                 font-size: 1.6rem;
             }
@@ -815,26 +776,6 @@
         }
 
         @media (max-width: 480px) {
-            .calculator-mode-tabs {
-                gap: 4px;
-                padding: 3px;
-            }
-
-            .calculator-mode-tab {
-                padding: 9px 6px;
-                gap: 5px;
-                font-size: 0.68rem;
-            }
-
-            .calculator-duration-options {
-                gap: 4px;
-            }
-
-            .calculator-duration-btn {
-                padding: 8px 2px;
-                font-size: 0.64rem;
-            }
-
             .calculator-header h2 {
                 font-size: 1.4rem;
             }
@@ -3435,94 +3376,6 @@
             text-align: center;
         }
 
-        /* Mobile news: one readable card per page, with navigation below it. */
-        @media (max-width: 768px) {
-            .btc-news-section {
-                padding: 50px 0;
-            }
-
-            .news-grid {
-                grid-template-columns: minmax(0, 1fr);
-                gap: 16px;
-                margin-top: 28px;
-                min-height: 0;
-            }
-
-            .news-card {
-                width: 100%;
-                min-width: 0;
-            }
-
-            .news-image-container {
-                height: clamp(160px, 48vw, 220px);
-            }
-
-            .news-content {
-                padding: 16px;
-                min-width: 0;
-            }
-
-            .news-title {
-                font-size: 1rem;
-                line-height: 1.35;
-                overflow-wrap: anywhere;
-                word-break: break-word;
-            }
-
-            .news-meta {
-                gap: 10px;
-                flex-wrap: wrap;
-                margin-top: 12px;
-            }
-
-            .news-source,
-            .news-date {
-                min-width: 0;
-                overflow-wrap: anywhere;
-            }
-
-            .news-navigation {
-                gap: 12px;
-                margin-top: 20px;
-                flex-wrap: nowrap;
-            }
-
-            .news-navigation .btn {
-                min-width: 0;
-                flex: 1 1 0;
-                max-width: 130px;
-            }
-
-            #news-page-info {
-                min-width: 70px;
-                font-size: 0.8rem;
-            }
-        }
-
-        @media (max-width: 380px) {
-            .news-image-container {
-                height: 150px;
-            }
-
-            .news-content {
-                padding: 14px;
-            }
-
-            .news-navigation {
-                gap: 8px;
-            }
-
-            .news-navigation .btn {
-                padding: 9px 12px;
-                font-size: 0.8rem;
-            }
-
-            #news-page-info {
-                min-width: 62px;
-                font-size: 0.75rem;
-            }
-        }
-
         .news-loading {
             grid-column: 1 / -1;
             display: flex;
@@ -3892,18 +3745,14 @@
         @media (max-width: 900px) {
             .footer-container {
                 grid-template-columns: 1fr;
-                gap: 34px;
+                gap: 28px;
                 padding: 34px 0 28px;
             }
 
             .footer-contact {
-                padding: 28px 0 0;
+                padding: 24px 0 0;
                 border-left: 0;
                 border-top: 1px solid var(--border);
-            }
-
-            .footer-social {
-                margin-bottom: 2px;
             }
         }
 
@@ -5615,8 +5464,7 @@
 
         :root {
             --site-header-height: 72px;
-            --balance-bar-height: 0px;
-            --banner-control-gap: 12px;
+            --banner-control-gap: 20px;
         }
 
         .user-balance-container {
@@ -5625,24 +5473,31 @@
         }
 
         .promo-banner-section {
-            margin-top: calc(var(--site-header-height) + var(--balance-bar-height) + var(--banner-control-gap)) !important;
+            margin-top: var(--site-header-height) !important;
             margin-bottom: var(--banner-control-gap) !important;
             border-bottom: none !important;
         }
 
-        /* Keep fixed header/balance controls outside the banner's visual area.
-           Heights are measured from the rendered elements so wrapped mobile
-           controls cannot overlap the banner. */
+        /* FIX #1: when balance bar is visible, push banner down by bar height */
+        body.has-balance-bar .promo-banner-section {
+            margin-top: calc(var(--site-header-height) + var(--balance-bar-gap)) !important;
+        }
+
+        /* FIX #2: mobile auth buttons no longer overlay banner */
         @media (max-width: 768px) {
             .auth-buttons {
                 position: static;
             }
 
             .promo-banner-section {
-                margin-top: calc(var(--site-header-height) + var(--balance-bar-height) + var(--banner-control-gap)) !important;
+                margin-top: var(--site-header-height) !important;
                 margin-bottom: var(--banner-control-gap) !important;
                 padding-top: 10px !important;
                 padding-bottom: 10px !important;
+            }
+
+            body.has-balance-bar .promo-banner-section {
+                margin-top: calc(var(--site-header-height) + var(--balance-bar-gap)) !important;
             }
 
             .hero-section {
@@ -5652,10 +5507,14 @@
 
         @media (max-width: 480px) {
             .promo-banner-section {
-                margin-top: calc(var(--site-header-height) + var(--balance-bar-height) + var(--banner-control-gap)) !important;
+                margin-top: var(--site-header-height) !important;
                 margin-bottom: var(--banner-control-gap) !important;
                 padding-top: 8px !important;
                 padding-bottom: 8px !important;
+            }
+
+            body.has-balance-bar .promo-banner-section {
+                margin-top: calc(var(--site-header-height) + var(--balance-bar-gap)) !important;
             }
 
             .hero-section {
@@ -7439,37 +7298,12 @@
         let allFiatCurrencies = [];
         let userPreferences = { fiatCurrency: 'USD' };
 
-        // Keep the fixed header/balance controls from overlapping the promo banner.
-        // The actual rendered heights are measured because mobile header controls
-        // can wrap and the balance bar can grow when balances wrap.
+        // FIX #1: track when balance bar is visible so banner can shift
         function updateBalanceBarFlag() {
             const container = document.getElementById('user-balance-container');
-            const header = document.querySelector('header');
             if (!container) return;
-
             const visible = container.style.display && container.style.display !== 'none';
             document.body.classList.toggle('has-balance-bar', !!visible);
-
-            const headerHeight = header ? Math.ceil(header.getBoundingClientRect().height) : 72;
-            const balanceHeight = visible ? Math.ceil(container.getBoundingClientRect().height) : 0;
-
-            document.documentElement.style.setProperty('--site-header-height', `${headerHeight}px`);
-            document.documentElement.style.setProperty('--balance-bar-height', `${balanceHeight}px`);
-        }
-
-        function refreshFixedLayoutOffsets() {
-            updateBalanceBarFlag();
-        }
-
-        window.addEventListener('resize', refreshFixedLayoutOffsets);
-        window.addEventListener('orientationchange', () => {
-            setTimeout(refreshFixedLayoutOffsets, 50);
-        });
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', refreshFixedLayoutOffsets, { once: true });
-        } else {
-            refreshFixedLayoutOffsets();
         }
 
         async function fetchAndUpdateBalances() {
@@ -10214,9 +10048,9 @@
                                 news_title: newsItem.title
                             });
                         }
-                        // Redirect directly to the original news source.
+                        // If a source URL exists, open it in new tab
                         if (newsItem.url) {
-                            window.location.href = newsItem.url;
+                            window.location.assign(newsItem.url);
                         } else {
                             // Fallback: show modal for news without a source URL
                             openNewsModal(newsItem);
@@ -11039,7 +10873,7 @@
 
             if (swiperInstance) swiperInstance.destroy(true, true);
             swiperInstance = new Swiper('.mySwiper', {
-                slidesPerView: 1.2,
+                slidesPerView: 1,
                 spaceBetween: 16,
                 pagination: { el: '.swiper-pagination', clickable: true },
                 breakpoints: { 640: { slidesPerView: 2 }, 1024: { slidesPerView: 4 } },
@@ -11156,6 +10990,316 @@
         }
     </script>
     <script src="tracker.js"></script>
+
+
+
+<!-- BitHash responsive layout patch: banner spacing, mobile content, news, footer and calculator -->
+<style id="bithash-responsive-patch">
+    /* Keep fixed layers measured instead of guessing their height. */
+    :root {
+        --measured-header-height: 72px;
+        --measured-balance-height: 0px;
+        --banner-safe-gap: 10px;
+    }
+
+    /* The banner itself is never cropped by this patch. Only its surrounding
+       position is adjusted so fixed controls cannot sit on top of it. */
+    .promo-banner-section {
+        margin-top: calc(var(--measured-header-height) + var(--measured-balance-height) + var(--banner-safe-gap)) !important;
+        margin-bottom: 10px !important;
+    }
+
+    .user-balance-container {
+        top: var(--measured-header-height) !important;
+    }
+
+    @media (max-width: 768px) {
+        header,
+        header.scrolled {
+            height: auto !important;
+            min-height: var(--measured-header-height);
+        }
+
+        .header-container {
+            height: auto !important;
+            min-height: 72px;
+        }
+
+        .auth-buttons {
+            position: static !important;
+        }
+
+        .promo-banner-section {
+            margin-top: calc(var(--measured-header-height) + var(--measured-balance-height) + var(--banner-safe-gap)) !important;
+            margin-bottom: 10px !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+        }
+
+        /* News: exactly one complete card per mobile page. */
+        .news-grid {
+            grid-template-columns: minmax(0, 1fr) !important;
+            gap: 16px;
+            margin-top: 24px;
+            min-height: 0;
+            width: 100%;
+        }
+
+        .news-card {
+            width: 100%;
+            min-width: 0;
+            transform: none !important;
+        }
+
+        .news-image-container {
+            height: clamp(170px, 52vw, 240px);
+        }
+
+        .news-content {
+            min-width: 0;
+            padding: 16px;
+        }
+
+        .news-title {
+            font-size: 1rem;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .news-meta {
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .news-source,
+        .news-date {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .news-navigation {
+            gap: 10px;
+            margin-top: 18px;
+            flex-wrap: nowrap;
+        }
+
+        .news-navigation .btn {
+            min-width: 0;
+            flex: 0 1 auto;
+            padding: 9px 14px;
+        }
+
+        #news-page-info {
+            min-width: 0;
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }
+
+        /* Calculator: prevent flex/grid children and long values from forcing
+           the viewport wider than the device. */
+        .mining-calculator-section,
+        .calculator-container,
+        .calculator-inputs,
+        .calculator-results {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .calculator-container {
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        .calculator-inputs,
+        .calculator-results {
+            box-sizing: border-box;
+        }
+
+        .calculator-mode-tabs {
+            width: 100%;
+            min-width: 0;
+            flex-wrap: wrap;
+        }
+
+        .calculator-mode-tab {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .calculator-input-wrapper {
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .calculator-input-wrapper input {
+            min-width: 0;
+            width: 0;
+        }
+
+        .calculator-duration-options {
+            width: 100%;
+            min-width: 0;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .calculator-duration-btn {
+            min-width: 0;
+            width: 100%;
+            overflow-wrap: anywhere;
+        }
+
+        .result-grid,
+        .result-item {
+            min-width: 0;
+            width: 100%;
+        }
+
+        .result-value,
+        .result-label {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        /* Footer: Contact Us follows the social row directly on small screens. */
+        .footer-container {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 8px !important;
+        }
+
+        .footer-about,
+        .footer-contact {
+            width: 100%;
+            max-width: none;
+        }
+
+        .footer-social {
+            margin-bottom: 0;
+        }
+
+        .footer-contact {
+            margin-top: 0 !important;
+            padding: 14px 0 0 !important;
+            border-left: 0 !important;
+            border-top: 1px solid var(--border) !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .calculator-container {
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+
+        .calculator-inputs,
+        .calculator-results {
+            padding-left: 14px !important;
+            padding-right: 14px !important;
+        }
+
+        .calculator-mode-tabs {
+            gap: 5px;
+        }
+
+        .calculator-mode-tab {
+            flex: 1 1 100%;
+            padding: 9px 8px;
+        }
+
+        .calculator-duration-options {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .news-image-container {
+            height: clamp(155px, 55vw, 210px);
+        }
+
+        .news-content {
+            padding: 14px;
+        }
+
+        .news-navigation .btn {
+            padding: 8px 11px;
+            font-size: .8rem;
+        }
+
+        .footer-container {
+            gap: 6px !important;
+        }
+
+        .footer-contact {
+            padding-top: 12px !important;
+        }
+    }
+
+    /* Other horizontally presented market/trending content remains usable on
+       mobile: one visual item at a time, with the existing controls retained. */
+    @media (max-width: 639px) {
+        .mySwiper .swiper-slide {
+            width: 100% !important;
+            max-width: 100%;
+        }
+    }
+</style>
+
+<script id="bithash-responsive-patch-js">
+(function () {
+    'use strict';
+
+    function updateMeasuredLayoutOffsets() {
+        const root = document.documentElement;
+        const header = document.querySelector('header');
+        const balance = document.getElementById('user-balance-container');
+
+        const headerHeight = header ? Math.ceil(header.getBoundingClientRect().height) : 72;
+        const balanceVisible = balance && getComputedStyle(balance).display !== 'none';
+        const balanceHeight = balanceVisible ? Math.ceil(balance.getBoundingClientRect().height) : 0;
+
+        root.style.setProperty('--measured-header-height', `${headerHeight}px`);
+        root.style.setProperty('--measured-balance-height', `${balanceHeight}px`);
+    }
+
+    function scheduleLayoutMeasurement() {
+        requestAnimationFrame(updateMeasuredLayoutOffsets);
+    }
+
+    window.addEventListener('load', scheduleLayoutMeasurement, { passive: true });
+    window.addEventListener('resize', scheduleLayoutMeasurement, { passive: true });
+    window.addEventListener('orientationchange', scheduleLayoutMeasurement, { passive: true });
+
+    const observer = new MutationObserver(scheduleLayoutMeasurement);
+    const startObserver = () => {
+        const header = document.querySelector('header');
+        const balance = document.getElementById('user-balance-container');
+        if (header) observer.observe(header, { attributes: true, attributeFilter: ['class', 'style'] });
+        if (balance) observer.observe(balance, { attributes: true, attributeFilter: ['class', 'style'] });
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startObserver, { once: true });
+    } else {
+        startObserver();
+    }
+
+    /* Mobile news always opens the publisher/source itself. The existing modal
+       remains only as a fallback for records with no source URL. */
+    document.addEventListener('click', function (event) {
+        const card = event.target.closest('.news-card');
+        if (!card) return;
+
+        const newsId = card.getAttribute('data-id');
+        const item = Array.isArray(window.allNewsData) ? window.allNewsData.find(n => String(n.id) === String(newsId)) : null;
+        if (!item || !item.url) return;
+
+        event.preventDefault();
+        window.location.assign(item.url);
+    }, true);
+})();
+</script>
 
 </body>
 </html>
