@@ -420,20 +420,17 @@
         .calculator-container {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 0;
+            gap: 30px;
             max-width: 1200px;
             margin: 0 auto;
-            border-radius: 20px;
-            overflow: hidden;
-            border: 1px solid rgba(212, 175, 55, 0.2);
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
-            background: var(--bg-base);
         }
 
         .calculator-inputs {
             background: var(--bg-base);
-            border-right: 1px solid rgba(212, 175, 55, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 20px;
             padding: 32px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
         }
 
         .calculator-inputs .input-label {
@@ -456,8 +453,8 @@
         .calculator-input-wrapper {
             display: flex;
             align-items: center;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(212, 175, 55, 0.15);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
             border-radius: 12px;
             padding: 0 16px;
             transition: border-color 0.2s ease;
@@ -465,7 +462,6 @@
 
         .calculator-input-wrapper:focus-within {
             border-color: var(--accent);
-            background: rgba(255, 255, 255, 0.04);
         }
 
         .calculator-input-wrapper .currency-symbol {
@@ -502,10 +498,10 @@
             display: flex;
             gap: 8px;
             margin-bottom: 28px;
-            background: rgba(255, 255, 255, 0.02);
+            background: rgba(255, 255, 255, 0.03);
             padding: 4px;
             border-radius: 12px;
-            border: 1px solid rgba(212, 175, 55, 0.1);
+            border: 1px solid var(--border);
         }
 
         .calculator-mode-tab {
@@ -552,8 +548,8 @@
 
         .calculator-duration-btn {
             padding: 12px 8px;
-            border: 1px solid rgba(212, 175, 55, 0.15);
-            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
             color: var(--text-secondary);
             border-radius: 10px;
             font-size: 0.85rem;
@@ -604,10 +600,13 @@
 
         .calculator-results {
             background: var(--bg-base);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 20px;
             padding: 32px;
             display: flex;
             flex-direction: column;
             justify-content: center;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
         }
 
         .calculator-results.empty-state {
@@ -642,7 +641,7 @@
             gap: 10px;
             margin-bottom: 20px;
             padding-bottom: 16px;
-            border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+            border-bottom: 1px solid var(--border);
         }
 
         .result-header i {
@@ -663,10 +662,9 @@
         }
 
         .result-item {
-            background: rgba(255, 255, 255, 0.02);
+            background: rgba(255, 255, 255, 0.03);
             border-radius: 10px;
             padding: 16px;
-            border: 1px solid rgba(212, 175, 55, 0.08);
         }
 
         .result-item.full-width {
@@ -724,15 +722,11 @@
 
             .calculator-container {
                 grid-template-columns: 1fr;
-                gap: 0;
-                margin: 0 16px;
-                border-radius: 16px;
+                gap: 20px;
             }
 
             .calculator-inputs {
                 padding: 24px 20px;
-                border-right: none;
-                border-bottom: 1px solid rgba(212, 175, 55, 0.1);
             }
 
             .calculator-results {
@@ -771,10 +765,6 @@
         @media (max-width: 480px) {
             .calculator-header h2 {
                 font-size: 1.4rem;
-            }
-
-            .calculator-container {
-                margin: 0 12px;
             }
 
             .calculator-inputs {
@@ -959,89 +949,115 @@
         }
 
         /* ============================================= */
-        /* REDESIGNED PLAN METRICS - HORIZONTAL MIN/MAX */
+        /* NEW RANGE FORMAT - Minimum / Maximum side by side */
         /* ============================================= */
-        .plan-metrics {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
+        .plan-range-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
         }
 
-        .plan-metric-row {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+        .plan-range-column {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
         }
 
-        .plan-metric-row-header {
-            display: flex;
-            align-items: center;
-            gap: 6px;
+        .plan-range-column:hover {
+            border-color: rgba(247, 166, 0, 0.2);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .plan-range-label {
             font-size: 0.65rem;
             text-transform: uppercase;
             color: var(--text-muted);
             font-weight: 600;
             letter-spacing: 0.3px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        .plan-metric-row-header i {
-            font-size: 0.8rem;
+        .plan-range-label i {
+            font-size: 0.75rem;
             color: var(--accent);
         }
 
-        .plan-metric-row-values {
-            display: flex;
-            gap: 10px;
-            width: 100%;
-        }
-
-        .plan-metric-box {
-            flex: 1;
-            min-width: 0;
-            background: rgba(255, 255, 255, 0.02);
-            border-radius: 10px;
-            padding: 12px 14px;
-            border: 1px solid rgba(212, 175, 55, 0.1);
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            transition: var(--transition);
-        }
-
-        .plan-metric-box:hover {
-            border-color: rgba(247, 166, 0, 0.25);
-            background: rgba(255, 255, 255, 0.04);
-        }
-
-        .plan-metric-box-label {
-            font-size: 0.6rem;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            font-weight: 600;
-            letter-spacing: 0.5px;
-        }
-
-        .plan-metric-box-value {
+        .plan-range-value {
             font-size: 0.95rem;
             font-weight: 700;
             color: var(--text-primary);
             white-space: nowrap;
-            overflow: visible;
-            text-overflow: clip;
             font-variant-numeric: tabular-nums;
-            letter-spacing: -0.01em;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        .plan-metric-box-value.positive {
-            color: #228B22;
+        .plan-range-value.btc-value {
+            font-size: 0.85rem;
+            color: var(--gold-light);
         }
 
-        .plan-metric-box-value.hashrate {
-            color: #D4AF37;
+        .plan-range-value.hashrate-value {
+            font-size: 0.85rem;
+            color: var(--purple);
         }
 
-        .plan-metric-box-value.bitcoin {
-            color: #F7931A;
+        .plan-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .plan-metric {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .plan-metric:hover {
+            border-color: rgba(247, 166, 0, 0.2);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .plan-metric-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .plan-metric-label i {
+            font-size: 0.8rem;
+            color: var(--accent);
+        }
+
+        .plan-metric-value {
+            font-size: clamp(0.8rem, 1.2vw, 1rem);
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: 2px;
+            min-width: 0;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .plan-metric-value.highlight-positive {
+            color: #228B22 !important;
         }
 
         .plan-features {
@@ -1183,17 +1199,20 @@
         }
 
         .plans-pagination button {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
+            padding: 8px 20px;
+            border-radius: 8px;
             border: 1px solid var(--border);
             background: rgba(255, 255, 255, 0.03);
             color: var(--text-primary);
+            font-size: 0.85rem;
+            font-weight: 600;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            gap: 6px;
             cursor: pointer;
             transition: all 0.2s ease;
+            font-family: inherit;
         }
 
         .plans-pagination button:hover:not(:disabled) {
@@ -1291,25 +1310,51 @@
                 gap: 12px;
             }
 
-            .plan-metric-row-values {
+            .plan-range-display {
+                grid-template-columns: 1fr 1fr;
                 gap: 8px;
             }
 
-            .plan-metric-box {
+            .plan-range-column {
                 padding: 10px 12px;
             }
 
-            .plan-metric-box-label {
-                font-size: clamp(0.55rem, 2vw, 0.6rem);
+            .plan-range-label {
+                font-size: 0.6rem;
             }
 
-            .plan-metric-box-value {
-                font-size: clamp(0.75rem, 3.1vw, 0.9rem);
+            .plan-range-value {
+                font-size: clamp(0.7rem, 2.8vw, 0.85rem);
+            }
+
+            .plan-metrics {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .plan-metric {
+                min-width: 0;
+                padding: 10px 12px;
+            }
+
+            .plan-metric-label {
+                font-size: clamp(0.6rem, 2.2vw, 0.68rem);
+            }
+
+            .plan-metric-value {
+                min-width: 0;
                 white-space: nowrap;
                 overflow: visible;
                 text-overflow: clip;
+                font-size: clamp(0.75rem, 3.1vw, 0.95rem);
                 line-height: 1.25;
                 letter-spacing: -0.01em;
+            }
+
+            .plan-btc-value {
+                white-space: nowrap !important;
+                display: inline-block;
+                font-variant-numeric: tabular-nums;
             }
 
             .plan-returns-value {
@@ -1358,18 +1403,22 @@
                 padding-right: 12px;
             }
 
-            .plan-metric-box {
+            .plan-metric {
                 padding-left: 9px;
                 padding-right: 9px;
             }
 
-            .plan-metric-box-value {
+            .plan-metric-value {
                 font-size: clamp(0.68rem, 3vw, 0.82rem);
             }
 
             .plan-header-premium {
                 padding-left: 14px;
                 padding-right: 14px;
+            }
+
+            .plan-range-value {
+                font-size: clamp(0.65rem, 2.6vw, 0.78rem);
             }
         }
 
@@ -3240,7 +3289,7 @@
             font-size: 0.9rem;
         }
 
-        /* News Section */
+        /* News Section - Updated for mobile one card at a time */
         .btc-news-section {
             padding: 80px 0;
             background-color: var(--bg-base);
@@ -3329,6 +3378,30 @@
             margin-top: 30px;
         }
 
+        .news-navigation button {
+            padding: 10px 24px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .news-navigation button:hover:not(:disabled) {
+            background: var(--accent);
+            color: #000000;
+            border-color: var(--accent);
+        }
+
+        .news-navigation button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
         #news-page-info {
             font-size: 0.9rem;
             color: var(--text-secondary);
@@ -3343,6 +3416,142 @@
             align-items: center;
             justify-content: center;
             padding: 40px 0;
+        }
+
+        /* Mobile news - one at a time */
+        @media (max-width: 768px) {
+            .news-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .news-card {
+                max-width: 100%;
+            }
+
+            .news-image-container {
+                height: 200px;
+            }
+
+            .news-navigation {
+                gap: 12px;
+            }
+
+            .news-navigation button {
+                padding: 10px 20px;
+                font-size: 0.85rem;
+                flex: 1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .news-navigation button {
+                padding: 8px 16px;
+                font-size: 0.8rem;
+            }
+
+            .news-image-container {
+                height: 180px;
+            }
+        }
+
+        /* News Modal */
+        .news-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(11, 14, 17, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition-slow);
+            padding: 20px;
+        }
+
+        .news-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .news-modal-content {
+            background-color: var(--bg-hover);
+            border-radius: var(--border-radius-lg);
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: var(--box-shadow-lg);
+            border: 1px solid var(--border);
+        }
+
+        .news-modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 1;
+            transition: var(--transition);
+        }
+
+        .news-modal-close:hover {
+            color: var(--accent);
+            transform: rotate(90deg);
+        }
+
+        .news-modal-header {
+            position: relative;
+            height: 250px;
+            overflow: hidden;
+        }
+
+        #news-modal-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .news-modal-header-text {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 30px;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+        }
+
+        #news-modal-title {
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .news-modal-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .news-modal-body {
+            padding: 30px;
+        }
+
+        #news-modal-description {
+            color: var(--text-primary);
+            margin-bottom: 25px;
+            line-height: 1.6;
+            font-size: 1rem;
         }
 
         /* CTA Section */
@@ -3647,7 +3856,7 @@
             }
         }
 
-        /* Promo Banner */
+        /* Promo Banner - with safe space adjustments */
         .promo-banner-section {
             position: relative;
             width: 100%;
@@ -4590,7 +4799,7 @@
             }
         }
 
-        /* Trending / Market Section */
+        /* Trending / Market Section - Updated pagination positioning */
         .market-section {
             margin: 50px 0 30px;
             width: 100%;
@@ -4738,59 +4947,81 @@
             background: var(--accent);
         }
 
-        /* Trending Pagination Below */
-        .crypto-pagination-below {
+        /* Trending pagination - new positioning */
+        .trending-pagination-container {
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 20px;
+            width: 100%;
         }
 
-        .crypto-pagination-below .pagination-btn {
-            width: 40px;
-            height: 40px;
+        .trending-search-wrapper {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            order: 1;
+        }
+
+        .trending-search-wrapper .market-search-box {
+            width: 100%;
+            text-align: center;
+        }
+
+        .trending-nav-buttons {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            order: 2;
+        }
+
+        .trending-nav-btn {
+            padding: 10px 24px;
             border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: var(--transition);
             border: 1px solid var(--border);
-            background: var(--bg-card);
-            color: var(--dark);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
         }
 
-        .crypto-pagination-below .pagination-btn:hover:not(:disabled) {
+        .trending-nav-btn:hover:not(:disabled) {
             background: var(--accent);
             color: #000000;
+            border-color: var(--accent);
         }
 
-        .crypto-pagination-below .pagination-btn:disabled {
+        .trending-nav-btn:disabled {
             opacity: 0.3;
             cursor: not-allowed;
         }
 
-        .crypto-pagination-below .pagination-info {
+        .trending-page-info {
+            font-size: 0.9rem;
             color: var(--text-secondary);
-            font-size: 0.95rem;
-            font-weight: 500;
-        }
-
-        .trending-search-top {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 20px;
-        }
-
-        .trending-search-top .market-search-box {
-            width: 280px;
+            min-width: 60px;
+            text-align: center;
         }
 
         @media (max-width: 768px) {
-            .trending-search-top .market-search-box {
-                width: 100%;
-                max-width: 300px;
+            .trending-search-wrapper {
+                max-width: 100%;
+            }
+
+            .trending-nav-buttons {
+                gap: 12px;
+            }
+
+            .trending-nav-btn {
+                padding: 10px 20px;
+                font-size: 0.85rem;
+                flex: 1;
+                max-width: 140px;
             }
         }
 
@@ -5367,7 +5598,9 @@
             line-height: 1;
         }
 
-        /* Layout Spacing Patch - FIXED OVERLAP ISSUES */
+        /* ============================================= */
+        /* LAYOUT SPACING PATCH - SAFE SPACE BETWEEN BANNER AND BALANCE/AUTH */
+        /* ============================================= */
         header,
         header.scrolled {
             border-bottom: none !important;
@@ -5379,69 +5612,91 @@
 
         :root {
             --site-header-height: 72px;
-            --banner-control-gap: 20px;
-            --balance-banner-gap: 10px;
-            --auth-banner-gap: 10px;
+            --banner-safe-gap: 28px;
         }
 
-        /* Balance buttons safe space from banner */
+        /* Balance container positioned below banner with safe gap */
         .user-balance-container {
             top: var(--site-header-height);
             border-bottom: none !important;
-            padding-bottom: var(--balance-banner-gap) !important;
         }
 
-        /* Promo banner safe space from balance buttons */
+        /* Promo banner - with safe gap from balance container */
         .promo-banner-section {
-            margin-top: calc(var(--site-header-height) + var(--balance-banner-gap) + 8px) !important;
-            margin-bottom: var(--banner-control-gap) !important;
+            margin-top: var(--site-header-height) !important;
+            margin-bottom: 0 !important;
             border-bottom: none !important;
+            padding-top: 24px !important;
+            padding-bottom: 15px !important;
         }
 
+        /* Hero section - adjusts based on whether banner is shown */
         .hero-section {
-            padding-top: var(--banner-control-gap) !important;
+            padding-top: var(--banner-safe-gap) !important;
         }
 
-        @media (max-width: 768px) {
-            /* Mobile: balance container + auth buttons safe space */
-            .user-balance-container {
-                padding-bottom: calc(var(--balance-banner-gap) + 4px) !important;
-            }
+        /* When user is logged in (balance container visible), add safe gap */
+        body.user-logged-in .promo-banner-section {
+            margin-top: calc(var(--site-header-height) + 52px) !important;
+            padding-top: 20px !important;
+        }
 
-            .auth-buttons {
-                margin-top: var(--auth-banner-gap);
+        /* Mobile adjustments for safe spacing */
+        @media (max-width: 768px) {
+            :root {
+                --banner-safe-gap: 24px;
             }
 
             .promo-banner-section {
-                margin-top: calc(var(--site-header-height) + var(--balance-banner-gap) + var(--auth-banner-gap) + 12px) !important;
-                margin-bottom: var(--banner-control-gap) !important;
-                padding-top: 10px !important;
+                margin-top: var(--site-header-height) !important;
+                margin-bottom: 0 !important;
+                padding-top: 20px !important;
                 padding-bottom: 10px !important;
             }
 
+            body.user-logged-in .promo-banner-section {
+                margin-top: calc(var(--site-header-height) + 48px) !important;
+                padding-top: 16px !important;
+            }
+
             .hero-section {
-                padding-top: var(--banner-control-gap) !important;
+                padding-top: var(--banner-safe-gap) !important;
+            }
+
+            /* Auth buttons safe space on mobile */
+            .auth-buttons {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+                margin-top: 15px;
+                display: none;
+                padding-top: 12px;
+            }
+
+            .auth-buttons.active {
+                display: flex;
             }
         }
 
         @media (max-width: 480px) {
-            .user-balance-container {
-                padding-bottom: calc(var(--balance-banner-gap) + 2px) !important;
-            }
-
-            .auth-buttons {
-                margin-top: calc(var(--auth-banner-gap) - 2px);
+            :root {
+                --banner-safe-gap: 20px;
             }
 
             .promo-banner-section {
-                margin-top: calc(var(--site-header-height) + var(--balance-banner-gap) + var(--auth-banner-gap) + 10px) !important;
-                margin-bottom: var(--banner-control-gap) !important;
-                padding-top: 8px !important;
+                margin-top: var(--site-header-height) !important;
+                margin-bottom: 0 !important;
+                padding-top: 16px !important;
                 padding-bottom: 8px !important;
             }
 
+            body.user-logged-in .promo-banner-section {
+                margin-top: calc(var(--site-header-height) + 44px) !important;
+                padding-top: 14px !important;
+            }
+
             .hero-section {
-                padding-top: var(--banner-control-gap) !important;
+                padding-top: var(--banner-safe-gap) !important;
             }
         }
 
@@ -5506,22 +5761,6 @@
             .header-container {
                 flex-wrap: wrap;
                 padding: 10px 15px;
-            }
-
-            .auth-buttons {
-                order: 3;
-                width: 100%;
-                justify-content: center;
-                margin-top: 15px;
-                display: none;
-            }
-
-            .auth-buttons.active {
-                display: flex;
-            }
-
-            .user-balance-container.active {
-                display: block;
             }
 
             .notification {
@@ -6653,7 +6892,7 @@
     </section>
 
     <!-- ============================================= -->
-    <!-- CALCULATOR SECTION - PREMIUM MODERN -->
+    <!-- CALCULATOR SECTION - PREMIUM MODERN REDESIGN -->
     <!-- ============================================= -->
     <section class="mining-calculator-section" id="mining-calculator" data-analytics-section="mining-calculator">
         <div class="container">
@@ -6728,7 +6967,7 @@
     <section class="plans-section" id="plans" data-analytics-section="plans">
         <div class="container">
             <div class="section-title" data-aos="fade-up">
-                <h2>Cloud Mining Contracts</h2>
+                <h2>Mining Contracts</h2>
             </div>
 
             <!-- Desktop Grid -->
@@ -6745,11 +6984,11 @@
 
             <div class="plans-pagination" id="plans-pagination" aria-label="Mining contract pagination">
                 <button type="button" id="plans-prev" aria-label="Previous contract" disabled>
-                    <i class="fas fa-chevron-left"></i>
+                    Previous
                 </button>
                 <div class="plans-pagination-dots" id="plans-pagination-dots"></div>
                 <button type="button" id="plans-next" aria-label="Next contract" disabled>
-                    <i class="fas fa-chevron-right"></i>
+                    Next
                 </button>
             </div>
         </div>
@@ -6872,25 +7111,22 @@
                 <button class="active" id="trendingTabBtn" data-analytics-event="trending_tab">Trending</button>
                 <button id="topMoversTabBtn" data-analytics-event="top_movers_tab">Top Movers</button>
             </div>
-
-            <div class="trending-search-top" id="trending-search-top">
-                <input type="text" class="market-search-box" id="trending-search-input" placeholder="Search crypto...">
-            </div>
-
             <div class="carousel-container">
                 <div class="swiper mySwiper">
                     <div class="swiper-wrapper" id="swiper-wrapper"></div>
+                    <div class="swiper-pagination"></div>
                 </div>
             </div>
-
-            <div class="crypto-pagination-below" id="trending-pagination-bottom">
-                <button class="pagination-btn" id="trending-prev" disabled data-analytics-event="trending_prev">
-                    <i class="fas fa-chevron-left"></i>
-                </button>
-                <span class="pagination-info" id="trending-page-info">1/1</span>
-                <button class="pagination-btn" id="trending-next" disabled data-analytics-event="trending_next">
-                    <i class="fas fa-chevron-right"></i>
-                </button>
+            <!-- Trending pagination and search -->
+            <div class="trending-pagination-container" id="trending-pagination-container">
+                <div class="trending-search-wrapper">
+                    <input type="text" id="trending-search" class="market-search-box" placeholder="Search crypto...">
+                </div>
+                <div class="trending-nav-buttons">
+                    <button class="trending-nav-btn" id="trending-prev" disabled>Previous</button>
+                    <span class="trending-page-info" id="trending-page-info">1/1</span>
+                    <button class="trending-nav-btn" id="trending-next" disabled>Next</button>
+                </div>
             </div>
         </div>
     </section>
@@ -7045,12 +7281,33 @@
             </div>
 
             <div class="news-navigation">
-                <button class="btn btn-outline" id="prev-news" disabled data-analytics-event="news_prev">Previous</button>
+                <button id="prev-news" disabled data-analytics-event="news_prev">Previous</button>
                 <span id="news-page-info">Page 1</span>
-                <button class="btn btn-outline" id="next-news" data-analytics-event="news_next">Next</button>
+                <button id="next-news" data-analytics-event="news_next">Next</button>
             </div>
         </div>
     </section>
+
+    <!-- News Modal -->
+    <div class="news-modal" id="news-modal" data-analytics-section="news-modal">
+        <div class="news-modal-content">
+            <button class="news-modal-close" id="news-modal-close" data-analytics-event="news_modal_close">&times;</button>
+            <div class="news-modal-header">
+                <img id="news-modal-image" src="" alt="News Image">
+                <div class="news-modal-header-text">
+                    <h3 id="news-modal-title"></h3>
+                    <div class="news-modal-meta">
+                        <span id="news-modal-source"></span>
+                        <span id="news-modal-date"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="news-modal-body">
+                <p id="news-modal-description"></p>
+                <a href="#" target="_blank" id="news-modal-link" class="btn btn-primary" data-analytics-event="news_modal_read_more">Read Full Article</a>
+            </div>
+        </div>
+    </div>
 
     <!-- Final CTA Section -->
     <section class="cta-section" data-analytics-section="cta">
@@ -7141,7 +7398,7 @@
         // =============================================
         // ENHANCED BALANCE FETCHING
         // =============================================
-        let userBalances = { main: 0, matured: 0, btcBalance: 0 };
+        let userBalances = { main: 0, matured: 0 };
         let allFiatCurrencies = [];
         let userPreferences = { fiatCurrency: 'USD' };
 
@@ -7152,6 +7409,7 @@
 
                 if (!token) {
                     if (userBalanceContainer) userBalanceContainer.style.display = 'none';
+                    document.body.classList.remove('user-logged-in');
                     return;
                 }
 
@@ -7165,15 +7423,16 @@
                     const data = await response.json();
                     userBalances.main = data.main || 0;
                     userBalances.matured = data.matured || 0;
-                    userBalances.btcBalance = data.btc || 0;
 
                     await fetchUserPreferences();
                     updateBalancesWithFiat();
 
                     if (userBalanceContainer) userBalanceContainer.style.display = 'block';
+                    document.body.classList.add('user-logged-in');
                 } else {
                     document.getElementById('auth-buttons').style.display = 'flex';
                     document.getElementById('user-balance-container').style.display = 'none';
+                    document.body.classList.remove('user-logged-in');
                 }
             } catch (error) {
                 // Silent catch
@@ -8298,11 +8557,11 @@
 
         function formatNumberWithCommas(num) {
             if (num === undefined || num === null || isNaN(num)) return '--';
-            const numericNum = parseFloat(num);
-            if (numericNum >= 1000) {
-                return Math.round(numericNum).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            // Only add commas for thousands and above, not for decimals below 1000
+            if (num < 1000 && num > -1000) {
+                return num.toString();
             }
-            return numericNum.toString();
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         }
 
         // =============================================
@@ -8655,7 +8914,7 @@
         }
 
         // =============================================
-        // PLANS DATA LOADING - MIN-MAX RANGE FORMAT
+        // PLANS DATA LOADING - MIN-MAX RANGE FORMAT WITH NEW DISPLAY
         // =============================================
         async function loadPlansData() {
             try {
@@ -8714,18 +8973,8 @@
             );
         }
 
-        function escapeHtmlAttribute(value) {
-            if (value === undefined || value === null) return '';
-            return String(value)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
         // ============================================================
-        // buildPlanCard - MIN-MAX RANGE FORMAT WITH HEADERS
+        // buildPlanCard - MIN-MAX RANGE FORMAT WITH NEW DISPLAY
         // ============================================================
         function buildPlanCard(plan, index, marketContext, userContext) {
             const isPopular = plan.isPopular || plan.tier === 'gold';
@@ -8735,99 +8984,51 @@
             const popularClass = isPopular ? 'popular-plan' : '';
             const bestValueBadge = isBestValue ? '<span class="best-value-badge">Best Value</span>' : '';
 
-            // Investment Min/Max
+            // Build metrics HTML with new min-max range format
             const minAmount = Number(plan.minAmount?.usd || 0);
             const maxAmount = Number(plan.maxAmount?.usd || 0);
-            const investmentMinFormatted = '$' + minAmount.toLocaleString();
-            const investmentMaxFormatted = '$' + maxAmount.toLocaleString();
-
-            // Bitcoin Min/Max
             const minBTC = Number(plan.minAmountBTC || plan.investmentBTC || plan.btcRange?.min || 0);
             const maxBTC = Number(plan.maxAmountBTC || plan.btcRange?.max || 0);
-            const btcMinFormatted = minBTC.toFixed(5);
-            const btcMaxFormatted = maxBTC.toFixed(5);
-
-            // Hashpower Min/Max
             const hashMin = Number(plan.hashrate?.min || plan.hashrateMin || 0);
             const hashMax = Number(plan.hashrate?.max || plan.hashrateMax || 0);
             const hashUnit = plan.hashrate?.unit || 'TH/s';
-            const hashMinFormatted = formatNumberWithCommas(hashMin);
-            const hashMaxFormatted = formatNumberWithCommas(hashMax);
 
-            // Build metrics HTML with horizontal Min/Max format
-            const metricsHtml = `
-                    <div class="plan-metrics">
-                        <div class="plan-metric-row">
-                            <div class="plan-metric-row-header">
-                                <i class="fas fa-coins" style="color: #F7A600;"></i>
-                                Investment
-                            </div>
-                            <div class="plan-metric-row-values">
-                                <div class="plan-metric-box">
-                                    <div class="plan-metric-box-label">Minimum</div>
-                                    <div class="plan-metric-box-value">${investmentMinFormatted}</div>
-                                </div>
-                                <div class="plan-metric-box">
-                                    <div class="plan-metric-box-label">Maximum</div>
-                                    <div class="plan-metric-box-value">${investmentMaxFormatted}</div>
-                                </div>
-                            </div>
+            // New range display format with Minimum / Maximum side by side
+            const rangeDisplayHtml = `
+                    <div class="plan-range-display">
+                        <div class="plan-range-column">
+                            <div class="plan-range-label"><i class="fas fa-arrow-down" style="color: #4A90D9;"></i> Minimum</div>
+                            <div class="plan-range-value">$${minAmount.toLocaleString()}</div>
                         </div>
-
-                        <div class="plan-metric-row">
-                            <div class="plan-metric-row-header">
-                                <i class="fab fa-bitcoin" style="color:#F7931A;"></i>
-                                Bitcoin
-                            </div>
-                            <div class="plan-metric-row-values">
-                                <div class="plan-metric-box">
-                                    <div class="plan-metric-box-label">Minimum</div>
-                                    <div class="plan-metric-box-value bitcoin">${btcMinFormatted}</div>
-                                </div>
-                                <div class="plan-metric-box">
-                                    <div class="plan-metric-box-label">Maximum</div>
-                                    <div class="plan-metric-box-value bitcoin">${btcMaxFormatted}</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="plan-metric-row">
-                            <div class="plan-metric-row-header">
-                                <i class="fas fa-microchip" style="color: #9B59B6;"></i>
-                                Hashpower (${hashUnit})
-                            </div>
-                            <div class="plan-metric-row-values">
-                                <div class="plan-metric-box">
-                                    <div class="plan-metric-box-label">Minimum</div>
-                                    <div class="plan-metric-box-value hashrate">${hashMinFormatted}</div>
-                                </div>
-                                <div class="plan-metric-box">
-                                    <div class="plan-metric-box-label">Maximum</div>
-                                    <div class="plan-metric-box-value hashrate">${hashMaxFormatted}</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="plan-metric-row">
-                            <div class="plan-metric-row-header">
-                                <i class="fas fa-arrow-up" style="color: #228B22;"></i>
-                                Return &amp; Duration
-                            </div>
-                            <div class="plan-metric-row-values">
-                                <div class="plan-metric-box">
-                                    <div class="plan-metric-box-label">Daily Return</div>
-                                    <div class="plan-metric-box-value positive">+${plan.percentage}%</div>
-                                </div>
-                                <div class="plan-metric-box">
-                                    <div class="plan-metric-box-label">Duration</div>
-                                    <div class="plan-metric-box-value">${plan.duration.hours}h</div>
-                                </div>
-                            </div>
+                        <div class="plan-range-column">
+                            <div class="plan-range-label"><i class="fas fa-arrow-up" style="color: #228B22;"></i> Maximum</div>
+                            <div class="plan-range-value">$${maxAmount.toLocaleString()}</div>
                         </div>
                     </div>
                 `;
 
-            // Build features HTML - display all features from endpoint
+            const metricsHtml = `
+                    <div class="plan-metrics">
+                        <div class="plan-metric plan-metric-wide">
+                            <div class="plan-metric-label"><i class="fab fa-bitcoin" style="color:#F7931A;"></i> Bitcoin Range</div>
+                            <div class="plan-metric-value plan-btc-value">${minBTC.toFixed(5)} - ${maxBTC.toFixed(5)} BTC</div>
+                        </div>
+                        <div class="plan-metric">
+                            <div class="plan-metric-label"><i class="fas fa-arrow-up" style="color: #228B22;"></i> Return</div>
+                            <div class="plan-metric-value highlight-positive">+${plan.percentage}%</div>
+                        </div>
+                        <div class="plan-metric">
+                            <div class="plan-metric-label"><i class="fas fa-clock" style="color: #4A90D9;"></i> Duration</div>
+                            <div class="plan-metric-value">${plan.duration.hours}h</div>
+                        </div>
+                        <div class="plan-metric plan-metric-wide">
+                            <div class="plan-metric-label"><i class="fas fa-microchip" style="color: #9B59B6;"></i> Hashpower Range</div>
+                            <div class="plan-metric-value">${formatNumberWithCommas(hashMin)} - ${formatNumberWithCommas(hashMax)} ${hashUnit}</div>
+                        </div>
+                    </div>
+                `;
+
+            // Build features HTML - show ALL features from endpoint
             const featuresHtml = plan.features && plan.features.length > 0 ? `
                     <div class="plan-features">
                         ${plan.features.map(feature => `
@@ -8839,65 +9040,28 @@
                     </div>
                 ` : '';
 
-            // Daily return range
-            function getPlanDailyReturnRange(plan) {
-                const daily = plan?.estimatedReturns?.daily;
-                const candidates = [
-                    daily?.range?.display,
-                    daily?.displayRange,
-                    daily?.rangeDisplay,
-                    plan?.estimatedReturns?.dailyRange?.display,
-                    plan?.estimatedReturns?.dailyRange,
-                    plan?.estimatedDailyReturnRange?.display,
-                    plan?.estimatedDailyReturnRange
-                ];
-
-                const display = candidates.find(value =>
-                    typeof value === 'string' && value.trim().length > 0
-                );
-
-                return display ? formatBTCText5(display.trim()) : '';
-            }
-
-            const dailyReturnRange = getPlanDailyReturnRange(plan);
-            const returnsHtml = dailyReturnRange ? `
-                <div class="plan-returns">
-                    <div class="plan-returns-label">Estimated Daily Return Range</div>
-                    <div class="plan-returns-value">
-                        ${escapeHtmlAttribute(dailyReturnRange)}
-                        <span class="returns-sub"> daily</span>
-                    </div>
-                </div>
-            ` : '';
-
-            // Determine button state - check BTC balance
+            // Determine button state with balance check
             let buttonState = 'login';
             let buttonText = 'Login to Rent Hashrate';
             let buttonTooltip = 'Please login to rent hashrate';
             let disabled = true;
 
             if (userContext && userContext.isLoggedIn) {
-                const btcBalance = Number(userContext.btcBalance) || 0;
                 const mainBalance = Number(userContext.mainBalance?.usd) || 0;
                 const maturedBalance = Number(userContext.maturedBalance?.usd) || 0;
-                const totalFiatBalance = mainBalance + maturedBalance;
-                const minimumRequiredBTC = minBTC;
-                const minimumRequiredUSD = minAmount;
-
-                // User can rent if they have enough BTC OR enough USD equivalent
-                const hasSufficientBTC = btcBalance >= minimumRequiredBTC;
-                const hasSufficientUSD = totalFiatBalance >= minimumRequiredUSD;
-                const hasSufficientBalance = hasSufficientBTC || hasSufficientUSD;
+                const totalBalance = mainBalance + maturedBalance;
+                const minimumRequired = Number(plan.minAmount?.usd) || 0;
+                const hasSufficientBalance = totalBalance >= minimumRequired;
 
                 if (!hasSufficientBalance) {
                     buttonState = 'insufficient';
-                    buttonText = `Need $${minimumRequiredUSD.toLocaleString()}`;
-                    buttonTooltip = `Required balance for this contract: $${minimumRequiredUSD.toLocaleString()} or ${minimumRequiredBTC.toFixed(5)} BTC`;
+                    buttonText = `Need $${minimumRequired.toLocaleString()}`;
+                    buttonTooltip = `Required balance for this plan: $${minimumRequired.toLocaleString()}`;
                     disabled = true;
                 } else {
                     buttonState = 'rent';
                     buttonText = 'Rent Hashrate';
-                    buttonTooltip = `Rent ${plan.hashrate?.display || hashMinFormatted + ' - ' + hashMaxFormatted + ' ' + hashUnit} mining capacity`;
+                    buttonTooltip = `Rent ${hashMin} - ${hashMax} ${hashUnit} mining capacity`;
                     disabled = false;
                 }
             } else {
@@ -8919,25 +9083,6 @@
 
             const disabledAttr = disabled ? 'disabled' : '';
 
-            // Store full plan data as data attributes for transmission
-            const planDataJson = escapeHtmlAttribute(JSON.stringify({
-                id: plan.id,
-                name: plan.name,
-                badge: plan.badge,
-                description: plan.description,
-                tier: plan.tier,
-                percentage: plan.percentage,
-                duration: plan.duration,
-                minAmount: plan.minAmount,
-                maxAmount: plan.maxAmount,
-                minAmountBTC: minBTC,
-                maxAmountBTC: maxBTC,
-                minHashpower: hashMin,
-                maxHashpower: hashMax,
-                hashUnit: hashUnit,
-                features: plan.features
-            }));
-
             return `
                     <div class="plan-card-premium ${popularClass}" data-aos="fade-up" data-aos-delay="${delay}" data-analytics-section="plan-${plan.id}">
                         <span class="plan-tier-badge" style="background:${plan.bgColor};color:${plan.color};border:1px solid ${plan.borderColor};">
@@ -8952,17 +9097,25 @@
                         </div>
 
                         <div class="plan-body-premium">
+                            ${rangeDisplayHtml}
                             ${metricsHtml}
                             ${featuresHtml}
-                            ${returnsHtml}
 
                             <button class="${buttonClass}"
                                     data-plan-id="${plan.id}"
-                                    data-plan-name="${escapeHtmlAttribute(plan.name)}"
-                                    data-plan-data="${planDataJson}"
+                                    data-plan-name="${plan.name}"
+                                    data-min-amount="${minAmount}"
+                                    data-max-amount="${maxAmount}"
+                                    data-percentage="${plan.percentage}"
+                                    data-duration="${plan.duration.hours}"
+                                    data-min-btc="${minBTC}"
+                                    data-max-btc="${maxBTC}"
+                                    data-hash-min="${hashMin}"
+                                    data-hash-max="${hashMax}"
+                                    data-hash-unit="${hashUnit}"
                                     data-analytics-event="plan_${plan.id}_rent"
                                     ${disabledAttr}
-                                    title="${escapeHtmlAttribute(buttonTooltip)}">
+                                    title="${buttonTooltip}">
                                 ${buttonText}
                             </button>
                         </div>
@@ -8987,11 +9140,6 @@
                 document.getElementById('plans-container').innerHTML = emptyHtml;
                 document.getElementById('plans-scroll-inner').innerHTML = emptyHtml;
                 return;
-            }
-
-            // Update userContext with BTC balance if available
-            if (userContext && userBalances.btcBalance !== undefined) {
-                userContext.btcBalance = userBalances.btcBalance;
             }
 
             let desktopHtml = '';
@@ -9021,7 +9169,6 @@
                     e.stopPropagation();
                     const planId = this.dataset.planId;
                     const planName = this.dataset.planName;
-                    const planDataStr = this.dataset.planData;
 
                     if (this.disabled) {
                         if (this.classList.contains('state-insufficient')) {
@@ -9035,7 +9182,7 @@
                     }
 
                     if (this.classList.contains('state-rent')) {
-                        redirectToCloudMining(planId, planName, planDataStr);
+                        redirectToCloudMining(planId, planName);
                     }
                 });
             });
@@ -9110,42 +9257,32 @@
             renderPage();
         }
 
-        function redirectToCloudMining(planId, planName, planDataStr) {
-            const sessionToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+        function redirectToCloudMining(planId, planName) {
+            // Find the plan data from the button's dataset
+            const button = document.querySelector(`.plan-button-premium[data-plan-id="${planId}"]`);
+            let extraParams = '';
 
-            // Build URL with all plan data as query parameters
-            let url = `cloudmining.html?plan=${encodeURIComponent(planId)}&name=${encodeURIComponent(planName)}&session=${sessionToken}&t=${Date.now()}`;
+            if (button) {
+                const minAmount = button.dataset.minAmount || '';
+                const maxAmount = button.dataset.maxAmount || '';
+                const percentage = button.dataset.percentage || '';
+                const duration = button.dataset.duration || '';
+                const minBtc = button.dataset.minBtc || '';
+                const maxBtc = button.dataset.maxBtc || '';
+                const hashMin = button.dataset.hashMin || '';
+                const hashMax = button.dataset.hashMax || '';
+                const hashUnit = button.dataset.hashUnit || '';
 
-            // Add plan data if available
-            if (planDataStr) {
-                try {
-                    const planData = JSON.parse(planDataStr);
-                    // Add individual parameters for better compatibility
-                    if (planData.percentage) url += `&percentage=${encodeURIComponent(planData.percentage)}`;
-                    if (planData.duration) {
-                        url += `&durationHours=${encodeURIComponent(planData.duration.hours)}`;
-                        url += `&durationDays=${encodeURIComponent(planData.duration.days)}`;
-                    }
-                    if (planData.minAmount?.usd) url += `&minAmount=${encodeURIComponent(planData.minAmount.usd)}`;
-                    if (planData.maxAmount?.usd) url += `&maxAmount=${encodeURIComponent(planData.maxAmount.usd)}`;
-                    if (planData.minAmountBTC) url += `&minAmountBTC=${encodeURIComponent(planData.minAmountBTC)}`;
-                    if (planData.maxAmountBTC) url += `&maxAmountBTC=${encodeURIComponent(planData.maxAmountBTC)}`;
-                    if (planData.minHashpower) url += `&minHashpower=${encodeURIComponent(planData.minHashpower)}`;
-                    if (planData.maxHashpower) url += `&maxHashpower=${encodeURIComponent(planData.maxHashpower)}`;
-                    if (planData.hashUnit) url += `&hashUnit=${encodeURIComponent(planData.hashUnit)}`;
-
-                    // Also add encoded JSON for full data transfer
-                    url += `&planData=${encodeURIComponent(planDataStr)}`;
-                } catch (e) {
-                    console.warn('Could not parse plan data for URL:', e);
-                }
+                extraParams = `&minAmount=${encodeURIComponent(minAmount)}&maxAmount=${encodeURIComponent(maxAmount)}&percentage=${encodeURIComponent(percentage)}&duration=${encodeURIComponent(duration)}&minBtc=${encodeURIComponent(minBtc)}&maxBtc=${encodeURIComponent(maxBtc)}&hashMin=${encodeURIComponent(hashMin)}&hashMax=${encodeURIComponent(hashMax)}&hashUnit=${encodeURIComponent(hashUnit)}`;
             }
 
+            const sessionToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+            const url = `cloudmining.html?plan=${planId}&name=${encodeURIComponent(planName)}${extraParams}&session=${sessionToken}&t=${Date.now()}`;
             window.location.href = url;
         }
 
         // =============================================
-        // CALCULATOR FUNCTIONALITY
+        // CALCULATOR FUNCTIONALITY - ENHANCED
         // =============================================
         const MINING_CALCULATOR_ENDPOINT = 'https://bithash-backend-hz1a.onrender.com/api/mining/calculator';
         let calculatorMode = 'investment';
@@ -9277,21 +9414,22 @@
                         finalPayout = recommended.finalPayoutUSD || 0;
                         roi = recommended.roiPercent || 0;
                     } else {
-                        grossReturn = recommendedHash.totalReturnUSD || 0;
-                        netProfit = recommendedHash.totalProfitUSD || 0;
-                        fees = recommendedHash.totalFeesUSD || 0;
+                        // For hashrate mode, only show Capital and Hashrate
+                        grossReturn = 0;
+                        netProfit = 0;
+                        fees = 0;
                         hashrateValue = recommendedHash.hashpower || hashrate;
                         capital = recommendedHash.investmentUSD || 0;
-                        finalPayout = recommendedHash.finalPayoutUSD || 0;
+                        finalPayout = 0;
                         roi = recommendedHash.roiPercent || 0;
                     }
 
-                    // For hashrate mode, only show Capital and Hashrate
                     if (calculatorMode === 'hashrate') {
+                        // Hashrate mode: Only show Capital and Hashrate
                         resultsContainer.innerHTML = `
                             <div class="result-header">
                                 <i class="fas fa-circle-check"></i>
-                                <h3>${recommendedHash.planName || 'Hashrate Estimate'}</h3>
+                                <h3>${recommendedHash.planName || 'Contract Estimate'}</h3>
                             </div>
                             <div class="result-grid">
                                 <div class="result-item">
@@ -9305,6 +9443,7 @@
                             </div>
                         `;
                     } else {
+                        // Investment mode: Show all values
                         resultsContainer.innerHTML = `
                             <div class="result-header">
                                 <i class="fas fa-circle-check"></i>
@@ -9420,14 +9559,6 @@
                     });
                 }
 
-                const trendingSearchInput = document.getElementById('trending-search-input');
-                if (trendingSearchInput) {
-                    trendingSearchInput.addEventListener('input', (e) => {
-                        trendingSearchTerm = e.target.value;
-                        applyTrendingSearch();
-                    });
-                }
-
                 document.getElementById('market-prev').addEventListener('click', () => {
                     if (marketPage > 1) {
                         marketPage--;
@@ -9511,7 +9642,7 @@
                 }
 
                 const submitBtn = document.getElementById('submit-financing-application');
-                if (submitBtn) { submitBtn.disabled = true; submitBtn.innerHTML = 'Processing...'; }
+                if (submitBtn) { submitBtn.disabled = true; submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...'; }
                 document.getElementById('financing-application-status').textContent = 'Submitting your financing application...';
 
                 const response = await fetch('https://bithash-backend-hz1a.onrender.com/api/financing/apply', {
@@ -9546,7 +9677,7 @@
                 console.error('Error submitting financing application:', error);
                 if (document.getElementById('submit-financing-application')) {
                     document.getElementById('submit-financing-application').disabled = false;
-                    document.getElementById('submit-financing-application').innerHTML = 'Submit Financing Application';
+                    document.getElementById('submit-financing-application').innerHTML = '<i class="fas fa-paper-plane"></i> Submit Financing Application';
                 }
                 document.getElementById('financing-application-status').textContent = error.message || 'Failed to submit application';
                 showNotification('error', 'Application Failed', error.message || 'There was an issue submitting your financing application');
@@ -9873,6 +10004,9 @@
             });
         }
 
+        // =============================================
+        // NEWS SECTION - Updated for mobile one at a time and redirect on click
+        // =============================================
         let currentNewsPage = 1;
         let newsPerPage = 3;
         let allNewsData = [];
@@ -9881,17 +10015,16 @@
         const prevNewsBtn = document.getElementById('prev-news');
         const nextNewsBtn = document.getElementById('next-news');
         const newsPageInfo = document.getElementById('news-page-info');
+        const newsModal = document.getElementById('news-modal');
+        const newsModalClose = document.getElementById('news-modal-close');
 
         function updateNewsPerPage() {
-            if (window.innerWidth <= 768) {
-                newsPerPage = 1;
-            } else {
-                newsPerPage = 3;
-            }
+            newsPerPage = window.innerWidth <= 768 ? 1 : 3;
         }
 
         async function fetchBTCNews() {
             try {
+                updateNewsPerPage();
                 newsContainer.innerHTML = `
                             <div class="news-loading">
                                 <div class="loading-spinner"></div>
@@ -9934,7 +10067,7 @@
             const newsToDisplay = allNewsData.slice(startIndex, endIndex);
 
             newsContainer.innerHTML = newsToDisplay.map(news => `
-                        <div class="news-card" data-aos="fade-up" data-id="${news.id}" data-url="${news.url || ''}" data-analytics-section="news-card-${news.id}">
+                        <div class="news-card" data-aos="fade-up" data-id="${news.id}" data-url="${news.url}" data-analytics-section="news-card-${news.id}">
                             <div class="news-image-container">
                                 <img src="${news.image || 'https://media.bithashcapital.live/circular_dark_background%20(1).png'}"
                                      alt="${news.title}" class="news-image"
@@ -9950,20 +10083,22 @@
                         </div>
                     `).join('');
 
+            // Click handler redirects to news source
             document.querySelectorAll('.news-card').forEach(card => {
                 card.addEventListener('click', () => {
-                    const newsId = card.getAttribute('data-id');
                     const newsUrl = card.getAttribute('data-url');
+                    const newsId = card.getAttribute('data-id');
                     const newsItem = allNewsData.find(item => item.id === newsId);
-                    if (newsItem && newsItem.url) {
-                        if (typeof gtag !== 'undefined') {
-                            gtag('event', 'news_card_click', {
-                                news_id: newsId,
-                                news_title: newsItem.title
-                            });
-                        }
-                        // Redirect to source
-                        window.open(newsItem.url, '_blank', 'noopener,noreferrer');
+
+                    if (typeof gtag !== 'undefined') {
+                        gtag('event', 'news_card_click', {
+                            news_id: newsId,
+                            news_title: newsItem?.title || ''
+                        });
+                    }
+
+                    if (newsUrl) {
+                        window.open(newsUrl, '_blank', 'noopener,noreferrer');
                     }
                 });
             });
@@ -9978,6 +10113,26 @@
             nextNewsBtn.disabled = currentNewsPage >= totalPages;
 
             newsPageInfo.textContent = `Page ${currentNewsPage} of ${totalPages}`;
+        }
+
+        function openNewsModal(newsItem) {
+            document.getElementById('news-modal-title').textContent = newsItem.title;
+            document.getElementById('news-modal-description').textContent = newsItem.description || 'No description available.';
+            document.getElementById('news-modal-source').textContent = newsItem.source;
+            document.getElementById('news-modal-date').textContent = formatDate(newsItem.publishedAt);
+            document.getElementById('news-modal-link').href = newsItem.url;
+
+            const modalImage = document.getElementById('news-modal-image');
+            modalImage.src = newsItem.image || 'https://media.bithashcapital.live/circular_dark_background%20(1).png';
+            modalImage.alt = newsItem.title;
+
+            newsModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeNewsModal() {
+            newsModal.classList.remove('active');
+            document.body.style.overflow = '';
         }
 
         prevNewsBtn.addEventListener('click', () => {
@@ -10003,13 +10158,23 @@
             }
         });
 
-        document.addEventListener('DOMContentLoaded', function() {
-            updateNewsPerPage();
-            fetchBTCNews();
+        newsModalClose.addEventListener('click', closeNewsModal);
+        newsModal.addEventListener('click', (e) => {
+            if (e.target === newsModal) {
+                closeNewsModal();
+            }
         });
 
-        window.addEventListener('resize', function() {
+        document.addEventListener('DOMContentLoaded', fetchBTCNews);
+
+        // Handle resize for news per page
+        window.addEventListener('resize', () => {
+            const oldPerPage = newsPerPage;
             updateNewsPerPage();
+            if (oldPerPage !== newsPerPage && allNewsData.length > 0) {
+                currentNewsPage = 1;
+                renderNews();
+            }
         });
 
         async function checkAuthState() {
@@ -10018,6 +10183,7 @@
                 if (!token) {
                     document.getElementById('auth-buttons').style.display = 'flex';
                     document.getElementById('user-balance-container').style.display = 'none';
+                    document.body.classList.remove('user-logged-in');
                     return;
                 }
 
@@ -10031,6 +10197,7 @@
                     const userData = await response.json();
                     document.getElementById('auth-buttons').style.display = 'none';
                     document.getElementById('user-balance-container').style.display = 'block';
+                    document.body.classList.add('user-logged-in');
 
                     await fetchAndUpdateBalances();
 
@@ -10045,6 +10212,7 @@
                     localStorage.removeItem('jwtToken');
                     document.getElementById('auth-buttons').style.display = 'flex';
                     document.getElementById('user-balance-container').style.display = 'none';
+                    document.body.classList.remove('user-logged-in');
                     showNotification('error', 'Session Expired', 'Your session has expired. Please login again.');
                     await loadFinancingContent();
                 }
@@ -10725,9 +10893,21 @@
             });
 
             const totalPages = Math.ceil(itemsToShow.length / trendingPerPage);
-            document.getElementById('trending-page-info').textContent = `${trendingPage}/${totalPages || 1}`;
-            document.getElementById('trending-prev').disabled = trendingPage === 1;
-            document.getElementById('trending-next').disabled = trendingPage === totalPages || totalPages === 0;
+
+            // Update trending pagination controls
+            const trendingPrev = document.getElementById('trending-prev');
+            const trendingNext = document.getElementById('trending-next');
+            const trendingPageInfo = document.getElementById('trending-page-info');
+
+            if (trendingPageInfo) {
+                trendingPageInfo.textContent = `${trendingPage}/${totalPages || 1}`;
+            }
+            if (trendingPrev) {
+                trendingPrev.disabled = trendingPage === 1;
+            }
+            if (trendingNext) {
+                trendingNext.disabled = trendingPage === totalPages || totalPages === 0;
+            }
 
             if (swiperInstance) swiperInstance.destroy(true, true);
             swiperInstance = new Swiper('.mySwiper', {
@@ -10802,55 +10982,43 @@
             });
         }
 
-        // Trending pagination handlers
-        document.getElementById('trending-prev')?.addEventListener('click', () => {
-            if (trendingPage > 1) {
-                trendingPage--;
-                renderTrendingCarousel(filteredTrendingAssets);
-            }
-        });
+        // Trending pagination event listeners
+        const trendingPrevBtn = document.getElementById('trending-prev');
+        const trendingNextBtn = document.getElementById('trending-next');
+        const trendingSearchInput = document.getElementById('trending-search');
 
-        document.getElementById('trending-next')?.addEventListener('click', () => {
-            const items = activeTab === 'trending' ? filteredTrendingAssets : getTopMovers(filteredTrendingAssets);
-            const total = Math.ceil(items.length / trendingPerPage);
-            if (trendingPage < total) {
-                trendingPage++;
-                renderTrendingCarousel(filteredTrendingAssets);
-            }
-        });
+        if (trendingPrevBtn) {
+            trendingPrevBtn.addEventListener('click', () => {
+                if (trendingPage > 1) {
+                    trendingPage--;
+                    renderTrendingCarousel(filteredTrendingAssets);
+                }
+            });
+        }
+
+        if (trendingNextBtn) {
+            trendingNextBtn.addEventListener('click', () => {
+                const items = activeTab === 'trending' ? filteredTrendingAssets : getTopMovers(filteredTrendingAssets);
+                const total = Math.ceil(items.length / trendingPerPage);
+                if (trendingPage < total) {
+                    trendingPage++;
+                    renderTrendingCarousel(filteredTrendingAssets);
+                }
+            });
+        }
+
+        if (trendingSearchInput) {
+            trendingSearchInput.addEventListener('input', (e) => {
+                trendingSearchTerm = e.target.value;
+                applyTrendingSearch();
+            });
+        }
 
         window.showNotification = showNotification;
 
         window.addEventListener('load', function() {
             initCookieConsent();
         });
-
-        // Handle session expiry
-        function handleSessionExpired() {
-            localStorage.removeItem('jwtToken');
-            showNotification('error', 'Session Expired', 'Your session has expired. Please login again.');
-            setTimeout(() => {
-                window.location.href = 'login';
-            }, 2000);
-        }
-
-        // Helper function for fiat formatting
-        function formatFiat(value) {
-            const n = Number(value);
-            if (!Number.isFinite(n)) return '$0.00';
-            return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-
-        // Escape HTML attribute helper
-        function escapeHtmlAttribute(value) {
-            if (value === undefined || value === null) return '';
-            return String(value)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
     </script>
     <script src="tracker.js"></script>
 
