@@ -7599,9 +7599,12 @@
                     updateBalancesWithFiat();
 
                     if (userBalanceContainer) userBalanceContainer.style.display = 'block';
+                    const headerAuthButtons = document.getElementById('auth-buttons');
+                    if (headerAuthButtons) headerAuthButtons.style.display = 'none';
                     updateBalanceBarFlag();
                 } else {
-                    document.getElementById('auth-buttons').style.display = 'flex';
+                    const authButtons = document.getElementById('auth-buttons');
+                    if (authButtons) authButtons.style.display = 'flex';
                     document.getElementById('user-balance-container').style.display = 'none';
                     updateBalanceBarFlag();
                 }
@@ -11940,6 +11943,277 @@
     }
 
     scheduleMeasure();
+})();
+</script>
+
+
+
+<!-- BitHash authenticated-header balance layout -->
+<style id="bithash-authenticated-header-layout">
+    :root { --header-banner-gap: 12px; }
+
+    /* Logged-in balances live inside the fixed header, not in a second floating bar. */
+    header .user-balance-container {
+        position: static !important;
+        top: auto !important;
+        width: auto !important;
+        flex: 0 0 auto !important;
+        background: transparent !important;
+        border: 0 !important;
+        padding: 0 !important;
+        margin: 0 0 0 18px !important;
+        z-index: auto !important;
+        display: none;
+    }
+
+    header .user-balance-container .container {
+        width: auto !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    header .user-balances {
+        justify-content: flex-end !important;
+        flex-wrap: nowrap !important;
+        gap: 8px !important;
+        width: auto !important;
+    }
+
+    header .user-balance {
+        max-width: 230px !important;
+        padding: 7px 12px !important;
+        gap: 8px !important;
+        font-size: .82rem !important;
+        border-radius: 10px !important;
+        box-shadow: 0 3px 12px rgba(0,0,0,.16) !important;
+    }
+
+    header .balance-asset-row {
+        width: auto !important;
+        font-size: .82rem !important;
+        white-space: nowrap !important;
+    }
+
+    header .balance-asset-logo {
+        width: 18px !important;
+        height: 18px !important;
+    }
+
+    /* Logged-out state remains the normal auth controls. */
+    header .auth-buttons { margin-left: auto; }
+
+    /* The banner is positioned from the actual fixed header height only. */
+    .promo-banner-section {
+        margin-top: calc(var(--measured-header-height, 72px) + var(--header-banner-gap)) !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        margin-bottom: 10px !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    /* Preserve the banner's native dimensions; do not enlarge it to solve visibility. */
+    .promo-slide {
+        min-height: 150px !important;
+        max-height: 180px !important;
+    }
+
+    .promo-carousel,
+    .promo-carousel-container {
+        position: relative !important;
+        overflow: visible !important;
+    }
+
+    .promo-carousel-inner {
+        overflow: hidden !important;
+    }
+
+    .promo-close-banner {
+        z-index: 1000 !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+    }
+
+    @media (max-width: 768px) {
+        header,
+        header.scrolled {
+            height: auto !important;
+            min-height: 72px !important;
+        }
+
+        header .header-container {
+            height: auto !important;
+            min-height: 72px !important;
+            flex-wrap: nowrap !important;
+            padding: 10px 15px !important;
+            gap: 8px !important;
+        }
+
+        header .logo {
+            min-width: 0 !important;
+            margin-right: auto !important;
+        }
+
+        header .logo-text {
+            white-space: nowrap !important;
+        }
+
+        header .user-balance-container {
+            margin-left: auto !important;
+        }
+
+        header .user-balances {
+            gap: 5px !important;
+        }
+
+        header .user-balance {
+            max-width: 150px !important;
+            min-width: 0 !important;
+            padding: 6px 8px !important;
+            gap: 5px !important;
+            font-size: .72rem !important;
+        }
+
+        header .balance-asset-row {
+            font-size: .72rem !important;
+            gap: 3px !important;
+        }
+
+        header .balance-asset-logo {
+            width: 15px !important;
+            height: 15px !important;
+        }
+
+        header .user-balance i {
+            font-size: .78rem !important;
+        }
+
+        header .auth-buttons {
+            width: auto !important;
+            margin: 0 0 0 auto !important;
+        }
+
+        .promo-banner-section {
+            margin-top: calc(var(--measured-header-height, 72px) + var(--header-banner-gap)) !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+        }
+
+        .promo-slide {
+            min-height: 150px !important;
+            max-height: 180px !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        header .header-container {
+            padding: 9px 8px !important;
+            gap: 5px !important;
+        }
+
+        header .logo img { height: 24px !important; }
+        header .logo-text { font-size: .92rem !important; }
+
+        header .user-balances { gap: 3px !important; }
+
+        header .user-balance {
+            max-width: 118px !important;
+            padding: 5px 6px !important;
+            gap: 4px !important;
+            font-size: .64rem !important;
+            border-radius: 8px !important;
+        }
+
+        header .balance-asset-row {
+            font-size: .64rem !important;
+        }
+
+        header .balance-asset-logo {
+            width: 13px !important;
+            height: 13px !important;
+        }
+
+        header .user-balance i { font-size: .68rem !important; }
+
+        .promo-banner-section {
+            margin-top: calc(var(--measured-header-height, 72px) + var(--header-banner-gap)) !important;
+        }
+
+        .promo-slide {
+            min-height: 150px !important;
+            max-height: 180px !important;
+        }
+    }
+</style>
+
+<script id="bithash-authenticated-header-layout-js">
+(function () {
+    'use strict';
+
+    function moveBalanceIntoHeader() {
+        const headerContainer = document.querySelector('header .header-container');
+        const balance = document.getElementById('user-balance-container');
+        const auth = document.getElementById('auth-buttons');
+        if (!headerContainer || !balance || !auth) return;
+
+        /* Move the existing live balance node instead of cloning it, so all
+           existing balance-fetch/update handlers keep the same element IDs. */
+        if (balance.parentElement !== headerContainer) {
+            headerContainer.insertBefore(balance, auth);
+        }
+    }
+
+    function syncAuthenticatedHeader() {
+        const token = localStorage.getItem('jwtToken');
+        const balance = document.getElementById('user-balance-container');
+        const auth = document.getElementById('auth-buttons');
+        if (!balance || !auth) return;
+
+        if (token) {
+            auth.style.display = 'none';
+            balance.style.display = 'block';
+        } else {
+            auth.style.display = 'flex';
+            balance.style.display = 'none';
+        }
+
+        requestAnimationFrame(function () {
+            if (typeof window.updateMeasuredLayoutOffsets === 'function') {
+                window.updateMeasuredLayoutOffsets();
+            } else {
+                window.dispatchEvent(new Event('resize'));
+            }
+        });
+    }
+
+    function init() {
+        moveBalanceIntoHeader();
+        syncAuthenticatedHeader();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init, { once: true });
+    } else {
+        init();
+    }
+
+    /* Keep the header state synchronized if login/logout changes the token. */
+    window.addEventListener('storage', function (event) {
+        if (event.key === 'jwtToken') syncAuthenticatedHeader();
+    });
+
+    /* Existing balance fetches remain authoritative; this only controls which
+       top-level header state is shown after a successful/failed session check. */
+    const originalFetchAndUpdateBalances = window.fetchAndUpdateBalances;
+    if (typeof originalFetchAndUpdateBalances === 'function') {
+        window.fetchAndUpdateBalances = async function () {
+            const result = await originalFetchAndUpdateBalances.apply(this, arguments);
+            syncAuthenticatedHeader();
+            return result;
+        };
+    }
 })();
 </script>
 
