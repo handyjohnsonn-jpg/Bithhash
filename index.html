@@ -6795,7 +6795,7 @@
             </div>
 
             <div class="calculator-container">
-                <div class="calculator-inputs" id="calculator-inputs-panel">
+                <div class="calculator-inputs">
                     <div class="calculator-mode-tabs">
                         <button class="calculator-mode-tab active" data-mode="investment" type="button">
                             <i class="fas fa-dollar-sign"></i>
@@ -7042,6 +7042,7 @@
                 <h2>Prices by Market Cap</h2>
                 <div class="market-search-container">
                     <input type="text" class="market-search-box" id="market-search-input" placeholder="Search coin...">
+                    <!-- FIX: Pagination moved to bottom of section -->
                 </div>
             </div>
 
@@ -7071,9 +7072,11 @@
                     <p class="sub-message">Please check back in a moment</p>
                 </div>
             </div>
-            <div class="market-pagination" id="market-pagination" style="justify-content: center; margin-top: 20px;">
+
+            <!-- FIX: Pagination positioned at the bottom of the section -->
+            <div class="market-pagination" id="market-pagination" style="display: flex; justify-content: center; margin-top: 24px;">
                 <button class="pagination-btn" id="market-prev" disabled data-analytics-event="market_prev_page">Previous</button>
-                <span class="pagination-info" id="market-page-info">1/6</span>
+                <span class="pagination-info" id="market-page-info" style="margin: 0 16px;">1/6</span>
                 <button class="pagination-btn" id="market-next" data-analytics-event="market_next_page">Next</button>
             </div>
         </div>
@@ -9269,7 +9272,6 @@
             const durationBtns = document.querySelectorAll('.calculator-duration-btn');
             const submitBtn = document.getElementById('calculator-submit');
             const resultsContainer = document.getElementById('calculator-results');
-            const inputsPanel = document.getElementById('calculator-inputs-panel');
 
             // Mode switching
             modeTabs.forEach(tab => {
@@ -9380,7 +9382,7 @@
                         resultsContainer.innerHTML = `
                             <div class="result-header">
                                 <i class="fas fa-circle-check"></i>
-                                <h3>Recommended Contract: ${recommendedHash.planName || recommendedHash.plan?.name || 'Hashrate Estimate'}</h3>
+                                <h3>${recommendedHash.planName || recommendedHash.plan?.name || 'Hashrate Estimate'}</h3>
                             </div>
                             <div class="result-grid">
                                 <div class="result-item">
@@ -9394,31 +9396,6 @@
                             </div>
                         `;
                         resultsContainer.classList.remove('empty-state');
-                        // FIX: on mobile, hide inputs and show results full width
-                        if (window.innerWidth <= 768) {
-                            inputsPanel.style.display = 'none';
-                            resultsContainer.style.display = 'flex';
-                            // Add a back button for mobile
-                            const backButton = document.createElement('button');
-                            backButton.className = 'btn btn-outline';
-                            backButton.style.marginTop = '16px';
-                            backButton.style.width = '100%';
-                            backButton.innerHTML = '<i class="fas fa-arrow-left"></i> Calculate Again';
-                            backButton.onclick = function() {
-                                inputsPanel.style.display = 'block';
-                                resultsContainer.style.display = 'none';
-                                backButton.remove();
-                                resultsContainer.innerHTML = `
-                                    <div class="empty-icon">
-                                        <i class="fas fa-chart-column"></i>
-                                    </div>
-                                    <h3>Your projection appears here</h3>
-                                    <p>Run a calculation to see projected returns based on current contract terms.</p>
-                                `;
-                                resultsContainer.classList.add('empty-state');
-                            };
-                            resultsContainer.appendChild(backButton);
-                        }
                         return;
                     }
 
@@ -9434,7 +9411,7 @@
                     resultsContainer.innerHTML = `
                         <div class="result-header">
                             <i class="fas fa-circle-check"></i>
-                            <h3>Recommended Contract: ${recommended.planName || 'Contract Estimate'}</h3>
+                            <h3>${recommended.planName || 'Contract Estimate'}</h3>
                         </div>
                         <div class="result-grid">
                             <div class="result-item full-width">
@@ -9442,7 +9419,7 @@
                                 <div class="result-value gross-return">${formatMoney(grossReturn)}</div>
                             </div>
                             <div class="result-item">
-                                <div class="result-label">Net Return (${duration} Month)</div>
+                                <div class="result-label">Net Return</div>
                                 <div class="result-value net-return">${formatMoney(netProfit)}</div>
                             </div>
                             <div class="result-item">
@@ -9468,31 +9445,6 @@
                         </div>
                     `;
                     resultsContainer.classList.remove('empty-state');
-                    // FIX: on mobile, hide inputs and show results full width
-                    if (window.innerWidth <= 768) {
-                        inputsPanel.style.display = 'none';
-                        resultsContainer.style.display = 'flex';
-                        // Add a back button for mobile
-                        const backButton = document.createElement('button');
-                        backButton.className = 'btn btn-outline';
-                        backButton.style.marginTop = '16px';
-                        backButton.style.width = '100%';
-                        backButton.innerHTML = '<i class="fas fa-arrow-left"></i> Calculate Again';
-                        backButton.onclick = function() {
-                            inputsPanel.style.display = 'block';
-                            resultsContainer.style.display = 'none';
-                            backButton.remove();
-                            resultsContainer.innerHTML = `
-                                <div class="empty-icon">
-                                    <i class="fas fa-chart-column"></i>
-                                </div>
-                                <h3>Your projection appears here</h3>
-                                <p>Run a calculation to see projected returns based on current contract terms.</p>
-                            `;
-                            resultsContainer.classList.add('empty-state');
-                        };
-                        resultsContainer.appendChild(backButton);
-                    }
 
                 } catch (error) {
                     resultsContainer.innerHTML = `
