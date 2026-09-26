@@ -12381,6 +12381,404 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 })();
 </script>
 
+
+
+<!-- =========================================================
+     BitHash FINAL PATCH — MOBILE BANNER + CRYPTO TRADE GUARDS
+     2026-09-26
+     - Removes promo side arrows and their reserved side space.
+     - Makes Trending / Top Movers cards fully visible on small screens.
+     - Prevents Buy/Sell trading actions unless authenticated and
+       the user has at least $10 of the required balance.
+     ========================================================= -->
+<style id="bithash-final-mobile-trading-patch">
+    /* ---------- Promotional banner: full viewport width ---------- */
+    .promo-carousel-container {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .promo-carousel-arrow,
+    #promoPrevBtn,
+    #promoNextBtn {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+
+    .promo-carousel {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .promo-slide {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    @media (max-width: 992px) {
+        .promo-carousel-container,
+        .promo-carousel {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .promo-carousel-container,
+        .promo-carousel {
+            width: 100vw !important;
+            max-width: 100vw !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            border-radius: 0 !important;
+        }
+
+        .promo-slide {
+            border-radius: 0 !important;
+        }
+    }
+
+    /* ---------- Trending / Top Movers: never slice card edges ---------- */
+    #trending-movers,
+    #trending-movers .container,
+    #trending-movers .market-panels,
+    #trending-movers .market-panel,
+    #trending-movers .carousel-container,
+    #trending-movers .market-swiper {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    #trending-movers .market-swiper {
+        width: 100% !important;
+        overflow: hidden !important;
+        padding: 0 !important;
+    }
+
+    #trending-movers .market-swiper .swiper-wrapper {
+        align-items: stretch !important;
+    }
+
+    #trending-movers .market-swiper .swiper-slide {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        height: auto !important;
+        display: flex !important;
+        align-items: stretch !important;
+    }
+
+    #trending-movers .market-swiper .swiper-slide > .card {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+    }
+
+    #trending-movers .market-swiper .card .header,
+    #trending-movers .market-swiper .card .footer {
+        min-width: 0 !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    #trending-movers .market-swiper .card .header > div,
+    #trending-movers .market-swiper .card .footer > div {
+        min-width: 0 !important;
+    }
+
+    #trending-movers .market-swiper .card h4,
+    #trending-movers .market-swiper .card h3,
+    #trending-movers .market-swiper .card span {
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+    }
+
+    #trending-movers .market-swiper .card .chart {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    @media (max-width: 559px) {
+        #trending-movers .market-panels {
+            grid-template-columns: minmax(0, 1fr) !important;
+        }
+
+        #trending-movers .market-panel {
+            min-width: 0 !important;
+            width: 100% !important;
+            overflow: visible !important;
+        }
+
+        #trending-movers .market-swiper {
+            width: 100% !important;
+            overflow: hidden !important;
+        }
+
+        #trending-movers .market-swiper .swiper-slide {
+            width: 100% !important;
+            flex: 0 0 100% !important;
+        }
+
+        #trending-movers .market-swiper .card {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+    }
+
+    /* Trade buttons that fail the client-side pre-check are visibly disabled. */
+    .btn-trade-locked,
+    .btn-buy-small.btn-trade-locked,
+    .btn-buy.btn-trade-locked,
+    .btn-sell.btn-trade-locked {
+        opacity: 0.48 !important;
+        cursor: not-allowed !important;
+    }
+</style>
+
+<script id="bithash-final-mobile-trading-patch-js">
+(function () {
+    'use strict';
+
+    const MIN_TRADE_USD = 10;
+    const BALANCE_URL = 'https://bithash-backend-hz1a.onrender.com/api/users/balances';
+    const POSITIONS_URL = 'https://bithash-backend-hz1a.onrender.com/api/trading/positions';
+
+    function getToken() {
+        return localStorage.getItem('jwtToken');
+    }
+
+    function notifyLogin() {
+        if (typeof showNotification === 'function') {
+            showNotification('error', 'Login Required', 'Please login before trading.');
+        }
+        return false;
+    }
+
+    function notifyMinimumBalance() {
+        if (typeof showNotification === 'function') {
+            showNotification('error', 'Insufficient Balance', 'You need at least $10 of available balance to trade.');
+        }
+        return false;
+    }
+
+    async function getTradingEligibility(symbol, side, price) {
+        const token = getToken();
+        if (!token) return { ok: false, reason: 'login' };
+
+        try {
+            const headers = { 'Authorization': `Bearer ${token}` };
+
+            if (side === 'buy') {
+                const response = await fetch(BALANCE_URL, { headers, cache: 'no-store' });
+                if (!response.ok) return { ok: false, reason: 'balance' };
+
+                const data = await response.json();
+                const mainBalance = Number(data.main) || 0;
+                return mainBalance >= MIN_TRADE_USD
+                    ? { ok: true, balance: mainBalance }
+                    : { ok: false, reason: 'insufficient', balance: mainBalance };
+            }
+
+            /*
+             * Sell eligibility is asset-specific: the user must hold enough
+             * of the selected crypto for its current USD value to be >= $10.
+             */
+            const response = await fetch(POSITIONS_URL, { headers, cache: 'no-store' });
+            if (!response.ok) return { ok: false, reason: 'balance' };
+
+            const payload = await response.json();
+            const positions = Array.isArray(payload)
+                ? payload
+                : (payload.data?.positions || payload.positions || []);
+
+            const position = positions.find(p =>
+                String(p.symbol || '').toLowerCase() === String(symbol || '').toLowerCase()
+            );
+
+            const quantity = Number(position?.amount ?? position?.quantity ?? position?.size ?? 0) || 0;
+            const assetValue = quantity * (Number(price) || 0);
+
+            return assetValue >= MIN_TRADE_USD
+                ? { ok: true, balance: assetValue }
+                : { ok: false, reason: 'insufficient', balance: assetValue };
+        } catch (error) {
+            return { ok: false, reason: 'balance' };
+        }
+    }
+
+    async function guardTrade(symbol, side, price) {
+        const token = getToken();
+        if (!token) return notifyLogin();
+
+        const result = await getTradingEligibility(symbol, side, price);
+        if (result.ok) return true;
+
+        if (result.reason === 'login') return notifyLogin();
+        if (result.reason === 'insufficient') return notifyMinimumBalance();
+
+        if (typeof showNotification === 'function') {
+            showNotification('error', 'Trading Unavailable', 'Your available balance could not be verified. Please try again.');
+        }
+        return false;
+    }
+
+    /* Remove the actual banner buttons as well as hiding them in CSS. */
+    function removePromoArrows() {
+        document.querySelectorAll('#promoPrevBtn, #promoNextBtn, .promo-carousel-arrow').forEach(el => el.remove());
+    }
+
+    /* Make Swiper itself obey the full-width mobile card rule. */
+    function normalizeMarketSwipers() {
+        ['trending', 'movers'].forEach(type => {
+            const swiper = window.marketPanelSwipers && window.marketPanelSwipers[type];
+            if (!swiper) return;
+
+            try {
+                if (window.innerWidth < 560) {
+                    swiper.params.slidesPerView = 1;
+                    swiper.params.centeredSlides = false;
+                    swiper.params.spaceBetween = 0;
+                }
+                swiper.updateSize();
+                swiper.updateSlides();
+                swiper.updateProgress();
+                swiper.updateSlidesClasses();
+            } catch (_) {}
+        });
+    }
+
+    /*
+     * Gate the existing market-card Buy action before it can open the modal.
+     * This replaces the existing card click handler with a guarded version.
+     */
+    function bindMarketCardTradeGuards() {
+        document.querySelectorAll('#trending-movers .market-swiper .card').forEach(card => {
+            if (card.dataset.tradeGuardBound === '1') return;
+            card.dataset.tradeGuardBound = '1';
+
+            const button = card.querySelector('.btn-buy-small');
+            if (!button) return;
+
+            const symbol = card.getAttribute('data-symbol');
+            const asset = (window.allTrendingAssets || []).find(a =>
+                String(a.symbol || '').toLowerCase() === String(symbol || '').toLowerCase()
+            );
+            const price = Number(asset?.current_price || 0);
+
+            button.addEventListener('click', async function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                const allowed = await guardTrade(symbol, 'buy', price);
+                if (!allowed) return;
+
+                if (typeof openBuyModal === 'function') openBuyModal(symbol);
+            }, true);
+        });
+    }
+
+    /*
+     * Wrap the global modal entry points too, so Buy/Sell cannot bypass the
+     * card-level guard through another control elsewhere on the page.
+     */
+    function installGlobalTradeGuards() {
+        if (window.__bithashTradeGuardsInstalled) return;
+        window.__bithashTradeGuardsInstalled = true;
+
+        const originalOpenBuy = window.openBuyModal;
+        const originalOpenSell = window.openSellModal;
+
+        if (typeof originalOpenBuy === 'function') {
+            window.openBuyModal = async function (symbol) {
+                const assets = window.allMarketAssets || [];
+                const top = window.topAssets || [];
+                const asset = assets.find(a => a.symbol === symbol) || top.find(a => a.symbol === symbol);
+                const allowed = await guardTrade(symbol, 'buy', Number(asset?.current_price || 0));
+                if (!allowed) return;
+                return originalOpenBuy(symbol);
+            };
+        }
+
+        if (typeof originalOpenSell === 'function') {
+            window.openSellModal = async function (symbol) {
+                const assets = window.allMarketAssets || [];
+                const top = window.topAssets || [];
+                const asset = assets.find(a => a.symbol === symbol) || top.find(a => a.symbol === symbol);
+                const allowed = await guardTrade(symbol, 'sell', Number(asset?.current_price || 0));
+                if (!allowed) return;
+                return originalOpenSell(symbol);
+            };
+        }
+    }
+
+    /* Re-enforce the final execution check immediately before order submission. */
+    function installExecutionGuard() {
+        if (window.__bithashExecuteGuardInstalled) return;
+        if (typeof window.executeOrder !== 'function') return;
+        window.__bithashExecuteGuardInstalled = true;
+
+        const originalExecuteOrder = window.executeOrder;
+        window.executeOrder = async function () {
+            const token = getToken();
+            if (!token) return notifyLogin();
+
+            const asset = window.currentModalAsset;
+            const side = window.currentOrderTab || 'buy';
+            const price = Number(document.getElementById('order-price')?.value || asset?.current_price || 0);
+            const symbol = asset?.symbol;
+
+            const allowed = await guardTrade(symbol, side, price);
+            if (!allowed) return;
+
+            return originalExecuteOrder();
+        };
+    }
+
+    function boot() {
+        removePromoArrows();
+        installGlobalTradeGuards();
+        installExecutionGuard();
+        normalizeMarketSwipers();
+        bindMarketCardTradeGuards();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot, { once: true });
+    } else {
+        boot();
+    }
+
+    window.addEventListener('resize', normalizeMarketSwipers, { passive: true });
+
+    /* Dynamic market cards are recreated after every market refresh/search/page. */
+    const observer = new MutationObserver(() => {
+        removePromoArrows();
+        installGlobalTradeGuards();
+        installExecutionGuard();
+        normalizeMarketSwipers();
+        bindMarketCardTradeGuards();
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
 </body>
 
 
@@ -12530,255 +12928,5 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
     }
 }
 </style>
-
-
-
-<!-- BitHash final responsive banner + crypto-card patch: 2026-09-26 -->
-<style id="bithash-final-mobile-banner-crypto-patch">
-/* =========================================================
-   PROMO BANNER — FULL VIEWPORT ON MOBILE / SMALL SCREENS
-   - Removes side navigation arrows completely.
-   - Removes the horizontal space reserved for those arrows.
-   - Keeps the existing banner carousel/dots/content intact.
-   ========================================================= */
-.promo-carousel-container {
-    max-width: 100% !important;
-    width: 100% !important;
-    margin: 0 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    box-sizing: border-box !important;
-}
-
-.promo-carousel {
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-}
-
-/* Navigation arrows are removed; the carousel can still advance through its
-   existing dots/automatic rotation logic. */
-.promo-carousel-arrow,
-#promoPrevBtn,
-#promoNextBtn {
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-}
-
-@media (max-width: 992px) {
-    .promo-carousel-container {
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-    }
-}
-
-@media (max-width: 768px) {
-    .promo-banner-section {
-        width: 100% !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-    }
-
-    .promo-carousel-container,
-    .promo-carousel {
-        width: 100% !important;
-        max-width: 100% !important;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-    }
-
-    .promo-slide {
-        width: 100% !important;
-        min-width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-    }
-}
-
-/* =========================================================
-   TRENDING / TOP MOVERS — COMPLETE CRYPTO CARDS ON SMALL SCREENS
-   Prevent Swiper's centered-slide positioning and nested overflow rules
-   from cutting the card edges.
-   ========================================================= */
-#trending-movers,
-#trending-movers .container,
-#trending-movers .market-panels,
-#trending-movers .market-panel,
-#trending-movers .carousel-container,
-#trending-movers .market-swiper,
-#trending-movers .swiper-wrapper,
-#trending-movers .swiper-slide {
-    min-width: 0 !important;
-    box-sizing: border-box !important;
-}
-
-#trending-movers .market-panel .market-swiper {
-    width: 100% !important;
-    max-width: 100% !important;
-}
-
-#trending-movers .market-panel .swiper-slide {
-    width: 100% !important;
-    max-width: 100% !important;
-}
-
-#trending-movers .market-panel .card {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    box-sizing: border-box !important;
-}
-
-@media (max-width: 768px) {
-    #trending-movers .market-panels {
-        grid-template-columns: minmax(0, 1fr) !important;
-        width: 100% !important;
-    }
-
-    #trending-movers .market-panel {
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        overflow: visible !important;
-        padding-left: 10px !important;
-        padding-right: 10px !important;
-        box-sizing: border-box !important;
-    }
-
-    #trending-movers .market-panel .carousel-container,
-    #trending-movers .market-panel .market-swiper {
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        overflow: visible !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-        box-sizing: border-box !important;
-    }
-
-    #trending-movers .market-panel .swiper-wrapper {
-        width: 100% !important;
-        min-width: 0 !important;
-    }
-
-    #trending-movers .market-panel .swiper-slide {
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        flex: 0 0 100% !important;
-        margin: 0 !important;
-        box-sizing: border-box !important;
-    }
-
-    #trending-movers .market-panel .card {
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        margin: 0 !important;
-        padding: 16px !important;
-        box-sizing: border-box !important;
-        overflow: visible !important;
-    }
-
-    #trending-movers .market-panel .card .header,
-    #trending-movers .market-panel .card .footer {
-        width: 100% !important;
-        min-width: 0 !important;
-        box-sizing: border-box !important;
-    }
-
-    #trending-movers .market-panel .card .header > div,
-    #trending-movers .market-panel .card .footer > div {
-        min-width: 0 !important;
-        max-width: 100% !important;
-    }
-
-    #trending-movers .market-panel .card .header h4,
-    #trending-movers .market-panel .card .header span,
-    #trending-movers .market-panel .card .footer h3 {
-        max-width: 100% !important;
-        overflow-wrap: anywhere !important;
-        word-break: break-word !important;
-    }
-
-    #trending-movers .market-panel .card .chart {
-        display: block !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        height: auto !important;
-        box-sizing: border-box !important;
-    }
-}
-
-@media (max-width: 480px) {
-    #trending-movers .market-panel {
-        padding-left: 8px !important;
-        padding-right: 8px !important;
-    }
-
-    #trending-movers .market-panel .card {
-        padding: 14px !important;
-        border-radius: 14px !important;
-    }
-}
-</style>
-
-<script id="bithash-final-mobile-banner-crypto-js">
-(function () {
-    'use strict';
-
-    /* Remove legacy banner arrow buttons even if they are injected/recreated. */
-    function removeBannerArrows() {
-        document.querySelectorAll('#promoPrevBtn, #promoNextBtn, .promo-carousel-arrow')
-            .forEach(function (button) { button.remove(); });
-    }
-
-    function fixCryptoSwiper(type) {
-        var swiper = window.marketPanelSwipers && window.marketPanelSwipers[type];
-        if (!swiper) return;
-
-        /* The previous implementation used centeredSlides:true on mobile.
-           That can push the slide/card edges outside the viewport. */
-        if (window.innerWidth <= 768) {
-            swiper.params.slidesPerView = 1;
-            swiper.params.centeredSlides = false;
-            swiper.params.spaceBetween = 12;
-            swiper.params.slidesOffsetBefore = 0;
-            swiper.params.slidesOffsetAfter = 0;
-            swiper.updateSize();
-            swiper.updateSlides();
-            swiper.updateProgress();
-            swiper.updateSlidesClasses();
-        }
-    }
-
-    function applyResponsiveFixes() {
-        removeBannerArrows();
-        fixCryptoSwiper('trending');
-        fixCryptoSwiper('movers');
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', applyResponsiveFixes, { once: true });
-    } else {
-        applyResponsiveFixes();
-    }
-
-    window.addEventListener('load', applyResponsiveFixes, { passive: true });
-    window.addEventListener('resize', applyResponsiveFixes, { passive: true });
-    window.addEventListener('orientationchange', applyResponsiveFixes, { passive: true });
-
-    /* Protect against existing carousel code recreating the arrow buttons. */
-    var observer = new MutationObserver(function () {
-        removeBannerArrows();
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-})();
-</script>
 
 </html>
