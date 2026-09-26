@@ -719,7 +719,7 @@
             color: #FFFFFF;
         }
 
-        /* Mobile calculator - FIX: hide inputs, show only results */
+        /* Mobile calculator */
         @media (max-width: 768px) {
             .mining-calculator-section {
                 padding: 40px 0;
@@ -736,15 +736,6 @@
             .calculator-container {
                 grid-template-columns: 1fr;
                 gap: 20px;
-            }
-
-            /* FIX: When results are shown, hide the inputs on mobile */
-            .calculator-container.showing-results .calculator-inputs {
-                display: none;
-            }
-
-            .calculator-container.showing-results .calculator-results {
-                display: flex;
             }
 
             .calculator-inputs {
@@ -932,24 +923,16 @@
             color: #000000;
             box-shadow: none;
             animation: none;
-            /* FIX: Diagonal cut at plan edge */
-            clip-path: polygon(10% 0%, 100% 0%, 100% 100%, 0% 100%);
-            border-radius: 0;
-            padding: 6px 20px 6px 16px;
-            top: 0;
-            right: 0;
         }
 
         .plan-header-premium {
-            padding: 40px 24px 20px 24px;
+            padding: 28px 24px 20px 24px;
             position: relative;
             overflow: hidden;
-            min-height: 110px;
+            min-height: 100px;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
+            justify-content: flex-end;
         }
 
         .plan-header-premium .plan-name {
@@ -1308,8 +1291,8 @@
             }
 
             .plan-header-premium {
-                padding: 36px 18px 16px;
-                min-height: 100px;
+                padding: 22px 18px 16px;
+                min-height: 90px;
             }
 
             .plan-header-premium .plan-name {
@@ -6290,94 +6273,6 @@
                 gap: 10px;
             }
         }
-
-        /* ============================================= */
-        /* FIX: MARKET CAP PAGINATION AT BOTTOM */
-        /* ============================================= */
-        .market-pagination-bottom {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 16px;
-            margin-top: 20px;
-            padding: 12px 0;
-        }
-
-        /* ============================================= */
-        /* FIX: TRENDING CARDS CENTERED ON MOBILE */
-        /* ============================================= */
-        @media (max-width: 768px) {
-            .swiper {
-                padding: 10px 0 20px;
-            }
-
-            .swiper-wrapper {
-                justify-content: center;
-            }
-
-            .swiper-slide {
-                display: flex;
-                justify-content: center;
-                width: 100% !important;
-                max-width: 100%;
-            }
-
-            .card {
-                width: 100%;
-                max-width: 320px;
-                margin: 0 auto;
-            }
-        }
-
-        /* ============================================= */
-        /* FIX: FULL WIDTH ON MOBILE - PREMIUM LOOK */
-        /* ============================================= */
-        @media (max-width: 768px) {
-            .container {
-                padding: 0 16px;
-                max-width: 100%;
-            }
-
-            .plans-section .container,
-            .market-cap-section .container,
-            .market-section .container,
-            .btc-news-section .container {
-                padding: 0 12px;
-                max-width: 100%;
-            }
-
-            .market-table-container {
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-            }
-
-            .dashboard-preview-grid {
-                grid-template-columns: 1fr 1fr;
-                gap: 10px;
-            }
-
-            .news-grid {
-                grid-template-columns: 1fr;
-                gap: 16px;
-            }
-
-            .news-card {
-                max-width: 100%;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .container {
-                padding: 0 12px;
-            }
-
-            .plans-section .container,
-            .market-cap-section .container,
-            .market-section .container,
-            .btc-news-section .container {
-                padding: 0 8px;
-            }
-        }
     </style>
 
     <script>
@@ -6899,8 +6794,8 @@
                 <p>Estimate your potential returns before you commit. Adjust the investment amount and contract duration to see projected outcomes.</p>
             </div>
 
-            <div class="calculator-container" id="calculator-container">
-                <div class="calculator-inputs" id="calculator-inputs">
+            <div class="calculator-container" id="calculator-main-container">
+                <div class="calculator-inputs" id="calculator-inputs-panel">
                     <div class="calculator-mode-tabs">
                         <button class="calculator-mode-tab active" data-mode="investment" type="button">
                             <i class="fas fa-dollar-sign"></i>
@@ -7177,8 +7072,8 @@
                 </div>
             </div>
 
-            <!-- FIX: Pagination moved to bottom of section -->
-            <div class="market-pagination-bottom" id="market-pagination">
+            <!-- FIX: market pagination moved to bottom -->
+            <div class="market-pagination" id="market-pagination" style="display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 20px;">
                 <button class="pagination-btn" id="market-prev" disabled data-analytics-event="market_prev_page">Previous</button>
                 <span class="pagination-info" id="market-page-info">1/6</span>
                 <button class="pagination-btn" id="market-next" data-analytics-event="market_next_page">Next</button>
@@ -9376,7 +9271,8 @@
             const durationBtns = document.querySelectorAll('.calculator-duration-btn');
             const submitBtn = document.getElementById('calculator-submit');
             const resultsContainer = document.getElementById('calculator-results');
-            const calculatorContainer = document.getElementById('calculator-container');
+            const inputsPanel = document.getElementById('calculator-inputs-panel');
+            const mainContainer = document.getElementById('calculator-main-container');
 
             // Mode switching
             modeTabs.forEach(tab => {
@@ -9402,7 +9298,6 @@
                         <p>Run a calculation to see projected returns based on current contract terms.</p>
                     `;
                     resultsContainer.classList.add('empty-state');
-                    calculatorContainer.classList.remove('showing-results');
                 });
             });
 
@@ -9480,9 +9375,6 @@
                     const hashrateCalc = calcData.hashrateCalculation || {};
                     const recommendedHash = hashrateCalc.recommendedPlan || {};
 
-                    // Get duration label for display
-                    const durationLabel = duration === 1 ? '1 Month' : duration === 3 ? '3 Months' : duration === 6 ? '6 Months' : duration === 9 ? '9 Months' : '12 Months';
-
                     if (calculatorMode === 'hashrate') {
                         // FIX #9: hashrate mode → show ONLY Capital and Hashrate
                         const capital = Number(recommendedHash.investmentUSD || recommendedHash.effectiveInvestmentUSD || recommendedHash.requiredInvestmentUSD || 0);
@@ -9491,10 +9383,7 @@
                         resultsContainer.innerHTML = `
                             <div class="result-header">
                                 <i class="fas fa-circle-check"></i>
-                                <h3>Recommended Contract</h3>
-                            </div>
-                            <div style="font-size:0.85rem; color: var(--text-secondary); margin-bottom:16px;">
-                                Based on your ${durationLabel} hashrate estimate
+                                <h3>${recommendedHash.planName || recommendedHash.plan?.name || 'Hashrate Estimate'} - ${duration} Month${duration > 1 ? 's' : ''}</h3>
                             </div>
                             <div class="result-grid">
                                 <div class="result-item">
@@ -9506,9 +9395,36 @@
                                     <div class="result-value hashrate">${formatNumberWithCommas(hashValue)} TH/s</div>
                                 </div>
                             </div>
+                            <p style="margin-top:16px; font-size:0.8rem; color:var(--text-secondary); text-align:center;">
+                                Recommended contract to activate based on your hashrate target.
+                            </p>
+                            <button class="btn btn-outline" id="calculator-back-btn" style="width:100%; margin-top:16px;">
+                                <i class="fas fa-arrow-left"></i> Calculate Again
+                            </button>
                         `;
                         resultsContainer.classList.remove('empty-state');
-                        calculatorContainer.classList.add('showing-results');
+
+                        // FIX: mobile/small screen — hide inputs, show results
+                        if (window.innerWidth <= 768) {
+                            inputsPanel.style.display = 'none';
+                            resultsContainer.style.display = 'flex';
+                            mainContainer.style.gridTemplateColumns = '1fr';
+                        }
+
+                        document.getElementById('calculator-back-btn').addEventListener('click', function() {
+                            inputsPanel.style.display = 'block';
+                            resultsContainer.style.display = 'flex';
+                            mainContainer.style.gridTemplateColumns = '1fr 1fr';
+                            resultsContainer.innerHTML = `
+                                <div class="empty-icon">
+                                    <i class="fas fa-chart-column"></i>
+                                </div>
+                                <h3>Your projection appears here</h3>
+                                <p>Run a calculation to see projected returns based on current contract terms.</p>
+                            `;
+                            resultsContainer.classList.add('empty-state');
+                        });
+
                         return;
                     }
 
@@ -9524,22 +9440,19 @@
                     resultsContainer.innerHTML = `
                         <div class="result-header">
                             <i class="fas fa-circle-check"></i>
-                            <h3>Recommended Contract</h3>
-                        </div>
-                        <div style="font-size:0.85rem; color: var(--text-secondary); margin-bottom:16px;">
-                            Based on your ${durationLabel} investment
+                            <h3>${recommended.planName || 'Contract Estimate'} - ${duration} Month${duration > 1 ? 's' : ''}</h3>
                         </div>
                         <div class="result-grid">
                             <div class="result-item full-width">
-                                <div class="result-label">Gross Return (${durationLabel})</div>
+                                <div class="result-label">Gross Return</div>
                                 <div class="result-value gross-return">${formatMoney(grossReturn)}</div>
                             </div>
                             <div class="result-item">
-                                <div class="result-label">Net Return (${durationLabel})</div>
+                                <div class="result-label">Net Return</div>
                                 <div class="result-value net-return">${formatMoney(netProfit)}</div>
                             </div>
                             <div class="result-item">
-                                <div class="result-label">Fees (${durationLabel})</div>
+                                <div class="result-label">Fees</div>
                                 <div class="result-value fees">${formatMoney(fees)}</div>
                             </div>
                             <div class="result-item">
@@ -9559,9 +9472,35 @@
                                 <div class="result-value net-return">${roi}%</div>
                             </div>
                         </div>
+                        <p style="margin-top:16px; font-size:0.8rem; color:var(--text-secondary); text-align:center;">
+                            Recommended contract to activate based on your investment.
+                        </p>
+                        <button class="btn btn-outline" id="calculator-back-btn" style="width:100%; margin-top:16px;">
+                            <i class="fas fa-arrow-left"></i> Calculate Again
+                        </button>
                     `;
                     resultsContainer.classList.remove('empty-state');
-                    calculatorContainer.classList.add('showing-results');
+
+                    // FIX: mobile/small screen — hide inputs, show results
+                    if (window.innerWidth <= 768) {
+                        inputsPanel.style.display = 'none';
+                        resultsContainer.style.display = 'flex';
+                        mainContainer.style.gridTemplateColumns = '1fr';
+                    }
+
+                    document.getElementById('calculator-back-btn').addEventListener('click', function() {
+                        inputsPanel.style.display = 'block';
+                        resultsContainer.style.display = 'flex';
+                        mainContainer.style.gridTemplateColumns = '1fr 1fr';
+                        resultsContainer.innerHTML = `
+                            <div class="empty-icon">
+                                <i class="fas fa-chart-column"></i>
+                            </div>
+                            <h3>Your projection appears here</h3>
+                            <p>Run a calculation to see projected returns based on current contract terms.</p>
+                        `;
+                        resultsContainer.classList.add('empty-state');
+                    });
 
                 } catch (error) {
                     resultsContainer.innerHTML = `
@@ -9575,6 +9514,15 @@
                 } finally {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = '<i class="fas fa-chart-line"></i> Calculate Projection';
+                }
+            });
+
+            // FIX: reset layout on resize
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 768) {
+                    inputsPanel.style.display = 'block';
+                    resultsContainer.style.display = 'flex';
+                    mainContainer.style.gridTemplateColumns = '1fr 1fr';
                 }
             });
         }
@@ -11119,6 +11067,438 @@
         }
     </script>
     <script src="tracker.js"></script>
+
+<!-- BitHash responsive layout patch: banner spacing, mobile content, news, footer and calculator -->
+<style id="bithash-responsive-patch">
+    /* Keep fixed layers measured instead of guessing their height. */
+    :root {
+        --measured-header-height: 72px;
+        --measured-balance-height: 0px;
+        --banner-safe-gap: 10px;
+    }
+
+    /* The banner itself is never cropped by this patch. Only its surrounding
+       position is adjusted so fixed controls cannot sit on top of it. */
+    .promo-banner-section {
+        margin-top: calc(var(--measured-header-height) + var(--measured-balance-height) + var(--banner-safe-gap)) !important;
+        margin-bottom: 10px !important;
+    }
+
+    .user-balance-container {
+        top: var(--measured-header-height) !important;
+    }
+
+    @media (max-width: 768px) {
+        header,
+        header.scrolled {
+            height: auto !important;
+            min-height: var(--measured-header-height);
+        }
+
+        .header-container {
+            height: auto !important;
+            min-height: 72px;
+        }
+
+        .auth-buttons {
+            position: static !important;
+        }
+
+        .promo-banner-section {
+            margin-top: calc(var(--measured-header-height) + var(--measured-balance-height) + var(--banner-safe-gap)) !important;
+            margin-bottom: 10px !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+        }
+
+        /* News: exactly one complete card per mobile page. */
+        .news-grid {
+            grid-template-columns: minmax(0, 1fr) !important;
+            gap: 16px;
+            margin-top: 24px;
+            min-height: 0;
+            width: 100%;
+        }
+
+        .news-card {
+            width: 100%;
+            min-width: 0;
+            transform: none !important;
+        }
+
+        .news-image-container {
+            height: clamp(170px, 52vw, 240px);
+        }
+
+        .news-content {
+            min-width: 0;
+            padding: 16px;
+        }
+
+        .news-title {
+            font-size: 1rem;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .news-meta {
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .news-source,
+        .news-date {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .news-navigation {
+            gap: 10px;
+            margin-top: 18px;
+            flex-wrap: nowrap;
+        }
+
+        .news-navigation .btn {
+            min-width: 0;
+            flex: 0 1 auto;
+            padding: 9px 14px;
+        }
+
+        #news-page-info {
+            min-width: 0;
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }
+
+        /* Calculator: prevent flex/grid children and long values from forcing
+           the viewport wider than the device. */
+        .mining-calculator-section,
+        .calculator-container,
+        .calculator-inputs,
+        .calculator-results {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .calculator-container {
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        .calculator-inputs,
+        .calculator-results {
+            box-sizing: border-box;
+        }
+
+        .calculator-mode-tabs {
+            width: 100%;
+            min-width: 0;
+            flex-wrap: wrap;
+        }
+
+        .calculator-mode-tab {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .calculator-input-wrapper {
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .calculator-input-wrapper input {
+            min-width: 0;
+            width: 0;
+        }
+
+        .calculator-duration-options {
+            width: 100%;
+            min-width: 0;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .calculator-duration-btn {
+            min-width: 0;
+            width: 100%;
+            overflow-wrap: anywhere;
+        }
+
+        .result-grid,
+        .result-item {
+            min-width: 0;
+            width: 100%;
+        }
+
+        .result-value,
+        .result-label {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        /* Footer: Contact Us follows the social row directly on small screens. */
+        .footer-container {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 8px !important;
+        }
+
+        .footer-about,
+        .footer-contact {
+            width: 100%;
+            max-width: none;
+        }
+
+        .footer-social {
+            margin-bottom: 0;
+        }
+
+        .footer-contact {
+            margin-top: 0 !important;
+            padding: 14px 0 0 !important;
+            border-left: 0 !important;
+            border-top: none !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .calculator-container {
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+
+        .calculator-inputs,
+        .calculator-results {
+            padding-left: 14px !important;
+            padding-right: 14px !important;
+        }
+
+        .calculator-mode-tabs {
+            gap: 5px;
+        }
+
+        .calculator-mode-tab {
+            flex: 1 1 100%;
+            padding: 9px 8px;
+        }
+
+        .calculator-duration-options {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .news-image-container {
+            height: clamp(155px, 55vw, 210px);
+        }
+
+        .news-content {
+            padding: 14px;
+        }
+
+        .news-navigation .btn {
+            padding: 8px 11px;
+            font-size: .8rem;
+        }
+
+        .footer-container {
+            gap: 6px !important;
+        }
+
+        .footer-contact {
+            padding-top: 12px !important;
+        }
+    }
+
+    /* Other horizontally presented market/trending content remains usable on
+       mobile: one visual item at a time, with the existing controls retained. */
+    @media (max-width: 639px) {
+        .mySwiper .swiper-slide {
+            width: 100% !important;
+            max-width: 100%;
+        }
+    }
+
+    /* Plan badge diagonal cut */
+    .plan-tier-badge.popular {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding: 6px 20px 6px 14px;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 12% 100%);
+        border-radius: 0;
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+        color: #000;
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        box-shadow: -2px 2px 8px rgba(0,0,0,0.3);
+        z-index: 3;
+    }
+
+    /* Plan header centered slightly */
+    .plan-header-premium {
+        align-items: center;
+        text-align: center;
+        padding: 32px 24px 20px;
+    }
+
+    .plan-header-premium .plan-name {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+        letter-spacing: -0.3px;
+    }
+
+    .plan-header-premium .plan-subtitle {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin-top: 4px;
+    }
+
+    /* Trending cards centered on mobile */
+    @media (max-width: 639px) {
+        .swiper {
+            padding: 10px 0 20px;
+        }
+
+        .swiper-wrapper {
+            justify-content: center;
+        }
+
+        .swiper-slide {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+    }
+
+    /* Market pagination at bottom */
+    .market-pagination {
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        gap: 16px !important;
+        margin-top: 24px !important;
+        padding: 12px 0 !important;
+    }
+
+    /* Full width on mobile */
+    @media (max-width: 768px) {
+        .container {
+            padding-left: 16px !important;
+            padding-right: 16px !important;
+            max-width: 100% !important;
+        }
+
+        .market-table-container {
+            margin-left: -16px;
+            margin-right: -16px;
+            padding-left: 16px;
+            padding-right: 16px;
+            width: calc(100% + 32px);
+        }
+
+        .hero-container {
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        .market-cap-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .market-search-container {
+            width: 100%;
+        }
+
+        .market-search-box {
+            width: 100%;
+        }
+    }
+
+    /* Remove footer borders */
+    footer#contact {
+        border-top: none !important;
+    }
+
+    .footer-container {
+        border-bottom: none !important;
+    }
+
+    .footer-legal {
+        border-top: none !important;
+    }
+
+    .footer-bottom {
+        border-top: none !important;
+    }
+</style>
+
+<script id="bithash-responsive-patch-js">
+(function () {
+    'use strict';
+
+    function updateMeasuredLayoutOffsets() {
+        const root = document.documentElement;
+        const header = document.querySelector('header');
+        const balance = document.getElementById('user-balance-container');
+
+        const headerHeight = header ? Math.ceil(header.getBoundingClientRect().height) : 72;
+        const balanceVisible = balance && getComputedStyle(balance).display !== 'none';
+        const balanceHeight = balanceVisible ? Math.ceil(balance.getBoundingClientRect().height) : 0;
+
+        root.style.setProperty('--measured-header-height', `${headerHeight}px`);
+        root.style.setProperty('--measured-balance-height', `${balanceHeight}px`);
+    }
+
+    function scheduleLayoutMeasurement() {
+        requestAnimationFrame(updateMeasuredLayoutOffsets);
+    }
+
+    window.addEventListener('load', scheduleLayoutMeasurement, { passive: true });
+    window.addEventListener('resize', scheduleLayoutMeasurement, { passive: true });
+    window.addEventListener('orientationchange', scheduleLayoutMeasurement, { passive: true });
+
+    const observer = new MutationObserver(scheduleLayoutMeasurement);
+    const startObserver = () => {
+        const header = document.querySelector('header');
+        const balance = document.getElementById('user-balance-container');
+        if (header) observer.observe(header, { attributes: true, attributeFilter: ['class', 'style'] });
+        if (balance) observer.observe(balance, { attributes: true, attributeFilter: ['class', 'style'] });
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startObserver, { once: true });
+    } else {
+        startObserver();
+    }
+
+    /* Mobile news always opens the publisher/source itself. The existing modal
+       remains only as a fallback for records with no source URL. */
+    document.addEventListener('click', function (event) {
+        const card = event.target.closest('.news-card');
+        if (!card) return;
+
+        const newsId = card.getAttribute('data-id');
+        const item = Array.isArray(window.allNewsData) ? window.allNewsData.find(n => String(n.id) === String(newsId)) : null;
+        if (!item || !item.url) return;
+
+        event.preventDefault();
+        window.location.assign(item.url);
+    }, true);
+})();
+</script>
 
 </body>
 </html>
