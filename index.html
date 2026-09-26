@@ -6312,6 +6312,256 @@
             }
         })();
     </script>
+\n<style id="responsive-layout-patch-20260926">
+/* ============================================================
+   Responsive layout patch
+   - reserves the real header/balance height above the banner
+   - keeps the banner itself uncropped
+   - makes mobile news truly one-card-per-page
+   - keeps footer/contact order stable on small screens
+   - prevents calculator controls from overflowing narrow phones
+   ============================================================ */
+:root {
+    --site-header-height: 72px;
+    --balance-bar-height: 0px;
+    --banner-safe-gap: 12px;
+}
+
+/* Header is allowed to grow when the mobile auth row is visible. */
+@media (max-width: 768px) {
+    header,
+    header.scrolled {
+        height: auto !important;
+        min-height: 72px;
+    }
+}
+
+/* The fixed balance bar begins exactly below the real header. */
+.user-balance-container {
+    top: var(--site-header-height) !important;
+}
+
+/* Reserve the complete fixed-bar footprint; do not alter/crop banner media. */
+.promo-banner-section {
+    margin-top: calc(var(--site-header-height) + var(--balance-bar-height) + var(--banner-safe-gap)) !important;
+}
+
+/* When no balance bar is present, the variable is 0 and only the header + small gap is reserved. */
+body:not(.has-balance-bar) .promo-banner-section {
+    margin-top: calc(var(--site-header-height) + var(--banner-safe-gap)) !important;
+}
+
+/* Keep banner media at its native responsive box; never crop it as a spacing fix. */
+.promo-slide.background-media .promo-slide-media img,
+.promo-slide.background-media .promo-slide-media video,
+.promo-slide:not(.background-media) .promo-slide-media img,
+.promo-slide:not(.background-media) .promo-slide-media video {
+    object-fit: cover;
+}
+
+/* News: one full-width card on phones, with the existing Previous/Next controls. */
+@media (max-width: 768px) {
+    .btc-news-section {
+        overflow: hidden;
+    }
+
+    .btc-news-section .container,
+    .news-grid {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .news-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 16px;
+        margin-top: 24px;
+        min-height: 0;
+    }
+
+    .news-card {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .news-image-container {
+        height: clamp(170px, 48vw, 250px);
+    }
+
+    .news-content {
+        padding: 16px;
+        min-width: 0;
+    }
+
+    .news-title {
+        font-size: 1rem;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .news-meta {
+        flex-wrap: wrap;
+        gap: 6px 12px;
+    }
+
+    .news-navigation {
+        width: 100%;
+        gap: 12px;
+        margin-top: 18px;
+    }
+
+    .news-navigation .btn {
+        flex: 0 1 120px;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .news-grid {
+        margin-top: 18px;
+    }
+
+    .news-image-container {
+        height: clamp(160px, 52vw, 210px);
+    }
+
+    .news-content {
+        padding: 14px;
+    }
+
+    .news-navigation {
+        gap: 8px;
+    }
+
+    .news-navigation .btn {
+        flex: 1 1 0;
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+}
+
+/* Footer: social icons remain with the about block; Contact Us follows directly. */
+@media (max-width: 900px) {
+    footer#contact .footer-container {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 20px !important;
+    }
+
+    footer#contact .footer-about {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+    }
+
+    footer#contact .footer-contact {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+        width: 100%;
+        margin: 0 !important;
+        padding: 20px 0 0 !important;
+        border-left: 0 !important;
+        border-top: 1px solid var(--border);
+    }
+}
+
+/* Calculator: remove intrinsic-width pressure from every child. */
+.mining-calculator-section,
+.mining-calculator-section .container,
+.calculator-container,
+.calculator-inputs,
+.calculator-results,
+.calculator-field,
+.calculator-input-wrapper,
+.calculator-mode-tabs,
+.calculator-duration-options,
+.result-grid,
+.result-item {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.calculator-input-wrapper input {
+    min-width: 0;
+    width: 100%;
+}
+
+@media (max-width: 480px) {
+    .mining-calculator-section .container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .calculator-container {
+        width: 100%;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .calculator-inputs,
+    .calculator-results {
+        width: 100%;
+        padding: 16px 12px;
+        border-radius: 16px;
+    }
+
+    /* Two mode buttons fit comfortably even on 320px screens. */
+    .calculator-mode-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+        width: 100%;
+    }
+
+    .calculator-mode-tab {
+        min-width: 0;
+        width: 100%;
+        padding: 9px 6px;
+        font-size: 0.68rem;
+        line-height: 1.2;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    /* Five duration choices become a compact 3 + 2 layout instead of overflowing. */
+    .calculator-duration-options {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+        width: 100%;
+    }
+
+    .calculator-duration-btn {
+        min-width: 0;
+        width: 100%;
+        padding: 9px 4px;
+        font-size: 0.68rem;
+        line-height: 1.2;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .calculator-submit-btn {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .result-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .result-item {
+        width: 100%;
+        padding: 10px;
+    }
+
+    .result-value,
+    .result-label {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+}
+</style>\n
 </head>
 <body>
 
@@ -10048,9 +10298,9 @@
                                 news_title: newsItem.title
                             });
                         }
-                        // If a source URL exists, open it in new tab
+                        // If a source URL exists, navigate this tab directly to the publisher.
                         if (newsItem.url) {
-                            window.open(newsItem.url, '_blank', 'noopener');
+                            window.location.assign(newsItem.url);
                         } else {
                             // Fallback: show modal for news without a source URL
                             openNewsModal(newsItem);
@@ -10873,7 +11123,8 @@
 
             if (swiperInstance) swiperInstance.destroy(true, true);
             swiperInstance = new Swiper('.mySwiper', {
-                slidesPerView: 1.2,
+                // One market card at a time on small screens; preserve the existing desktop layout.
+                slidesPerView: window.innerWidth <= 768 ? 1 : 1.2,
                 spaceBetween: 16,
                 pagination: { el: '.swiper-pagination', clickable: true },
                 breakpoints: { 640: { slidesPerView: 2 }, 1024: { slidesPerView: 4 } },
@@ -10991,5 +11242,58 @@
     </script>
     <script src="tracker.js"></script>
 
+\n<script id="responsive-layout-sync-20260926">
+(function () {
+    'use strict';
+
+    function syncResponsiveOffsets() {
+        const root = document.documentElement;
+        const header = document.querySelector('header');
+        const balance = document.getElementById('user-balance-container');
+
+        if (!header) return;
+
+        const headerHeight = Math.max(72, Math.ceil(header.scrollHeight || header.getBoundingClientRect().height || 72));
+        root.style.setProperty('--site-header-height', headerHeight + 'px');
+
+        const balanceVisible = !!balance && getComputedStyle(balance).display !== 'none' && balance.offsetHeight > 0;
+        const balanceHeight = balanceVisible ? Math.ceil(balance.getBoundingClientRect().height) : 0;
+        root.style.setProperty('--balance-bar-height', balanceHeight + 'px');
+    }
+
+    function scheduleSync() {
+        requestAnimationFrame(syncResponsiveOffsets);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        scheduleSync();
+
+        const header = document.querySelector('header');
+        const balance = document.getElementById('user-balance-container');
+
+        if (window.ResizeObserver) {
+            const observer = new ResizeObserver(scheduleSync);
+            if (header) observer.observe(header);
+            if (balance) observer.observe(balance);
+        }
+
+        if (window.MutationObserver) {
+            const observer = new MutationObserver(scheduleSync);
+            if (header) observer.observe(header, { attributes: true, childList: true, subtree: true });
+            if (balance) observer.observe(balance, { attributes: true, childList: true, subtree: true });
+        }
+    });
+
+    window.addEventListener('load', scheduleSync, { passive: true });
+    window.addEventListener('resize', scheduleSync, { passive: true });
+
+    // Existing auth/balance code calls this function, so wrap it without changing its API.
+    const originalUpdateBalanceBarFlag = window.updateBalanceBarFlag;
+    window.updateBalanceBarFlag = function () {
+        if (typeof originalUpdateBalanceBarFlag === 'function') originalUpdateBalanceBarFlag.apply(this, arguments);
+        scheduleSync();
+    };
+})();
+</script>\n
 </body>
 </html>
