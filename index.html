@@ -10509,7 +10509,7 @@
                 if (response.ok) {
                     const userData = await response.json();
                     document.getElementById('auth-buttons').style.display = 'none';
-                    document.getElementById('user-balance-container').style.display = 'block';
+                    document.getElementById('user-balance-container').style.display = 'flex';
                     updateBalanceBarFlag();
 
                     await fetchAndUpdateBalances();
@@ -12165,6 +12165,153 @@
     window.addEventListener('storage', function (event) {
         if (event.key === 'jwtToken') syncHeaderControls();
     });
+})();
+</script>
+
+
+<!-- BitHash header balance controls: authenticated balances occupy the exact
+     header control slot previously used by Login / Sign Up. Banner markup,
+     carousel behavior, sizing and controls are intentionally untouched. -->
+<style id="bithash-header-balance-slot-patch">
+    /* Logged-in balances use the same flex slot as .auth-buttons on desktop. */
+    #user-balance-container {
+        position: static !important;
+        top: auto !important;
+        left: auto !important;
+        width: auto !important;
+        max-width: none !important;
+        margin-left: 12px !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        z-index: 1001 !important;
+        flex: 0 0 auto !important;
+        order: 999 !important;
+        display: none;
+    }
+
+    #user-balance-container > .container {
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #user-balance-container .user-balances {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        flex-wrap: nowrap !important;
+        gap: 10px !important;
+        width: auto !important;
+        margin: 0 !important;
+    }
+
+    #user-balance-container .user-balance {
+        margin: 0 !important;
+        padding: 6px 12px !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        font-size: 0.85rem !important;
+        gap: 8px !important;
+        white-space: nowrap !important;
+        box-shadow: none !important;
+    }
+
+    /* The balance is no longer a layer underneath the header, so it must not
+       contribute a second vertical offset to the banner. */
+    :root {
+        --measured-balance-height: 0px !important;
+    }
+
+    @media (min-width: 769px) {
+        #user-balance-container {
+            order: 999 !important;
+            margin-left: 12px !important;
+        }
+    }
+
+    /* Mobile: use exactly the same row occupied by the former auth controls. */
+    @media (max-width: 768px) {
+        #user-balance-container {
+            order: 3 !important;
+            width: 100% !important;
+            margin-left: 0 !important;
+            margin-top: 15px !important;
+            justify-content: center !important;
+        }
+
+        #user-balance-container > .container {
+            width: 100% !important;
+        }
+
+        #user-balance-container .user-balances {
+            width: 100% !important;
+            justify-content: center !important;
+            gap: 10px !important;
+        }
+
+        #user-balance-container .user-balance {
+            flex: 0 1 auto !important;
+            max-width: calc(50% - 5px) !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        #user-balance-container {
+            margin-top: 15px !important;
+        }
+
+        #user-balance-container .user-balances {
+            gap: 8px !important;
+        }
+
+        #user-balance-container .user-balance {
+            padding: 6px 9px !important;
+            gap: 6px !important;
+            font-size: 0.78rem !important;
+        }
+    }
+</style>
+
+<script id="bithash-header-balance-slot-patch-js">
+(function () {
+    'use strict';
+
+    /* The balance container is now part of the header. Keep the existing
+       authentication logic, but use flex so its desktop/mobile placement is
+       identical to the old auth-button slot. */
+    function syncHeaderBalanceDisplay() {
+        const token = localStorage.getItem('jwtToken');
+        const auth = document.getElementById('auth-buttons');
+        const balance = document.getElementById('user-balance-container');
+        if (!auth || !balance) return;
+
+        if (token) {
+            auth.style.display = 'none';
+            balance.style.display = 'flex';
+        } else {
+            auth.style.display = 'flex';
+            balance.style.display = 'none';
+        }
+    }
+
+    window.syncHeaderBalanceDisplay = syncHeaderBalanceDisplay;
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncHeaderBalanceDisplay, { once: true });
+    } else {
+        syncHeaderBalanceDisplay();
+    }
+
+    /* Do not let the old balance-bar measurement reintroduce a banner offset. */
+    function keepBalanceOffsetZero() {
+        document.documentElement.style.setProperty('--measured-balance-height', '0px');
+    }
+    window.addEventListener('load', keepBalanceOffsetZero, { passive: true });
+    window.addEventListener('resize', keepBalanceOffsetZero, { passive: true });
+    window.addEventListener('orientationchange', keepBalanceOffsetZero, { passive: true });
 })();
 </script>
 
