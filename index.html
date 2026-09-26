@@ -321,7 +321,7 @@
             --secondary-dark: #05080F;
             --dark: #FFFFFF;
             --darker: #0A0E17;
-            --light: #0B0E11;
+            --light: #0A0E17;
             --lighter: #111827;
             --gray: #B7BDC6;
             --gray-light: #1F2937;
@@ -780,27 +780,9 @@
                 padding: 24px 20px;
             }
 
-            .calculator-mode-tabs {
-                flex-direction: row; /* Buttons horizontal on mobile */
-                gap: 6px;
-                padding: 4px;
-                border-radius: 10px;
-            }
-
             .calculator-mode-tab {
                 font-size: 0.75rem;
-                padding: 10px 8px;
-                flex: 1; /* Equal width */
-                justify-content: center;
-            }
-
-            .calculator-mode-tab i {
-                display: none; /* Hide icons on mobile to save space */
-            }
-
-            .calculator-mode-tab span {
-                font-size: 0.7rem;
-                white-space: nowrap;
+                padding: 10px 12px;
             }
 
             .calculator-duration-options {
@@ -810,7 +792,7 @@
 
             .calculator-duration-btn {
                 padding: 10px 4px;
-                font-size: 0.7rem;
+                font-size: 0.75rem;
             }
 
             .result-grid {
@@ -9616,9 +9598,7 @@
             renderPage();
         }
 
-        // =============================================
         // FIX #16: transmit ALL plan data via URL
-        // =============================================
         function redirectToCloudMining(planId, planName, planPayload) {
             const sessionToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
             const payload = planPayload || '';
@@ -9752,7 +9732,10 @@
                         resultsContainer.innerHTML = `
                             <div class="result-header">
                                 <i class="fas fa-circle-check"></i>
-                                <h3>${recommendedHash.planName || recommendedHash.plan?.name || 'Hashrate Estimate'}</h3>
+                                <h3>Recommended Contract</h3>
+                            </div>
+                            <div style="margin-bottom: 16px;">
+                                <span class="plan-tier-badge" style="position: static; display: inline-block;">${recommendedHash.planName || recommendedHash.plan?.name || 'Hashrate Estimate'}</span>
                             </div>
                             <div class="result-grid">
                                 <div class="result-item">
@@ -9787,7 +9770,10 @@
                     resultsContainer.innerHTML = `
                         <div class="result-header">
                             <i class="fas fa-circle-check"></i>
-                            <h3>Recommended Contract: ${recommended.planName || 'Contract Estimate'}</h3>
+                            <h3>Recommended Contract</h3>
+                        </div>
+                        <div style="margin-bottom: 16px;">
+                            <span class="plan-tier-badge" style="position: static; display: inline-block;">${recommended.planName || 'Contract Estimate'}</span>
                         </div>
                         <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px; text-align: left;">
                             <i class="fas fa-info-circle" style="color: var(--accent); margin-right: 6px;"></i>
