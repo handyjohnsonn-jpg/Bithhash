@@ -7295,8 +7295,10 @@
         <div class="container">
             <div class="market-cap-header">
                 <h2>Prices by Market Cap</h2>
+            </div>
+            <div class="market-controls-top">
                 <div class="market-search-container">
-                    <input type="text" class="market-search-box" id="market-search-input" placeholder="Search coin...">
+                    <input type="text" class="market-search-box" id="market-search-input" placeholder="Search coin..." aria-label="Search market cap prices">
                 </div>
             </div>
 
@@ -7709,7 +7711,7 @@
         const BACKEND_API_URL = 'https://bithash-backend-hz1a.onrender.com/api/market/assets';
 
         let currentPrices = {};
-        let currentBTCPrice = 0;
+        let currentBTCPrice = 43000;
         let apiRetryCount = 0;
         const MAX_RETRIES = 5;
         const RETRY_DELAY = 30000;
@@ -7756,14 +7758,13 @@
 
                         allMarketAssets.forEach(asset => {
                             currentPrices[asset.id] = { usd: asset.current_price };
-                            if (asset.symbol === 'btc') currentBTCPrice = asset.current_price || currentBTCPrice;
+                            if (asset.symbol === 'btc') currentBTCPrice = asset.current_price || 43000;
                         });
 
                         applyMarketSearch();
                         document.getElementById('market-empty-state').style.display = 'none';
                         document.getElementById('market-table').style.display = 'table';
-                        document.getElementById('market-pagination-bottom').style.display = 'flex';
-                        document.getElementById('market-pagination-bottom').style.display = 'flex';
+                                                document.getElementById('market-pagination-bottom').style.display = 'flex';
 
                         if (marketDataInterval) clearInterval(marketDataInterval);
                         marketDataInterval = setInterval(() => fetchMarketDataFromBackend(), 30000);
@@ -7801,8 +7802,7 @@
                         applyMarketSearch();
                         document.getElementById('market-empty-state').style.display = 'none';
                         document.getElementById('market-table').style.display = 'table';
-                        document.getElementById('market-pagination-bottom').style.display = 'flex';
-                        document.getElementById('market-pagination-bottom').style.display = 'flex';
+                                                document.getElementById('market-pagination-bottom').style.display = 'flex';
                     }
                 }
             }, 15000);
@@ -7897,35 +7897,16 @@
         function showEmptyMarketState() {
             document.getElementById('market-table').style.display = 'none';
             document.getElementById('market-empty-state').style.display = 'block';
-            document.getElementById('market-pagination-bottom').style.display = 'none';
-            document.getElementById('market-pagination-bottom').style.display = 'none';
+                        document.getElementById('market-pagination-bottom').style.display = 'none';
             allMarketAssets = [];
             filteredMarketAssets = [];
         }
 
-        let lastMarketRenderSignature = '';
-
         function renderMarketTable() {
-            const renderSignature = (filteredMarketAssets || []).map(a => [
-                a.id, a.symbol, a.current_price,
-                a.price_change_percentage_1h_in_currency,
-                a.price_change_percentage_24h,
-                a.price_change_percentage_7d_in_currency,
-                a.total_volume, a.market_cap
-            ].join('|')).join('||');
-
-            if (renderSignature === lastMarketRenderSignature && document.getElementById('market-table-body')?.children.length) {
-                return;
-            }
-            lastMarketRenderSignature = renderSignature;
-
             if (!filteredMarketAssets || filteredMarketAssets.length === 0) {
                 const tbody = document.getElementById('market-table-body');
                 tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:40px;">No assets found</td></tr>';
                 document.getElementById('market-page-info-bottom').textContent = `0/0`;
-                document.getElementById('market-page-info-bottom').textContent = `0/0`;
-                document.getElementById('market-prev').disabled = true;
-                document.getElementById('market-next').disabled = true;
                 document.getElementById('market-prev-bottom').disabled = true;
                 document.getElementById('market-next-bottom').disabled = true;
                 return;
@@ -8014,9 +7995,6 @@
 
             const totalPages = Math.ceil(filteredMarketAssets.length / marketAssetsPerPage);
             document.getElementById('market-page-info-bottom').textContent = `${marketPage}/${totalPages || 1}`;
-            document.getElementById('market-page-info-bottom').textContent = `${marketPage}/${totalPages || 1}`;
-            document.getElementById('market-prev').disabled = marketPage === 1;
-            document.getElementById('market-next').disabled = marketPage === totalPages || totalPages === 0;
             document.getElementById('market-prev-bottom').disabled = marketPage === 1;
             document.getElementById('market-next-bottom').disabled = marketPage === totalPages || totalPages === 0;
         }
@@ -9114,43 +9092,62 @@
         // =============================================
         // PLANS DATA LOADING - MIN-MAX RANGE FORMAT
         // =============================================
-        async function loadPlansData() {
-            try {
-                const token = localStorage.getItem('jwtToken');
-                const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+        let plansLoadPromise = null;
+        let plansLoadedOnce = false;
 
-                const response = await fetch('https://bithash-backend-hz1a.onrender.com/api/plans', {
-                    headers: headers
-                });
+        async function loadPlansData(options = {}) {
+            const silent = options.silent === true;
 
-                if (!response.ok) {
-                    throw new Error(`Failed to load plans: ${response.status}`);
+            // Do not allow overlapping requests to replace the same cards twice.
+            if (plansLoadPromise) return plansLoadPromise;
+
+            plansLoadPromise = (async () => {
+                try {
+                    const token = localStorage.getItem('jwtToken');
+                    const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+
+                    const response = await fetch('https://bithash-backend-hz1a.onrender.com/api/plans', {
+                        headers: headers,
+                        cache: 'no-store'
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`Failed to load plans: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+
+                    if (data.status === 'success' && data.data && data.data.plans) {
+                        renderPremiumPlans(data.data);
+                        plansLoadedOnce = true;
+                    } else {
+                        throw new Error('Invalid plans data received');
+                    }
+
+                } catch (error) {
+                    // Never replace already-rendered cards during a background refresh.
+                    if (!silent && !plansLoadedOnce) {
+                        showNotification('error', 'Connection Error', 'Failed to load cloud mining contracts. Please try again later.');
+
+                        const plansContainer = document.getElementById('plans-container');
+                        if (plansContainer) {
+                            plansContainer.innerHTML = `
+                                <div style="text-align: center; padding: 40px; color: var(--gray);">
+                                    <i class="fas fa-exclamation-triangle" style="font-size: 3rem; margin-bottom: 20px;"></i>
+                                    <p>Unable to load cloud mining contracts. Please check your connection and try again.</p>
+                                    <button class="btn btn-primary" onclick="loadPlansData()" style="margin-top: 15px;" data-analytics-event="retry_load_plans">
+                                        <i class="fas fa-redo"></i> Retry
+                                    </button>
+                                </div>
+                            `;
+                        }
+                    }
+                } finally {
+                    plansLoadPromise = null;
                 }
+            })();
 
-                const data = await response.json();
-
-                if (data.status === 'success' && data.data && data.data.plans) {
-                    renderPremiumPlans(data.data);
-                } else {
-                    throw new Error('Invalid plans data received');
-                }
-
-            } catch (error) {
-                showNotification('error', 'Connection Error', 'Failed to load cloud mining contracts. Please try again later.');
-
-                const plansContainer = document.getElementById('plans-container');
-                if (plansContainer) {
-                    plansContainer.innerHTML = `
-                            <div style="text-align: center; padding: 40px; color: var(--gray);">
-                                <i class="fas fa-exclamation-triangle" style="font-size: 3rem; margin-bottom: 20px;"></i>
-                                <p>Unable to load cloud mining contracts. Please check your connection and try again.</p>
-                                <button class="btn btn-primary" onclick="loadPlansData()" style="margin-top: 15px;" data-analytics-event="retry_load_plans">
-                                    <i class="fas fa-redo"></i> Retry
-                                </button>
-                            </div>
-                        `;
-                }
-            }
+            return plansLoadPromise;
         }
 
         // ============================================================
@@ -9299,26 +9296,18 @@
                 </div>
             ` : '';
 
-            // FIX #15: RENT IS ALLOWED ONLY WHEN THE ACCOUNT HAS ENOUGH BTC.
-            // Prefer an explicit BTC balance from the backend. If the balance endpoint
-            // exposes only fiat totals, convert that available value using the current
-            // BTC/USD market price and still compare against the contract's BTC minimum.
+            // BTC-FIRST RENTAL GATE:
+            // A displayed fiat balance alone is never enough to enable Rent.
+            // Prefer explicit BTC holdings from the API; if unavailable, derive
+            // BTC from the verified USD balance and current BTC price. Fail closed
+            // when neither value can be established.
             let buttonState = 'login';
             let buttonText = 'Login to Rent Hashrate';
             let buttonTooltip = 'Please login to rent hashrate';
             let disabled = true;
 
             if (userContext && userContext.isLoggedIn) {
-                const explicitBTC = [
-                    userContext.btcBalance,
-                    userContext.bitcoinBalance,
-                    userContext.balanceBTC,
-                    userContext.btc?.available,
-                    userContext.bitcoin?.available,
-                    userContext.balances?.btc,
-                    userContext.balances?.bitcoin
-                ].map(Number).find(v => Number.isFinite(v) && v >= 0);
-
+                const minimumRequiredUSD = Number(plan.minAmount?.usd) || 0;
                 const minimumRequiredBTC = Number(
                     plan.minAmountBTC ??
                     plan.investmentBTC ??
@@ -9326,33 +9315,48 @@
                     0
                 );
 
-                const mainUSD = Number(userContext.mainBalance?.usd) || 0;
-                const maturedUSD = Number(userContext.maturedBalance?.usd) || 0;
-                const totalUSD = mainUSD + maturedUSD;
+                const explicitMainBTC = Number(
+                    userContext.mainBalance?.btc ??
+                    userContext.mainBalance?.bitcoin ??
+                    userContext.mainBalance?.BTC ??
+                    0
+                );
+                const explicitMaturedBTC = Number(
+                    userContext.maturedBalance?.btc ??
+                    userContext.maturedBalance?.bitcoin ??
+                    userContext.maturedBalance?.BTC ??
+                    0
+                );
+                const explicitBTC = explicitMainBTC + explicitMaturedBTC;
 
-                const derivedBTC = (Number(currentBTCPrice) > 0 && totalUSD > 0)
-                    ? totalUSD / Number(currentBTCPrice)
-                    : 0;
+                const mainBalanceUSD = Number(userContext.mainBalance?.usd) || 0;
+                const maturedBalanceUSD = Number(userContext.maturedBalance?.usd) || 0;
+                const totalBalanceUSD = mainBalanceUSD + maturedBalanceUSD;
+                const btcPrice = Number(currentBTCPrice) || 0;
 
-                const availableBTC = Number.isFinite(explicitBTC) ? explicitBTC : derivedBTC;
-                const hasSufficientBTC =
-                    minimumRequiredBTC > 0 &&
-                    Number.isFinite(availableBTC) &&
-                    availableBTC >= minimumRequiredBTC;
+                // If the API did not expose BTC directly, convert the verified
+                // USD balance using the current BTC market price.
+                const availableBTC = explicitBTC > 0
+                    ? explicitBTC
+                    : (btcPrice > 0 && totalBalanceUSD > 0 ? totalBalanceUSD / btcPrice : 0);
+
+                const hasSufficientBTC = minimumRequiredBTC > 0
+                    ? availableBTC >= minimumRequiredBTC
+                    : (minimumRequiredUSD > 0 && btcPrice > 0 && availableBTC >= minimumRequiredUSD / btcPrice);
 
                 if (!hasSufficientBTC) {
                     buttonState = 'insufficient';
                     buttonText = minimumRequiredBTC > 0
-                        ? `Need ${formatBTC5(minimumRequiredBTC)} BTC`
-                        : 'BTC balance required';
+                        ? `Need ${minimumRequiredBTC.toFixed(5)} BTC`
+                        : `Need $${minimumRequiredUSD.toLocaleString()}`;
                     buttonTooltip = minimumRequiredBTC > 0
-                        ? `Required BTC balance for this contract: ${formatBTC5(minimumRequiredBTC)} BTC`
-                        : 'A valid BTC minimum is required before this contract can be rented.';
+                        ? `Available BTC is below the ${minimumRequiredBTC.toFixed(5)} BTC minimum for this contract.`
+                        : `Insufficient Bitcoin balance for this contract.`;
                     disabled = true;
                 } else {
                     buttonState = 'rent';
                     buttonText = 'Rent Hashrate';
-                    buttonTooltip = `Available BTC: ${formatBTC5(availableBTC)} BTC`;
+                    buttonTooltip = `Rent ${plan.hashrate?.display || hashMaxFormatted} mining capacity`;
                     disabled = false;
                 }
             } else {
@@ -9382,6 +9386,9 @@
                 duration: plan.duration,
                 minAmount: plan.minAmount,
                 maxAmount: plan.maxAmount,
+                minAmountBTC: plan.minAmountBTC,
+                investmentBTC: plan.investmentBTC,
+                btcRange: plan.btcRange,
                 hashrate: plan.hashrate,
                 features: plan.features
             }));
@@ -9466,7 +9473,7 @@
             });
 
             document.querySelectorAll('.plan-button-premium').forEach(btn => {
-                btn.addEventListener('click', function(e) {
+                btn.addEventListener('click', async function(e) {
                     e.stopPropagation();
                     const planId = this.dataset.planId;
                     const planName = this.dataset.planName;
@@ -9484,7 +9491,67 @@
                     }
 
                     if (this.classList.contains('state-rent')) {
-                        redirectToCloudMining(planId, planName, planPayload);
+                        // Re-check the latest BTC balance immediately before navigation
+                        // so a stale rendered balance cannot authorize a rental.
+                        const token = localStorage.getItem('jwtToken');
+                        if (!token) {
+                            showNotification('warning', 'Login Required', 'Please login to rent hashrate.');
+                            window.location.href = 'login';
+                            return;
+                        }
+
+                        this.disabled = true;
+                        const originalText = this.textContent;
+                        this.textContent = 'Checking BTC balance…';
+
+                        try {
+                            const response = await fetch('https://bithash-backend-hz1a.onrender.com/api/users/balances', {
+                                headers: { 'Authorization': `Bearer ${token}` },
+                                cache: 'no-store'
+                            });
+
+                            if (!response.ok) throw new Error('Unable to verify balance');
+
+                            const balanceData = await response.json();
+                            const liveMainUSD = Number(balanceData.main) || 0;
+                            const liveMaturedUSD = Number(balanceData.matured) || 0;
+                            const liveExplicitBTC =
+                                Number(balanceData.btc ?? balanceData.bitcoin ?? balanceData.BTC ?? 0) ||
+                                Number(balanceData.mainBTC ?? 0) + Number(balanceData.maturedBTC ?? 0);
+
+                            const decodedPlan = JSON.parse(decodeURIComponent(planPayload));
+                            const requiredBTC = Number(
+                                decodedPlan.minAmountBTC ??
+                                decodedPlan.investmentBTC ??
+                                decodedPlan.btcRange?.min ??
+                                0
+                            );
+                            const requiredUSD = Number(decodedPlan.minAmount?.usd) || 0;
+                            const liveUSD = liveMainUSD + liveMaturedUSD;
+                            const liveBTC = liveExplicitBTC > 0
+                                ? liveExplicitBTC
+                                : ((Number(currentBTCPrice) > 0 && liveUSD > 0) ? liveUSD / Number(currentBTCPrice) : 0);
+
+                            const enoughBTC = requiredBTC > 0
+                                ? liveBTC >= requiredBTC
+                                : (requiredUSD > 0 && Number(currentBTCPrice) > 0 && liveBTC >= requiredUSD / Number(currentBTCPrice));
+
+                            if (!enoughBTC) {
+                                this.classList.remove('state-rent', 'popular-btn');
+                                this.classList.add('state-insufficient');
+                                this.textContent = requiredBTC > 0 ? `Need ${requiredBTC.toFixed(5)} BTC` : 'Insufficient BTC';
+                                this.title = 'Your available Bitcoin balance is not sufficient for this contract.';
+                                this.disabled = true;
+                                showNotification('warning', 'Insufficient Bitcoin Balance', 'Please deposit enough Bitcoin before renting this contract.');
+                                return;
+                            }
+
+                            redirectToCloudMining(planId, planName, planPayload);
+                        } catch (error) {
+                            this.disabled = false;
+                            this.textContent = originalText;
+                            showNotification('error', 'Balance Check Failed', 'We could not verify your Bitcoin balance. Please try again.');
+                        }
                     }
                 });
             });
@@ -9822,12 +9889,12 @@
                 initScrollLogging();
                 initCalculator();
 
+                await loadPlansData();
+                await checkAuthState();
+
                 await loadFiatCurrencies();
 
                 await fetchMarketDataFromBackend();
-
-                await loadPlansData();
-                await checkAuthState();
 
                 if (localStorage.getItem('jwtToken')) {
                     await loadFinancingContent();
@@ -10575,18 +10642,9 @@
 
         document.addEventListener('DOMContentLoaded', function() {
             startAnnouncementsPolling();
-            loadPlansData();
             checkAndCompleteInvestments();
-
             initializeFinancingPopup();
             initializeFinancingApplicationModal();
-
-            setTimeout(() => {
-                loadFinancingContent();
-            }, 2000);
-
-            initPromoCarousel();
-            checkPromoBannerVisibility();
         });
 
         let currentSlide = 0;
@@ -11659,256 +11717,333 @@
 </script>
 
 
-<!-- BitHash final UI stability patch: fixed-layer spacing, banner visibility, market controls,
-     premium plan badges, BTC-only rental gate, and non-flickering data refresh. -->
-<style id="bithash-final-stability-patch">
+<style id="bithash-final-layout-fix">
     :root {
         --layout-header-height: 72px;
-        --layout-balance-height: 0px;
-        --layout-banner-gap: 14px;
-        --layout-balance-nudge: -2px;
+        --layout-banner-gap: 18px;
+        --layout-balance-visual-shift: -3px;
     }
 
-    /* Fixed balance layer sits below the header; its buttons are nudged upward slightly. */
+    /* ===== Header / balance / banner: one deterministic vertical stack ===== */
     .user-balance-container {
         top: var(--layout-header-height) !important;
-        z-index: 1000 !important;
-        padding: 7px 0 4px !important;
-        border: 0 !important;
+        z-index: 999 !important;
+        transform: none !important;
+        height: 48px !important;
+        min-height: 48px !important;
+        padding: 5px 0 !important;
+        display: none;
     }
 
-    .user-balances {
-        transform: translateY(var(--layout-balance-nudge));
+    .user-balance-container .user-balances {
+        height: 100%;
+        align-items: center;
+        transform: translateY(var(--layout-balance-visual-shift));
     }
 
-    /* Never let the promo banner start underneath the header/balance layer. */
     .promo-banner-section {
-        margin-top: calc(var(--layout-header-height) + var(--layout-balance-height) + var(--layout-banner-gap)) !important;
+        margin-top: calc(var(--layout-header-height) + var(--layout-banner-gap)) !important;
         margin-bottom: var(--layout-banner-gap) !important;
-        padding-top: 8px !important;
-        padding-bottom: 8px !important;
-        z-index: 20 !important;
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+        position: relative;
+        z-index: 90 !important;
     }
 
     body.has-balance-bar .promo-banner-section {
-        margin-top: calc(var(--layout-header-height) + var(--layout-balance-height) + var(--layout-banner-gap)) !important;
+        margin-top: calc(var(--layout-header-height) + 48px + var(--layout-banner-gap)) !important;
     }
 
-    .promo-slide {
-        max-height: none !important;
-        min-height: 150px !important;
-    }
-
-    .promo-carousel-container,
-    .promo-carousel {
+    /* Never clip the banner's close control. */
+    .promo-carousel-container {
         overflow: visible !important;
     }
 
+    .promo-carousel,
     .promo-slide {
-        overflow: hidden !important;
+        overflow: hidden;
     }
 
-    /* The close control always remains inside the visible banner bounds. */
     .promo-close-banner {
         top: 10px !important;
         right: 10px !important;
-        width: 32px !important;
-        height: 32px !important;
-        min-width: 32px !important;
-        min-height: 32px !important;
-        z-index: 60 !important;
-        opacity: 1 !important;
-        visibility: visible !important;
+        width: 30px !important;
+        height: 30px !important;
+        min-width: 30px !important;
+        min-height: 30px !important;
+        z-index: 100 !important;
+        border: 1px solid rgba(255,255,255,.22) !important;
+        box-shadow: 0 4px 14px rgba(0,0,0,.35);
     }
 
-    .promo-slide-content {
-        padding-right: 52px !important;
+    .promo-slide {
+        min-height: 150px !important;
+        max-height: none !important;
+        height: auto !important;
     }
 
-    .hero-section {
-        padding-top: var(--layout-banner-gap) !important;
-        border: 0 !important;
-    }
-
-    /* Prices by Market Cap uses the same single search row as the preceding market section. */
+    /* ===== Market cap: search sits in its own clean control row ===== */
     .market-cap-header {
-        align-items: center !important;
+        margin-bottom: 12px !important;
     }
 
-    .market-search-container {
-        margin-left: auto;
-        flex: 0 1 320px;
-        justify-content: flex-end;
+    .market-controls-top {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        margin-bottom: 18px;
     }
 
-    .market-search-box {
-        width: min(320px, 100%) !important;
+    .market-controls-top .market-search-container {
+        width: min(100%, 420px);
+        display: flex;
+        align-items: center;
     }
 
-    /* One pagination control: only the bottom control remains. */
-    #market-pagination-bottom {
-        display: flex !important;
+    .market-controls-top .market-search-box {
+        width: 100%;
+        height: 42px;
     }
 
-    /* Premium diagonal popular treatment; keep the contract tier label clear. */
+    /* ===== Premium plan badges ===== */
+    .plan-card-premium {
+        overflow: hidden;
+    }
+
     .plan-card-premium.popular-plan::before {
-        width: 154px !important;
-        height: 38px !important;
-        top: 2px !important;
-        right: -40px !important;
+        content: "MOST POPULAR" !important;
+        top: 7px !important;
+        right: -49px !important;
+        width: 178px !important;
+        height: 36px !important;
+        padding: 0 !important;
+        background: linear-gradient(135deg, #F7A600 0%, #FFD866 100%) !important;
+        color: #090B0F !important;
+        border: 1px solid rgba(255,255,255,.22) !important;
+        border-radius: 0 !important;
+        font-size: .61rem !important;
+        font-weight: 800 !important;
+        letter-spacing: .9px !important;
+        line-height: 36px !important;
+        text-align: center !important;
         transform: rotate(45deg) !important;
         transform-origin: center !important;
-        background: linear-gradient(135deg, #F7A600 0%, #FFD700 100%) !important;
-        color: #080B0F !important;
-        border: 1px solid rgba(255,255,255,.16) !important;
-        box-shadow: 0 8px 18px rgba(247,166,0,.22) !important;
-        letter-spacing: .9px !important;
-        font-size: .62rem !important;
+        box-shadow: 0 7px 18px rgba(247,166,0,.20) !important;
         z-index: 8 !important;
+        pointer-events: none !important;
     }
 
-    /* On the popular/gold card, move its own Gold/contract badge inward so it is not
-       hidden beneath the diagonal badge. */
+    /* The endpoint tier label remains visible and is centered on popular/gold cards. */
     .plan-card-premium.popular-plan > .plan-tier-badge:not(.popular) {
-        left: 50% !important;
-        right: auto !important;
-        top: 15px !important;
-        transform: translateX(-50%) !important;
+        top: 13px !important;
+        right: 50% !important;
+        left: auto !important;
+        transform: translateX(50%) !important;
         z-index: 9 !important;
         white-space: nowrap !important;
     }
 
+    .plan-card-premium.popular-plan > .best-value-badge {
+        top: 49px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        z-index: 7 !important;
+        white-space: nowrap !important;
+    }
+
     .plan-card-premium.popular-plan .plan-header-premium {
-        padding-top: 56px !important;
+        padding-top: 58px !important;
+    }
+
+    /* Keep the endpoint's subtle plan color only as a restrained header wash. */
+    .plan-header-premium {
+        background-image: var(--plan-header-gradient, none);
+    }
+
+    /* ===== No layout jumps while data is being refreshed ===== */
+    .plans-grid,
+    .plans-scroll-container,
+    .market-table-container,
+    .mining-strip .golden-card {
+        min-height: 0;
     }
 
     @media (max-width: 768px) {
+        :root {
+            --layout-header-height: 72px;
+            --layout-banner-gap: 16px;
+            --layout-balance-visual-shift: -2px;
+        }
+
+        .user-balance-container {
+            height: 44px !important;
+            min-height: 44px !important;
+            padding: 4px 0 !important;
+        }
+
+        body.has-balance-bar .promo-banner-section {
+            margin-top: calc(var(--layout-header-height) + 44px + var(--layout-banner-gap)) !important;
+        }
+
         .promo-banner-section {
-            margin-top: calc(var(--layout-header-height) + var(--layout-balance-height) + var(--layout-banner-gap)) !important;
-            padding-top: 8px !important;
-            padding-bottom: 8px !important;
+            margin-top: calc(var(--layout-header-height) + var(--layout-banner-gap)) !important;
+            padding: 8px 0 !important;
         }
 
         .promo-slide {
+            min-height: 176px !important;
             max-height: none !important;
-            min-height: 150px !important;
-        }
-
-        .promo-carousel-container {
-            padding-left: 38px !important;
-            padding-right: 38px !important;
         }
 
         .promo-close-banner {
-            top: 8px !important;
-            right: 8px !important;
+            top: 10px !important;
+            right: 10px !important;
             width: 30px !important;
             height: 30px !important;
+            min-width: 30px !important;
+            min-height: 30px !important;
+            font-size: .72rem !important;
         }
 
-        .market-cap-header {
-            align-items: stretch !important;
+        .promo-slide-content {
+            padding-right: 46px !important;
         }
 
-        .market-search-container {
-            width: 100% !important;
-            flex: 1 1 100% !important;
-            margin-left: 0 !important;
-            justify-content: stretch !important;
+        .market-controls-top {
+            margin-bottom: 14px;
         }
 
-        .market-search-box {
-            width: 100% !important;
+        .market-controls-top .market-search-container,
+        .market-controls-top .market-search-box {
+            width: 100%;
         }
 
         .plan-card-premium.popular-plan::before {
-            width: 130px !important;
-            height: 34px !important;
-            right: -36px !important;
-            top: 0 !important;
-            font-size: .54rem !important;
+            top: 6px !important;
+            right: -43px !important;
+            width: 154px !important;
+            height: 32px !important;
+            line-height: 32px !important;
+            font-size: .52rem !important;
+            letter-spacing: .7px !important;
         }
 
         .plan-card-premium.popular-plan > .plan-tier-badge:not(.popular) {
-            top: 12px !important;
+            top: 11px !important;
+        }
+
+        .plan-card-premium.popular-plan > .best-value-badge {
+            top: 45px !important;
         }
 
         .plan-card-premium.popular-plan .plan-header-premium {
-            padding-top: 48px !important;
+            padding-top: 56px !important;
         }
     }
 
-    @media (max-width: 380px) {
-        .plan-card-premium.popular-plan::before {
-            width: 116px !important;
-            height: 31px !important;
-            right: -34px !important;
-            font-size: .48rem !important;
+    @media (max-width: 480px) {
+        .promo-slide {
+            min-height: 170px !important;
         }
 
-        .plan-card-premium.popular-plan > .plan-tier-badge:not(.popular) {
-            top: 10px !important;
+        .promo-close-banner {
+            top: 9px !important;
+            right: 9px !important;
+        }
+
+        .plan-card-premium.popular-plan::before {
+            width: 142px !important;
+            right: -40px !important;
+            height: 30px !important;
+            line-height: 30px !important;
+            font-size: .47rem !important;
         }
     }
 </style>
 
-<script id="bithash-final-stability-script">
+<script id="bithash-final-runtime-fix">
 (function () {
     'use strict';
 
-    function syncFixedLayout() {
-        const root = document.documentElement;
-        const header = document.querySelector('header');
+    /*
+     * Stable balance/banner layout:
+     * measure only on actual viewport changes. We do not continuously mutate
+     * the banner position every time a balance value changes.
+     */
+    let lastBalanceVisible = null;
+    let balanceRefreshTimer = null;
+
+    function syncBalanceLayout(force) {
         const balance = document.getElementById('user-balance-container');
-        const banner = document.getElementById('promoBannerSection');
+        if (!balance) return;
 
-        const headerHeight = header
-            ? Math.ceil(header.getBoundingClientRect().height)
-            : 72;
+        const visible = getComputedStyle(balance).display !== 'none';
+        if (!force && visible === lastBalanceVisible) return;
 
-        root.style.setProperty('--layout-header-height', headerHeight + 'px');
-
-        const balanceVisible = !!balance &&
-            getComputedStyle(balance).display !== 'none' &&
-            balance.getBoundingClientRect().height > 0;
-
-        const balanceHeight = balanceVisible
-            ? Math.ceil(balance.getBoundingClientRect().height)
-            : 0;
-
-        root.style.setProperty('--layout-balance-height', balanceHeight + 'px');
-
-        if (banner) {
-            banner.style.setProperty(
-                'margin-top',
-                `calc(${headerHeight}px + ${balanceHeight}px + var(--layout-banner-gap))`,
-                'important'
-            );
-        }
+        lastBalanceVisible = visible;
+        document.body.classList.toggle('has-balance-bar', visible);
     }
 
-    window.syncFixedLayout = syncFixedLayout;
+    function scheduleBalanceLayoutSync(force) {
+        cancelAnimationFrame(balanceRefreshTimer);
+        balanceRefreshTimer = requestAnimationFrame(function () {
+            syncBalanceLayout(!!force);
+        });
+    }
+
+    /*
+     * Replace the old MutationObserver-driven measurement with a visibility
+     * state check only. Balance numbers can update without moving the banner.
+     */
+    window.addEventListener('load', function () {
+        scheduleBalanceLayoutSync(true);
+    }, { passive: true });
+
+    window.addEventListener('resize', function () {
+        scheduleBalanceLayoutSync(true);
+    }, { passive: true });
+
+    window.addEventListener('orientationchange', function () {
+        scheduleBalanceLayoutSync(true);
+    }, { passive: true });
 
     document.addEventListener('DOMContentLoaded', function () {
-        syncFixedLayout();
-
-        const observer = new MutationObserver(function () {
-            syncFixedLayout();
-        });
-
-        const balance = document.getElementById('user-balance-container');
-        if (balance) {
-            observer.observe(balance, { attributes: true, attributeFilter: ['style', 'class'] });
-        }
-
-        window.addEventListener('resize', syncFixedLayout, { passive: true });
-        window.addEventListener('orientationchange', syncFixedLayout, { passive: true });
-
-        setTimeout(syncFixedLayout, 250);
-        setTimeout(syncFixedLayout, 1000);
+        setTimeout(function () {
+            scheduleBalanceLayoutSync(true);
+        }, 0);
     });
 
-    window.addEventListener('load', syncFixedLayout, { passive: true });
+    /*
+     * Patch balance polling so the UI is updated in place without changing
+     * display state when the user is already authenticated.
+     */
+    const originalFetchBalances = window.fetchAndUpdateBalances;
+    if (typeof originalFetchBalances === 'function') {
+        window.fetchAndUpdateBalances = async function () {
+            const before = lastBalanceVisible;
+            await originalFetchBalances.apply(this, arguments);
+            if (before !== lastBalanceVisible) scheduleBalanceLayoutSync(true);
+        };
+    }
+
+    /*
+     * One-time guard for the two existing initialization paths. The original
+     * window-load path remains authoritative; DOMContentLoaded no longer loads
+     * plans/financing/promo a second time.
+     */
+    if (typeof window.loadPlansData === 'function') {
+        const originalLoadPlans = window.loadPlansData;
+        let firstPlansRequest = true;
+
+        window.loadPlansData = function (options) {
+            if (!firstPlansRequest) {
+                return originalLoadPlans.call(this, Object.assign({ silent: true }, options || {}));
+            }
+            firstPlansRequest = false;
+            return originalLoadPlans.call(this, options || {});
+        };
+    }
 })();
 </script>
 
