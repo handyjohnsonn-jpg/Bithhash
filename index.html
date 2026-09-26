@@ -6744,135 +6744,6 @@
             }
         }
     </style>
-
-    <!-- ============================================= -->
-    <!-- ADDITIONAL PATCH: TRENDING/TOP MOVERS LAYOUT + DASHBOARD + MINING STRIP WIDTH -->
-    <!-- ============================================= -->
-    <style id="bithash-trending-dash-patch">
-        /* === Trending / Top Movers on PC: side-by-side with independent controls === */
-        @media (min-width: 769px) {
-            .market-section .container {
-                position: relative;
-            }
-            .tabs {
-                display: flex;
-                justify-content: center;
-                gap: 40px;
-                border-bottom: none;
-                padding-bottom: 0;
-                margin-bottom: 20px;
-            }
-            .tabs button {
-                font-size: 1.4rem;
-                padding: 8px 4px;
-                border-bottom: 2px solid transparent;
-            }
-            .tabs button.active {
-                border-bottom-color: var(--accent);
-            }
-            .tabs button.active::after {
-                display: none;
-            }
-            .trending-panels {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 30px;
-            }
-            .trending-panel {
-                min-width: 0;
-                width: 100%;
-            }
-            .trending-panel .trending-controls-top {
-                justify-content: center;
-                margin-bottom: 16px;
-            }
-            .trending-panel .carousel-container {
-                width: 100%;
-            }
-            .trending-panel .swiper {
-                padding: 10px 0 20px;
-            }
-            .trending-panel .swiper-slide {
-                width: 100% !important;
-                max-width: 280px;
-            }
-            .trending-panel .card {
-                width: 100%;
-                max-width: 100%;
-            }
-            .trending-panel .trending-controls-bottom {
-                justify-content: center;
-                margin-top: 8px;
-                padding: 12px 0 0;
-            }
-        }
-        @media (max-width: 768px) {
-            .trending-panels {
-                display: block;
-            }
-            .trending-panel {
-                display: none;
-            }
-            .trending-panel.active-mobile {
-                display: block;
-            }
-            .tabs {
-                justify-content: center;
-                gap: 20px;
-            }
-        }
-
-        /* === Dashboard Preview: text summary left, chart right on PC === */
-        @media (min-width: 769px) {
-            .dashboard-preview-grid {
-                display: grid;
-                grid-template-columns: 1fr 2fr;
-                gap: 20px;
-                align-items: stretch;
-            }
-            .dashboard-preview-summary {
-                display: flex;
-                flex-direction: column;
-                gap: 12px;
-                min-width: 0;
-                height: 100%;
-            }
-            .dashboard-preview-summary .dashboard-preview-card {
-                flex: 1 1 0;
-                min-height: 0;
-                height: auto;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-            }
-            .dashboard-preview-chart {
-                grid-column: auto !important;
-                height: 100% !important;
-                min-height: 320px;
-                display: flex;
-                flex-direction: column;
-            }
-            .dashboard-preview-chart canvas {
-                flex: 1 1 auto;
-                min-height: 0;
-            }
-        }
-
-        /* === Reduce width of mining strip slightly === */
-        @media (min-width: 769px) {
-            .mining-strip .golden-card {
-                max-width: 900px;
-                margin-left: auto;
-                margin-right: auto;
-            }
-        }
-        @media (max-width: 768px) {
-            .mining-strip .golden-card {
-                max-width: 100%;
-            }
-        }
-    </style>
-
 </head>
 <body>
 
@@ -7452,22 +7323,20 @@
                 <h2>Mining Dashboard</h2>
             </div>
             <div class="dashboard-preview-grid" id="dashboard-preview-grid">
-                <div class="dashboard-preview-summary">
-                    <div class="dashboard-preview-card">
-                        <div class="dash-card-label"><i class="fas fa-microchip" style="color: #9B59B6;"></i> Current Hashrate</div>
-                        <div class="dash-card-value" id="dash-hashrate">-- <span class="unit">PH/s</span></div>
-                        <div class="dash-card-change positive" id="dash-hashrate-change">+0.00%</div>
-                    </div>
-                    <div class="dashboard-preview-card">
-                        <div class="dash-card-label"><i class="fab fa-bitcoin" style="color: #F7931A;"></i> Mining Rewards (24h)</div>
-                        <div class="dash-card-value" id="dash-rewards">-- <span class="unit">BTC</span></div>
-                        <div class="dash-card-change positive" id="dash-rewards-change">+0.00%</div>
-                    </div>
-                    <div class="dashboard-preview-card">
-                        <div class="dash-card-label"><i class="fas fa-file-contract" style="color: #4A90D9;"></i> Active Contracts</div>
-                        <div class="dash-card-value" id="dash-contracts">--</div>
-                        <div class="dashboard-preview-status"></div>
-                    </div>
+                <div class="dashboard-preview-card">
+                    <div class="dash-card-label"><i class="fas fa-microchip" style="color: #9B59B6;"></i> Current Hashrate</div>
+                    <div class="dash-card-value" id="dash-hashrate">-- <span class="unit">PH/s</span></div>
+                    <div class="dash-card-change positive" id="dash-hashrate-change">+0.00%</div>
+                </div>
+                <div class="dashboard-preview-card">
+                    <div class="dash-card-label"><i class="fab fa-bitcoin" style="color: #F7931A;"></i> Mining Rewards (24h)</div>
+                    <div class="dash-card-value" id="dash-rewards">-- <span class="unit">BTC</span></div>
+                    <div class="dash-card-change positive" id="dash-rewards-change">+0.00%</div>
+                </div>
+                <div class="dashboard-preview-card">
+                    <div class="dash-card-label"><i class="fas fa-file-contract" style="color: #4A90D9;"></i> Active Contracts</div>
+                    <div class="dash-card-value" id="dash-contracts">--</div>
+                    <div class="dashboard-preview-status"></div>
                 </div>
                 <div class="dashboard-preview-chart">
                     <div class="dash-card-label" style="margin-bottom:8px;"><i class="fas fa-chart-line" style="color: var(--gold-light);"></i> Mining Performance (7d)</div>
@@ -7560,53 +7429,68 @@
     <!-- Trending / Top Movers -->
     <section class="market-section" id="trending-movers" data-analytics-section="trending-movers">
         <div class="container">
-            <div class="tabs">
-                <button class="active" id="trendingTabBtn" data-analytics-event="trending_tab">Trending</button>
-                <button id="topMoversTabBtn" data-analytics-event="top_movers_tab">Top Movers</button>
-            </div>
-
-            <div class="trending-panels">
-                <!-- Trending Panel -->
-                <div class="trending-panel active-mobile" id="trending-panel">
+            <!-- Desktop: two independent sections -->
+            <div class="desktop-trending-section">
+                <div class="trending-half-section" id="trending-half">
+                    <h3 class="trending-half-title">Trending</h3>
                     <div class="trending-controls-top">
                         <input type="text" id="trending-search" class="market-search-box" placeholder="Search crypto...">
                     </div>
-                    <div class="carousel-container">
-                        <div class="swiper mySwiper-trending">
-                            <div class="swiper-wrapper" id="swiper-wrapper-trending"></div>
-                            <div class="swiper-pagination"></div>
+                    <div class="trending-carousel-wrapper">
+                        <div class="carousel-container">
+                            <div class="swiper mySwiper">
+                                <div class="swiper-wrapper" id="swiper-wrapper-trending"></div>
+                                <div class="swiper-pagination"></div>
+                            </div>
                         </div>
                     </div>
                     <div class="trending-controls-bottom" id="trending-pagination">
-                        <button class="pagination-btn" id="trending-prev" disabled data-analytics-event="trending_prev">
-                            Previous
-                        </button>
+                        <button class="pagination-btn" id="trending-prev" disabled data-analytics-event="trending_prev">Previous</button>
                         <span class="pagination-info" id="trending-page-info">1/1</span>
-                        <button class="pagination-btn" id="trending-next" disabled data-analytics-event="trending_next">
-                            Next
-                        </button>
+                        <button class="pagination-btn" id="trending-next" disabled data-analytics-event="trending_next">Next</button>
                     </div>
                 </div>
-                <!-- Top Movers Panel -->
-                <div class="trending-panel" id="top-movers-panel">
+
+                <div class="top-movers-half-section" id="top-movers-half">
+                    <h3 class="trending-half-title">Top Movers</h3>
                     <div class="trending-controls-top">
-                        <input type="text" id="movers-search" class="market-search-box" placeholder="Search crypto...">
+                        <input type="text" id="top-movers-search" class="market-search-box" placeholder="Search crypto...">
                     </div>
-                    <div class="carousel-container">
-                        <div class="swiper mySwiper-movers">
-                            <div class="swiper-wrapper" id="swiper-wrapper-movers"></div>
-                            <div class="swiper-pagination"></div>
+                    <div class="trending-carousel-wrapper">
+                        <div class="carousel-container">
+                            <div class="swiper mySwiperTopMovers">
+                                <div class="swiper-wrapper" id="swiper-wrapper-top-movers"></div>
+                                <div class="swiper-pagination"></div>
+                            </div>
                         </div>
                     </div>
-                    <div class="trending-controls-bottom" id="movers-pagination">
-                        <button class="pagination-btn" id="movers-prev" disabled data-analytics-event="movers_prev">
-                            Previous
-                        </button>
-                        <span class="pagination-info" id="movers-page-info">1/1</span>
-                        <button class="pagination-btn" id="movers-next" disabled data-analytics-event="movers_next">
-                            Next
-                        </button>
+                    <div class="trending-controls-bottom" id="top-movers-pagination">
+                        <button class="pagination-btn" id="top-movers-prev" disabled data-analytics-event="top_movers_prev">Previous</button>
+                        <span class="pagination-info" id="top-movers-page-info">1/1</span>
+                        <button class="pagination-btn" id="top-movers-next" disabled data-analytics-event="top_movers_next">Next</button>
                     </div>
+                </div>
+            </div>
+
+            <!-- Mobile: tabbed (original functionality preserved) -->
+            <div class="mobile-trending-tabs">
+                <div class="tabs">
+                    <button class="active" id="trendingTabBtn" data-analytics-event="trending_tab">Trending</button>
+                    <button id="topMoversTabBtn" data-analytics-event="top_movers_tab">Top Movers</button>
+                </div>
+                <div class="trending-controls-top">
+                    <input type="text" id="trending-search-mobile" class="market-search-box" placeholder="Search crypto...">
+                </div>
+                <div class="carousel-container">
+                    <div class="swiper mySwiperMobile">
+                        <div class="swiper-wrapper" id="swiper-wrapper-mobile"></div>
+                        <div class="swiper-pagination"></div>
+                    </div>
+                </div>
+                <div class="trending-controls-bottom" id="trending-pagination-mobile">
+                    <button class="pagination-btn" id="trending-prev-mobile" disabled>Previous</button>
+                    <span class="pagination-info" id="trending-page-info-mobile">1/1</span>
+                    <button class="pagination-btn" id="trending-next-mobile" disabled>Next</button>
                 </div>
             </div>
         </div>
@@ -11355,8 +11239,9 @@
 
         let currentTrendingData = [];
         let activeTab = 'trending';
-        let swiperInstanceTrending = null;
-        let swiperInstanceMovers = null;
+        let swiperInstance = null;
+        let swiperInstanceTopMovers = null;
+        let swiperInstanceMobile = null;
         let updateInterval = null;
         let trendingBackendIsResponding = false;
         let trendingFallbackInterval = null;
@@ -11396,50 +11281,59 @@
                     if (fallbackData && fallbackData.length > 0) {
                         allTrendingAssets = fallbackData.slice(0, 50);
                         filteredTrendingAssets = [...allTrendingAssets];
-                        filteredMoversAssets = [...allTrendingAssets];
                         trendingPage = 1;
-                        moversPage = 1;
-                        renderTrendingCarousel(filteredTrendingAssets);
-                        renderMoversCarousel(filteredMoversAssets);
+                        if (allTrendingAssets && allTrendingAssets.length > 0) {
+                            renderTrendingCarousel(filteredTrendingAssets);
+                        } else {
+                            const wrapper = document.getElementById('swiper-wrapper-trending');
+                            if (wrapper) wrapper.innerHTML = '<div class="empty-market-message" style="padding:40px; text-align:center;">Data is refreshing soon</div>';
+                        }
                     }
                 }
             }, 15000);
         }
 
         let trendingPage = 1;
-        let moversPage = 1;
         const trendingPerPage = 5;
         let allTrendingAssets = [];
         let filteredTrendingAssets = [];
         let trendingSearchTerm = '';
-        let filteredMoversAssets = [];
-        let moversSearchTerm = '';
+
+        let topMoversPage = 1;
+        let filteredTopMoversAssets = [];
+        let topMoversSearchTerm = '';
 
         async function initTrendingMovers() {
             const data = await fetchTrendingData();
             allTrendingAssets = data;
             filteredTrendingAssets = [...allTrendingAssets];
-            filteredMoversAssets = [...allTrendingAssets];
+            filteredTopMoversAssets = getTopMovers([...allTrendingAssets]);
             trendingPage = 1;
-            moversPage = 1;
+            topMoversPage = 1;
             if (allTrendingAssets && allTrendingAssets.length > 0) {
-                renderTrendingCarousel(filteredTrendingAssets);
-                renderMoversCarousel(filteredMoversAssets);
+                renderDesktopTrending();
+                renderDesktopTopMovers();
+                renderMobileTrending();
             } else {
-                const wrapperTrending = document.getElementById('swiper-wrapper-trending');
-                const wrapperMovers = document.getElementById('swiper-wrapper-movers');
-                if (wrapperTrending) wrapperTrending.innerHTML = '<div class="empty-market-message" style="padding:40px; text-align:center;">Data is refreshing soon</div>';
-                if (wrapperMovers) wrapperMovers.innerHTML = '<div class="empty-market-message" style="padding:40px; text-align:center;">Data is refreshing soon</div>';
+                const wrapper = document.getElementById('swiper-wrapper-trending');
+                if (wrapper) wrapper.innerHTML = '<div class="empty-market-message" style="padding:40px; text-align:center;">Data is refreshing soon</div>';
             }
             if (updateInterval) clearInterval(updateInterval);
             updateInterval = setInterval(async () => {
                 const newData = await fetchTrendingData();
                 if (newData && newData.length) {
                     allTrendingAssets = newData;
+                    filteredTrendingAssets = [...allTrendingAssets];
+                    filteredTopMoversAssets = getTopMovers([...allTrendingAssets]);
                     applyTrendingSearch();
-                    applyMoversSearch();
+                    applyTopMoversSearch();
+                    renderMobileTrending();
                 }
             }, 15000);
+        }
+
+        function getTopMovers(data) {
+            return [...data].sort((a, b) => Math.abs(b.price_change_percentage_24h) - Math.abs(a.price_change_percentage_24h));
         }
 
         function applyTrendingSearch() {
@@ -11456,36 +11350,31 @@
             renderTrendingCarousel(filteredTrendingAssets);
         }
 
-        function applyMoversSearch() {
-            if (!moversSearchTerm.trim()) {
-                filteredMoversAssets = [...allTrendingAssets];
+        function applyTopMoversSearch() {
+            const base = getTopMovers([...allTrendingAssets]);
+            if (!topMoversSearchTerm.trim()) {
+                filteredTopMoversAssets = base;
             } else {
-                const term = moversSearchTerm.toLowerCase();
-                filteredMoversAssets = allTrendingAssets.filter(asset =>
+                const term = topMoversSearchTerm.toLowerCase();
+                filteredTopMoversAssets = base.filter(asset =>
                     asset.name?.toLowerCase().includes(term) ||
                     asset.symbol?.toLowerCase().includes(term)
                 );
             }
-            moversPage = 1;
-            renderMoversCarousel(filteredMoversAssets);
+            topMoversPage = 1;
+            renderTopMoversCarousel(filteredTopMoversAssets);
         }
 
-        function getTopMovers(data) {
-            return [...data].sort((a, b) => Math.abs(b.price_change_percentage_24h) - Math.abs(a.price_change_percentage_24h));
-        }
-
-        function renderTrendingCarousel(data) {
+        function renderDesktopTrending() {
             const wrapper = document.getElementById('swiper-wrapper-trending');
             if (!wrapper) return;
-            if (!data || data.length === 0) {
+            if (!filteredTrendingAssets || filteredTrendingAssets.length === 0) {
                 wrapper.innerHTML = '<div class="empty-market-message" style="padding:40px; text-align:center;">Data is refreshing soon</div>';
                 return;
             }
-            let itemsToShow = data;
-
             const start = (trendingPage - 1) * trendingPerPage;
             const end = start + trendingPerPage;
-            const pageItems = itemsToShow.slice(start, end);
+            const pageItems = filteredTrendingAssets.slice(start, end);
 
             wrapper.innerHTML = '';
             pageItems.forEach(coin => {
@@ -11524,7 +11413,7 @@
                 }, 50);
             });
 
-            const totalPages = Math.ceil(itemsToShow.length / trendingPerPage);
+            const totalPages = Math.ceil(filteredTrendingAssets.length / trendingPerPage);
             const prevBtnTrending = document.getElementById('trending-prev');
             const nextBtnTrending = document.getElementById('trending-next');
             const trendingPageInfo = document.getElementById('trending-page-info');
@@ -11535,58 +11424,33 @@
             if (prevBtnTrending) prevBtnTrending.disabled = (trendingPage <= 1);
             if (nextBtnTrending) nextBtnTrending.disabled = (trendingPage >= totalPages || totalPages === 0);
 
-            const searchInputTrending = document.getElementById('trending-search');
-            if (searchInputTrending && !searchInputTrending.dataset.bound) {
-                searchInputTrending.dataset.bound = '1';
-                searchInputTrending.addEventListener('input', (e) => {
-                    trendingSearchTerm = e.target.value;
-                    applyTrendingSearch();
-                });
-            }
-
-            if (swiperInstanceTrending) swiperInstanceTrending.destroy(true, true);
-            swiperInstanceTrending = new Swiper('.mySwiper-trending', {
+            if (swiperInstance) swiperInstance.destroy(true, true);
+            swiperInstance = new Swiper('.mySwiper', {
                 slidesPerView: 1,
                 spaceBetween: 16,
                 centeredSlides: true,
-                pagination: { el: '.mySwiper-trending .swiper-pagination', clickable: true },
+                pagination: { el: '.mySwiper .swiper-pagination', clickable: true },
                 breakpoints: {
                     640: { slidesPerView: 2, centeredSlides: false },
-                    1024: { slidesPerView: 1, centeredSlides: true }
+                    1024: { slidesPerView: 2, centeredSlides: false }
                 },
                 autoplay: { delay: 5000, disableOnInteraction: false }
             });
-            document.querySelectorAll('.mySwiper-trending .card').forEach(cardEl => {
-                const newCardEl = cardEl.cloneNode(true);
-                cardEl.parentNode.replaceChild(newCardEl, cardEl);
-                newCardEl.addEventListener('click', (e) => {
-                    if (e.target.classList.contains('btn-buy-small')) {
-                        e.stopPropagation();
-                        const symbol = newCardEl.getAttribute('data-symbol');
-                        if (symbol) openBuyModal(symbol);
-                        return;
-                    }
-                    const symbol = newCardEl.getAttribute('data-symbol');
-                    if (symbol) {
-                        const sessionId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-                        window.location.href = `trading.html?symbol=${symbol}&session=${sessionId}&t=${Date.now()}`;
-                    }
-                });
-            });
+
+            bindCardClickHandlers(wrapper);
+            bindTrendingPaginationButtons();
         }
 
-        function renderMoversCarousel(data) {
-            const wrapper = document.getElementById('swiper-wrapper-movers');
+        function renderDesktopTopMovers() {
+            const wrapper = document.getElementById('swiper-wrapper-top-movers');
             if (!wrapper) return;
-            const moversData = getTopMovers(data);
-            if (!moversData || moversData.length === 0) {
+            if (!filteredTopMoversAssets || filteredTopMoversAssets.length === 0) {
                 wrapper.innerHTML = '<div class="empty-market-message" style="padding:40px; text-align:center;">Data is refreshing soon</div>';
                 return;
             }
-
-            const start = (moversPage - 1) * trendingPerPage;
+            const start = (topMoversPage - 1) * trendingPerPage;
             const end = start + trendingPerPage;
-            const pageItems = moversData.slice(start, end);
+            const pageItems = filteredTopMoversAssets.slice(start, end);
 
             wrapper.innerHTML = '';
             pageItems.forEach(coin => {
@@ -11612,7 +11476,7 @@
                                         <h3>${priceFormatted}</h3>
                                         <span class="${changeClass}">${changeSign}${change.toFixed(2)}% 24H</span>
                                     </div>
-                                    <button class="btn-buy-small" data-analytics-event="movers_buy_${coin.symbol}">Buy</button>
+                                    <button class="btn-buy-small" data-analytics-event="top_movers_buy_${coin.symbol}">Buy</button>
                                 </div>
                             </div>
                         `;
@@ -11625,39 +11489,112 @@
                 }, 50);
             });
 
-            const totalPages = Math.ceil(moversData.length / trendingPerPage);
-            const prevBtnMovers = document.getElementById('movers-prev');
-            const nextBtnMovers = document.getElementById('movers-next');
-            const moversPageInfo = document.getElementById('movers-page-info');
+            const totalPages = Math.ceil(filteredTopMoversAssets.length / trendingPerPage);
+            const prevBtn = document.getElementById('top-movers-prev');
+            const nextBtn = document.getElementById('top-movers-next');
+            const pageInfo = document.getElementById('top-movers-page-info');
 
-            if (moversPageInfo) {
-                moversPageInfo.textContent = `${moversPage}/${totalPages || 1}`;
-            }
-            if (prevBtnMovers) prevBtnMovers.disabled = (moversPage <= 1);
-            if (nextBtnMovers) nextBtnMovers.disabled = (moversPage >= totalPages || totalPages === 0);
+            if (pageInfo) pageInfo.textContent = `${topMoversPage}/${totalPages || 1}`;
+            if (prevBtn) prevBtn.disabled = (topMoversPage <= 1);
+            if (nextBtn) nextBtn.disabled = (topMoversPage >= totalPages || totalPages === 0);
 
-            const searchInputMovers = document.getElementById('movers-search');
-            if (searchInputMovers && !searchInputMovers.dataset.bound) {
-                searchInputMovers.dataset.bound = '1';
-                searchInputMovers.addEventListener('input', (e) => {
-                    moversSearchTerm = e.target.value;
-                    applyMoversSearch();
-                });
-            }
-
-            if (swiperInstanceMovers) swiperInstanceMovers.destroy(true, true);
-            swiperInstanceMovers = new Swiper('.mySwiper-movers', {
+            if (swiperInstanceTopMovers) swiperInstanceTopMovers.destroy(true, true);
+            swiperInstanceTopMovers = new Swiper('.mySwiperTopMovers', {
                 slidesPerView: 1,
                 spaceBetween: 16,
                 centeredSlides: true,
-                pagination: { el: '.mySwiper-movers .swiper-pagination', clickable: true },
+                pagination: { el: '.mySwiperTopMovers .swiper-pagination', clickable: true },
                 breakpoints: {
                     640: { slidesPerView: 2, centeredSlides: false },
-                    1024: { slidesPerView: 1, centeredSlides: true }
+                    1024: { slidesPerView: 2, centeredSlides: false }
                 },
                 autoplay: { delay: 5000, disableOnInteraction: false }
             });
-            document.querySelectorAll('.mySwiper-movers .card').forEach(cardEl => {
+
+            bindCardClickHandlers(wrapper);
+            bindTopMoversPaginationButtons();
+        }
+
+        function renderMobileTrending() {
+            const wrapper = document.getElementById('swiper-wrapper-mobile');
+            if (!wrapper) return;
+            const itemsToShow = activeTab === 'trending' ? filteredTrendingAssets : getTopMovers(filteredTrendingAssets);
+            if (!itemsToShow || itemsToShow.length === 0) {
+                wrapper.innerHTML = '<div class="empty-market-message" style="padding:40px; text-align:center;">Data is refreshing soon</div>';
+                return;
+            }
+            const start = (trendingPage - 1) * trendingPerPage;
+            const end = start + trendingPerPage;
+            const pageItems = itemsToShow.slice(start, end);
+
+            wrapper.innerHTML = '';
+            pageItems.forEach(coin => {
+                const card = document.createElement('div');
+                card.className = 'swiper-slide';
+                const change = coin.price_change_percentage_24h || 0;
+                const changeClass = change >= 0 ? 'positive' : 'negative';
+                const changeSign = change >= 0 ? '+' : '';
+                const priceFormatted = formatUSD(coin.current_price);
+                const chartId = `spark-mobile-${coin.id}-${Date.now()}-${Math.random()}`;
+                card.innerHTML = `
+                            <div class="card" data-symbol="${coin.symbol}" data-name="${coin.name}">
+                                <div class="header">
+                                    <img src="${coin.image}" alt="${coin.name}" onerror="this.src='https://assets.coingecko.com/coins/images/1/large/bitcoin.png'">
+                                    <div>
+                                        <h4>${coin.name}</h4>
+                                        <span>${coin.symbol.toUpperCase()}</span>
+                                    </div>
+                                </div>
+                                <canvas class="chart" id="${chartId}"></canvas>
+                                <div class="footer">
+                                    <div>
+                                        <h3>${priceFormatted}</h3>
+                                        <span class="${changeClass}">${changeSign}${change.toFixed(2)}% 24H</span>
+                                    </div>
+                                    <button class="btn-buy-small" data-analytics-event="mobile_buy_${coin.symbol}">Buy</button>
+                                </div>
+                            </div>
+                        `;
+                wrapper.appendChild(card);
+                setTimeout(() => {
+                    const canvasElem = document.getElementById(chartId);
+                    if (canvasElem && coin.sparkline_in_7d && coin.sparkline_in_7d.price) {
+                        drawSparkline(canvasElem, coin.sparkline_in_7d.price, change >= 0);
+                    }
+                }, 50);
+            });
+
+            const totalPages = Math.ceil(itemsToShow.length / trendingPerPage);
+            const prevBtn = document.getElementById('trending-prev-mobile');
+            const nextBtn = document.getElementById('trending-next-mobile');
+            const pageInfo = document.getElementById('trending-page-info-mobile');
+
+            if (pageInfo) pageInfo.textContent = `${trendingPage}/${totalPages || 1}`;
+            if (prevBtn) prevBtn.disabled = (trendingPage <= 1);
+            if (nextBtn) nextBtn.disabled = (trendingPage >= totalPages || totalPages === 0);
+
+            if (swiperInstanceMobile) swiperInstanceMobile.destroy(true, true);
+            swiperInstanceMobile = new Swiper('.mySwiperMobile', {
+                slidesPerView: 1,
+                spaceBetween: 16,
+                centeredSlides: true,
+                pagination: { el: '.mySwiperMobile .swiper-pagination', clickable: true },
+                breakpoints: {
+                    640: { slidesPerView: 1, centeredSlides: false }
+                }
+            });
+
+            bindCardClickHandlers(wrapper);
+            bindMobileTrendingPaginationButtons();
+        }
+
+        function renderTrendingCarousel(data) {
+            renderDesktopTrending();
+            if (window.innerWidth <= 768) renderMobileTrending();
+        }
+
+        function bindCardClickHandlers(container) {
+            container.querySelectorAll('.card').forEach(cardEl => {
                 const newCardEl = cardEl.cloneNode(true);
                 cardEl.parentNode.replaceChild(newCardEl, cardEl);
                 newCardEl.addEventListener('click', (e) => {
@@ -11676,8 +11613,7 @@
             });
         }
 
-        // Bind pagination buttons for trending panel
-        (function bindTrendingPaginationOnce() {
+        function bindTrendingPaginationButtons() {
             const prevBtnTrending = document.getElementById('trending-prev');
             const nextBtnTrending = document.getElementById('trending-next');
 
@@ -11686,7 +11622,7 @@
                 prevBtnTrending.addEventListener('click', () => {
                     if (trendingPage > 1) {
                         trendingPage--;
-                        renderTrendingCarousel(filteredTrendingAssets);
+                        renderDesktopTrending();
                     }
                 });
             }
@@ -11696,38 +11632,90 @@
                     const total = Math.ceil(filteredTrendingAssets.length / trendingPerPage);
                     if (trendingPage < total) {
                         trendingPage++;
-                        renderTrendingCarousel(filteredTrendingAssets);
+                        renderDesktopTrending();
                     }
                 });
             }
-        })();
 
-        // Bind pagination buttons for movers panel
-        (function bindMoversPaginationOnce() {
-            const prevBtnMovers = document.getElementById('movers-prev');
-            const nextBtnMovers = document.getElementById('movers-next');
+            const searchInputTrending = document.getElementById('trending-search');
+            if (searchInputTrending && !searchInputTrending.dataset.bound) {
+                searchInputTrending.dataset.bound = '1';
+                searchInputTrending.addEventListener('input', (e) => {
+                    trendingSearchTerm = e.target.value;
+                    applyTrendingSearch();
+                });
+            }
+        }
 
-            if (prevBtnMovers && !prevBtnMovers.dataset.bound) {
-                prevBtnMovers.dataset.bound = '1';
-                prevBtnMovers.addEventListener('click', () => {
-                    if (moversPage > 1) {
-                        moversPage--;
-                        renderMoversCarousel(filteredMoversAssets);
+        function bindTopMoversPaginationButtons() {
+            const prevBtn = document.getElementById('top-movers-prev');
+            const nextBtn = document.getElementById('top-movers-next');
+
+            if (prevBtn && !prevBtn.dataset.bound) {
+                prevBtn.dataset.bound = '1';
+                prevBtn.addEventListener('click', () => {
+                    if (topMoversPage > 1) {
+                        topMoversPage--;
+                        renderDesktopTopMovers();
                     }
                 });
             }
-            if (nextBtnMovers && !nextBtnMovers.dataset.bound) {
-                nextBtnMovers.dataset.bound = '1';
-                nextBtnMovers.addEventListener('click', () => {
-                    const moversData = getTopMovers(filteredMoversAssets);
-                    const total = Math.ceil(moversData.length / trendingPerPage);
-                    if (moversPage < total) {
-                        moversPage++;
-                        renderMoversCarousel(filteredMoversAssets);
+            if (nextBtn && !nextBtn.dataset.bound) {
+                nextBtn.dataset.bound = '1';
+                nextBtn.addEventListener('click', () => {
+                    const total = Math.ceil(filteredTopMoversAssets.length / trendingPerPage);
+                    if (topMoversPage < total) {
+                        topMoversPage++;
+                        renderDesktopTopMovers();
                     }
                 });
             }
-        })();
+
+            const searchInputTopMovers = document.getElementById('top-movers-search');
+            if (searchInputTopMovers && !searchInputTopMovers.dataset.bound) {
+                searchInputTopMovers.dataset.bound = '1';
+                searchInputTopMovers.addEventListener('input', (e) => {
+                    topMoversSearchTerm = e.target.value;
+                    applyTopMoversSearch();
+                });
+            }
+        }
+
+        function bindMobileTrendingPaginationButtons() {
+            const prevBtn = document.getElementById('trending-prev-mobile');
+            const nextBtn = document.getElementById('trending-next-mobile');
+
+            if (prevBtn && !prevBtn.dataset.bound) {
+                prevBtn.dataset.bound = '1';
+                prevBtn.addEventListener('click', () => {
+                    if (trendingPage > 1) {
+                        trendingPage--;
+                        renderMobileTrending();
+                    }
+                });
+            }
+            if (nextBtn && !nextBtn.dataset.bound) {
+                nextBtn.dataset.bound = '1';
+                nextBtn.addEventListener('click', () => {
+                    const items = activeTab === 'trending' ? filteredTrendingAssets : getTopMovers(filteredTrendingAssets);
+                    const total = Math.ceil(items.length / trendingPerPage);
+                    if (trendingPage < total) {
+                        trendingPage++;
+                        renderMobileTrending();
+                    }
+                });
+            }
+
+            const searchInputTrendingMobile = document.getElementById('trending-search-mobile');
+            if (searchInputTrendingMobile && !searchInputTrendingMobile.dataset.bound) {
+                searchInputTrendingMobile.dataset.bound = '1';
+                searchInputTrendingMobile.addEventListener('input', (e) => {
+                    trendingSearchTerm = e.target.value;
+                    applyTrendingSearch();
+                    renderMobileTrending();
+                });
+            }
+        }
 
         function drawSparkline(canvas, priceData, isPositive) {
             if (!canvas || !priceData || !priceData.length) return;
@@ -11760,21 +11748,17 @@
                 trendingPage = 1;
                 trendingTabBtn.classList.add('active');
                 if (topMoversTabBtn) topMoversTabBtn.classList.remove('active');
-                document.getElementById('trending-panel').classList.add('active-mobile');
-                document.getElementById('top-movers-panel').classList.remove('active-mobile');
-                if (filteredTrendingAssets.length) renderTrendingCarousel(filteredTrendingAssets);
+                if (filteredTrendingAssets.length) renderMobileTrending();
                 else initTrendingMovers();
             });
         }
         if (topMoversTabBtn) {
             topMoversTabBtn.addEventListener('click', () => {
                 activeTab = 'movers';
-                moversPage = 1;
+                trendingPage = 1;
                 topMoversTabBtn.classList.add('active');
                 if (trendingTabBtn) trendingTabBtn.classList.remove('active');
-                document.getElementById('top-movers-panel').classList.add('active-mobile');
-                document.getElementById('trending-panel').classList.remove('active-mobile');
-                if (filteredMoversAssets.length) renderMoversCarousel(filteredMoversAssets);
+                if (filteredTrendingAssets.length) renderMobileTrending();
                 else initTrendingMovers();
             });
         }
@@ -12315,5 +12299,186 @@
     }
 })();
 </script>
+
+<!-- Patch for requested PC layout changes: hero, trending sections, dashboard, mining strip -->
+<style id="bithash-pc-layout-patch">
+    /* === CHANGE: PC Hero Section - Text left, Image right === */
+    @media (min-width: 1025px) {
+        .hero-container {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            align-items: center !important;
+            gap: 40px !important;
+            max-width: 1200px !important;
+            padding: 0 20px !important;
+        }
+
+        .hero-content {
+            max-width: 100% !important;
+            margin: 0 !important;
+            text-align: left !important;
+        }
+
+        .hero-content h1 {
+            font-size: 3rem !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            max-width: 100% !important;
+            text-align: left !important;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            max-width: 100% !important;
+            text-align: left !important;
+        }
+
+        .total-cloud-miners-display {
+            margin: 25px 0 35px !important;
+            padding: 15px 0 !important;
+            text-align: left !important;
+        }
+
+        .cloud-miners-text {
+            font-size: 3rem !important;
+            text-align: left !important;
+        }
+
+        .cloud-miners-trust {
+            text-align: left !important;
+        }
+
+        .hero-buttons {
+            justify-content: flex-start !important;
+            margin: 30px 0 20px !important;
+        }
+
+        .hero-integrated-image {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            opacity: 0.9 !important;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3)) !important;
+        }
+
+        .hero-integrated-image img {
+            width: 100% !important;
+            height: auto !important;
+            display: block !important;
+            object-fit: contain !important;
+        }
+    }
+
+    /* === CHANGE: Reduce Mining Strip Width === */
+    @media (min-width: 1025px) {
+        .mining-strip .golden-card {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+    }
+
+    /* === CHANGE: Dashboard Preview - cards left, chart right === */
+    @media (min-width: 1025px) {
+        .dashboard-preview-grid {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 16px !important;
+            align-items: stretch !important;
+        }
+
+        .dashboard-preview-grid > .dashboard-preview-card {
+            /* Each card is a grid item */
+        }
+
+        /* Group the three cards into a left column */
+        .dashboard-preview-grid {
+            grid-template-areas:
+                "cards chart"
+                "cards chart";
+            grid-template-rows: 1fr 1fr;
+        }
+
+        .dashboard-preview-grid > .dashboard-preview-card:nth-child(1) {
+            grid-area: cards;
+            grid-row: 1;
+        }
+        .dashboard-preview-grid > .dashboard-preview-card:nth-child(2) {
+            grid-area: cards;
+            grid-row: 2;
+        }
+        .dashboard-preview-grid > .dashboard-preview-card:nth-child(3) {
+            grid-area: cards;
+            grid-row: 3;
+        }
+        .dashboard-preview-grid > .dashboard-preview-chart {
+            grid-area: chart;
+            height: auto !important;
+            min-height: 100%;
+        }
+    }
+
+    /* === CHANGE: Trending on one side, Top Movers on the other (desktop) === */
+    @media (min-width: 1025px) {
+        .desktop-trending-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .trending-half-section,
+        .top-movers-half-section {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .trending-half-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .trending-carousel-wrapper {
+            flex: 1;
+        }
+
+        .trending-half-section .swiper,
+        .top-movers-half-section .swiper {
+            padding: 10px 0 20px;
+        }
+
+        .trending-half-section .swiper-slide,
+        .top-movers-half-section .swiper-slide {
+            display: flex;
+            justify-content: center;
+        }
+
+        .trending-half-section .card,
+        .top-movers-half-section .card {
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .mobile-trending-tabs {
+            display: none;
+        }
+    }
+
+    /* Mobile: show mobile tabs, hide desktop halves */
+    @media (max-width: 1024px) {
+        .desktop-trending-section {
+            display: none;
+        }
+
+        .mobile-trending-tabs {
+            display: block;
+        }
+    }
+</style>
+
 </body>
 </html>
