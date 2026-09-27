@@ -13027,6 +13027,254 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
     }
 })();
 </script>
+
+<!-- BitHash premium plan badges + desktop header spacing patch -->
+<style id="bithash-premium-badges-header-v1">
+/* =========================================================
+   PREMIUM PLAN BADGES
+   Visual-only: no plan data, API, endpoint, or behavior changes.
+   ========================================================= */
+
+/* Keep the plan header clean so the badges have their own visual layer. */
+.plan-card-premium {
+    position: relative;
+}
+
+/* MOST POPULAR — premium floating capsule */
+.plan-card-premium.popular-plan::before {
+    content: "✦  MOST POPULAR" !important;
+    position: absolute !important;
+    top: 14px !important;
+    right: 14px !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 30px;
+    padding: 7px 13px 7px 11px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px;
+    transform: none !important;
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, #F7A600 0%, #FFD84A 52%, #F7A600 100%) !important;
+    background-size: 180% 100%;
+    color: #111 !important;
+    font-size: 0.62rem !important;
+    line-height: 1 !important;
+    font-weight: 850 !important;
+    letter-spacing: 0.75px !important;
+    white-space: nowrap !important;
+    border: 1px solid rgba(255,255,255,0.48) !important;
+    box-shadow:
+        0 5px 16px rgba(247,166,0,0.22),
+        inset 0 1px 0 rgba(255,255,255,0.45) !important;
+    z-index: 30 !important;
+    pointer-events: none !important;
+    animation: bhPopularShimmer 4s ease-in-out infinite;
+}
+
+/* The API-provided tier badge stays visible, but gets out of the way. */
+.plan-card-premium.popular-plan .plan-tier-badge.gold-tier {
+    right: 150px !important;
+    top: 16px !important;
+    z-index: 32 !important;
+}
+
+/* BEST VALUE — premium green capsule */
+.plan-card-premium .best-value-badge {
+    top: 14px !important;
+    left: 14px !important;
+    min-height: 30px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 13px 7px 10px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, #166534 0%, #22A447 52%, #39C96B 100%) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(139,255,177,0.42) !important;
+    box-shadow:
+        0 5px 16px rgba(34,139,34,0.22),
+        inset 0 1px 0 rgba(255,255,255,0.20) !important;
+    font-size: 0.62rem !important;
+    line-height: 1 !important;
+    font-weight: 850 !important;
+    letter-spacing: 0.65px !important;
+    text-transform: uppercase !important;
+    white-space: nowrap !important;
+    z-index: 30 !important;
+}
+
+/* Premium icon for Best Value. */
+.plan-card-premium .best-value-badge::before {
+    content: "★";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    color: #EFFFF3;
+    font-size: 0.62rem;
+}
+
+/* Subtle animated light sweep for both premium badges. */
+.plan-card-premium .best-value-badge::after {
+    content: "";
+    position: absolute;
+    width: 34px;
+    height: 90px;
+    top: -30px;
+    left: -50px;
+    transform: rotate(22deg);
+    background: rgba(255,255,255,0.16);
+    filter: blur(2px);
+    pointer-events: none;
+    animation: bhBestValueSweep 4.5s ease-in-out infinite;
+}
+
+@keyframes bhPopularShimmer {
+    0%, 70%, 100% { background-position: 180% 0; }
+    85% { background-position: 0% 0; }
+}
+
+@keyframes bhBestValueSweep {
+    0%, 72% { left: -50px; opacity: 0; }
+    80% { opacity: 1; }
+    94%, 100% { left: 125%; opacity: 0; }
+}
+
+/* Keep the badge proportions elegant on smaller screens. */
+@media (max-width: 768px) {
+    .plan-card-premium.popular-plan::before {
+        top: 12px !important;
+        right: 12px !important;
+        min-height: 28px;
+        padding: 6px 11px 6px 10px !important;
+        font-size: 0.56rem !important;
+        letter-spacing: 0.55px !important;
+    }
+
+    .plan-card-premium.popular-plan::after {
+        display: none !important;
+    }
+
+    .plan-card-premium.popular-plan .plan-tier-badge.gold-tier {
+        right: 12px !important;
+        top: 48px !important;
+    }
+
+    .plan-card-premium .best-value-badge {
+        top: 12px !important;
+        left: 12px !important;
+        min-height: 28px;
+        padding: 6px 10px 6px 9px !important;
+        font-size: 0.54rem !important;
+        letter-spacing: 0.45px !important;
+    }
+
+    .plan-card-premium .best-value-badge::before {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+@media (max-width: 380px) {
+    .plan-card-premium.popular-plan::before {
+        top: 10px !important;
+        right: 10px !important;
+        min-height: 26px;
+        padding: 5px 9px !important;
+        font-size: 0.50rem !important;
+    }
+
+    .plan-card-premium.popular-plan .plan-tier-badge.gold-tier {
+        top: 44px !important;
+        right: 10px !important;
+    }
+
+    .plan-card-premium .best-value-badge {
+        top: 10px !important;
+        left: 10px !important;
+        min-height: 26px;
+        padding: 5px 8px !important;
+        font-size: 0.48rem !important;
+    }
+}
+
+/* =========================================================
+   DESKTOP HEADER — one consistent spacing system
+   The header uses a single gap rhythm instead of competing
+   margins/transforms from older patches.
+   ========================================================= */
+@media (min-width: 769px) {
+    #main-header .header-container {
+        display: flex !important;
+        align-items: center !important;
+        column-gap: 18px !important;
+        row-gap: 0 !important;
+    }
+
+    #main-header #main-nav {
+        margin-left: auto !important;
+        margin-right: 0 !important;
+        transform: none !important;
+        flex: 0 1 auto !important;
+        min-width: 0 !important;
+    }
+
+    #main-header #main-nav ul {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 18px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        flex-wrap: nowrap !important;
+    }
+
+    #main-header #main-nav ul li {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #main-header .app-download-wrapper,
+    #main-header .auth-buttons,
+    #main-header .user-balance-container {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        transform: none !important;
+    }
+
+    #main-header .auth-buttons {
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+    }
+
+    #main-header .user-balances {
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+    }
+
+    /* Equal visual rhythm for actual header controls. */
+    #main-header .app-download-toggle,
+    #main-header .auth-buttons > *,
+    #main-header .user-balances > * {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plan-card-premium.popular-plan::before,
+    .plan-card-premium .best-value-badge::after {
+        animation: none !important;
+    }
+}
+</style>
+
 </body>
 
 
