@@ -1401,7 +1401,7 @@
         cycleFeePercent: DEFAULT_CYCLE_FEE_PERCENT,
         // Auto-compound config
         allowAutoCompound: true,
-        autoCompoundOptions: [3, 6, 9, 12],
+        autoCompoundOptions: [1, 3, 6, 9, 12],
         defaultAutoCompoundMonths: 1,
         minAutoCompoundMonths: 1,
         maxAutoCompoundMonths: 12,
@@ -1634,10 +1634,10 @@
         const ac = plan.autoCompound || {};
         AppState.allowAutoCompound = ac.allow !== false;
         AppState.autoCompoundOptions = Array.isArray(ac.options) && ac.options.length
-            ? ac.options.filter(m => Number.isInteger(m) && m > 1)
-            : [3, 6, 9, 12];
+            ? ac.options.filter(m => Number.isInteger(m) && m > 0)
+            : [1, 3, 6, 9, 12];
         AppState.defaultAutoCompoundMonths = Number(ac.defaultMonths) || 1;
-        AppState.minAutoCompoundMonths = Number(ac.minMonths) || 3;
+        AppState.minAutoCompoundMonths = Number(ac.minMonths) || 1;
         AppState.maxAutoCompoundMonths = Number(ac.maxMonths) || 12;
 
         // Cycles per month based on plan duration
@@ -1809,9 +1809,9 @@
             AppState.autoCompoundOptions.forEach(m => {
                 options.push({
                     months: m,
-                    title: `${m} Months`,
+                    title: `${m} Month${m > 1 ? 's' : ''}`,
                     icon: 'fa-calendar',
-                    desc: `Renews every cycle for ${m} months.`
+                    desc: `Renews every cycle for ${m} month${m > 1 ? 's' : ''}.`
                 });
             });
         }
@@ -2276,10 +2276,7 @@
         if (state === 'rent') {
             btn.classList.add('state-rent');
             btn.disabled = false;
-            const label = AppState.selectedDurationMonths > 1
-                ? `Deploy Capital for ${AppState.selectedDurationMonths} Months`
-                : 'Deploy Capital for One Cycle';
-            btn.innerHTML = `<i class="fas fa-bolt"></i> ${label}`;
+            btn.innerHTML = `<i class="fas fa-bolt"></i> Rent hashrate`;
         } else if (state === 'login') {
             btn.classList.add('state-login');
             btn.disabled = false;
