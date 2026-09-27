@@ -9958,9 +9958,20 @@
                         payload.hashrateTH = hashrate;
                     }
 
+                    // FIX Bug #1 & #2: calculator must send the JWT so the backend
+                    // can attribute the request to the logged-in actor instead of
+                    // falling into the guest branch. Also include credentials for
+                    // the httpOnly cookie fallback the backend supports.
+                    const calculatorToken = localStorage.getItem('jwtToken');
+                    const calculatorHeaders = { 'Content-Type': 'application/json' };
+                    if (calculatorToken) {
+                        calculatorHeaders['Authorization'] = `Bearer ${calculatorToken}`;
+                    }
+
                     const response = await fetch(MINING_CALCULATOR_ENDPOINT, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: calculatorHeaders,
+                        credentials: 'include',
                         body: JSON.stringify(payload)
                     });
 
@@ -11242,7 +11253,13 @@
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     },
-                    body: JSON.stringify({ cookieConsent: preference })
+                    // FIX Bug #3: backend validator reads both cookieConsent and
+                    // cookieSettings from the request body. Send both fields so the
+                    // request conforms to the backend's request contract.
+                    body: JSON.stringify({
+                        cookieConsent: preference,
+                        cookieSettings: preference
+                    })
                 });
             } catch (e) {}
         }
