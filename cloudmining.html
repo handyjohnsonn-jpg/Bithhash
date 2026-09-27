@@ -1401,7 +1401,7 @@
         cycleFeePercent: DEFAULT_CYCLE_FEE_PERCENT,
         // Auto-compound config
         allowAutoCompound: true,
-        autoCompoundOptions: [1, 3, 6, 9, 12],
+        autoCompoundOptions: [3, 6, 9, 12],
         defaultAutoCompoundMonths: 1,
         minAutoCompoundMonths: 1,
         maxAutoCompoundMonths: 12,
@@ -1630,19 +1630,14 @@
             ? feeOverride
             : DEFAULT_CYCLE_FEE_PERCENT;
 
-        // Auto-compound config — always include 1 month so a plain
-        // "1 Month" contract is always available alongside any
-        // longer multi-month options the backend exposes.
+        // Auto-compound config
         const ac = plan.autoCompound || {};
         AppState.allowAutoCompound = ac.allow !== false;
-        const rawOptions = Array.isArray(ac.options) && ac.options.length
-            ? ac.options.filter(m => Number.isInteger(m) && m >= 1)
+        AppState.autoCompoundOptions = Array.isArray(ac.options) && ac.options.length
+            ? ac.options.filter(m => Number.isInteger(m) && m > 1)
             : [3, 6, 9, 12];
-        AppState.autoCompoundOptions = Array.from(new Set([1, ...rawOptions]))
-            .filter(m => m >= 1)
-            .sort((a, b) => a - b);
         AppState.defaultAutoCompoundMonths = Number(ac.defaultMonths) || 1;
-        AppState.minAutoCompoundMonths = Number(ac.minMonths) || 1;
+        AppState.minAutoCompoundMonths = Number(ac.minMonths) || 3;
         AppState.maxAutoCompoundMonths = Number(ac.maxMonths) || 12;
 
         // Cycles per month based on plan duration
@@ -1804,29 +1799,43 @@
         const options = [
             {
                 months: 1,
-                title: '1 Month',
-                icon: 'fa-calendar-day',
-                desc: `Renews every cycle for 1 month.`
+                title: 'Single Cycle',
+                icon: 'fa-clock',
+                desc: `One ${AppState.durationHours}h cycle. Returns paid at cycle end.`
             }
         ];
 
         if (AppState.allowAutoCompound) {
-            AppState.autoCompoundOptions
-                .filter(m => m > 1)
-                .forEach(m => {
+            // Always include a 1-month option so users can rent for a
+            // full month of automatic renewals, even when the backend's
+            // autoCompoundOptions list does not include it.
+            const monthsSet = new Set([1, ...AppState.autoCompoundOptions]);
+            const sortedMonths = Array.from(monthsSet).sort((a, b) => a - b);
+
+            sortedMonths.forEach(m => {
+                if (m === 1) {
+                    options.push({
+                        months: 1,
+                        title: '1 Month',
+                        icon: 'fa-calendar',
+                        desc: `Renews every cycle for 1 month.`
+                    });
+                } else {
                     options.push({
                         months: m,
                         title: `${m} Months`,
                         icon: 'fa-calendar',
                         desc: `Renews every cycle for ${m} months.`
                     });
-                });
+                }
+            });
         }
 
-        container.innerHTML = options.map(opt => `
+        container.innerHTML = options.map((opt, idx) => `
             <button type="button"
-                    class="duration-tab ${opt.months === AppState.selectedDurationMonths ? 'active' : ''}"
-                    data-months="${opt.months}">
+                    class="duration-tab ${opt.months === AppState.selectedDurationMonths && opt.title !== 'Single Cycle' || (opt.title === 'Single Cycle' && AppState.selectedDurationMonths === 1) ? (opt.title === 'Single Cycle' && AppState.selectedDurationMonths === 1 ? 'active' : '') : ''}"
+                    data-months="${opt.months}"
+                    data-idx="${idx}">
                 <span class="tab-title">
                     <i class="fas ${opt.icon}"></i>
                     ${escapeHtml(opt.title)}
@@ -1835,13 +1844,30 @@
             </button>
         `).join('');
 
-        container.querySelectorAll('.duration-tab').forEach(btn => {
+        // Apply active state correctly — only one tab active at a time.
+        const allTabs = container.querySelectorAll('.duration-tab');
+        allTabs.forEach(t => t.classList.remove('active'));
+
+        // Default active tab: "Single Cycle" (idx 0).
+        if (allTabs.length) {
+            allTabs[0].classList.add('active');
+        }
+
+        allTabs.forEach(btn => {
             btn.addEventListener('click', () => {
                 const months = parseInt(btn.dataset.months, 10);
-                if (months === AppState.selectedDurationMonths) return;
-                AppState.selectedDurationMonths = months;
-                container.querySelectorAll('.duration-tab').forEach(b => b.classList.remove('active'));
+                const isSingleCycle = btn.querySelector('.tab-title').textContent.trim() === 'Single Cycle';
+                const nextMonths = isSingleCycle ? 1 : months;
+
+                if (nextMonths === AppState.selectedDurationMonths &&
+                    btn.classList.contains('active')) return;
+
+                AppState.selectedDurationMonths = nextMonths;
+
+                // Only one active tab.
+                allTabs.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
+
                 AppState.breakdownExpanded = false;
                 renderModeExplainer();
                 updateProjection();
@@ -1857,7 +1883,13 @@
         const el = document.getElementById('mode-explainer');
         if (!el) return;
 
-        if (AppState.selectedDurationMonths > 1) {
+        // Check whether the currently active tab is "Single Cycle" or a month-based one.
+        const activeTab = document.querySelector('.duration-tab.active');
+        const isSingleCycle = activeTab
+            ? activeTab.querySelector('.tab-title').textContent.trim() === 'Single Cycle'
+            : AppState.selectedDurationMonths === 1 && false;
+
+        if (!isSingleCycle) {
             const months = AppState.selectedDurationMonths;
             const totalCycles = months * AppState.cyclesPerMonth;
             el.innerHTML = `
@@ -1869,10 +1901,10 @@
             `;
         } else {
             el.innerHTML = `
-                <i class="fas fa-calendar-day"></i>
+                <i class="fas fa-clock"></i>
                 <span>
-                    <strong>1 Month Contract:</strong>
-                    Your contract runs automatically every ${AppState.durationHours} hours for 1 month (${AppState.cyclesPerMonth} cycles). At the end of the month, your mining returns are credited to your Matured Wallet.
+                    <strong>Single Cycle:</strong>
+                    Your contract runs for ${AppState.durationHours} hours. When the cycle ends, your returns are credited to your Matured Wallet.
                 </span>
             `;
         }
@@ -2033,18 +2065,24 @@
             return;
         }
 
-        if (AppState.selectedDurationMonths === 1) {
-            renderSingleMonthProjection(panel, amount);
+        // Determine whether the active duration tab is "Single Cycle".
+        const activeTab = document.querySelector('.duration-tab.active');
+        const isSingleCycle = activeTab
+            ? activeTab.querySelector('.tab-title').textContent.trim() === 'Single Cycle'
+            : true;
+
+        if (isSingleCycle) {
+            renderSingleCycleProjection(panel, amount);
         } else {
             renderMultiMonthProjection(panel, amount);
         }
     }
 
     // =============================================
-    // RENDER: Single Month Projection
+    // RENDER: Single Cycle Projection
     // =============================================
-    function renderSingleMonthProjection(panel, amount) {
-        const p = calculateMultiMonthProjection(amount);
+    function renderSingleCycleProjection(panel, amount) {
+        const p = calculateSingleCycleProjection(amount);
         if (!p) {
             panel.innerHTML = `
                 <div class="projection-header">
@@ -2057,11 +2095,9 @@
             return;
         }
 
-        const month = p.monthlyBreakdown[0];
-
         panel.innerHTML = `
             <div class="projection-header">
-                <h3>1 Month Projection</h3>
+                <h3>Cycle Projection</h3>
             </div>
 
             <div class="projection-summary">
@@ -2074,12 +2110,12 @@
                     <span class="value">${formatHashpower(p.hashpower)} TH/s</span>
                 </div>
                 <div class="projection-item">
-                    <span class="label">Cycles in Month</span>
-                    <span class="value">${p.totalCycles}</span>
+                    <span class="label">Cycle Duration</span>
+                    <span class="value">${AppState.durationHours} hours</span>
                 </div>
                 <div class="projection-item highlight-red">
-                    <span class="label">Cycle Fees</span>
-                    <span class="value">-${formatFiat(p.totalFeesUSD)}</span>
+                    <span class="label">Cycle Fee (${AppState.cycleFeePercent}%)</span>
+                    <span class="value">-${formatFiat(p.feeUSD)}</span>
                 </div>
                 <div class="projection-item">
                     <span class="label">Net Deployed Capital</span>
@@ -2087,11 +2123,11 @@
                 </div>
                 <div class="projection-item highlight-green">
                     <span class="label">Gross Return</span>
-                    <span class="value">${formatFiat(p.totalReturnUSD)}</span>
+                    <span class="value">${formatFiat(p.cycleReturnUSD)}</span>
                 </div>
                 <div class="projection-item highlight-green">
                     <span class="label">Net Return</span>
-                    <span class="value">+${formatFiat(p.totalProfitUSD)}</span>
+                    <span class="value">+${formatFiat(p.cycleProfitUSD)}</span>
                 </div>
                 <div class="projection-item">
                     <span class="label">Cycle Return Rate</span>
@@ -2101,7 +2137,7 @@
 
             <div class="projection-note">
                 <i class="fas fa-info-circle"></i>
-                <span>At the end of the month, ${formatFiat(month.payout)} will be credited to your Matured Wallet. The ${AppState.cycleFeePercent}% cycle fee has already been deducted from your gross investment.</span>
+                <span>At the end of the cycle, ${formatFiat(p.cycleReturnUSD)} will be credited to your Matured Wallet. The ${AppState.cycleFeePercent}% cycle fee has already been deducted from your gross investment.</span>
             </div>
         `;
     }
@@ -2285,7 +2321,7 @@
         if (state === 'rent') {
             btn.classList.add('state-rent');
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-bolt"></i> Rent hashrate';
+            btn.innerHTML = `<i class="fas fa-bolt"></i> Rent hashrate`;
         } else if (state === 'login') {
             btn.classList.add('state-login');
             btn.disabled = false;
@@ -2400,7 +2436,7 @@
             if (response.ok) {
                 const successMsg = autoCompoundMonths > 1
                     ? `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated as a ${autoCompoundMonths}-month contract.`
-                    : `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated for one month.`;
+                    : `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated for one cycle (${AppState.durationHours}h).`;
 
                 showNotification('success', 'Purchase Successful', successMsg);
                 setTimeout(() => { window.location.href = 'index'; }, 2200);
