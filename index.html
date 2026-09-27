@@ -7664,6 +7664,12 @@
             document.body.classList.toggle('has-balance-bar', !!visible);
         }
 
+        // =============================================
+        // CHANGE 1: fetchAndUpdateBalances now stores BTC QUANTITY in
+        // window.userBalances (main/matured) and keeps USD separately as
+        // displayMain/displayMatured. USD is display-only; BTC drives
+        // contract eligibility.
+        // =============================================
         async function fetchAndUpdateBalances() {
             try {
                 const token = localStorage.getItem('jwtToken');
@@ -7683,8 +7689,20 @@
 
                 if (response.ok) {
                     const data = await response.json();
-                    userBalances.main = data.main || 0;
-                    userBalances.matured = data.matured || 0;
+
+                    // BTC quantity is the source of truth for contract eligibility.
+                    const btcFromBreakdown = (arr) => Array.isArray(arr)
+                        ? arr
+                            .filter(a => String(a.asset).toLowerCase() === 'btc')
+                            .reduce((s, a) => s + (Number(a.balance) || 0), 0)
+                        : 0;
+
+                    userBalances.main    = btcFromBreakdown(data.assets?.main);
+                    userBalances.matured = btcFromBreakdown(data.assets?.matured);
+
+                    // USD values remain display-only for the header.
+                    userBalances.displayMain    = Number(data.main)    || 0;
+                    userBalances.displayMatured = Number(data.matured) || 0;
 
                     await fetchUserPreferences();
                     updateBalancesWithFiat();
@@ -7721,6 +7739,11 @@
             }
         }
 
+        // =============================================
+        // CHANGE 2: updateBalancesWithFiat uses displayMain/displayMatured
+        // (USD values) so header still shows fiat amounts. USD remains
+        // display-only and never influences contract eligibility.
+        // =============================================
         function updateBalancesWithFiat() {
             const fiatCode = userPreferences.fiatCurrency;
             const fiatData = allFiatCurrencies.find(f => f.code === fiatCode) || allFiatCurrencies[0];
@@ -7728,8 +7751,8 @@
             const fiatSymbol = fiatData?.symbol || '$';
 
             const exchangeRate = fiatData?.exchangeRate || 1;
-            const mainAmount = userBalances.main * exchangeRate;
-            const maturedAmount = userBalances.matured * exchangeRate;
+            const mainAmount    = (userBalances.displayMain    || 0) * exchangeRate;
+            const maturedAmount = (userBalances.displayMatured || 0) * exchangeRate;
 
             document.getElementById('main-asset-logo').src = fiatLogo;
             document.getElementById('main-asset-amount').textContent = formatFiatAmount(mainAmount, fiatSymbol);
@@ -9266,9 +9289,17 @@
 
                         if (balanceResponse.ok) {
                             const balanceData = await balanceResponse.json();
+
+                            // CHANGE: window.userBalances now stores BTC QUANTITY (not USD).
+                            const btcFromBreakdown = (arr) => Array.isArray(arr)
+                                ? arr
+                                    .filter(a => String(a.asset).toLowerCase() === 'btc')
+                                    .reduce((s, a) => s + (Number(a.balance) || 0), 0)
+                                : 0;
+
                             window.userBalances = window.userBalances || { main: 0, matured: 0 };
-                            window.userBalances.main = Number(balanceData.main) || 0;
-                            window.userBalances.matured = Number(balanceData.matured) || 0;
+                            window.userBalances.main    = btcFromBreakdown(balanceData.assets?.main);
+                            window.userBalances.matured = btcFromBreakdown(balanceData.assets?.matured);
                         }
                     } catch (balanceError) {
                         // Leave the existing balance object intact. The click-time
@@ -9502,7 +9533,7 @@
                 } else {
                     buttonState = 'rent';
                     buttonText = 'Rent Hashrate';
-                    buttonTooltip = `Rent ${plan.hashrate?.display || hashMaxFormatted} mining capacity`;
+                    buttonTooltip = `Rent ${plan.hashrate?.display || maxHashFormatted} mining capacity`;
                     disabled = false;
                 }
             } else {
@@ -11772,9 +11803,33 @@ let layoutFrame=0;
 function syncFixedLayers(){cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(function(){const r=document.documentElement,h=document.querySelector('header'),b=document.getElementById('user-balance-container');const hh=h?Math.ceil(h.getBoundingClientRect().height):72;const visible=b&&getComputedStyle(b).display!=='none';const bh=visible?Math.ceil(b.getBoundingClientRect().height):0;r.style.setProperty('--measured-header-height',hh+'px');r.style.setProperty('--measured-balance-height',bh+'px')})}
 window.addEventListener('load',syncFixedLayers,{passive:true});window.addEventListener('resize',syncFixedLayers,{passive:true});window.addEventListener('orientationchange',syncFixedLayers,{passive:true});
 if(window.ResizeObserver){const ro=new ResizeObserver(syncFixedLayers);const bind=()=>{const h=document.querySelector('header'),b=document.getElementById('user-balance-container');if(h)ro.observe(h);if(b)ro.observe(b)};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind()}
-function readBTC(v){if(typeof v==='number')return Number.isFinite(v)?v:0;if(!v||typeof v!=='object')return 0;for(const k of ['btc','BTC','bitcoin','amountBTC','btcAmount','availableBTC','availableBtc','amount']){const n=Number(v[k]);if(Number.isFinite(n)&&n>=0)return n}return 0}
+// =============================================
+// CHANGE 3: verifyBTC now reads BTC quantity from the assets breakdown
+// arrays (assets.main / assets.matured) instead of misinterpreting the
+// USD fields (data.main / data.matured) as BTC.
+// =============================================
+function readBTCFromAssets(assets){if(!Array.isArray(assets))return 0;const btc=assets.find(a=>String(a.asset).toLowerCase()==='btc');return btc?(Number(btc.balance)||0):0}
 function requiredBTC(btn){try{const p=decodeURIComponent(btn.dataset.planPayload||'');const x=p?JSON.parse(p):{};return Number(x.minAmountBTC??x.investmentBTC??x.btcRange?.min??x.minAmount?.btc??0)}catch(_){return 0}}
-async function verifyBTC(btn){const token=localStorage.getItem('jwtToken');if(!token){window.location.href='login';return false}const req=requiredBTC(btn);if(!(req>0)){showNotification('error','BTC requirement unavailable','This contract does not expose a valid BTC minimum. Rental has been blocked.');return false}try{const res=await fetch('https://bithash-backend-hz1a.onrender.com/api/users/balances',{headers:{Authorization:`Bearer ${token}`},cache:'no-store'});if(!res.ok)throw new Error('balance request failed');const d=await res.json();const total=readBTC(d.main)+readBTC(d.matured);if(total+1e-12<req){showNotification('warning','Insufficient BTC balance',`You need at least ${req.toFixed(5)} BTC to rent this contract. Your available BTC is ${total.toFixed(5)} BTC.`);return false}return true}catch(e){showNotification('error','BTC balance could not be verified','Rental is blocked until your Bitcoin balance can be verified.');return false}}
+async function verifyBTC(btn){
+    const token=localStorage.getItem('jwtToken');
+    if(!token){window.location.href='login';return false}
+    const req=requiredBTC(btn);
+    if(!(req>0)){showNotification('error','BTC requirement unavailable','This contract does not expose a valid BTC minimum. Rental has been blocked.');return false}
+    try{
+        const res=await fetch('https://bithash-backend-hz1a.onrender.com/api/users/balances',{headers:{Authorization:`Bearer ${token}`},cache:'no-store'});
+        if(!res.ok)throw new Error('balance request failed');
+        const d=await res.json();
+        const total=readBTCFromAssets(d.assets?.main)+readBTCFromAssets(d.assets?.matured);
+        if(total+1e-12<req){
+            showNotification('warning','Insufficient BTC balance',`You need at least ${req.toFixed(5)} BTC to rent this contract. Your available BTC is ${total.toFixed(5)} BTC.`);
+            return false;
+        }
+        return true;
+    }catch(e){
+        showNotification('error','BTC balance could not be verified','Rental is blocked until your Bitcoin balance can be verified.');
+        return false;
+    }
+}
 function bindRentGuard(){document.addEventListener('click',async function(e){const b=e.target.closest('.plan-button-premium.state-rent');if(!b||b.dataset.bhRentChecking==='1')return;e.preventDefault();e.stopImmediatePropagation();b.dataset.bhRentChecking='1';b.disabled=true;const original=b.innerHTML;b.innerHTML='<i class="fas fa-spinner fa-spin"></i> Verifying BTC...';const ok=await verifyBTC(b);if(ok){const id=b.dataset.planId,name=b.dataset.planName,p=b.dataset.planPayload||'';if(typeof redirectToCloudMining==='function')redirectToCloudMining(id,name,p)}else{b.disabled=false;b.innerHTML=original;delete b.dataset.bhRentChecking}},true)}
 function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
