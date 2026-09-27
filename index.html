@@ -648,34 +648,48 @@
 
         .result-header {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             margin-bottom: 20px;
             padding-bottom: 16px;
             border-bottom: 1px solid var(--border);
+            text-align: center;
         }
 
-        .result-header i {
-            color: var(--positive);
-            font-size: 1.2rem;
+        .result-header .result-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 14px;
+            border-radius: 999px;
+            background: rgba(247, 166, 0, 0.12);
+            border: 1px solid rgba(247, 166, 0, 0.25);
+            color: var(--accent);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
         }
 
         .result-header h3 {
-            font-size: 1.1rem;
+            font-size: 1.15rem;
             color: var(--text-primary);
-            font-weight: 600;
+            font-weight: 700;
+            margin: 0;
         }
 
         .result-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
         }
 
         .result-item {
             background: rgba(255, 255, 255, 0.03);
             border-radius: 10px;
-            padding: 16px;
+            padding: 12px 14px;
+            min-width: 0;
         }
 
         .result-item.full-width {
@@ -683,16 +697,16 @@
         }
 
         .result-label {
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             color: var(--text-muted);
             font-weight: 600;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .result-value {
-            font-size: 1.1rem;
+            font-size: 1rem;
             font-weight: 700;
             color: var(--text-primary);
             overflow-wrap: anywhere;
@@ -796,16 +810,16 @@
             }
 
             .result-grid {
-                grid-template-columns: 1fr 1fr;
-                gap: 12px;
+                grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+                gap: 10px;
             }
 
             .result-item {
-                padding: 12px;
+                padding: 10px 12px;
             }
 
             .result-value {
-                font-size: 0.95rem;
+                font-size: 0.9rem;
             }
 
             /* FIX #1: on mobile, hide inputs and show results full screen */
@@ -856,7 +870,7 @@
 
             .result-grid {
                 grid-template-columns: 1fr;
-                gap: 10px;
+                gap: 8px;
             }
 
             .result-item {
@@ -1105,11 +1119,63 @@
             line-height: 1.25;
         }
 
+        /* ============================================= */
+        /* NEW: COLLAPSIBLE PLAN FEATURES */
+        /* ============================================= */
+        .plan-features-toggle {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-family: inherit;
+        }
+
+        .plan-features-toggle:hover {
+            background: rgba(247, 166, 0, 0.08);
+            border-color: rgba(247, 166, 0, 0.25);
+            color: var(--text-primary);
+        }
+
+        .plan-features-toggle .toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .plan-features-toggle .toggle-chevron {
+            transition: transform 0.25s ease;
+            font-size: 0.7rem;
+        }
+
+        .plan-features-toggle[aria-expanded="true"] .toggle-chevron {
+            transform: rotate(180deg);
+        }
+
         .plan-features {
             display: flex;
             flex-direction: column;
             gap: 8px;
             margin: 4px 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease, opacity 0.25s ease, margin 0.25s ease;
+            opacity: 0;
+        }
+
+        .plan-features.open {
+            max-height: 500px;
+            opacity: 1;
+            margin-top: 8px;
         }
 
         .plan-feature {
@@ -1431,6 +1497,11 @@
 
             .plan-feature {
                 font-size: clamp(0.7rem, 2.7vw, 0.8rem);
+            }
+
+            .plan-features-toggle {
+                font-size: clamp(0.72rem, 2.7vw, 0.82rem);
+                padding: 9px 12px;
             }
 
             .plan-button-premium {
@@ -4771,6 +4842,7 @@
             box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
             display: flex;
             flex-direction: column;
+            min-width: 0;
         }
 
         .dashboard-preview-card:hover {
@@ -4789,10 +4861,13 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            line-height: 1.3;
+            flex-wrap: wrap;
         }
 
         .dash-card-label i {
             font-size: 0.75rem;
+            flex-shrink: 0;
         }
 
         .dash-card-label .icon-microchip { color: #9B59B6; }
@@ -4800,18 +4875,21 @@
         .dash-card-label .icon-file-contract { color: #4A90D9; }
 
         .dash-card-value {
-            font-size: 1.4rem;
+            font-size: clamp(1rem, 2vw, 1.4rem);
             font-weight: 700;
             color: #ffffff;
             font-family: 'Manrope', sans-serif;
-            margin-top: 4px;
+            margin-top: 6px;
             text-shadow: 0 2px 8px rgba(0,0,0,0.3);
             position: relative;
             z-index: 1;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            line-height: 1.2;
         }
 
         .dash-card-value .unit {
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             font-weight: 500;
             color: rgba(255, 215, 0, 0.5);
             margin-left: 2px;
@@ -4880,7 +4958,7 @@
                 height: 160px;
             }
             .dash-card-value {
-                font-size: 1.2rem;
+                font-size: clamp(0.95rem, 3.2vw, 1.2rem);
             }
             .dashboard-preview-card {
                 padding: 14px 12px;
@@ -4892,6 +4970,7 @@
             }
             .dash-card-label {
                 font-size: 0.65rem;
+                letter-spacing: 0.5px;
             }
             .dash-card-label i {
                 font-size: 0.6rem;
@@ -4908,7 +4987,7 @@
                 height: 140px;
             }
             .dash-card-value {
-                font-size: 1rem;
+                font-size: clamp(0.9rem, 4vw, 1.05rem);
             }
             .dashboard-preview-card {
                 padding: 12px 10px;
@@ -4920,7 +4999,7 @@
             }
             .dash-card-label {
                 font-size: 0.6rem;
-                letter-spacing: 0.5px;
+                letter-spacing: 0.4px;
             }
             .dash-card-label i {
                 font-size: 0.55rem;
@@ -6517,6 +6596,33 @@
             .financing-section .container {
                 padding-left: 6px;
                 padding-right: 6px;
+            }
+        }
+
+        /* ============================================= */
+        /* NEW: PC HEADER SPACING BETWEEN DOWNLOAD / NAV / AUTH / BALANCE */
+        /* ============================================= */
+        @media (min-width: 769px) {
+            #main-header .header-container {
+                gap: 12px !important;
+            }
+
+            #main-header #main-nav {
+                margin-left: 16px !important;
+                margin-right: 16px !important;
+            }
+
+            #main-header .app-download-wrapper {
+                margin-left: 8px !important;
+                margin-right: 4px !important;
+            }
+
+            #main-header .auth-buttons {
+                margin-left: 12px !important;
+            }
+
+            #main-header .user-balance-container {
+                margin-left: 12px !important;
             }
         }
     </style>
@@ -9309,8 +9415,17 @@
                 `;
 
             // FIX #6/#15: build features HTML — render ALL features as returned by endpoint
-            const featuresHtml = plan.features && plan.features.length > 0 ? `
-                    <div class="plan-features">
+            // NEW: Collapsible feature toggle
+            const hasFeatures = plan.features && plan.features.length > 0;
+            const featuresHtml = hasFeatures ? `
+                    <button class="plan-features-toggle" type="button" aria-expanded="false" data-plan-features-toggle>
+                        <span class="toggle-label">
+                            <i class="fas fa-list-ul" style="color: var(--accent);"></i>
+                            <span>View Features</span>
+                        </span>
+                        <i class="fas fa-chevron-down toggle-chevron"></i>
+                    </button>
+                    <div class="plan-features" data-plan-features>
                         ${plan.features.map(feature => `
                                 <div class="plan-feature">
                                     <span class="feature-dot"></span>
@@ -9504,6 +9619,20 @@
                 });
             });
 
+            // NEW: wire up features toggle
+            document.querySelectorAll('[data-plan-features-toggle]').forEach(toggle => {
+                toggle.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    const container = this.parentElement;
+                    const featuresEl = container.querySelector('[data-plan-features]');
+                    const labelEl = this.querySelector('.toggle-label span:last-child');
+                    if (!featuresEl) return;
+                    const isOpen = featuresEl.classList.toggle('open');
+                    this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                    if (labelEl) labelEl.textContent = isOpen ? 'Hide Features' : 'View Features';
+                });
+            });
+
             document.querySelectorAll('.plan-button-premium').forEach(btn => {
                 btn.addEventListener('click', function(e) {
                     e.stopPropagation();
@@ -9598,11 +9727,12 @@
             renderPage();
         }
 
-        // FIX #16: transmit ALL plan data via URL
+        // FIX #16 / cloudmining URL fix: transmit ONLY plan id + name
+        // (no URL-encoded JSON payload — the page will re-fetch /api/plans
+        // and look up the plan by id, eliminating truncation/encoding issues).
         function redirectToCloudMining(planId, planName, planPayload) {
             const sessionToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-            const payload = planPayload || '';
-            const url = `cloudmining.html?plan=${encodeURIComponent(planId)}&name=${encodeURIComponent(planName)}&data=${payload}&session=${sessionToken}&t=${Date.now()}`;
+            const url = `cloudmining.html?plan=${encodeURIComponent(planId)}&name=${encodeURIComponent(planName)}&session=${sessionToken}&t=${Date.now()}`;
             window.location.href = url;
         }
 
@@ -9731,7 +9861,7 @@
 
                         resultsContainer.innerHTML = `
                             <div class="result-header">
-                                <i class="fas fa-circle-check"></i>
+                                <span class="result-badge"><i class="fas fa-bolt"></i> Hashrate Estimate</span>
                                 <h3>${recommendedHash.planName || recommendedHash.plan?.name || 'Hashrate Estimate'}</h3>
                             </div>
                             <div class="result-grid">
@@ -9763,13 +9893,13 @@
                     let finalPayout = recommended.finalPayoutUSD || 0;
                     let roi = recommended.roiPercent || 0;
 
-                    // FIX #3: add duration labels and recommended contract note
+                    // FIX: centered badge at top, contract name below badge
                     resultsContainer.innerHTML = `
                         <div class="result-header">
-                            <i class="fas fa-circle-check"></i>
-                            <h3>Recommended Contract: ${recommended.planName || 'Contract Estimate'}</h3>
+                            <span class="result-badge"><i class="fas fa-circle-check"></i> Recommended Contract</span>
+                            <h3>${recommended.planName || 'Contract Estimate'}</h3>
                         </div>
-                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px; text-align: left;">
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px; text-align: center;">
                             <i class="fas fa-info-circle" style="color: var(--accent); margin-right: 6px;"></i>
                             Projection for a ${duration}-month contract
                         </p>
