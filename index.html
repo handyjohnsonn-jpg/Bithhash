@@ -7145,7 +7145,7 @@
                         </label>
                         <div class="calculator-input-wrapper">
                             <span class="currency-symbol">$</span>
-                            <input type="number" id="calculator-investment" placeholder="Enter amount" min="50" max="1000000" step="50" value="1000">
+                            <input type="number" id="calculator-investment" placeholder="Enter amount" min="50" max="1000000" step="50" value="">
                         </div>
                     </div>
 
@@ -9854,7 +9854,7 @@
 
                 // Show loading
                 submitBtn.disabled = true;
-                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Calculating...';
+                submitBtn.innerHTML = 'Calculating...';
 
                 try {
                     const payload = {
@@ -9894,8 +9894,8 @@
 
                         resultsContainer.innerHTML = `
                             <div class="result-header">
-                                <span class="result-badge">Hashrate Estimate</span>
-                                <h3>${recommendedHash.planName || recommendedHash.plan?.name || 'Hashrate Estimate'}</h3>
+                                <span class="result-recommended-note">Recommended contract for your target hashrate</span>
+                                <span class="result-contract-badge">${recommendedHash.planName || recommendedHash.plan?.name || 'Contract Estimate'}</span>
                             </div>
                             <div class="result-grid">
                                 <div class="result-item">
@@ -12619,6 +12619,414 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 })();
 </script>
 
+
+<!-- BitHash calculator/layout final patch: 2026-09-27 -->
+<style id="bithash-calculator-final-patch">
+/* =========================================================
+   CALCULATOR — clean premium layout
+   ========================================================= */
+.mining-calculator-section .calculator-mode-tabs {
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:nowrap !important;
+    width:100% !important;
+    gap:8px !important;
+}
+.mining-calculator-section .calculator-mode-tab {
+    flex:1 1 0 !important;
+    width:50% !important;
+    min-width:0 !important;
+    white-space:nowrap !important;
+    justify-content:center !important;
+}
+/* Remove decorative Font Awesome icons from the calculator only. */
+.mining-calculator-section i,
+.mining-calculator-section .empty-icon {
+    display:none !important;
+}
+.mining-calculator-section .calculator-submit-btn {
+    gap:0 !important;
+}
+.mining-calculator-section .calculator-input-wrapper input#calculator-hashrate {
+    color:var(--text-primary) !important;
+}
+/* Never allow result labels such as Net Return (1 Month) to wrap. */
+.mining-calculator-section .result-label {
+    white-space:nowrap !important;
+    overflow:visible !important;
+    word-break:normal !important;
+    overflow-wrap:normal !important;
+}
+.result-recommended-note {
+    display:block;
+    color:var(--text-secondary);
+    font-size:.78rem;
+    font-weight:600;
+    letter-spacing:.15px;
+    margin-bottom:2px;
+    text-align:center;
+}
+.result-contract-badge {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    max-width:100%;
+    padding:6px 14px;
+    border-radius:999px;
+    background:rgba(34,139,34,.16);
+    border:1px solid rgba(34,139,34,.55);
+    color:#58d458;
+    font-size:.72rem;
+    font-weight:800;
+    letter-spacing:.35px;
+    text-transform:uppercase;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+.result-projection-note {
+    font-size:.85rem;
+    color:var(--text-secondary);
+    margin:0 0 16px;
+    text-align:center;
+}
+
+/* =========================================================
+   DESKTOP HEADER — explicit separation prevents touching/overlap
+   ========================================================= */
+@media (min-width:769px) {
+    #main-header .header-container {
+        column-gap:16px !important;
+    }
+    #main-header #main-nav {
+        margin-left:auto !important;
+        margin-right:8px !important;
+        transform:none !important;
+    }
+    #main-header .app-download-wrapper,
+    #main-header .auth-buttons,
+    #main-header .user-balance-container {
+        transform:none !important;
+    }
+    #main-header .app-download-wrapper {
+        margin-left:0 !important;
+        margin-right:8px !important;
+    }
+    #main-header .auth-buttons {
+        margin-left:0 !important;
+        margin-right:8px !important;
+        gap:10px !important;
+    }
+    #main-header .user-balance-container {
+        margin-left:0 !important;
+    }
+    #main-header .user-balances {
+        gap:10px !important;
+    }
+}
+
+/* =========================================================
+   BANNER / BALANCE — remove duplicated balance height and cut
+   the reserved vertical spacing approximately in half.
+   ========================================================= */
+.promo-banner-section {
+    margin-top:calc(var(--measured-header-height,72px) + 5px) !important;
+    margin-bottom:8px !important;
+}
+@media (max-width:768px) {
+    .promo-banner-section {
+        margin-top:calc(var(--measured-header-height,72px) + 5px) !important;
+        margin-bottom:8px !important;
+    }
+    .mining-calculator-section .calculator-mode-tabs {
+        flex-direction:row !important;
+        flex-wrap:nowrap !important;
+    }
+    .mining-calculator-section .calculator-mode-tab {
+        flex:1 1 0 !important;
+        width:50% !important;
+    }
+    .mining-calculator-section .result-label {
+        font-size:clamp(.67rem,2.65vw,.82rem) !important;
+        letter-spacing:-.1px;
+    }
+}
+@media (max-width:480px) {
+    .mining-calculator-section .calculator-mode-tabs {
+        gap:5px !important;
+    }
+    .mining-calculator-section .calculator-mode-tab {
+        padding:9px 8px !important;
+        font-size:.8rem !important;
+    }
+    .mining-calculator-section .result-label {
+        font-size:clamp(.62rem,2.55vw,.76rem) !important;
+    }
+}
+</style>
+<script id="bithash-calculator-final-patch-js">
+(function(){
+    'use strict';
+    function enforceEmptyHashrate(){
+        var input=document.getElementById('calculator-hashrate');
+        if(input && input.value === '10') input.value='';
+    }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',enforceEmptyHashrate,{once:true});
+    else enforceEmptyHashrate();
+})();
+</script>
+
+<style id="bithash-calculator-ui-final-2026-09-27">
+/* =========================================================
+   FINAL CALCULATOR / HEADER UI PATCH
+   Visual-only: keeps existing endpoint, payload and behavior intact.
+   ========================================================= */
+
+/* Calculator mode controls: always side-by-side, including phones. */
+.mining-calculator-section .calculator-mode-tabs {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+    width: 100% !important;
+    padding: 5px !important;
+    background: transparent !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 14px !important;
+}
+
+.mining-calculator-section .calculator-mode-tab {
+    flex: 1 1 0 !important;
+    width: 50% !important;
+    min-width: 0 !important;
+    min-height: 46px !important;
+    padding: 11px 14px !important;
+    border: 1px solid transparent !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    color: var(--text-secondary) !important;
+    box-shadow: none !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    font-weight: 700 !important;
+    letter-spacing: .1px !important;
+}
+
+.mining-calculator-section .calculator-mode-tab.active {
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: #000 !important;
+    box-shadow: 0 8px 22px rgba(247,166,0,.18) !important;
+}
+
+/* Full words for duration controls and a more premium button treatment. */
+.mining-calculator-section .calculator-duration-options {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+}
+
+.mining-calculator-section .calculator-duration-btn {
+    min-height: 46px !important;
+    padding: 10px 8px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 11px !important;
+    background: transparent !important;
+    color: var(--text-secondary) !important;
+    font-size: .82rem !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+    transition: transform .2s ease, border-color .2s ease, background .2s ease, color .2s ease, box-shadow .2s ease !important;
+}
+
+.mining-calculator-section .calculator-duration-btn:hover:not(.active) {
+    transform: translateY(-1px) !important;
+    border-color: rgba(247,166,0,.55) !important;
+    color: var(--text-primary) !important;
+    background: rgba(247,166,0,.05) !important;
+}
+
+.mining-calculator-section .calculator-duration-btn.active {
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: #000 !important;
+    box-shadow: 0 8px 20px rgba(247,166,0,.16) !important;
+}
+
+.mining-calculator-section .calculator-submit-btn {
+    min-height: 52px !important;
+    padding: 14px 20px !important;
+    border: 1px solid var(--primary) !important;
+    border-radius: 13px !important;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light)) !important;
+    color: #000 !important;
+    box-shadow: 0 10px 26px rgba(247,166,0,.16) !important;
+    font-weight: 800 !important;
+    letter-spacing: .1px !important;
+}
+
+.mining-calculator-section .calculator-submit-btn:hover:not(:disabled) {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 14px 30px rgba(247,166,0,.22) !important;
+}
+
+/* No decorative/icon glyphs anywhere inside the calculator. */
+.mining-calculator-section i,
+.mining-calculator-section .empty-icon,
+.mining-calculator-section .result-badge {
+    display: none !important;
+}
+
+/* Never split "Net Return (1 Month)" or other complete result labels. */
+.mining-calculator-section .result-label {
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    line-height: 1.2 !important;
+}
+
+/* Hashrate uses the exact primary/sign-up gold for visual uniformity. */
+.mining-calculator-section .result-value.hashrate {
+    color: var(--primary) !important;
+}
+
+/* Contract name = green badge; recommendation = plain supporting copy. */
+.mining-calculator-section .result-header {
+    gap: 7px !important;
+}
+
+.mining-calculator-section .result-recommended-note {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: var(--text-secondary) !important;
+    font-size: .8rem !important;
+    font-weight: 600 !important;
+    letter-spacing: .05px !important;
+}
+
+.mining-calculator-section .result-contract-badge {
+    display: inline-flex !important;
+    max-width: 100% !important;
+    padding: 7px 14px !important;
+    border-radius: 999px !important;
+    background: rgba(34,139,34,.14) !important;
+    border: 1px solid rgba(34,139,34,.55) !important;
+    color: #58d458 !important;
+    font-size: .74rem !important;
+    font-weight: 800 !important;
+    letter-spacing: .35px !important;
+    text-transform: none !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+/* Desktop: explicit breathing room between Download App and balance controls. */
+@media (min-width: 769px) {
+    #main-header .header-container {
+        column-gap: 0 !important;
+    }
+    #main-header #main-nav {
+        margin-left: auto !important;
+        margin-right: 24px !important;
+        transform: none !important;
+    }
+    #main-header .app-download-wrapper {
+        margin-left: 0 !important;
+        margin-right: 20px !important;
+        transform: none !important;
+    }
+    #main-header .auth-buttons {
+        margin-left: 0 !important;
+        margin-right: 20px !important;
+        transform: none !important;
+    }
+    #main-header .user-balance-container {
+        margin-left: 0 !important;
+        transform: none !important;
+    }
+}
+
+/* Halve the large vertical gap between the header/balance area and banner. */
+.promo-banner-section {
+    margin-top: calc(var(--measured-header-height, 72px) + 4px) !important;
+    margin-bottom: 5px !important;
+}
+
+@media (max-width: 768px) {
+    .promo-banner-section {
+        margin-top: calc(var(--measured-header-height, 72px) + 4px) !important;
+        margin-bottom: 5px !important;
+    }
+
+    .mining-calculator-section .calculator-duration-options {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    .mining-calculator-section .calculator-duration-btn {
+        min-height: 44px !important;
+        padding: 9px 6px !important;
+        font-size: .76rem !important;
+    }
+
+    .mining-calculator-section .calculator-inputs,
+    .mining-calculator-section .calculator-results {
+        padding-left: 18px !important;
+        padding-right: 18px !important;
+    }
+
+    .mining-calculator-section .result-label {
+        font-size: clamp(.70rem, 2.8vw, .84rem) !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .mining-calculator-section .calculator-mode-tabs {
+        gap: 6px !important;
+    }
+
+    .mining-calculator-section .calculator-mode-tab {
+        min-height: 44px !important;
+        padding: 10px 8px !important;
+        font-size: .78rem !important;
+    }
+
+    .mining-calculator-section .calculator-duration-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 7px !important;
+    }
+
+    .mining-calculator-section .calculator-duration-btn {
+        font-size: .76rem !important;
+    }
+
+    .mining-calculator-section .result-label {
+        font-size: .72rem !important;
+    }
+}
+</style>
+<script id="bithash-calculator-ui-final-js">
+(function () {
+    'use strict';
+
+    // Keep calculator inputs genuinely blank on first load; users enter their own values.
+    function clearCalculatorDefaults() {
+        var investment = document.getElementById('calculator-investment');
+        var hashrate = document.getElementById('calculator-hashrate');
+        if (investment) investment.value = '';
+        if (hashrate) hashrate.value = '';
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', clearCalculatorDefaults, { once: true });
+    } else {
+        clearCalculatorDefaults();
+    }
+})();
+</script>
 </body>
 
 
@@ -13369,161 +13777,4 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
     }
 })();
 </script>
-
 </html>
-
-<!-- BitHash calculator/layout final patch: 2026-09-27 -->
-<style id="bithash-calculator-final-patch">
-/* =========================================================
-   CALCULATOR — clean premium layout
-   ========================================================= */
-.mining-calculator-section .calculator-mode-tabs {
-    display:flex !important;
-    flex-direction:row !important;
-    flex-wrap:nowrap !important;
-    width:100% !important;
-    gap:8px !important;
-}
-.mining-calculator-section .calculator-mode-tab {
-    flex:1 1 0 !important;
-    width:50% !important;
-    min-width:0 !important;
-    white-space:nowrap !important;
-    justify-content:center !important;
-}
-/* Remove decorative Font Awesome icons from the calculator only. */
-.mining-calculator-section i,
-.mining-calculator-section .empty-icon {
-    display:none !important;
-}
-.mining-calculator-section .calculator-submit-btn {
-    gap:0 !important;
-}
-.mining-calculator-section .calculator-input-wrapper input#calculator-hashrate {
-    color:var(--text-primary) !important;
-}
-/* Never allow result labels such as Net Return (1 Month) to wrap. */
-.mining-calculator-section .result-label {
-    white-space:nowrap !important;
-    overflow:visible !important;
-    word-break:normal !important;
-    overflow-wrap:normal !important;
-}
-.result-recommended-note {
-    display:block;
-    color:var(--text-secondary);
-    font-size:.78rem;
-    font-weight:600;
-    letter-spacing:.15px;
-    margin-bottom:2px;
-    text-align:center;
-}
-.result-contract-badge {
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    max-width:100%;
-    padding:6px 14px;
-    border-radius:999px;
-    background:rgba(34,139,34,.16);
-    border:1px solid rgba(34,139,34,.55);
-    color:#58d458;
-    font-size:.72rem;
-    font-weight:800;
-    letter-spacing:.35px;
-    text-transform:uppercase;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-}
-.result-projection-note {
-    font-size:.85rem;
-    color:var(--text-secondary);
-    margin:0 0 16px;
-    text-align:center;
-}
-
-/* =========================================================
-   DESKTOP HEADER — explicit separation prevents touching/overlap
-   ========================================================= */
-@media (min-width:769px) {
-    #main-header .header-container {
-        column-gap:16px !important;
-    }
-    #main-header #main-nav {
-        margin-left:auto !important;
-        margin-right:8px !important;
-        transform:none !important;
-    }
-    #main-header .app-download-wrapper,
-    #main-header .auth-buttons,
-    #main-header .user-balance-container {
-        transform:none !important;
-    }
-    #main-header .app-download-wrapper {
-        margin-left:0 !important;
-        margin-right:8px !important;
-    }
-    #main-header .auth-buttons {
-        margin-left:0 !important;
-        margin-right:8px !important;
-        gap:10px !important;
-    }
-    #main-header .user-balance-container {
-        margin-left:0 !important;
-    }
-    #main-header .user-balances {
-        gap:10px !important;
-    }
-}
-
-/* =========================================================
-   BANNER / BALANCE — remove duplicated balance height and cut
-   the reserved vertical spacing approximately in half.
-   ========================================================= */
-.promo-banner-section {
-    margin-top:calc(var(--measured-header-height,72px) + 5px) !important;
-    margin-bottom:8px !important;
-}
-@media (max-width:768px) {
-    .promo-banner-section {
-        margin-top:calc(var(--measured-header-height,72px) + 5px) !important;
-        margin-bottom:8px !important;
-    }
-    .mining-calculator-section .calculator-mode-tabs {
-        flex-direction:row !important;
-        flex-wrap:nowrap !important;
-    }
-    .mining-calculator-section .calculator-mode-tab {
-        flex:1 1 0 !important;
-        width:50% !important;
-    }
-    .mining-calculator-section .result-label {
-        font-size:clamp(.67rem,2.65vw,.82rem) !important;
-        letter-spacing:-.1px;
-    }
-}
-@media (max-width:480px) {
-    .mining-calculator-section .calculator-mode-tabs {
-        gap:5px !important;
-    }
-    .mining-calculator-section .calculator-mode-tab {
-        padding:9px 8px !important;
-        font-size:.8rem !important;
-    }
-    .mining-calculator-section .result-label {
-        font-size:clamp(.62rem,2.55vw,.76rem) !important;
-    }
-}
-</style>
-<script id="bithash-calculator-final-patch-js">
-(function(){
-    'use strict';
-    function enforceEmptyHashrate(){
-        var input=document.getElementById('calculator-hashrate');
-        if(input && input.value === '10') input.value='';
-    }
-    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',enforceEmptyHashrate,{once:true});
-    else enforceEmptyHashrate();
-})();
-</script>
