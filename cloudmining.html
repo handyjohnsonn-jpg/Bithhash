@@ -913,7 +913,6 @@
             min-width: 0;
         }
 
-        /* Added for parity with calculator's full-width ROI cell */
         .projection-item.full-width {
             grid-column: 1 / -1;
         }
@@ -1989,12 +1988,12 @@
     // =============================================
     // PROJECTION: MULTI-MONTH
     // ------------------------------------------------------------
-    // Mirrors the backend's calculateContractProjection:
+    // Mirrors the backend's calculateContractProjection exactly:
     //   - Fee is charged on the incoming balance of EVERY cycle.
     //   - Each cycle's return becomes the next cycle's incoming
     //     balance within the SAME month.
     //   - At each month boundary, the month's compounded result
-    //     is credited to the Matured Wallet and the principal
+    //     is credited as that month's payout, and the principal
     //     resets to the original net starting value.
     //
     // Total Return the user receives = SUM of all monthly payouts.
@@ -2007,41 +2006,43 @@
         const planReturnDecimal = AppState.percentage / 100;
         const feePercent = AppState.cycleFeePercent / 100;
 
-        // First month setup
+        // First cycle fee is charged on the gross principal
         const firstCycleFeeUSD = principalUSD * feePercent;
         const netPrincipalUSD = principalUSD - firstCycleFeeUSD;
-        const firstCycleReturnUSD = netPrincipalUSD * (1 + planReturnDecimal);
 
         let totalFeesUSD = firstCycleFeeUSD;
         let totalReturnUSD = 0;
         const monthlyBreakdown = [];
 
+        // For each month, the incoming balance starts at the original
+        // net principal (month boundary reset) and compounds across all
+        // cycles inside that month.
         for (let month = 1; month <= months; month++) {
-            let monthIncoming = netPrincipalUSD;
-            let monthFees = 0;
-            let monthReturn = 0;
+            let monthIncomingUSD = netPrincipalUSD;
+            let monthFeesUSD = 0;
 
             for (let cycle = 1; cycle <= cyclesPerMonth; cycle++) {
-                const cycleFee = monthIncoming * feePercent;
-                monthFees += cycleFee;
-                const cycleNet = monthIncoming - cycleFee;
-                monthIncoming = cycleNet * (1 + planReturnDecimal);
+                const cycleFeeUSD = monthIncomingUSD * feePercent;
+                monthFeesUSD += cycleFeeUSD;
+                const cycleNetUSD = monthIncomingUSD - cycleFeeUSD;
+                monthIncomingUSD = cycleNetUSD * (1 + planReturnDecimal);
             }
 
-            monthReturn = monthIncoming;
-            totalFeesUSD += monthFees;
-            totalReturnUSD += monthReturn;
+            const monthReturnUSD = monthIncomingUSD;
+            const monthProfitUSD = monthReturnUSD - netPrincipalUSD;
+
+            totalFeesUSD += monthFeesUSD;
+            totalReturnUSD += monthReturnUSD;
 
             monthlyBreakdown.push({
                 month,
                 startingValue: netPrincipalUSD,
-                payout: monthIncoming,
-                profit: monthIncoming - netPrincipalUSD,
-                fees: monthFees
+                payout: monthReturnUSD,
+                profit: monthProfitUSD,
+                fees: monthFeesUSD
             });
         }
 
-        const totalPayoutUSD = totalReturnUSD;
         const totalProfitUSD = totalReturnUSD - principalUSD;
         const hashpower = calculateHashpowerForAmount(netPrincipalUSD);
         const roiPercent = principalUSD > 0 ? (totalProfitUSD / principalUSD) * 100 : 0;
@@ -2049,11 +2050,10 @@
         return {
             grossInvestmentUSD: principalUSD,
             netPrincipalUSD,
-            firstCycleReturnUSD,
             totalFeesUSD,
             totalReturnUSD,
             totalProfitUSD,
-            totalPayoutUSD,
+            totalPayoutUSD: totalReturnUSD,
             hashpower,
             roiPercent,
             months,
