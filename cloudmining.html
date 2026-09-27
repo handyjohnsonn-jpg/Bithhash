@@ -1630,12 +1630,17 @@
             ? feeOverride
             : DEFAULT_CYCLE_FEE_PERCENT;
 
-        // Auto-compound config
+        // Auto-compound config — always include 1 month so a plain
+        // "1 Month" contract is always available alongside any
+        // longer multi-month options the backend exposes.
         const ac = plan.autoCompound || {};
         AppState.allowAutoCompound = ac.allow !== false;
-        AppState.autoCompoundOptions = Array.isArray(ac.options) && ac.options.length
-            ? ac.options.filter(m => Number.isInteger(m) && m > 0)
-            : [1, 3, 6, 9, 12];
+        const rawOptions = Array.isArray(ac.options) && ac.options.length
+            ? ac.options.filter(m => Number.isInteger(m) && m >= 1)
+            : [3, 6, 9, 12];
+        AppState.autoCompoundOptions = Array.from(new Set([1, ...rawOptions]))
+            .filter(m => m >= 1)
+            .sort((a, b) => a - b);
         AppState.defaultAutoCompoundMonths = Number(ac.defaultMonths) || 1;
         AppState.minAutoCompoundMonths = Number(ac.minMonths) || 1;
         AppState.maxAutoCompoundMonths = Number(ac.maxMonths) || 12;
@@ -1799,21 +1804,23 @@
         const options = [
             {
                 months: 1,
-                title: 'Single Cycle',
-                icon: 'fa-clock',
-                desc: `One ${AppState.durationHours}h cycle. Returns paid at cycle end.`
+                title: '1 Month',
+                icon: 'fa-calendar-day',
+                desc: `Renews every cycle for 1 month.`
             }
         ];
 
         if (AppState.allowAutoCompound) {
-            AppState.autoCompoundOptions.forEach(m => {
-                options.push({
-                    months: m,
-                    title: `${m} Month${m > 1 ? 's' : ''}`,
-                    icon: 'fa-calendar',
-                    desc: `Renews every cycle for ${m} month${m > 1 ? 's' : ''}.`
+            AppState.autoCompoundOptions
+                .filter(m => m > 1)
+                .forEach(m => {
+                    options.push({
+                        months: m,
+                        title: `${m} Months`,
+                        icon: 'fa-calendar',
+                        desc: `Renews every cycle for ${m} months.`
+                    });
                 });
-            });
         }
 
         container.innerHTML = options.map(opt => `
@@ -1862,10 +1869,10 @@
             `;
         } else {
             el.innerHTML = `
-                <i class="fas fa-clock"></i>
+                <i class="fas fa-calendar-day"></i>
                 <span>
-                    <strong>Single Cycle:</strong>
-                    Your contract runs for ${AppState.durationHours} hours. When the cycle ends, your returns are credited to your Matured Wallet.
+                    <strong>1 Month Contract:</strong>
+                    Your contract runs automatically every ${AppState.durationHours} hours for 1 month (${AppState.cyclesPerMonth} cycles). At the end of the month, your mining returns are credited to your Matured Wallet.
                 </span>
             `;
         }
@@ -2027,17 +2034,17 @@
         }
 
         if (AppState.selectedDurationMonths === 1) {
-            renderSingleCycleProjection(panel, amount);
+            renderSingleMonthProjection(panel, amount);
         } else {
             renderMultiMonthProjection(panel, amount);
         }
     }
 
     // =============================================
-    // RENDER: Single Cycle Projection
+    // RENDER: Single Month Projection
     // =============================================
-    function renderSingleCycleProjection(panel, amount) {
-        const p = calculateSingleCycleProjection(amount);
+    function renderSingleMonthProjection(panel, amount) {
+        const p = calculateMultiMonthProjection(amount);
         if (!p) {
             panel.innerHTML = `
                 <div class="projection-header">
@@ -2050,9 +2057,11 @@
             return;
         }
 
+        const month = p.monthlyBreakdown[0];
+
         panel.innerHTML = `
             <div class="projection-header">
-                <h3>Cycle Projection</h3>
+                <h3>1 Month Projection</h3>
             </div>
 
             <div class="projection-summary">
@@ -2065,12 +2074,12 @@
                     <span class="value">${formatHashpower(p.hashpower)} TH/s</span>
                 </div>
                 <div class="projection-item">
-                    <span class="label">Cycle Duration</span>
-                    <span class="value">${AppState.durationHours} hours</span>
+                    <span class="label">Cycles in Month</span>
+                    <span class="value">${p.totalCycles}</span>
                 </div>
                 <div class="projection-item highlight-red">
-                    <span class="label">Cycle Fee (${AppState.cycleFeePercent}%)</span>
-                    <span class="value">-${formatFiat(p.feeUSD)}</span>
+                    <span class="label">Cycle Fees</span>
+                    <span class="value">-${formatFiat(p.totalFeesUSD)}</span>
                 </div>
                 <div class="projection-item">
                     <span class="label">Net Deployed Capital</span>
@@ -2078,11 +2087,11 @@
                 </div>
                 <div class="projection-item highlight-green">
                     <span class="label">Gross Return</span>
-                    <span class="value">${formatFiat(p.cycleReturnUSD)}</span>
+                    <span class="value">${formatFiat(p.totalReturnUSD)}</span>
                 </div>
                 <div class="projection-item highlight-green">
                     <span class="label">Net Return</span>
-                    <span class="value">+${formatFiat(p.cycleProfitUSD)}</span>
+                    <span class="value">+${formatFiat(p.totalProfitUSD)}</span>
                 </div>
                 <div class="projection-item">
                     <span class="label">Cycle Return Rate</span>
@@ -2092,7 +2101,7 @@
 
             <div class="projection-note">
                 <i class="fas fa-info-circle"></i>
-                <span>At the end of the cycle, ${formatFiat(p.cycleReturnUSD)} will be credited to your Matured Wallet. The ${AppState.cycleFeePercent}% cycle fee has already been deducted from your gross investment.</span>
+                <span>At the end of the month, ${formatFiat(month.payout)} will be credited to your Matured Wallet. The ${AppState.cycleFeePercent}% cycle fee has already been deducted from your gross investment.</span>
             </div>
         `;
     }
@@ -2276,7 +2285,7 @@
         if (state === 'rent') {
             btn.classList.add('state-rent');
             btn.disabled = false;
-            btn.innerHTML = `<i class="fas fa-bolt"></i> Rent hashrate`;
+            btn.innerHTML = '<i class="fas fa-bolt"></i> Rent hashrate';
         } else if (state === 'login') {
             btn.classList.add('state-login');
             btn.disabled = false;
@@ -2391,7 +2400,7 @@
             if (response.ok) {
                 const successMsg = autoCompoundMonths > 1
                     ? `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated as a ${autoCompoundMonths}-month contract.`
-                    : `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated for one cycle (${AppState.durationHours}h).`;
+                    : `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated for one month.`;
 
                 showNotification('success', 'Purchase Successful', successMsg);
                 setTimeout(() => { window.location.href = 'index'; }, 2200);
