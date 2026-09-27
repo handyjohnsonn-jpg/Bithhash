@@ -13159,9 +13159,9 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
     white-space: nowrap !important;
 }
 
-/* Keep the Gold tier badge clear of the diagonal MOST POPULAR ribbon. */
+/* Do not move the plan/tier badge. Keep its original position. */
 .plan-card-premium.popular-plan .plan-tier-badge.gold-tier {
-    right: 78px !important;
+    right: 16px !important;
     top: 16px !important;
     z-index: 21 !important;
 }
@@ -13246,7 +13246,7 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
     }
 
     .plan-card-premium.popular-plan .plan-tier-badge.gold-tier {
-        right: 72px !important;
+        right: 16px !important;
         top: 16px !important;
     }
 
@@ -13276,7 +13276,7 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 
     .plan-card-premium.popular-plan .plan-tier-badge.gold-tier {
         top: 16px !important;
-        right: 68px !important;
+        right: 16px !important;
     }
 
     .plan-card-premium .best-value-badge {
@@ -13355,6 +13355,170 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 @media (prefers-reduced-motion: reduce) {
     .plan-card-premium.popular-plan::before,
     .plan-card-premium .best-value-badge::after {
+        animation: none !important;
+    }
+}
+</style>
+
+
+<!-- FINAL: PREMIUM GOLD BADGE + UNIFORM RIBBON VISUAL PATCH -->
+<style id="bithash-premium-gold-ribbon-final">
+/*
+ * Visual-only patch.
+ * - Gold badge moves inward consistently on every viewport.
+ * - Ribbon keeps the PC geometry and uses that exact geometry everywhere.
+ * - Ribbon wording remains "MOST POPULAR", but typography/material treatment
+ *   is upgraded to a cleaner institutional/premium presentation.
+ * - No plan/API/endpoint/transaction behavior is changed.
+ */
+.plan-card-premium.popular-plan {
+    overflow: hidden !important;
+    isolation: isolate !important;
+}
+
+/* One identical ribbon geometry for PC, tablet and mobile. */
+.plan-card-premium.popular-plan::before {
+    content: "MOST POPULAR" !important;
+    position: absolute !important;
+    top: 17px !important;
+    right: -48px !important;
+    width: 174px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    transform: rotate(45deg) !important;
+    transform-origin: center center !important;
+
+    background:
+        linear-gradient(
+            180deg,
+            #FFF2A6 0%,
+            #FFD45A 18%,
+            #E9AA1A 52%,
+            #FFD966 82%,
+            #FFF0A0 100%
+        ) !important;
+
+    color: #17120A !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    font-size: 0.60rem !important;
+    line-height: 1 !important;
+    font-weight: 800 !important;
+    letter-spacing: 1.05px !important;
+    text-transform: uppercase !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+
+    border: 1px solid rgba(255,255,255,0.58) !important;
+    border-left-color: rgba(255,255,255,0.35) !important;
+    border-right-color: rgba(117,78,5,0.30) !important;
+
+    box-shadow:
+        0 5px 14px rgba(0,0,0,0.24),
+        0 2px 8px rgba(247,166,0,0.18),
+        inset 0 1px 0 rgba(255,255,255,0.62),
+        inset 0 -1px 0 rgba(116,77,0,0.22) !important;
+
+    text-shadow: 0 1px 0 rgba(255,255,255,0.32) !important;
+    z-index: 20 !important;
+    pointer-events: none !important;
+}
+
+/* Premium visual treatment for the lettering without changing the ribbon's
+   position or dimensions. */
+.plan-card-premium.popular-plan::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 17px !important;
+    right: -48px !important;
+    width: 174px !important;
+    height: 34px !important;
+    transform: rotate(45deg) !important;
+    transform-origin: center center !important;
+    background: linear-gradient(
+        105deg,
+        transparent 0%,
+        transparent 36%,
+        rgba(255,255,255,0.30) 46%,
+        rgba(255,255,255,0.06) 52%,
+        transparent 62%,
+        transparent 100%
+    ) !important;
+    background-size: 220% 100% !important;
+    background-position: 180% 0 !important;
+    z-index: 21 !important;
+    pointer-events: none !important;
+    animation: bithashRibbonSheen 5.5s ease-in-out infinite !important;
+}
+
+@keyframes bithashRibbonSheen {
+    0%, 68%, 100% { background-position: 180% 0; }
+    82% { background-position: -20% 0; }
+}
+
+/* Gold badge: move it enough toward the card center to clear the ribbon.
+   The same value is used at every screen size so the relationship never
+   changes during responsive resizing/orientation changes. */
+.plan-card-premium.popular-plan .plan-tier-badge.gold-tier {
+    top: 16px !important;
+    right: 120px !important;
+    z-index: 30 !important;
+}
+
+/* Keep the header clear of the top badge/ribbon layer. */
+.plan-card-premium.popular-plan .plan-header-premium {
+    padding-top: 56px !important;
+}
+
+/* IMPORTANT: do not let previous breakpoint rules resize/reposition the ribbon. */
+@media (max-width: 768px) {
+    .plan-card-premium.popular-plan::before,
+    .plan-card-premium.popular-plan::after {
+        top: 17px !important;
+        right: -48px !important;
+        width: 174px !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 0 !important;
+        transform: rotate(45deg) !important;
+        transform-origin: center center !important;
+        font-size: 0.60rem !important;
+        letter-spacing: 1.05px !important;
+    }
+
+    .plan-card-premium.popular-plan .plan-tier-badge.gold-tier {
+        top: 16px !important;
+        right: 120px !important;
+    }
+}
+
+@media (max-width: 380px) {
+    .plan-card-premium.popular-plan::before,
+    .plan-card-premium.popular-plan::after {
+        top: 17px !important;
+        right: -48px !important;
+        width: 174px !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 0 !important;
+        transform: rotate(45deg) !important;
+        transform-origin: center center !important;
+        font-size: 0.60rem !important;
+        letter-spacing: 1.05px !important;
+    }
+
+    .plan-card-premium.popular-plan .plan-tier-badge.gold-tier {
+        top: 16px !important;
+        right: 120px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plan-card-premium.popular-plan::after {
         animation: none !important;
     }
 }
