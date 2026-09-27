@@ -542,7 +542,7 @@
         }
 
         .detail-value.highlight-positive { color: var(--positive); }
-        .detail-value.hashrate-value { color: var(--accent); }
+        .detail-value.highlight-gold { color: var(--accent); }
 
         .features-list {
             display: flex;
@@ -710,7 +710,7 @@
         }
 
         /* --------------------------------------------- */
-        /* Contract duration selector                   */
+        /* Contract duration selector                    */
         /* --------------------------------------------- */
         .duration-block {
             margin-bottom: 18px;
@@ -934,31 +934,11 @@
 
         .projection-item.highlight-green .value { color: var(--positive); }
         .projection-item.highlight-red .value { color: var(--negative); }
-        .projection-item.hashrate-item .value { color: var(--accent); }
-
-        .projection-note {
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-            padding: 11px 12px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            background: var(--bg-hover);
-            font-size: .72rem;
-            color: var(--text-secondary);
-            line-height: 1.5;
-        }
-        .projection-note i {
-            color: var(--accent);
-            font-size: .8rem;
-            margin-top: 2px;
-            flex-shrink: 0;
-        }
+        .projection-item.highlight-gold .value { color: var(--accent); }
 
         .monthly-breakdown {
             border-top: 1px solid var(--border);
             padding-top: 12px;
-            margin-top: 12px;
         }
 
         .breakdown-header {
@@ -1151,6 +1131,9 @@
 
             .details-panel, .features-panel, .investment-panel { padding: 18px 16px; }
 
+            .compound-tab { font-size: .68rem; padding: 9px 3px; }
+            .compound-info { font-size: .68rem; }
+
             .duration-tab { padding: 11px 12px; }
             .duration-tab .tab-title { font-size: .8rem; }
             .duration-tab .tab-desc { font-size: .64rem; }
@@ -1163,6 +1146,11 @@
 
             .wallet-option { font-size: .72rem; padding: 8px 6px; }
             .percent-btn { font-size: .72rem; padding: 7px 0; }
+
+            .duration-tabs {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
 
             .projection-summary { grid-template-columns: 1fr; }
 
@@ -1360,6 +1348,9 @@
     // plan.cycleFeePercent if present, otherwise global 3%.
     const DEFAULT_CYCLE_FEE_PERCENT = 3;
 
+    // Backend hashrate formula constants (mirrors server.js)
+    const BTC_PER_TH_PER_HOUR = 0.000025 / 24;
+
     // =============================================
     // STATE
     // =============================================
@@ -1381,9 +1372,12 @@
         features: [],
         hashrateDisplay: '',
         cycleFeePercent: DEFAULT_CYCLE_FEE_PERCENT,
-        // Multi-month contract config
-        allowLongTerm: true,
-        durationOptions: [3, 6, 9, 12],
+        // Auto-compound config
+        allowAutoCompound: true,
+        autoCompoundOptions: [3, 6, 9, 12],
+        defaultAutoCompoundMonths: 1,
+        minAutoCompoundMonths: 1,
+        maxAutoCompoundMonths: 12,
         // Market + user
         btcPrice: 0,
         userContext: {
@@ -1473,9 +1467,12 @@
         return n.toFixed(4);
     }
 
-    function formatNumberWithCommas(n) {
-        const num = Number(n) || 0;
-        return num.toLocaleString('en-US', { maximumFractionDigits: 4 });
+    function formatHashpower(value) {
+        const v = Number(value) || 0;
+        if (v <= 0) return '0';
+        if (v >= 1000) return v.toLocaleString('en-US', { maximumFractionDigits: 0 });
+        if (v >= 1) return v.toFixed(2);
+        return v.toFixed(4);
     }
 
     // =============================================
@@ -1493,11 +1490,6 @@
 
     // =============================================
     // FETCH PLAN FROM BACKEND (ROBUST)
-    // ------------------------------------------------------------
-    // Match by _id first. If the URL's plan id is stale (e.g. from a
-    // cached older index.html that shipped plan.id instead of plan._id),
-    // fall back to matching by the `name` URL param. Never give up
-    // silently — surface a clear error so the user can retry.
     // =============================================
     async function fetchPlanFromDatabase(planId, planNameHint) {
         try {
@@ -1523,14 +1515,13 @@
             // 1. Try exact _id match
             let plan = plans.find(p => String(p._id) === String(planId));
 
-            // 2. Fall back to name match (defensive against cached old index.html
-            //    that shipped plan.id === slug instead of Mongo _id)
+            // 2. Fall back to name match
             if (!plan && planNameHint) {
                 const normalized = String(planNameHint).trim().toLowerCase();
                 plan = plans.find(p => String(p.name || '').trim().toLowerCase() === normalized);
             }
 
-            // 3. Fall back to comparing plan.id field (if backend ever adds it)
+            // 3. Fall back to comparing plan.id field
             if (!plan) {
                 plan = plans.find(p => String(p.id) === String(planId));
             }
@@ -1567,8 +1558,6 @@
 
             const data = await response.json();
 
-            // New /api/users/balances shape returns assets.main / assets.matured
-            // as arrays of { asset, balance }.
             const assets = data.assets || {};
             const mainAssets = Array.isArray(assets.main) ? assets.main : [];
             const maturedAssets = Array.isArray(assets.matured) ? assets.matured : [];
@@ -1614,12 +1603,15 @@
             ? feeOverride
             : DEFAULT_CYCLE_FEE_PERCENT;
 
-        // Multi-month contract config
+        // Auto-compound config
         const ac = plan.autoCompound || {};
-        AppState.allowLongTerm = ac.allow !== false;
-        AppState.durationOptions = AppState.allowLongTerm
-            ? (Array.isArray(ac.options) ? ac.options.filter(m => Number.isInteger(m) && m > 1) : [3, 6, 9, 12])
-            : [];
+        AppState.allowAutoCompound = ac.allow !== false;
+        AppState.autoCompoundOptions = Array.isArray(ac.options) && ac.options.length
+            ? ac.options.filter(m => Number.isInteger(m) && m > 1)
+            : [3, 6, 9, 12];
+        AppState.defaultAutoCompoundMonths = Number(ac.defaultMonths) || 1;
+        AppState.minAutoCompoundMonths = Number(ac.minMonths) || 3;
+        AppState.maxAutoCompoundMonths = Number(ac.maxMonths) || 12;
 
         // Cycles per month based on plan duration
         AppState.cyclesPerMonth = AppState.durationHours > 0
@@ -1676,10 +1668,33 @@
     }
 
     // =============================================
-    // RENDER: Contract Details Grid (from backend only)
+    // HASHPOWER CALCULATION (mirrors backend formula)
+    // =============================================
+    function calculateHashpowerForAmount(netPrincipalUSD) {
+        if (!netPrincipalUSD || netPrincipalUSD <= 0) return 0;
+        if (!AppState.percentage || AppState.percentage <= 0) return 0;
+        if (!AppState.durationHours || AppState.durationHours <= 0) return 0;
+        if (!AppState.btcPrice || AppState.btcPrice <= 0) return 0;
+
+        const cycleReturnUSD = netPrincipalUSD * (AppState.percentage / 100);
+        const cycleReturnBTC = cycleReturnUSD / AppState.btcPrice;
+        const btcMinedPerTH = BTC_PER_TH_PER_HOUR * AppState.durationHours;
+        if (btcMinedPerTH <= 0) return 0;
+
+        const hashpower = cycleReturnBTC / btcMinedPerTH;
+        return Math.max(0, hashpower);
+    }
+
+    // =============================================
+    // RENDER: Contract Details Grid
     // =============================================
     function renderDetailsGrid() {
         const grid = document.getElementById('details-grid');
+
+        // Show live hashrate for the plan's minimum investment
+        // (net of the cycle fee, matching the backend).
+        const minNetPrincipal = AppState.minAmount * (1 - AppState.cycleFeePercent / 100);
+        const minHashpower = calculateHashpowerForAmount(minNetPrincipal);
 
         const details = [
             {
@@ -1705,14 +1720,14 @@
             },
             {
                 icon: 'fa-microchip',
-                label: 'Assigned Hashrate',
-                value: AppState.hashrateDisplay || 'Calculating...',
-                hashrate: true
+                label: 'Hashrate Deployed',
+                value: minHashpower > 0 ? `${formatHashpower(minHashpower)} TH/s` : 'Calculating...',
+                gold: true
             },
             {
-                icon: 'fa-bitcoin-sign',
-                label: 'Bitcoin Range',
-                value: AppState.btcRange || `${formatBTC(AppState.minAmountBTC)} – ${formatBTC(AppState.maxAmountBTC)} BTC`
+                icon: 'fa-ticket',
+                label: 'Cycle Fee',
+                value: `${AppState.cycleFeePercent}% per cycle`
             }
         ];
 
@@ -1721,7 +1736,7 @@
                 <i class="fas ${d.icon}"></i>
                 <div class="detail-content">
                     <span class="detail-label">${escapeHtml(d.label)}</span>
-                    <span class="detail-value ${d.positive ? 'highlight-positive' : ''} ${d.hashrate ? 'hashrate-value' : ''}">${escapeHtml(d.value)}</span>
+                    <span class="detail-value ${d.positive ? 'highlight-positive' : ''} ${d.gold ? 'highlight-gold' : ''}">${escapeHtml(d.value)}</span>
                 </div>
             </div>
         `).join('');
@@ -1757,25 +1772,30 @@
         const options = [
             {
                 months: 1,
-                label: 'Single Cycle',
-                desc: `One ${AppState.durationHours}h cycle.`
+                title: 'Single Cycle',
+                icon: 'fa-clock',
+                desc: `One ${AppState.durationHours}h cycle. Returns paid at cycle end.`
             }
         ];
 
-        AppState.durationOptions.forEach(m => {
-            options.push({
-                months: m,
-                label: `${m} Months`,
-                desc: `Renews every cycle for ${m} months.`
+        if (AppState.allowAutoCompound) {
+            AppState.autoCompoundOptions.forEach(m => {
+                options.push({
+                    months: m,
+                    title: `${m} Months`,
+                    icon: 'fa-calendar',
+                    desc: `Renews every cycle for ${m} months.`
+                });
             });
-        });
+        }
 
         container.innerHTML = options.map(opt => `
-            <button type="button" class="duration-tab ${opt.months === AppState.selectedDurationMonths ? 'active' : ''}"
+            <button type="button"
+                    class="duration-tab ${opt.months === AppState.selectedDurationMonths ? 'active' : ''}"
                     data-months="${opt.months}">
                 <span class="tab-title">
-                    <i class="fas ${opt.months === 1 ? 'fa-clock' : 'fa-calendar'}"></i>
-                    ${escapeHtml(opt.label)}
+                    <i class="fas ${opt.icon}"></i>
+                    ${escapeHtml(opt.title)}
                 </span>
                 <span class="tab-desc">${escapeHtml(opt.desc)}</span>
             </button>
@@ -1797,7 +1817,7 @@
     }
 
     // =============================================
-    // RENDER: Mode Explainer (inline helper text)
+    // RENDER: Mode Explainer
     // =============================================
     function renderModeExplainer() {
         const el = document.getElementById('mode-explainer');
@@ -1872,59 +1892,62 @@
     }
 
     // =============================================
-    // HASHPOWER CALCULATION (mirrors backend formula)
+    // PROJECTION: SINGLE CYCLE
     // =============================================
-    function calculateHashpowerFromAmount(netPrincipalUSD) {
-        if (!netPrincipalUSD || netPrincipalUSD <= 0) return '0';
-        if (!AppState.percentage || !AppState.durationHours || !AppState.btcPrice) return '0';
+    function calculateSingleCycleProjection(principalUSD) {
+        if (principalUSD <= 0) return null;
 
-        const BTC_PER_TH_PER_HOUR = 0.000025 / 24;
-        const cycleReturnUSD = netPrincipalUSD * (AppState.percentage / 100);
-        const cycleReturnBTC = cycleReturnUSD / AppState.btcPrice;
-        const btcMinedPerTH = BTC_PER_TH_PER_HOUR * AppState.durationHours;
-        if (btcMinedPerTH <= 0) return '0';
+        const feeUSD = principalUSD * (AppState.cycleFeePercent / 100);
+        const netPrincipalUSD = principalUSD - feeUSD;
+        const cycleReturnUSD = netPrincipalUSD * (1 + AppState.percentage / 100);
+        const cycleProfitUSD = cycleReturnUSD - netPrincipalUSD;
+        const hashpower = calculateHashpowerForAmount(netPrincipalUSD);
 
-        const hashpower = cycleReturnBTC / btcMinedPerTH;
-        if (hashpower >= 1000) return hashpower.toLocaleString('en-US', { maximumFractionDigits: 0 });
-        if (hashpower >= 1) return hashpower.toFixed(2);
-        return hashpower.toFixed(4);
+        return {
+            grossInvestmentUSD: principalUSD,
+            feeUSD,
+            netPrincipalUSD,
+            cycleReturnUSD,
+            cycleProfitUSD,
+            hashpower
+        };
     }
 
     // =============================================
-    // PROJECTION CALCULATION
+    // PROJECTION: MULTI-MONTH
     // ------------------------------------------------------------
-    // Each cycle: fee is deducted from the incoming balance, the
-    // net principal mines at the plan's return %. Each cycle's
-    // return becomes the next cycle's incoming balance within the
-    // SAME month. At each month boundary, the compounded result
-    // is credited to the Matured Wallet and principal resets to
-    // the original net starting value.
+    // Each cycle: fee on incoming balance, then plan % return.
+    // Each cycle's return becomes the next cycle's incoming balance
+    // within the SAME month. At each month boundary, the month's
+    // compounded result is credited to the Matured Wallet and the
+    // principal resets to the original net starting value.
+    //
+    // Total Return the user receives = SUM of all monthly payouts.
     // =============================================
-    function calculateProjection(principalUSD) {
-        const planReturnDecimal = AppState.percentage / 100;
+    function calculateMultiMonthProjection(principalUSD) {
+        if (principalUSD <= 0) return null;
+
+        const months = AppState.selectedDurationMonths;
         const cyclesPerMonth = AppState.cyclesPerMonth;
-        const totalMonths = AppState.selectedDurationMonths;
+        const planReturnDecimal = AppState.percentage / 100;
+        const feePercent = AppState.cycleFeePercent / 100;
 
-        if (principalUSD <= 0 || cyclesPerMonth <= 0 || totalMonths <= 0) {
-            return null;
-        }
-
-        const firstCycleFeeUSD = principalUSD * (AppState.cycleFeePercent / 100);
+        // First month setup
+        const firstCycleFeeUSD = principalUSD * feePercent;
         const netPrincipalUSD = principalUSD - firstCycleFeeUSD;
 
         let totalFeesUSD = firstCycleFeeUSD;
         const monthlyBreakdown = [];
 
-        for (let month = 1; month <= totalMonths; month++) {
+        for (let month = 1; month <= months; month++) {
             let monthIncoming = netPrincipalUSD;
             let monthFees = 0;
 
             for (let cycle = 1; cycle <= cyclesPerMonth; cycle++) {
-                const cycleFee = monthIncoming * (AppState.cycleFeePercent / 100);
+                const cycleFee = monthIncoming * feePercent;
                 monthFees += cycleFee;
                 const cycleNet = monthIncoming - cycleFee;
-                const cycleReturn = cycleNet * (1 + planReturnDecimal);
-                monthIncoming = cycleReturn;
+                monthIncoming = cycleNet * (1 + planReturnDecimal);
             }
 
             totalFeesUSD += monthFees;
@@ -1932,38 +1955,33 @@
             monthlyBreakdown.push({
                 month,
                 startingValue: netPrincipalUSD,
-                endingValue: monthIncoming,
+                payout: monthIncoming,
                 profit: monthIncoming - netPrincipalUSD,
                 fees: monthFees
             });
         }
 
-        const totalNetReturnUSD = monthlyBreakdown.reduce(
-            (sum, m) => sum + m.endingValue, 0
-        );
-
-        const totalProfitUSD = totalNetReturnUSD - principalUSD;
-        const roi = principalUSD > 0 ? (totalProfitUSD / principalUSD) * 100 : 0;
-        const finalPayoutUSD = monthlyBreakdown[monthlyBreakdown.length - 1].endingValue;
+        const totalPayoutUSD = monthlyBreakdown.reduce((s, m) => s + m.payout, 0);
+        const totalProfitUSD = totalPayoutUSD - principalUSD;
+        const totalReturnUSD = totalPayoutUSD;
+        const hashpower = calculateHashpowerForAmount(netPrincipalUSD);
 
         return {
-            firstCycleFeeUSD,
+            grossInvestmentUSD: principalUSD,
             netPrincipalUSD,
-            totalNetReturnUSD,
-            totalProfitUSD,
             totalFeesUSD,
-            finalPayoutUSD,
-            roi,
-            monthlyBreakdown,
-            totalMonths
+            totalReturnUSD,
+            totalProfitUSD,
+            totalPayoutUSD,
+            hashpower,
+            months,
+            totalCycles: months * cyclesPerMonth,
+            monthlyBreakdown
         };
     }
 
     // =============================================
     // UPDATE PROJECTION DISPLAY
-    // ------------------------------------------------------------
-    // Single cycle: only the cycle outcome the user cares about.
-    // Multi-month: full summary + collapsible monthly breakdown.
     // =============================================
     function updateProjection() {
         const amount = parseFloat(document.getElementById('investment-amount').value) || 0;
@@ -1982,64 +2000,19 @@
             return;
         }
 
-        const isMultiMonth = AppState.selectedDurationMonths > 1;
-
-        // Net principal = amount minus the first cycle fee
-        const firstCycleFeeUSD = amount * (AppState.cycleFeePercent / 100);
-        const netPrincipalUSD = amount - firstCycleFeeUSD;
-
-        // Hashrate is computed live from the net principal
-        const hashpower = calculateHashpowerFromAmount(netPrincipalUSD);
-
-        // Single cycle projection values
-        const cycleReturnUSD = netPrincipalUSD * (1 + AppState.percentage / 100);
-        const cycleProfitUSD = cycleReturnUSD - netPrincipalUSD;
-
-        if (!isMultiMonth) {
-            panel.innerHTML = `
-                <div class="projection-header">
-                    <i class="fas fa-chart-line"></i>
-                    <h3>Cycle Projection</h3>
-                </div>
-
-                <div class="projection-summary">
-                    <div class="projection-item">
-                        <span class="label">Investment Amount</span>
-                        <span class="value">${formatFiat(amount)}</span>
-                    </div>
-                    <div class="projection-item hashrate-item">
-                        <span class="label">Assigned Hashrate</span>
-                        <span class="value">${hashpower} TH/s</span>
-                    </div>
-                    <div class="projection-item">
-                        <span class="label">Cycle Duration</span>
-                        <span class="value">${AppState.durationHours} hours</span>
-                    </div>
-                    <div class="projection-item highlight-green">
-                        <span class="label">Expected Return</span>
-                        <span class="value">+${formatFiat(cycleProfitUSD)}</span>
-                    </div>
-                    <div class="projection-item highlight-green">
-                        <span class="label">Payout at Cycle End</span>
-                        <span class="value">${formatFiat(cycleReturnUSD)}</span>
-                    </div>
-                    <div class="projection-item">
-                        <span class="label">Cycle Return Rate</span>
-                        <span class="value" style="color:var(--positive);">+${AppState.percentage}%</span>
-                    </div>
-                </div>
-
-                <div class="projection-note">
-                    <i class="fas fa-info-circle"></i>
-                    <span>At the end of the cycle, ${formatFiat(cycleReturnUSD)} will be credited to your Matured Wallet. The ${AppState.cycleFeePercent}% cycle fee has already been accounted for.</span>
-                </div>
-            `;
-            return;
+        if (AppState.selectedDurationMonths === 1) {
+            renderSingleCycleProjection(panel, amount);
+        } else {
+            renderMultiMonthProjection(panel, amount);
         }
+    }
 
-        // Multi-month projection
-        const projection = calculateProjection(amount);
-        if (!projection) {
+    // =============================================
+    // RENDER: Single Cycle Projection
+    // =============================================
+    function renderSingleCycleProjection(panel, amount) {
+        const p = calculateSingleCycleProjection(amount);
+        if (!p) {
             panel.innerHTML = `
                 <div class="projection-header">
                     <i class="fas fa-chart-line"></i>
@@ -2052,13 +2025,76 @@
             return;
         }
 
-        const months = projection.totalMonths;
-        const totalCycles = months * AppState.cyclesPerMonth;
+        panel.innerHTML = `
+            <div class="projection-header">
+                <i class="fas fa-chart-line"></i>
+                <h3>Cycle Projection</h3>
+            </div>
 
-        const breakdownHtml = projection.monthlyBreakdown.map(m => `
+            <div class="projection-summary">
+                <div class="projection-item">
+                    <span class="label">Gross Investment</span>
+                    <span class="value">${formatFiat(p.grossInvestmentUSD)}</span>
+                </div>
+                <div class="projection-item highlight-gold">
+                    <span class="label">Hashrate Deployed</span>
+                    <span class="value">${formatHashpower(p.hashpower)} TH/s</span>
+                </div>
+                <div class="projection-item">
+                    <span class="label">Cycle Duration</span>
+                    <span class="value">${AppState.durationHours} hours</span>
+                </div>
+                <div class="projection-item highlight-red">
+                    <span class="label">Cycle Fee (${AppState.cycleFeePercent}%)</span>
+                    <span class="value">-${formatFiat(p.feeUSD)}</span>
+                </div>
+                <div class="projection-item">
+                    <span class="label">Net Deployed Capital</span>
+                    <span class="value">${formatFiat(p.netPrincipalUSD)}</span>
+                </div>
+                <div class="projection-item highlight-green">
+                    <span class="label">Gross Return</span>
+                    <span class="value">${formatFiat(p.cycleReturnUSD)}</span>
+                </div>
+                <div class="projection-item highlight-green">
+                    <span class="label">Net Return</span>
+                    <span class="value">+${formatFiat(p.cycleProfitUSD)}</span>
+                </div>
+                <div class="projection-item">
+                    <span class="label">Cycle Return Rate</span>
+                    <span class="value" style="color:var(--positive);">+${AppState.percentage}%</span>
+                </div>
+            </div>
+
+            <div class="projection-note">
+                <i class="fas fa-info-circle"></i>
+                <span>At the end of the cycle, ${formatFiat(p.cycleReturnUSD)} will be credited to your Matured Wallet. The ${AppState.cycleFeePercent}% cycle fee has already been deducted from your gross investment.</span>
+            </div>
+        `;
+    }
+
+    // =============================================
+    // RENDER: Multi-Month Projection
+    // =============================================
+    function renderMultiMonthProjection(panel, amount) {
+        const p = calculateMultiMonthProjection(amount);
+        if (!p) {
+            panel.innerHTML = `
+                <div class="projection-header">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Contract Projection</h3>
+                </div>
+                <div style="font-size:.8rem;color:var(--text-muted);text-align:center;padding:16px 0;">
+                    Unable to calculate projection for this amount.
+                </div>
+            `;
+            return;
+        }
+
+        const breakdownHtml = p.monthlyBreakdown.map(m => `
             <div class="breakdown-row">
                 <span>Month ${m.month}</span>
-                <span>Payout ${formatFiat(m.endingValue)}</span>
+                <span>Payout ${formatFiat(m.payout)}</span>
                 <span class="profit">+${formatFiat(m.profit)}</span>
             </div>
         `).join('');
@@ -2071,34 +2107,41 @@
 
             <div class="projection-summary">
                 <div class="projection-item">
-                    <span class="label">Investment Amount</span>
-                    <span class="value">${formatFiat(amount)}</span>
+                    <span class="label">Gross Investment</span>
+                    <span class="value">${formatFiat(p.grossInvestmentUSD)}</span>
                 </div>
-                <div class="projection-item hashrate-item">
-                    <span class="label">Assigned Hashrate</span>
-                    <span class="value">${hashpower} TH/s</span>
+                <div class="projection-item highlight-gold">
+                    <span class="label">Hashrate Deployed</span>
+                    <span class="value">${formatHashpower(p.hashpower)} TH/s</span>
                 </div>
                 <div class="projection-item">
                     <span class="label">Contract Duration</span>
-                    <span class="value">${months} months</span>
+                    <span class="value">${p.months} months</span>
                 </div>
                 <div class="projection-item">
                     <span class="label">Total Cycles</span>
-                    <span class="value">${totalCycles}</span>
-                </div>
-                <div class="projection-item highlight-green">
-                    <span class="label">Total Payout</span>
-                    <span class="value">${formatFiat(projection.totalNetReturnUSD)}</span>
+                    <span class="value">${p.totalCycles}</span>
                 </div>
                 <div class="projection-item">
-                    <span class="label">Return Rate</span>
-                    <span class="value" style="color:var(--positive);">+${AppState.percentage}% / cycle</span>
+                    <span class="label">Net Deployed Capital</span>
+                    <span class="value">${formatFiat(p.netPrincipalUSD)}</span>
+                </div>
+                <div class="projection-item highlight-red">
+                    <span class="label">Total Fees</span>
+                    <span class="value">-${formatFiat(p.totalFeesUSD)}</span>
+                </div>
+                <div class="projection-item highlight-green">
+                    <span class="label">Gross Return</span>
+                    <span class="value">${formatFiat(p.totalReturnUSD)}</span>
+                </div>
+                <div class="projection-item highlight-green">
+                    <span class="label">Net Return</span>
+                    <span class="value">+${formatFiat(p.totalProfitUSD)}</span>
                 </div>
             </div>
 
             <div class="monthly-breakdown">
-                <button type="button" class="breakdown-header" id="breakdown-toggle"
-                    aria-expanded="${AppState.breakdownExpanded}">
+                <button type="button" class="breakdown-header" id="breakdown-toggle">
                     <span>Monthly Payout Schedule</span>
                     <i class="fas fa-chevron-${AppState.breakdownExpanded ? 'up' : 'down'}"></i>
                 </button>
@@ -2109,7 +2152,7 @@
 
             <div class="projection-note" style="margin-top:12px;">
                 <i class="fas fa-info-circle"></i>
-                <span>At the end of each month, that month's payout is credited to your Matured Wallet and a new month begins. The ${AppState.cycleFeePercent}% cycle fee has already been accounted for on every cycle.</span>
+                <span>At the end of each month, your mining returns are credited to your Matured Wallet and a new month begins. Final payout lands in your Matured Wallet at the end of month ${p.months}.</span>
             </div>
         `;
 
@@ -2167,12 +2210,14 @@
             return false;
         }
 
+        // Only enforce KYC when an admin has explicitly restricted this user
         if (AppState.userContext.adminKycRestricted) {
             errorEl.textContent = '';
             updatePurchaseButton('kyc');
             return false;
         }
 
+        // Only enforce transaction restriction when an admin has explicitly restricted this user
         if (AppState.userContext.adminTransactionRestricted) {
             errorEl.textContent = '';
             updatePurchaseButton('txn');
@@ -2224,7 +2269,7 @@
         } else if (state === 'txn') {
             btn.classList.add('state-txn');
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-plus-circle"></i> Make a Deposit';
+            btn.innerHTML = '<i class="fas fa-plus-circle"></i> Complete a Transaction';
         } else if (state === 'insufficient') {
             btn.classList.add('state-insufficient');
             btn.disabled = true;
@@ -2272,12 +2317,6 @@
 
     // =============================================
     // EXECUTE PURCHASE
-    // ------------------------------------------------------------
-    // POST /api/investments with:
-    //   planId              — Mongo _id of the plan
-    //   amount              — USD amount to invest
-    //   balanceType         — 'main' | 'matured'
-    //   autoCompoundMonths  — 1 for single cycle, N for multi-month
     // =============================================
     async function executePurchase() {
         if (AppState.processingLock) return;
@@ -2332,7 +2371,7 @@
 
             if (response.ok) {
                 const successMsg = autoCompoundMonths > 1
-                    ? `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated for ${autoCompoundMonths} months.`
+                    ? `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated as a ${autoCompoundMonths}-month contract.`
                     : `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated for one cycle (${AppState.durationHours}h).`;
 
                 showNotification('success', 'Purchase Successful', successMsg);
@@ -2410,7 +2449,7 @@
     }
 
     // =============================================
-    // ERROR HANDLER (replaces silent redirect)
+    // ERROR HANDLER
     // =============================================
     function showError(title, message) {
         document.getElementById('loading-state').style.display = 'none';
