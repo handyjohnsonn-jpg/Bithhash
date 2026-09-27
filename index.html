@@ -6680,6 +6680,9 @@
             }
         })();
     </script>
+
+    
+
 </head>
 <body>
 
@@ -7132,18 +7135,15 @@
                 <div class="calculator-inputs">
                     <div class="calculator-mode-tabs">
                         <button class="calculator-mode-tab active" data-mode="investment" type="button">
-                            <i class="fas fa-dollar-sign"></i>
                             <span>Investment</span>
                         </button>
                         <button class="calculator-mode-tab" data-mode="hashrate" type="button">
-                            <i class="fas fa-microchip"></i>
                             <span>Hashrate</span>
                         </button>
                     </div>
 
                     <div class="calculator-field" id="investment-field">
                         <label class="input-label">
-                            <i class="fas fa-dollar-sign"></i>
                             Investment Amount
                         </label>
                         <div class="calculator-input-wrapper">
@@ -7154,7 +7154,6 @@
 
                     <div class="calculator-field" id="hashrate-field" style="display: none;">
                         <label class="input-label">
-                            <i class="fas fa-microchip"></i>
                             Target Hashrate
                         </label>
                         <div class="calculator-input-wrapper">
@@ -7165,28 +7164,23 @@
 
                     <div class="calculator-field">
                         <label class="input-label">
-                            <i class="fas fa-clock"></i>
                             Contract Duration
                         </label>
                         <div class="calculator-duration-options">
-                            <button class="calculator-duration-btn active" data-duration="1" type="button">1M</button>
-                            <button class="calculator-duration-btn" data-duration="3" type="button">3M</button>
-                            <button class="calculator-duration-btn" data-duration="6" type="button">6M</button>
-                            <button class="calculator-duration-btn" data-duration="9" type="button">9M</button>
-                            <button class="calculator-duration-btn" data-duration="12" type="button">12M</button>
+                            <button class="calculator-duration-btn active" data-duration="1" type="button">1 month</button>
+                            <button class="calculator-duration-btn" data-duration="3" type="button">3 months</button>
+                            <button class="calculator-duration-btn" data-duration="6" type="button">6 months</button>
+                            <button class="calculator-duration-btn" data-duration="9" type="button">9 months</button>
+                            <button class="calculator-duration-btn" data-duration="12" type="button">12 months</button>
                         </div>
                     </div>
 
                     <button class="calculator-submit-btn" id="calculator-submit" type="button">
-                        <i class="fas fa-chart-line"></i>
                         Calculate Projection
                     </button>
                 </div>
 
                 <div class="calculator-results empty-state" id="calculator-results">
-                    <div class="empty-icon">
-                        <i class="fas fa-chart-column"></i>
-                    </div>
                     <h3>Your projection appears here</h3>
                     <p>Run a calculation to see projected returns based on current contract terms.</p>
                 </div>
@@ -9782,6 +9776,11 @@
         const MINING_CALCULATOR_ENDPOINT = 'https://bithash-backend-hz1a.onrender.com/api/mining/calculator';
         let calculatorMode = 'investment';
 
+        function formatDurationLabel(months) {
+            const value = Number(months) || 1;
+            return `${value} ${value === 1 ? 'month' : 'months'}`;
+        }
+
         function initCalculator() {
             const investmentField = document.getElementById('investment-field');
             const hashrateField = document.getElementById('hashrate-field');
@@ -9808,9 +9807,6 @@
 
                     // Reset results
                     resultsContainer.innerHTML = `
-                        <div class="empty-icon">
-                            <i class="fas fa-chart-column"></i>
-                        </div>
                         <h3>Your projection appears here</h3>
                         <p>Run a calculation to see projected returns based on current contract terms.</p>
                     `;
@@ -9835,9 +9831,6 @@
                 // Validate
                 if (calculatorMode === 'investment' && (!investment || investment < 50)) {
                     resultsContainer.innerHTML = `
-                        <div class="empty-icon" style="color: var(--negative);">
-                            <i class="fas fa-exclamation-triangle"></i>
-                        </div>
                         <h3 style="color: var(--negative);">Invalid Investment</h3>
                         <p>Please enter an investment amount between $50 and $1,000,000.</p>
                     `;
@@ -9847,9 +9840,6 @@
 
                 if (calculatorMode === 'hashrate' && (!hashrate || hashrate <= 0)) {
                     resultsContainer.innerHTML = `
-                        <div class="empty-icon" style="color: var(--negative);">
-                            <i class="fas fa-exclamation-triangle"></i>
-                        </div>
                         <h3 style="color: var(--negative);">Invalid Hashrate</h3>
                         <p>Please enter a hashrate greater than zero.</p>
                     `;
@@ -9859,7 +9849,7 @@
 
                 // Show loading
                 submitBtn.disabled = true;
-                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Calculating...';
+                submitBtn.innerHTML = 'Calculating...';
 
                 try {
                     const payload = {
@@ -9934,20 +9924,19 @@
                     // FIX: centered badge at top, contract name below badge
                     resultsContainer.innerHTML = `
                         <div class="result-header">
-                            <span class="result-badge"><i class="fas fa-circle-check"></i> Recommended Contract</span>
-                            <h3>${recommended.planName || 'Contract Estimate'}</h3>
+                            <div class="result-recommendation-label">Recommended contract</div>
+                            <h3 class="result-contract-badge">${recommended.planName || 'Contract Estimate'}</h3>
                         </div>
-                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px; text-align: center;">
-                            <i class="fas fa-info-circle" style="color: var(--accent); margin-right: 6px;"></i>
-                            Projection for a ${duration}-month contract
+                        <p class="result-projection-note">
+                            Projection for a ${formatDurationLabel(duration)} contract
                         </p>
                         <div class="result-grid">
                             <div class="result-item full-width">
-                                <div class="result-label">Gross Return (${duration} Month)</div>
+                                <div class="result-label">Gross Return (${formatDurationLabel(duration)})</div>
                                 <div class="result-value gross-return">${formatMoney(grossReturn)}</div>
                             </div>
                             <div class="result-item">
-                                <div class="result-label">Net Return (${duration} Month)</div>
+                                <div class="result-label">Net Return (${formatDurationLabel(duration)})</div>
                                 <div class="result-value net-return">${formatMoney(netProfit)}</div>
                             </div>
                             <div class="result-item">
@@ -9967,7 +9956,7 @@
                                 <div class="result-value gross-return">${formatMoney(finalPayout)}</div>
                             </div>
                             <div class="result-item full-width">
-                                <div class="result-label">ROI (${duration} Month)</div>
+                                <div class="result-label">ROI (${formatDurationLabel(duration)})</div>
                                 <div class="result-value net-return">${roi}%</div>
                             </div>
                         </div>
@@ -9981,16 +9970,13 @@
 
                 } catch (error) {
                     resultsContainer.innerHTML = `
-                        <div class="empty-icon" style="color: var(--negative);">
-                            <i class="fas fa-exclamation-triangle"></i>
-                        </div>
                         <h3 style="color: var(--negative);">Calculation Failed</h3>
                         <p>${error.message || 'Unable to complete the calculation. Please try again.'}</p>
                     `;
                     resultsContainer.classList.add('empty-state');
                 } finally {
                     submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<i class="fas fa-chart-line"></i> Calculate Projection';
+                    submitBtn.innerHTML = 'Calculate Projection';
                 }
             });
 
@@ -10000,7 +9986,7 @@
                 const backBtn = document.createElement('button');
                 backBtn.id = 'calculator-back-btn';
                 backBtn.className = 'calculator-back-btn';
-                backBtn.innerHTML = '<i class="fas fa-arrow-left"></i> Back to Calculator';
+                backBtn.innerHTML = 'Back to Calculator';
                 backBtn.addEventListener('click', function() {
                     calculatorContainer.classList.remove('show-results');
                 });
@@ -11807,7 +11793,7 @@
 <script id="bithash-final-stability-js">
 (function(){'use strict';
 let layoutFrame=0;
-function syncFixedLayers(){cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(function(){const r=document.documentElement,h=document.querySelector('header'),b=document.getElementById('user-balance-container');const hh=h?Math.ceil(h.getBoundingClientRect().height):72;const visible=b&&getComputedStyle(b).display!=='none';const bh=visible?Math.ceil(b.getBoundingClientRect().height):0;r.style.setProperty('--measured-header-height',hh+'px');r.style.setProperty('--measured-balance-height',bh+'px')})}
+function syncFixedLayers(){cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(function(){const r=document.documentElement,h=document.querySelector('header'),b=document.getElementById('user-balance-container');const hh=h?Math.ceil(h.getBoundingClientRect().height):72;const visible=b&&getComputedStyle(b).display!=='none';const bh=visible?Math.ceil(b.getBoundingClientRect().height):0;const balanceClearance=visible?Math.ceil(bh/2):0;r.style.setProperty('--measured-header-height',hh+'px');r.style.setProperty('--measured-balance-height',bh+'px');r.style.setProperty('--measured-balance-clearance',balanceClearance+'px')})}
 window.addEventListener('load',syncFixedLayers,{passive:true});window.addEventListener('resize',syncFixedLayers,{passive:true});window.addEventListener('orientationchange',syncFixedLayers,{passive:true});
 if(window.ResizeObserver){const ro=new ResizeObserver(syncFixedLayers);const bind=()=>{const h=document.querySelector('header'),b=document.getElementById('user-balance-container');if(h)ro.observe(h);if(b)ro.observe(b)};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind()}
 // =============================================
@@ -13375,4 +13361,175 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 })();
 </script>
 
+
+<style id="bithash-calculator-and-header-spacing-patch">
+        /* Calculator readability and mobile layout patch */
+        .calculator-mode-tabs {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            gap: 8px !important;
+        }
+
+        .calculator-mode-tab {
+            min-width: 0 !important;
+            flex: 1 1 0 !important;
+        }
+
+        .mining-calculator-section .calculator-mode-tab i,
+        .mining-calculator-section .input-label i,
+        .mining-calculator-section .calculator-submit-btn i,
+        .mining-calculator-section .calculator-back-btn i,
+        .mining-calculator-section .empty-icon,
+        .mining-calculator-section .result-badge i,
+        .mining-calculator-section .result-header > i {
+            display: none !important;
+        }
+
+        .mining-calculator-section .input-label {
+            gap: 0 !important;
+        }
+
+        .calculator-duration-options {
+            grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        }
+
+        .calculator-duration-btn {
+            white-space: nowrap !important;
+            padding-left: 6px !important;
+            padding-right: 6px !important;
+        }
+
+        .result-header {
+            gap: 9px !important;
+        }
+
+        .result-recommendation-label {
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.15px;
+            text-transform: none;
+            background: transparent;
+            border: 0;
+            padding: 0;
+        }
+
+        .result-contract-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: fit-content;
+            max-width: 100%;
+            padding: 5px 13px;
+            border-radius: 999px;
+            background: rgba(34, 139, 34, 0.16);
+            border: 1px solid rgba(34, 139, 34, 0.45);
+            color: #39B54A !important;
+            font-size: 0.92rem !important;
+            font-weight: 700 !important;
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .result-projection-note {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .result-label {
+            white-space: nowrap !important;
+            word-break: normal !important;
+            overflow-wrap: normal !important;
+        }
+
+        /* Desktop header controls: keep download and balances visibly separated. */
+        @media (min-width: 769px) {
+            #main-header .app-download-wrapper {
+                margin-left: 0 !important;
+                margin-right: 18px !important;
+            }
+
+            #main-header .user-balance-container {
+                margin-left: 18px !important;
+            }
+
+            #main-header .auth-buttons {
+                margin-left: 18px !important;
+            }
+
+            #main-header .app-download-wrapper,
+            #main-header .auth-buttons,
+            #main-header .user-balance-container {
+                transform: translateX(-60px);
+            }
+        }
+
+        /* The balance sits inside the fixed header. Keep the banner close to it
+           while preserving a small, explicit safety clearance. */
+        :root {
+            --bh-final-gap: 2px !important;
+            --bh-final-mobile-gap: 2px !important;
+        }
+
+        .promo-banner-section {
+            margin-top: calc(
+                var(--measured-header-height, 72px) +
+                var(--measured-balance-clearance, 0px) +
+                var(--bh-final-gap)
+            ) !important;
+            margin-bottom: var(--bh-final-gap) !important;
+        }
+
+        @media (max-width: 768px) {
+            .promo-banner-section {
+                margin-top: calc(
+                    var(--measured-header-height, 72px) +
+                    var(--measured-balance-clearance, 0px) +
+                    var(--bh-final-mobile-gap)
+                ) !important;
+                margin-bottom: var(--bh-final-mobile-gap) !important;
+                padding-top: 4px !important;
+                padding-bottom: 4px !important;
+            }
+
+            .calculator-mode-tab {
+                font-size: 0.76rem !important;
+                padding-left: 8px !important;
+                padding-right: 8px !important;
+            }
+
+            .calculator-duration-btn {
+                font-size: 0.69rem !important;
+                padding-left: 2px !important;
+                padding-right: 2px !important;
+            }
+
+            .result-label {
+                font-size: 0.61rem !important;
+                letter-spacing: 0.1px !important;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .calculator-mode-tabs {
+                gap: 6px !important;
+            }
+
+            .calculator-mode-tab {
+                font-size: 0.72rem !important;
+            }
+
+            .calculator-duration-btn {
+                font-size: 0.61rem !important;
+            }
+
+            .result-label {
+                font-size: 0.57rem !important;
+            }
+        }
+    </style>
 </html>
