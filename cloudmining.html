@@ -913,6 +913,11 @@
             min-width: 0;
         }
 
+        /* Added for parity with calculator's full-width ROI cell */
+        .projection-item.full-width {
+            grid-column: 1 / -1;
+        }
+
         .projection-item .label {
             display: block;
             font-size: .62rem;
@@ -1968,6 +1973,7 @@
         const cycleReturnUSD = netPrincipalUSD * (1 + AppState.percentage / 100);
         const cycleProfitUSD = cycleReturnUSD - netPrincipalUSD;
         const hashpower = calculateHashpowerForAmount(netPrincipalUSD);
+        const roiPercent = principalUSD > 0 ? (cycleProfitUSD / principalUSD) * 100 : 0;
 
         return {
             grossInvestmentUSD: principalUSD,
@@ -1975,18 +1981,21 @@
             netPrincipalUSD,
             cycleReturnUSD,
             cycleProfitUSD,
-            hashpower
+            hashpower,
+            roiPercent
         };
     }
 
     // =============================================
     // PROJECTION: MULTI-MONTH
     // ------------------------------------------------------------
-    // Each cycle: fee on incoming balance, then plan % return.
-    // Each cycle's return becomes the next cycle's incoming balance
-    // within the SAME month. At each month boundary, the month's
-    // compounded result is credited to the Matured Wallet and the
-    // principal resets to the original net starting value.
+    // Mirrors the backend's calculateContractProjection:
+    //   - Fee is charged on the incoming balance of EVERY cycle.
+    //   - Each cycle's return becomes the next cycle's incoming
+    //     balance within the SAME month.
+    //   - At each month boundary, the month's compounded result
+    //     is credited to the Matured Wallet and the principal
+    //     resets to the original net starting value.
     //
     // Total Return the user receives = SUM of all monthly payouts.
     // =============================================
@@ -2001,13 +2010,16 @@
         // First month setup
         const firstCycleFeeUSD = principalUSD * feePercent;
         const netPrincipalUSD = principalUSD - firstCycleFeeUSD;
+        const firstCycleReturnUSD = netPrincipalUSD * (1 + planReturnDecimal);
 
         let totalFeesUSD = firstCycleFeeUSD;
+        let totalReturnUSD = 0;
         const monthlyBreakdown = [];
 
         for (let month = 1; month <= months; month++) {
             let monthIncoming = netPrincipalUSD;
             let monthFees = 0;
+            let monthReturn = 0;
 
             for (let cycle = 1; cycle <= cyclesPerMonth; cycle++) {
                 const cycleFee = monthIncoming * feePercent;
@@ -2016,7 +2028,9 @@
                 monthIncoming = cycleNet * (1 + planReturnDecimal);
             }
 
+            monthReturn = monthIncoming;
             totalFeesUSD += monthFees;
+            totalReturnUSD += monthReturn;
 
             monthlyBreakdown.push({
                 month,
@@ -2027,19 +2041,21 @@
             });
         }
 
-        const totalPayoutUSD = monthlyBreakdown.reduce((s, m) => s + m.payout, 0);
-        const totalProfitUSD = totalPayoutUSD - principalUSD;
-        const totalReturnUSD = totalPayoutUSD;
+        const totalPayoutUSD = totalReturnUSD;
+        const totalProfitUSD = totalReturnUSD - principalUSD;
         const hashpower = calculateHashpowerForAmount(netPrincipalUSD);
+        const roiPercent = principalUSD > 0 ? (totalProfitUSD / principalUSD) * 100 : 0;
 
         return {
             grossInvestmentUSD: principalUSD,
             netPrincipalUSD,
+            firstCycleReturnUSD,
             totalFeesUSD,
             totalReturnUSD,
             totalProfitUSD,
             totalPayoutUSD,
             hashpower,
+            roiPercent,
             months,
             totalCycles: months * cyclesPerMonth,
             monthlyBreakdown
@@ -2133,6 +2149,10 @@
                     <span class="label">Cycle Return Rate</span>
                     <span class="value" style="color:var(--positive);">+${AppState.percentage}%</span>
                 </div>
+                <div class="projection-item full-width highlight-green">
+                    <span class="label">ROI (1 Cycle)</span>
+                    <span class="value">${p.roiPercent.toFixed(2)}%</span>
+                </div>
             </div>
 
             <div class="projection-note">
@@ -2204,6 +2224,10 @@
                 <div class="projection-item highlight-green">
                     <span class="label">Net Return</span>
                     <span class="value">+${formatFiat(p.totalProfitUSD)}</span>
+                </div>
+                <div class="projection-item full-width highlight-green">
+                    <span class="label">ROI (${p.months} Month${p.months > 1 ? 's' : ''})</span>
+                    <span class="value">${p.roiPercent.toFixed(2)}%</span>
                 </div>
             </div>
 
