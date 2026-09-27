@@ -1474,7 +1474,9 @@
         selectedAutoCompound: 1,           // 1 = normal, >1 = long-term months
         cyclesPerMonth: 1,
         // Guard
-        processingLock: false
+        processingLock: false,
+        // Monthly breakdown collapse state
+        breakdownExpanded: false
     };
 
     // =============================================
@@ -1716,6 +1718,7 @@
         AppState.selectedBalanceType = 'main';
         AppState.rentalMode = 'normal';
         AppState.selectedAutoCompound = 1;
+        AppState.breakdownExpanded = false;
     }
 
     // =============================================
@@ -1849,6 +1852,9 @@
                     AppState.selectedAutoCompound = 1;
                 }
 
+                // Reset breakdown expansion when mode changes
+                AppState.breakdownExpanded = false;
+
                 renderModeExplainer();
                 updateProjection();
                 validateAmount();
@@ -1889,6 +1895,8 @@
                 AppState.selectedAutoCompound = months;
                 tabsEl.querySelectorAll('.compound-tab').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
+                // Reset breakdown expansion when duration changes
+                AppState.breakdownExpanded = false;
                 updateCompoundInfo();
                 renderModeExplainer();
                 updateProjection();
@@ -1926,11 +1934,7 @@
                 <i class="fas fa-infinity"></i>
                 <span>
                     <strong>Long-Term Auto-Rent:</strong>
-                    system automatically re-rents your contract every ${AppState.durationHours} hours
-                    for <strong>${months} month${months > 1 ? 's' : ''}</strong>
-                    (<strong>${totalCycles}</strong> total cycles).
-                    At each month boundary, compounded growth is swept to your Matured Wallet and the
-                    principal resets for the next month. Final payout lands in Matured Wallet at the end of month ${months}.
+                    system automatically re-rents your contract every ${AppState.durationHours} hours for ${months} month${months > 1 ? 's' : ''} (${totalCycles} total cycles). At each month, compounded mining Returns are swept to your Matured Wallet and the principal re deployed for the next month. Final payout lands in Matured Wallet at the end of month ${months}.
                 </span>
             `;
             el.style.display = 'flex';
@@ -1938,10 +1942,8 @@
             el.innerHTML = `
                 <i class="fas fa-clock"></i>
                 <span>
-                    <strong>Normal Rental:</strong>
-                    one cycle of <strong>${AppState.durationHours} hours</strong>.
-                    When the cycle ends, proceeds go to your Matured Wallet and you can rent again manually
-                    or activate a long-term contract.
+                    <strong>Regular Rental:</strong>
+                    one cycle of ${AppState.durationHours} hours. When the cycle ends, mining Returns go to your Matured Wallet and you can rent again or activate a long term contract.
                 </span>
             `;
             el.style.display = 'flex';
@@ -1995,7 +1997,20 @@
     }
 
     // =============================================
-    // PROJECTION CALCULATION (mirrors backend monthly-reset model)
+    // PROJECTION CALCULATION
+    // ------------------------------------------------------------
+    // Monthly-reset model:
+    //   - Each cycle: fee is deducted from the incoming balance,
+    //     the net principal mines at the plan's return %.
+    //   - Each cycle's return becomes the next cycle's incoming
+    //     balance within the SAME month.
+    //   - At each month boundary: the compounded result is swept
+    //     to the Matured Wallet, and principal resets to the
+    //     original net starting value.
+    //
+    // Therefore the amount the user actually receives is the SUM
+    // of all monthly payouts (each month's endingValue). The
+    // "Total Net Return" reported to the user is that sum.
     // =============================================
     function calculateProjection(principalUSD) {
         const planReturnDecimal = AppState.percentage / 100;
@@ -2011,7 +2026,6 @@
         const firstCycleFeeUSD = principalUSD * (AppState.cycleFeePercent / 100);
         const netPrincipalUSD = principalUSD - firstCycleFeeUSD;
 
-        let totalReturnUSD = 0;
         let totalFeesUSD = firstCycleFeeUSD;
         const monthlyBreakdown = [];
 
@@ -2028,7 +2042,6 @@
             }
 
             totalFeesUSD += monthFees;
-            totalReturnUSD += monthIncoming;
 
             monthlyBreakdown.push({
                 month,
@@ -2039,14 +2052,24 @@
             });
         }
 
-        const finalPayoutUSD = monthlyBreakdown[monthlyBreakdown.length - 1].endingValue;
-        const totalProfitUSD = finalPayoutUSD - principalUSD;
+        // Total Net Return = sum of all monthly payouts (each month's
+        // compounded result is swept to the Matured Wallet at the
+        // month boundary).
+        const totalNetReturnUSD = monthlyBreakdown.reduce(
+            (sum, m) => sum + m.endingValue, 0
+        );
+
+        const totalProfitUSD = totalNetReturnUSD - principalUSD;
         const roi = principalUSD > 0 ? (totalProfitUSD / principalUSD) * 100 : 0;
+
+        // For a single-month (normal) rental, the final payout IS
+        // that month's ending value.
+        const finalPayoutUSD = monthlyBreakdown[monthlyBreakdown.length - 1].endingValue;
 
         return {
             firstCycleFeeUSD,
             netPrincipalUSD,
-            totalReturnUSD,
+            totalNetReturnUSD,
             totalProfitUSD,
             totalFeesUSD,
             finalPayoutUSD,
@@ -2058,6 +2081,9 @@
 
     // =============================================
     // UPDATE PROJECTION DISPLAY
+    // ------------------------------------------------------------
+    // - Normal mode: single-cycle outcome only.
+    // - Long-term mode: full summary + collapsible monthly breakdown.
     // =============================================
     function updateProjection() {
         const amount = parseFloat(document.getElementById('investment-amount').value) || 0;
@@ -2090,15 +2116,50 @@
             return;
         }
 
-        // Only render the monthly breakdown for long-term.
-        // For normal rental, a single row for the current cycle.
+        const isLongTerm = AppState.rentalMode === 'longterm' && projection.totalMonths > 1;
+
+        // Build the monthly breakdown rows (only used in long-term mode)
         const breakdownHtml = projection.monthlyBreakdown.map(m => `
             <div class="breakdown-row">
-                <span>${projection.totalMonths === 1 ? `Cycle (${AppState.durationHours}h)` : `Month ${m.month}`}</span>
+                <span>Month ${m.month}</span>
                 <span>${formatFiat(m.startingValue)} → ${formatFiat(m.endingValue)}</span>
                 <span class="profit">+${formatFiat(m.profit)}</span>
             </div>
         `).join('');
+
+        // Collapsible monthly breakdown (long-term only)
+        const breakdownSection = isLongTerm
+            ? `
+                <div class="monthly-breakdown">
+                    <button type="button" class="breakdown-header"
+                        id="breakdown-toggle"
+                        aria-expanded="${AppState.breakdownExpanded}"
+                        style="width:100%;background:none;border:0;border-top:1px solid var(--border);padding:12px 0 0;margin-top:12px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-family:inherit;text-align:left;">
+                        <span>Monthly Breakdown</span>
+                        <i class="fas fa-chevron-${AppState.breakdownExpanded ? 'up' : 'down'}"
+                           style="color:var(--text-muted);font-size:.7rem;"></i>
+                    </button>
+                    <div id="breakdown-body"
+                         style="display:${AppState.breakdownExpanded ? 'block' : 'none'};margin-top:8px;">
+                        ${breakdownHtml}
+                    </div>
+                </div>
+            `
+            : '';
+
+        // Single-cycle summary for normal rental
+        const normalSingleCycleBlock = !isLongTerm
+            ? `
+                <div class="monthly-breakdown">
+                    <div class="breakdown-header">Cycle Breakdown</div>
+                    <div class="breakdown-row">
+                        <span>Cycle (${AppState.durationHours}h)</span>
+                        <span>${formatFiat(projection.monthlyBreakdown[0].startingValue)} → ${formatFiat(projection.monthlyBreakdown[0].endingValue)}</span>
+                        <span class="profit">+${formatFiat(projection.monthlyBreakdown[0].profit)}</span>
+                    </div>
+                </div>
+            `
+            : '';
 
         panel.innerHTML = `
             <div class="projection-header">
@@ -2117,10 +2178,10 @@
                 </div>
                 <div class="projection-item highlight-green">
                     <span class="label">Total Return</span>
-                    <span class="value">${formatFiat(projection.totalReturnUSD)}</span>
+                    <span class="value">${formatFiat(projection.totalNetReturnUSD)}</span>
                 </div>
                 <div class="projection-item highlight-green">
-                    <span class="label">Total Profit</span>
+                    <span class="label">Net Return</span>
                     <span class="value">+${formatFiat(projection.totalProfitUSD)}</span>
                 </div>
                 <div class="projection-item highlight-red">
@@ -2133,11 +2194,17 @@
                 </div>
             </div>
 
-            <div class="monthly-breakdown">
-                <div class="breakdown-header">${projection.totalMonths === 1 ? 'Cycle Breakdown' : 'Monthly Breakdown'}</div>
-                ${breakdownHtml}
-            </div>
+            ${isLongTerm ? breakdownSection : normalSingleCycleBlock}
         `;
+
+        // Wire up the collapsible monthly breakdown toggle
+        const toggle = document.getElementById('breakdown-toggle');
+        if (toggle) {
+            toggle.addEventListener('click', () => {
+                AppState.breakdownExpanded = !AppState.breakdownExpanded;
+                updateProjection();
+            });
+        }
     }
 
     // =============================================
