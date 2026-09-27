@@ -6,12 +6,12 @@
 
     <!-- SEO -->
     <title>BitHash | Cloud Mining Contract</title>
-    <meta name="description" content="Purchase Bitcoin cloud mining hashpower. Select your mining contract, choose your duration, and start earning daily BTC rewards.">
+    <meta name="description" content="Purchase Bitcoin cloud mining hashpower. Choose a normal hourly rental or activate a long-term auto-compounding contract.">
     <meta name="robots" content="index, follow">
 
     <!-- Open Graph -->
     <meta property="og:title" content="BitHash Cloud Mining | Purchase Hashpower">
-    <meta property="og:description" content="Select your Bitcoin cloud mining contract and start earning daily.">
+    <meta property="og:description" content="Select your Bitcoin cloud mining contract and start earning.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://www.bithashcapital.live/cloudmining.html">
     <meta property="og:image" content="https://media.bithashcapital.live/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png">
@@ -20,7 +20,7 @@
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="BitHash Cloud Mining | Purchase Hashpower">
-    <meta name="twitter:description" content="Select your Bitcoin cloud mining contract and start earning daily.">
+    <meta name="twitter:description" content="Select your Bitcoin cloud mining contract and start earning.">
     <meta name="twitter:image" content="https://media.bithashcapital.live/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png">
 
     <!-- Google Analytics -->
@@ -314,8 +314,43 @@
         .error-state.visible { display: flex; }
         .error-state i { font-size: 2.4rem; color: var(--negative); }
         .error-state h2 { color: var(--text-primary); font-size: 1.35rem; font-weight: 650; }
-        .error-state p { color: var(--text-secondary); font-size: .9rem; max-width: 420px; }
-        .error-state .btn { margin-top: 8px; }
+        .error-state p { color: var(--text-secondary); font-size: .9rem; max-width: 440px; }
+        .error-state .error-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        .error-state .error-actions .btn {
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: .85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+        .error-state .error-actions .btn-primary {
+            background: var(--accent);
+            color: #080B0F;
+        }
+        .error-state .error-actions .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+        .error-state .error-actions .btn-outline {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        .error-state .error-actions .btn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
 
         /* ============================================= */
         /* MAIN CONTENT */
@@ -673,14 +708,79 @@
             border-radius: 50%;
         }
 
-        /* Auto-compound selector */
-        .auto-compound-block {
+        /* --------------------------------------------- */
+        /* Rental mode selector (Normal vs Long-Term)   */
+        /* --------------------------------------------- */
+        .rental-mode-block {
             margin-bottom: 18px;
+        }
+
+        .rental-mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .rental-mode-tab {
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            align-items: flex-start;
+            text-align: left;
+            font-family: inherit;
+        }
+
+        .rental-mode-tab:hover:not(.active) {
+            border-color: var(--border-strong);
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .rental-mode-tab.active {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--text-primary);
+        }
+
+        .rental-mode-tab .tab-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .85rem;
+            font-weight: 650;
+        }
+        .rental-mode-tab .tab-title i { font-size: .8rem; }
+        .rental-mode-tab.active .tab-title i { color: var(--accent); }
+
+        .rental-mode-tab .tab-desc {
+            font-size: .68rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+        .rental-mode-tab.active .tab-desc { color: var(--text-secondary); }
+
+        /* Auto-compound month tabs (only visible in Long-Term) */
+        .longterm-block {
+            display: none;
+            margin-bottom: 18px;
+        }
+        .longterm-block.active { display: block; }
+
+        .longterm-block .section-label {
+            margin-bottom: 8px;
         }
 
         .compound-tabs {
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 6px;
             padding: 3px;
             border: 1px solid var(--border);
@@ -906,6 +1006,28 @@
             white-space: nowrap;
         }
 
+        /* Inline explanation for Long-Term */
+        .mode-explainer {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg-hover);
+            font-size: .72rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+        .mode-explainer i {
+            color: var(--accent);
+            font-size: .85rem;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .mode-explainer strong { color: var(--text-primary); }
+
         /* Purchase button */
         .purchase-button {
             width: 100%;
@@ -1063,6 +1185,10 @@
 
             .compound-tab { font-size: .68rem; padding: 9px 3px; }
             .compound-info { font-size: .68rem; }
+
+            .rental-mode-tab { padding: 11px 12px; }
+            .rental-mode-tab .tab-title { font-size: .8rem; }
+            .rental-mode-tab .tab-desc { font-size: .64rem; }
         }
 
         @media (max-width: 480px) {
@@ -1074,7 +1200,7 @@
             .percent-btn { font-size: .72rem; padding: 7px 0; }
 
             .compound-tabs {
-                grid-template-columns: repeat(3, 1fr);
+                grid-template-columns: repeat(4, 1fr);
                 gap: 5px;
             }
 
@@ -1147,11 +1273,16 @@
             <!-- Error -->
             <div id="error-state" class="error-state">
                 <i class="fas fa-triangle-exclamation"></i>
-                <h2>Plan Unavailable</h2>
+                <h2 id="error-title">Plan Unavailable</h2>
                 <p id="error-message">We could not load this mining contract. Please go back and select a valid plan.</p>
-                <a href="index#plans" class="btn btn-primary" style="padding:12px 22px;border-radius:10px;background:var(--accent);color:#080B0F;font-weight:600;display:inline-flex;align-items:center;gap:8px;">
-                    <i class="fas fa-arrow-left"></i> Back to Plans
-                </a>
+                <div class="error-actions">
+                    <button type="button" class="btn btn-primary" id="error-retry-btn">
+                        <i class="fas fa-redo"></i> Retry
+                    </button>
+                    <a href="index#plans" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i> Back to Plans
+                    </a>
+                </div>
             </div>
 
             <!-- Main -->
@@ -1179,7 +1310,7 @@
                             <div class="details-grid" id="details-grid"></div>
                         </div>
 
-                        <div class="features-panel">
+                        <div class="features-panel" id="features-panel">
                             <h2><i class="fas fa-list-check"></i> Contract Features</h2>
                             <div class="features-list" id="features-list"></div>
                         </div>
@@ -1203,8 +1334,36 @@
                             <!-- Balance -->
                             <div class="balance-card" id="balance-card"></div>
 
-                            <!-- Auto-compound -->
-                            <div class="auto-compound-block">
+                            <!-- Rental mode: Normal vs Long-Term -->
+                            <div class="rental-mode-block">
+                                <label class="section-label">
+                                    <i class="fas fa-sliders-h"></i>
+                                    Rental Mode
+                                </label>
+                                <div class="rental-mode-tabs" id="rental-mode-tabs">
+                                    <button type="button" class="rental-mode-tab active" data-mode="normal">
+                                        <span class="tab-title">
+                                            <i class="fas fa-clock"></i>
+                                            Normal Rental
+                                        </span>
+                                        <span class="tab-desc">
+                                            One cycle. You re-rent manually when it ends.
+                                        </span>
+                                    </button>
+                                    <button type="button" class="rental-mode-tab" data-mode="longterm">
+                                        <span class="tab-title">
+                                            <i class="fas fa-infinity"></i>
+                                            Long-Term Auto-Rent
+                                        </span>
+                                        <span class="tab-desc">
+                                            System auto-re-rents every cycle for N months.
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Long-Term month selector (hidden by default) -->
+                            <div class="longterm-block" id="longterm-block">
                                 <label class="section-label">
                                     <i class="fas fa-calendar-alt"></i>
                                     Contract Duration
@@ -1212,6 +1371,9 @@
                                 <div class="compound-tabs" id="compound-tabs"></div>
                                 <div class="compound-info" id="compound-info"></div>
                             </div>
+
+                            <!-- Inline explainer for current mode -->
+                            <div class="mode-explainer" id="mode-explainer"></div>
 
                             <!-- Amount -->
                             <div class="amount-block">
@@ -1258,17 +1420,20 @@
 
     <script>
     // =============================================
-    // CLOUD MINING PAGE — BACKEND-DRIVEN RENDERING
+    // CLOUD MINING PAGE — FULLY BACKEND-DRIVEN
     // =============================================
     const API_BASE = 'https://bithash-backend-hz1a.onrender.com';
     const BTC_LOGO = 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png';
-    const CYCLE_FEE_PERCENT = 3;
+
+    // Fallback fee if plan does not expose one. Backend charges
+    // plan.cycleFeePercent if present, otherwise global 3%.
+    const DEFAULT_CYCLE_FEE_PERCENT = 3;
 
     // =============================================
     // STATE
     // =============================================
     const AppState = {
-        // Plan data (from GET /api/plans)
+        // Plan (populated from /api/plans)
         planId: null,
         planName: '',
         planDescription: '',
@@ -1284,11 +1449,15 @@
         btcRange: '',
         features: [],
         hashrateDisplay: '',
+        cycleFeePercent: DEFAULT_CYCLE_FEE_PERCENT,
+        // Auto-compound config
+        allowAutoCompound: true,
         autoCompoundOptions: [1, 3, 6, 9, 12],
         defaultAutoCompoundMonths: 1,
-        // Live market data
+        minAutoCompoundMonths: 1,
+        maxAutoCompoundMonths: 12,
+        // Market + user
         btcPrice: 0,
-        // User context (from GET /api/plans)
         userContext: {
             isLoggedIn: false,
             canRent: false,
@@ -1297,10 +1466,12 @@
             mainBalanceUSD: 0,
             maturedBalanceUSD: 0
         },
-        // Selection
+        // Selections
         selectedBalanceType: 'main',
-        selectedBalanceAmount: 0,
-        selectedAutoCompound: 1,
+        selectedBalanceBTC: 0,
+        selectedBalanceUSD: 0,
+        rentalMode: 'normal',              // 'normal' | 'longterm'
+        selectedAutoCompound: 1,           // 1 = normal, >1 = long-term months
         cyclesPerMonth: 1,
         // Guard
         processingLock: false
@@ -1374,7 +1545,7 @@
 
     function formatNumberWithCommas(n) {
         const num = Number(n) || 0;
-        return num.toLocaleString('en-US');
+        return num.toLocaleString('en-US', { maximumFractionDigits: 4 });
     }
 
     // =============================================
@@ -1391,23 +1562,52 @@
     }
 
     // =============================================
-    // FETCH PLAN FROM BACKEND
+    // FETCH PLAN FROM BACKEND (ROBUST)
+    // ------------------------------------------------------------
+    // Match by _id first. If the URL's plan id is stale (e.g. from a
+    // cached older index.html that shipped plan.id instead of plan._id),
+    // fall back to matching by the `name` URL param. Never give up
+    // silently — surface a clear error so the user can retry.
     // =============================================
-    async function fetchPlanFromDatabase(planId) {
+    async function fetchPlanFromDatabase(planId, planNameHint) {
         try {
             const token = localStorage.getItem('jwtToken');
             const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
 
-            const response = await fetch(`${API_BASE}/api/plans`, { headers });
-            if (!response.ok) throw new Error(`Failed to fetch plans: ${response.status}`);
+            const response = await fetch(`${API_BASE}/api/plans`, {
+                headers,
+                cache: 'no-store'
+            });
+
+            if (!response.ok) {
+                throw new Error(`Failed to fetch plans (status ${response.status})`);
+            }
 
             const data = await response.json();
             if (!data || data.status !== 'success' || !data.data || !Array.isArray(data.data.plans)) {
-                throw new Error('Invalid plans data received');
+                throw new Error('Invalid plans data received from backend');
             }
 
-            const plan = data.data.plans.find(p => String(p._id) === String(planId));
-            if (!plan) throw new Error('Plan not found');
+            const plans = data.data.plans;
+
+            // 1. Try exact _id match
+            let plan = plans.find(p => String(p._id) === String(planId));
+
+            // 2. Fall back to name match (defensive against cached old index.html
+            //    that shipped plan.id === slug instead of Mongo _id)
+            if (!plan && planNameHint) {
+                const normalized = String(planNameHint).trim().toLowerCase();
+                plan = plans.find(p => String(p.name || '').trim().toLowerCase() === normalized);
+            }
+
+            // 3. Fall back to comparing plan.id field (if backend ever adds it)
+            if (!plan) {
+                plan = plans.find(p => String(p.id) === String(planId));
+            }
+
+            if (!plan) {
+                throw new Error('Plan not found. It may have been deactivated.');
+            }
 
             return {
                 plan,
@@ -1416,7 +1616,7 @@
             };
         } catch (err) {
             console.error('Error fetching plan:', err);
-            return null;
+            return { error: err.message };
         }
     }
 
@@ -1436,12 +1636,20 @@
             if (!response.ok) return { mainBTC: 0, maturedBTC: 0 };
 
             const data = await response.json();
-            const assets = data.assets || {};
-            const mainAssets = assets.main || [];
-            const maturedAssets = assets.matured || [];
 
-            const mainBTC = mainAssets.find(a => a.asset === 'btc')?.balance || 0;
-            const maturedBTC = maturedAssets.find(a => a.asset === 'btc')?.balance || 0;
+            // New /api/users/balances shape returns assets.main / assets.matured
+            // as arrays of { asset, balance }.
+            const assets = data.assets || {};
+            const mainAssets = Array.isArray(assets.main) ? assets.main : [];
+            const maturedAssets = Array.isArray(assets.matured) ? assets.matured : [];
+
+            const mainBTC = Number(
+                (mainAssets.find(a => String(a.asset).toLowerCase() === 'btc') || {}).balance
+            ) || 0;
+
+            const maturedBTC = Number(
+                (maturedAssets.find(a => String(a.asset).toLowerCase() === 'btc') || {}).balance
+            ) || 0;
 
             return { mainBTC, maturedBTC };
         } catch (err) {
@@ -1451,10 +1659,10 @@
     }
 
     // =============================================
-    // HYDRATE STATE FROM BACKEND
+    // HYDRATE STATE
     // =============================================
     function hydrateState({ plan, marketContext, userContext }) {
-        AppState.planId = plan._id;
+        AppState.planId = plan._id || plan.id;
         AppState.planName = plan.name || 'Mining Contract';
         AppState.planDescription = plan.description || '';
         AppState.planBadge = plan.badge || '';
@@ -1469,11 +1677,22 @@
         AppState.btcRange = plan.btcRange || '';
         AppState.features = Array.isArray(plan.features) ? plan.features : [];
         AppState.hashrateDisplay = plan.hashrate?.display || '';
-        AppState.autoCompoundOptions = Array.isArray(plan.autoCompound?.options) && plan.autoCompound.options.length
-            ? plan.autoCompound.options
-            : [1, 3, 6, 9, 12];
-        AppState.defaultAutoCompoundMonths = Number(plan.autoCompound?.default) || AppState.autoCompoundOptions[0];
-        AppState.selectedAutoCompound = AppState.defaultAutoCompoundMonths;
+
+        // Cycle fee (per-plan override, else global)
+        const feeOverride = Number(plan.cycleFeePercent);
+        AppState.cycleFeePercent = Number.isFinite(feeOverride) && feeOverride >= 0
+            ? feeOverride
+            : DEFAULT_CYCLE_FEE_PERCENT;
+
+        // Auto-compound config
+        const ac = plan.autoCompound || {};
+        AppState.allowAutoCompound = ac.allow !== false;
+        AppState.autoCompoundOptions = Array.isArray(ac.options) && ac.options.length
+            ? ac.options.filter(m => Number.isInteger(m) && m > 1)
+            : [3, 6, 9, 12];
+        AppState.defaultAutoCompoundMonths = Number(ac.defaultMonths) || 1;
+        AppState.minAutoCompoundMonths = Number(ac.minMonths) || 3;
+        AppState.maxAutoCompoundMonths = Number(ac.maxMonths) || 12;
 
         // Cycles per month based on plan duration
         AppState.cyclesPerMonth = AppState.durationHours > 0
@@ -1492,6 +1711,11 @@
             mainBalanceUSD: Number(userContext.mainBalance?.usd) || 0,
             maturedBalanceUSD: Number(userContext.maturedBalance?.usd) || 0
         };
+
+        // Defaults
+        AppState.selectedBalanceType = 'main';
+        AppState.rentalMode = 'normal';
+        AppState.selectedAutoCompound = 1;
     }
 
     // =============================================
@@ -1524,7 +1748,7 @@
     }
 
     // =============================================
-    // RENDER: Contract Details Grid
+    // RENDER: Contract Details Grid (from backend only)
     // =============================================
     function renderDetailsGrid() {
         const grid = document.getElementById('details-grid');
@@ -1557,9 +1781,9 @@
                 value: AppState.btcRange || `${formatBTC(AppState.minAmountBTC)} – ${formatBTC(AppState.maxAmountBTC)} BTC`
             },
             {
-                icon: 'fa-microchip',
-                label: 'Hashpower Range',
-                value: AppState.hashrateDisplay || '—'
+                icon: 'fa-ticket',
+                label: 'Cycle Fee',
+                value: `${AppState.cycleFeePercent}% per cycle`
             }
         ];
 
@@ -1579,16 +1803,13 @@
     // =============================================
     function renderFeatures() {
         const container = document.getElementById('features-list');
+        const panel = document.getElementById('features-panel');
 
         if (!AppState.features.length) {
-            container.innerHTML = `
-                <div class="feature-row" style="color:var(--text-muted);">
-                    <i class="fas fa-info-circle" style="color:var(--text-muted);"></i>
-                    <span>No features listed for this contract.</span>
-                </div>
-            `;
+            panel.style.display = 'none';
             return;
         }
+        panel.style.display = '';
 
         container.innerHTML = AppState.features.map(f => `
             <div class="feature-row">
@@ -1599,12 +1820,62 @@
     }
 
     // =============================================
-    // RENDER: Auto-Compound Selector
+    // RENDER: Rental Mode (Normal vs Long-Term)
     // =============================================
-    function renderAutoCompoundSelector() {
-        const tabsEl = document.getElementById('compound-tabs');
+    function renderRentalModeTabs() {
+        const tabs = document.querySelectorAll('.rental-mode-tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const mode = tab.dataset.mode;
+                if (mode === AppState.rentalMode) return;
+                AppState.rentalMode = mode;
 
-        tabsEl.innerHTML = AppState.autoCompoundOptions.map(months => `
+                // Visual active state
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                // Toggle long-term block visibility
+                const longtermBlock = document.getElementById('longterm-block');
+                longtermBlock.classList.toggle('active', mode === 'longterm');
+
+                // Default month selection for long-term
+                if (mode === 'longterm') {
+                    const opts = AppState.autoCompoundOptions;
+                    // Choose first allowed option, or fall back to min
+                    const initial = opts.includes(3) ? 3 : (opts[0] || AppState.minAutoCompoundMonths);
+                    AppState.selectedAutoCompound = initial;
+                    renderCompoundTabs();
+                } else {
+                    AppState.selectedAutoCompound = 1;
+                }
+
+                renderModeExplainer();
+                updateProjection();
+                validateAmount();
+            });
+        });
+
+        // If the plan does not allow auto-compound, disable the long-term tab
+        if (!AppState.allowAutoCompound) {
+            const longtermTab = document.querySelector('.rental-mode-tab[data-mode="longterm"]');
+            if (longtermTab) {
+                longtermTab.disabled = true;
+                longtermTab.style.opacity = '0.45';
+                longtermTab.style.cursor = 'not-allowed';
+                const desc = longtermTab.querySelector('.tab-desc');
+                if (desc) desc.textContent = 'Auto-compound not available for this plan.';
+            }
+        }
+    }
+
+    // =============================================
+    // RENDER: Compound Month Tabs (Long-Term only)
+    // =============================================
+    function renderCompoundTabs() {
+        const tabsEl = document.getElementById('compound-tabs');
+        const options = AppState.autoCompoundOptions;
+
+        tabsEl.innerHTML = options.map(months => `
             <button type="button" class="compound-tab ${months === AppState.selectedAutoCompound ? 'active' : ''}"
                     data-months="${months}">
                 ${months}M
@@ -1619,6 +1890,7 @@
                 tabsEl.querySelectorAll('.compound-tab').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 updateCompoundInfo();
+                renderModeExplainer();
                 updateProjection();
                 validateAmount();
             });
@@ -1629,6 +1901,7 @@
 
     function updateCompoundInfo() {
         const info = document.getElementById('compound-info');
+        if (!info) return;
         const totalCycles = AppState.selectedAutoCompound * AppState.cyclesPerMonth;
         info.innerHTML = `
             <span><strong>${AppState.selectedAutoCompound}</strong> month${AppState.selectedAutoCompound > 1 ? 's' : ''}</span>
@@ -1637,6 +1910,42 @@
             <span class="sep">•</span>
             <span><strong>${totalCycles}</strong> total cycles</span>
         `;
+    }
+
+    // =============================================
+    // RENDER: Mode Explainer (inline helper text)
+    // =============================================
+    function renderModeExplainer() {
+        const el = document.getElementById('mode-explainer');
+        if (!el) return;
+
+        if (AppState.rentalMode === 'longterm') {
+            const months = AppState.selectedAutoCompound;
+            const totalCycles = months * AppState.cyclesPerMonth;
+            el.innerHTML = `
+                <i class="fas fa-infinity"></i>
+                <span>
+                    <strong>Long-Term Auto-Rent:</strong>
+                    system automatically re-rents your contract every ${AppState.durationHours} hours
+                    for <strong>${months} month${months > 1 ? 's' : ''}</strong>
+                    (<strong>${totalCycles}</strong> total cycles).
+                    At each month boundary, compounded growth is swept to your Matured Wallet and the
+                    principal resets for the next month. Final payout lands in Matured Wallet at the end of month ${months}.
+                </span>
+            `;
+            el.style.display = 'flex';
+        } else {
+            el.innerHTML = `
+                <i class="fas fa-clock"></i>
+                <span>
+                    <strong>Normal Rental:</strong>
+                    one cycle of <strong>${AppState.durationHours} hours</strong>.
+                    When the cycle ends, proceeds go to your Matured Wallet and you can rent again manually
+                    or activate a long-term contract.
+                </span>
+            `;
+            el.style.display = 'flex';
+        }
     }
 
     // =============================================
@@ -1652,6 +1961,8 @@
                     <span class="balance-asset">Sign in to purchase with BTC</span>
                 </div>
             `;
+            AppState.selectedBalanceBTC = 0;
+            AppState.selectedBalanceUSD = 0;
             return;
         }
 
@@ -1659,7 +1970,9 @@
         const walletType = AppState.selectedBalanceType;
         const btcBalance = walletType === 'main' ? balances.mainBTC : balances.maturedBTC;
         const usdValue = btcBalance * AppState.btcPrice;
-        AppState.selectedBalanceAmount = usdValue;
+
+        AppState.selectedBalanceBTC = btcBalance;
+        AppState.selectedBalanceUSD = usdValue;
 
         const walletLabel = walletType === 'main' ? 'Main Wallet' : 'Matured Wallet';
 
@@ -1682,20 +1995,20 @@
     }
 
     // =============================================
-    // PROJECTION CALCULATION
-    // Mirrors the backend monthly-reset model exactly.
+    // PROJECTION CALCULATION (mirrors backend monthly-reset model)
     // =============================================
     function calculateProjection(principalUSD) {
         const planReturnDecimal = AppState.percentage / 100;
         const cyclesPerMonth = AppState.cyclesPerMonth;
-        const totalMonths = AppState.selectedAutoCompound;
+        const totalMonths = AppState.rentalMode === 'longterm'
+            ? AppState.selectedAutoCompound
+            : 1;
 
         if (principalUSD <= 0 || cyclesPerMonth <= 0 || totalMonths <= 0) {
             return null;
         }
 
-        // First cycle: fee is deducted from incoming balance
-        const firstCycleFeeUSD = principalUSD * (CYCLE_FEE_PERCENT / 100);
+        const firstCycleFeeUSD = principalUSD * (AppState.cycleFeePercent / 100);
         const netPrincipalUSD = principalUSD - firstCycleFeeUSD;
 
         let totalReturnUSD = 0;
@@ -1707,7 +2020,7 @@
             let monthFees = 0;
 
             for (let cycle = 1; cycle <= cyclesPerMonth; cycle++) {
-                const cycleFee = monthIncoming * (CYCLE_FEE_PERCENT / 100);
+                const cycleFee = monthIncoming * (AppState.cycleFeePercent / 100);
                 monthFees += cycleFee;
                 const cycleNet = monthIncoming - cycleFee;
                 const cycleReturn = cycleNet * (1 + planReturnDecimal);
@@ -1738,7 +2051,8 @@
             totalFeesUSD,
             finalPayoutUSD,
             roi,
-            monthlyBreakdown
+            monthlyBreakdown,
+            totalMonths
         };
     }
 
@@ -1776,9 +2090,11 @@
             return;
         }
 
+        // Only render the monthly breakdown for long-term.
+        // For normal rental, a single row for the current cycle.
         const breakdownHtml = projection.monthlyBreakdown.map(m => `
             <div class="breakdown-row">
-                <span>Month ${m.month}</span>
+                <span>${projection.totalMonths === 1 ? `Cycle (${AppState.durationHours}h)` : `Month ${m.month}`}</span>
                 <span>${formatFiat(m.startingValue)} → ${formatFiat(m.endingValue)}</span>
                 <span class="profit">+${formatFiat(m.profit)}</span>
             </div>
@@ -1818,7 +2134,7 @@
             </div>
 
             <div class="monthly-breakdown">
-                <div class="breakdown-header">Monthly Breakdown</div>
+                <div class="breakdown-header">${projection.totalMonths === 1 ? 'Cycle Breakdown' : 'Monthly Breakdown'}</div>
                 ${breakdownHtml}
             </div>
         `;
@@ -1828,14 +2144,20 @@
     // AMOUNT CONSTRAINTS
     // =============================================
     function updateAmountConstraints() {
-        const maxAllowed = Math.min(AppState.maxAmount, AppState.selectedBalanceAmount || AppState.maxAmount);
+        // Max allowed = min(plan.maxAmount, selected wallet USD value)
+        const maxAllowed = Math.min(
+            AppState.maxAmount,
+            AppState.selectedBalanceUSD > 0 ? AppState.selectedBalanceUSD : AppState.maxAmount
+        );
 
         const input = document.getElementById('investment-amount');
         input.min = AppState.minAmount;
         input.max = maxAllowed;
 
-        let defaultAmount = Math.min(AppState.minAmount, maxAllowed);
+        let defaultAmount = AppState.minAmount;
         if (defaultAmount < AppState.minAmount) defaultAmount = AppState.minAmount;
+        if (defaultAmount > maxAllowed) defaultAmount = maxAllowed;
+
         input.value = defaultAmount > 0 ? defaultAmount.toFixed(2) : '';
 
         document.getElementById('min-max-hint').textContent =
@@ -1843,7 +2165,7 @@
 
         const walletLabel = AppState.selectedBalanceType === 'main' ? 'Main Wallet' : 'Matured Wallet';
         document.getElementById('available-hint').textContent =
-            `Available in ${walletLabel}: ${formatFiat(AppState.selectedBalanceAmount)}`;
+            `Available in ${walletLabel}: ${formatFiat(AppState.selectedBalanceUSD)}`;
 
         if (defaultAmount > 0) {
             updateProjection();
@@ -1852,12 +2174,11 @@
     }
 
     // =============================================
-    // VALIDATE AMOUNT
+    // VALIDATE AMOUNT + PURCHASE BUTTON STATE
     // =============================================
     function validateAmount() {
         const amount = parseFloat(document.getElementById('investment-amount').value) || 0;
         const errorEl = document.getElementById('amount-error');
-        const btn = document.getElementById('purchase-button');
 
         if (!AppState.userContext.isLoggedIn) {
             errorEl.textContent = '';
@@ -1889,8 +2210,8 @@
             return false;
         }
 
-        if (amount > AppState.selectedBalanceAmount) {
-            errorEl.textContent = `Insufficient BTC balance in ${AppState.selectedBalanceType === 'main' ? 'Main' : 'Matured'} Wallet. Available: ${formatFiat(AppState.selectedBalanceAmount)}`;
+        if (amount > AppState.selectedBalanceUSD) {
+            errorEl.textContent = `Insufficient BTC balance in ${AppState.selectedBalanceType === 'main' ? 'Main' : 'Matured'} Wallet. Available: ${formatFiat(AppState.selectedBalanceUSD)}`;
             updatePurchaseButton('insufficient');
             return false;
         }
@@ -1900,9 +2221,6 @@
         return true;
     }
 
-    // =============================================
-    // UPDATE PURCHASE BUTTON STATE
-    // =============================================
     function updatePurchaseButton(state) {
         const btn = document.getElementById('purchase-button');
         btn.className = 'purchase-button';
@@ -1910,7 +2228,10 @@
         if (state === 'rent') {
             btn.classList.add('state-rent');
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-bolt"></i> Rent Hashpower';
+            const label = AppState.rentalMode === 'longterm'
+                ? `Activate ${AppState.selectedAutoCompound}-Month Contract`
+                : 'Rent Hashpower (One Cycle)';
+            btn.innerHTML = `<i class="fas fa-bolt"></i> ${label}`;
         } else if (state === 'login') {
             btn.classList.add('state-login');
             btn.disabled = false;
@@ -1934,7 +2255,7 @@
     // PERCENTAGE BUTTONS
     // =============================================
     function setInvestmentPercentage(percent) {
-        const maxAllowed = Math.min(AppState.maxAmount, AppState.selectedBalanceAmount);
+        const maxAllowed = Math.min(AppState.maxAmount, AppState.selectedBalanceUSD);
         if (maxAllowed <= 0) return;
 
         let calculated = (maxAllowed * percent) / 100;
@@ -1970,6 +2291,12 @@
 
     // =============================================
     // EXECUTE PURCHASE
+    // ------------------------------------------------------------
+    // POST /api/investments with:
+    //   planId              — Mongo _id of the plan
+    //   amount              — USD amount to invest
+    //   balanceType         — 'main' | 'matured'
+    //   autoCompoundMonths  — 1 for normal, N for long-term
     // =============================================
     async function executePurchase() {
         if (AppState.processingLock) return;
@@ -1997,6 +2324,11 @@
             return;
         }
 
+        // Final safety: confirm auto-compound rule
+        const autoCompoundMonths = AppState.rentalMode === 'longterm'
+            ? AppState.selectedAutoCompound
+            : 1;
+
         AppState.processingLock = true;
         const btn = document.getElementById('purchase-button');
         const originalHtml = btn.innerHTML;
@@ -2014,7 +2346,7 @@
                     planId: AppState.planId,
                     amount: amount,
                     balanceType: AppState.selectedBalanceType,
-                    autoCompoundMonths: AppState.selectedAutoCompound
+                    autoCompoundMonths: autoCompoundMonths
                 })
             });
 
@@ -2022,9 +2354,12 @@
             try { data = await response.json(); } catch { /* noop */ }
 
             if (response.ok) {
-                showNotification('success', 'Purchase Successful',
-                    `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated.`);
-                setTimeout(() => { window.location.href = 'index'; }, 2000);
+                const successMsg = autoCompoundMonths > 1
+                    ? `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated as a ${autoCompoundMonths}-month auto-renting contract.`
+                    : `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated for one cycle (${AppState.durationHours}h).`;
+
+                showNotification('success', 'Purchase Successful', successMsg);
+                setTimeout(() => { window.location.href = 'index'; }, 2200);
             } else {
                 throw new Error(data.message || 'Purchase failed');
             }
@@ -2044,17 +2379,22 @@
         const params = getUrlParams();
 
         if (!params.plan || params.plan === 'undefined' || params.plan === 'null') {
-            showError('Missing plan information. Redirecting to plans...');
-            setTimeout(() => { window.location.href = 'index#plans'; }, 2000);
+            showError(
+                'Missing Plan Information',
+                'The URL is missing the plan identifier. Please select a plan from the list.'
+            );
             return;
         }
 
         AppState.planId = params.plan;
 
-        const result = await fetchPlanFromDatabase(params.plan);
-        if (!result) {
-            showError('Could not fetch plan details. Redirecting to plans...');
-            setTimeout(() => { window.location.href = 'index#plans'; }, 2500);
+        const result = await fetchPlanFromDatabase(params.plan, params.name);
+
+        if (result.error || !result.plan) {
+            showError(
+                'Plan Unavailable',
+                result.error || 'We could not load this mining contract. Please return to the plan list and try again.'
+            );
             return;
         }
 
@@ -2064,10 +2404,12 @@
         renderPlanHeader();
         renderDetailsGrid();
         renderFeatures();
-        renderAutoCompoundSelector();
+        renderRentalModeTabs();
+        renderModeExplainer();
         await renderBalanceCard();
         updateAmountConstraints();
         updateProjection();
+        validateAmount();
 
         // Wire UI
         initWalletToggle();
@@ -2090,12 +2432,24 @@
         document.getElementById('main-content').classList.add('visible');
     }
 
-    function showError(message) {
+    // =============================================
+    // ERROR HANDLER (replaces silent redirect)
+    // =============================================
+    function showError(title, message) {
         document.getElementById('loading-state').style.display = 'none';
         document.getElementById('main-content').classList.remove('visible');
-        const err = document.getElementById('error-state');
-        if (message) document.getElementById('error-message').textContent = message;
-        err.classList.add('visible');
+        document.getElementById('error-title').textContent = title || 'Plan Unavailable';
+        document.getElementById('error-message').textContent = message || 'We could not load this mining contract.';
+        document.getElementById('error-state').classList.add('visible');
+
+        const retryBtn = document.getElementById('error-retry-btn');
+        if (retryBtn) {
+            retryBtn.onclick = () => {
+                document.getElementById('error-state').classList.remove('visible');
+                document.getElementById('loading-state').style.display = 'flex';
+                initialize();
+            };
+        }
     }
 
     // =============================================
