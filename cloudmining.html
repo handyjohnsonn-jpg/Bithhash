@@ -2442,12 +2442,10 @@
             return;
         }
 
-        // FIXED: Translate the frontend's 0 (single cycle) to the
-        // backend's expected 1 (single cycle) while preserving the
-        // true month count for multi-month contracts.
-        const autoCompoundMonths = AppState.selectedDurationMonths === 0
-            ? 1
-            : AppState.selectedDurationMonths;
+        // FIXED: Pass the raw selection through unchanged.
+        // 0 = Single Cycle, 1/3/6/9/12 = multi-month contract.
+        // The backend now distinguishes 0 (single cycle) from 1 (1-month).
+        const autoCompoundMonths = AppState.selectedDurationMonths;
 
         AppState.processingLock = true;
         const btn = document.getElementById('purchase-button');
@@ -2474,7 +2472,9 @@
             try { data = await response.json(); } catch { /* noop */ }
 
             if (response.ok) {
-                const successMsg = autoCompoundMonths > 1
+                // FIXED: 1-month now correctly shows the multi-month message.
+                // Only 0 (Single Cycle) shows the single-cycle message.
+                const successMsg = autoCompoundMonths > 0
                     ? `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated as a ${autoCompoundMonths}-month contract.`
                     : `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated for one cycle (${AppState.durationHours}h).`;
 
