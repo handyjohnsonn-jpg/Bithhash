@@ -1424,7 +1424,9 @@
         selectedBalanceType: 'main',
         selectedBalanceBTC: 0,
         selectedBalanceUSD: 0,
-        selectedDurationMonths: 1,
+        // FIXED: 0 represents "Single Cycle", while 1, 3, 6, 9, 12 represent
+        // the number of months for a multi-month contract.
+        selectedDurationMonths: 0,
         cyclesPerMonth: 1,
         // Guard
         processingLock: false,
@@ -1665,7 +1667,8 @@
 
         // Defaults
         AppState.selectedBalanceType = 'main';
-        AppState.selectedDurationMonths = 1;
+        // FIXED: Default to "Single Cycle" (0), not 1.
+        AppState.selectedDurationMonths = 0;
         AppState.breakdownExpanded = false;
     }
 
@@ -1800,9 +1803,12 @@
     function renderDurationTabs() {
         const container = document.getElementById('duration-tabs');
 
+        // FIXED: "Single Cycle" uses a distinct data value of 0.
+        // "1 Month" uses data value 1. This makes the two options
+        // unambiguously distinguishable in state and in the payload.
         const options = [
             {
-                months: 1,
+                months: 0, // <-- CRITICAL: 0 for "Single Cycle"
                 title: 'Single Cycle',
                 icon: 'fa-clock',
                 desc: `One ${AppState.durationHours}h cycle. Returns paid at cycle end.`
@@ -1817,29 +1823,19 @@
             const sortedMonths = Array.from(monthsSet).sort((a, b) => a - b);
 
             sortedMonths.forEach(m => {
-                if (m === 1) {
-                    options.push({
-                        months: 1,
-                        title: '1 Month',
-                        icon: 'fa-calendar',
-                        desc: `Renews every cycle for 1 month.`
-                    });
-                } else {
-                    options.push({
-                        months: m,
-                        title: `${m} Months`,
-                        icon: 'fa-calendar',
-                        desc: `Renews every cycle for ${m} months.`
-                    });
-                }
+                options.push({
+                    months: m, // 1, 3, 6, 9, 12
+                    title: `${m} Month${m > 1 ? 's' : ''}`,
+                    icon: 'fa-calendar',
+                    desc: `Renews every cycle for ${m} month${m > 1 ? 's' : ''}.`
+                });
             });
         }
 
-        container.innerHTML = options.map((opt, idx) => `
+        container.innerHTML = options.map((opt) => `
             <button type="button"
-                    class="duration-tab ${opt.months === AppState.selectedDurationMonths && opt.title !== 'Single Cycle' || (opt.title === 'Single Cycle' && AppState.selectedDurationMonths === 1) ? (opt.title === 'Single Cycle' && AppState.selectedDurationMonths === 1 ? 'active' : '') : ''}"
-                    data-months="${opt.months}"
-                    data-idx="${idx}">
+                    class="duration-tab"
+                    data-months="${opt.months}">
                 <span class="tab-title">
                     <i class="fas ${opt.icon}"></i>
                     ${escapeHtml(opt.title)}
@@ -1852,21 +1848,30 @@
         const allTabs = container.querySelectorAll('.duration-tab');
         allTabs.forEach(t => t.classList.remove('active'));
 
-        // Default active tab: "Single Cycle" (idx 0).
-        if (allTabs.length) {
-            allTabs[0].classList.add('active');
+        // Default active tab: the one that matches the current state.
+        // If state is 0, that's "Single Cycle". If it's a real month
+        // value, that's the matching multi-month tab.
+        let activeTab = container.querySelector(`[data-months="${AppState.selectedDurationMonths}"]`);
+
+        // Fallback: if for any reason no matching tab exists, default to
+        // "Single Cycle" so the UI is always in a valid state.
+        if (!activeTab && allTabs.length) {
+            activeTab = allTabs[0];
+            AppState.selectedDurationMonths = 0;
+        }
+
+        if (activeTab) {
+            activeTab.classList.add('active');
         }
 
         allTabs.forEach(btn => {
             btn.addEventListener('click', () => {
-                const months = parseInt(btn.dataset.months, 10);
-                const isSingleCycle = btn.querySelector('.tab-title').textContent.trim() === 'Single Cycle';
-                const nextMonths = isSingleCycle ? 1 : months;
+                const selectedMonths = parseInt(btn.dataset.months, 10);
 
-                if (nextMonths === AppState.selectedDurationMonths &&
+                if (selectedMonths === AppState.selectedDurationMonths &&
                     btn.classList.contains('active')) return;
 
-                AppState.selectedDurationMonths = nextMonths;
+                AppState.selectedDurationMonths = selectedMonths;
 
                 // Only one active tab.
                 allTabs.forEach(b => b.classList.remove('active'));
@@ -1887,11 +1892,8 @@
         const el = document.getElementById('mode-explainer');
         if (!el) return;
 
-        // Check whether the currently active tab is "Single Cycle" or a month-based one.
-        const activeTab = document.querySelector('.duration-tab.active');
-        const isSingleCycle = activeTab
-            ? activeTab.querySelector('.tab-title').textContent.trim() === 'Single Cycle'
-            : AppState.selectedDurationMonths === 1 && false;
+        // Check the state directly. 0 means "Single Cycle".
+        const isSingleCycle = AppState.selectedDurationMonths === 0;
 
         if (!isSingleCycle) {
             const months = AppState.selectedDurationMonths;
@@ -2093,11 +2095,8 @@
             return;
         }
 
-        // Determine whether the active duration tab is "Single Cycle".
-        const activeTab = document.querySelector('.duration-tab.active');
-        const isSingleCycle = activeTab
-            ? activeTab.querySelector('.tab-title').textContent.trim() === 'Single Cycle'
-            : true;
+        // Check the state directly. 0 means "Single Cycle".
+        const isSingleCycle = AppState.selectedDurationMonths === 0;
 
         if (isSingleCycle) {
             renderSingleCycleProjection(panel, amount);
@@ -2443,7 +2442,12 @@
             return;
         }
 
-        const autoCompoundMonths = AppState.selectedDurationMonths;
+        // FIXED: Translate the frontend's 0 (single cycle) to the
+        // backend's expected 1 (single cycle) while preserving the
+        // true month count for multi-month contracts.
+        const autoCompoundMonths = AppState.selectedDurationMonths === 0
+            ? 1
+            : AppState.selectedDurationMonths;
 
         AppState.processingLock = true;
         const btn = document.getElementById('purchase-button');
