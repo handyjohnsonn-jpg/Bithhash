@@ -1990,11 +1990,11 @@
     // ------------------------------------------------------------
     // Mirrors the backend's calculateContractProjection exactly:
     //   - Fee is charged on the incoming balance of EVERY cycle.
+    //   - Month 1 starts from GROSS principal ($1,000).
     //   - Each cycle's return becomes the next cycle's incoming
     //     balance within the SAME month.
-    //   - At each month boundary, the month's compounded result
-    //     is credited as that month's payout, and the principal
-    //     resets to the original net starting value.
+    //   - At each month boundary, the principal resets to the
+    //     original net starting value (gross − first-cycle fee).
     //
     // Total Return the user receives = SUM of all monthly payouts.
     // =============================================
@@ -2006,41 +2006,53 @@
         const planReturnDecimal = AppState.percentage / 100;
         const feePercent = AppState.cycleFeePercent / 100;
 
-        // First cycle fee is charged on the gross principal
+        // Derive the first-cycle net principal for the month-boundary
+        // reset used by months 2..N. The first-cycle fee is charged
+        // ONCE inside the loop below — NOT pre-deducted here.
         const firstCycleFeeUSD = principalUSD * feePercent;
         const netPrincipalUSD = principalUSD - firstCycleFeeUSD;
 
-        let totalFeesUSD = firstCycleFeeUSD;
+        // Fee accumulator starts at zero. The loop charges every fee,
+        // including cycle 1 of month 1. This prevents double counting.
+        let totalFeesUSD = 0;
         let totalReturnUSD = 0;
         const monthlyBreakdown = [];
 
-        // For each month, the incoming balance starts at the original
-        // net principal (month boundary reset) and compounds across all
-        // cycles inside that month.
+        // Month 1 starts at GROSS principal. Months 2..N start at the
+        // original net principal (month-boundary reset).
+        let monthStartingPrincipalUSD = principalUSD;
+
         for (let month = 1; month <= months; month++) {
-            let monthIncomingUSD = netPrincipalUSD;
+            let monthIncomingUSD = monthStartingPrincipalUSD;
             let monthFeesUSD = 0;
+            let monthReturnUSD = 0;
 
             for (let cycle = 1; cycle <= cyclesPerMonth; cycle++) {
+                // Fee charged at the start of EVERY cycle on the incoming balance.
                 const cycleFeeUSD = monthIncomingUSD * feePercent;
                 monthFeesUSD += cycleFeeUSD;
-                const cycleNetUSD = monthIncomingUSD - cycleFeeUSD;
-                monthIncomingUSD = cycleNetUSD * (1 + planReturnDecimal);
-            }
 
-            const monthReturnUSD = monthIncomingUSD;
-            const monthProfitUSD = monthReturnUSD - netPrincipalUSD;
+                const cycleNetUSD = monthIncomingUSD - cycleFeeUSD;
+                const cycleReturnUSD = cycleNetUSD * (1 + planReturnDecimal);
+
+                monthIncomingUSD = cycleReturnUSD;
+                monthReturnUSD = cycleReturnUSD;
+            }
 
             totalFeesUSD += monthFeesUSD;
             totalReturnUSD += monthReturnUSD;
 
             monthlyBreakdown.push({
                 month,
-                startingValue: netPrincipalUSD,
+                startingValue: monthStartingPrincipalUSD,
                 payout: monthReturnUSD,
-                profit: monthProfitUSD,
+                profit: monthReturnUSD - monthStartingPrincipalUSD,
                 fees: monthFeesUSD
             });
+
+            // Month-boundary reset: months 2..N start from the original
+            // net principal (gross minus the first-cycle fee).
+            monthStartingPrincipalUSD = netPrincipalUSD;
         }
 
         const totalProfitUSD = totalReturnUSD - principalUSD;
