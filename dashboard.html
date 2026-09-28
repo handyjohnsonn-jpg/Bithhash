@@ -9751,7 +9751,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                             <span class="section-icon-badge"><i class="fas fa-arrow-trend-up"></i></span>
                             <div>
                                 <div class="section-title">Active Mining Contracts</div>
-                                <div class="premium-section-kicker">Live performance and progress of your mining portfolio</div>
+                                <div class="premium-section-kicker">Live performance and progress of your hashrate rentals</div>
                             </div>
                         </div>
                         <div class="mining-contract-toggle" role="group" aria-label="Mining contract view">
@@ -12430,12 +12430,12 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 let newRowsHtml = '';
                 investments.forEach(investment => {
                     const planName = investment.planName || 'Cloud Mining Plan';
-                    const amount = investment.amount || 0;
-                    const durationHours = investment.durationHours || 0;
-                    const roiPercentage = investment.profitPercentage || 0;
-                    const currentProfitBTC = investment.currentProfitBTC || 0;
-                    const currentProfitUSD = investment.currentProfitUSD || 0;
-                    const maturityDate = investment.maturityDate || 'N/A';
+                    const amount = investment.principal?.netUSD || 0;
+                    const durationHours = investment.planDetails?.durationHours || 0;
+                    const roiPercentage = investment.planDetails?.percentage || 0;
+                    const currentProfitBTC = investment.returns?.cumulative?.netProfitBTC || 0;
+                    const currentProfitUSD = investment.returns?.cumulative?.netProfitUSD || 0;
+                    const maturityDate = investment.timing?.maturityDate || 'N/A';
                     const statusText = investment.statusText || 'Pending';
                     const statusClass = investment.statusClass || 'pending';
                     newRowsHtml += `<tr><td><strong>${planName}</strong></td><td>$${formatNumberWithCommas(amount, 2)}</td><td>${durationHours} hrs</td><td><span class="roi-badge">${roiPercentage}%</span></td><td class="profit-positive">+${formatNumberWithCommas(currentProfitBTC, 8)} BTC</td><td class="profit-positive">+$${formatNumberWithCommas(currentProfitUSD, 2)}</td><td>${maturityDate}</td><td><span class="status-badge ${statusClass}">${statusText}</span></td></tr>`;
@@ -12457,7 +12457,19 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             if (!countdownInterval) countdownInterval = setInterval(() => { loadInvestments(); }, 1000);
             let cardsHtml = `<div class="mining-contracts-grid">`;
             pageItems.forEach(inv => {
-                const planName = inv.planName || 'Cloud Mining', amount = inv.amount || 0, durationHours = inv.durationHours || 0, roiPercentage = inv.profitPercentage || 0, currentProfitBTC = inv.currentProfitBTC || 0, currentProfitUSD = inv.currentProfitUSD || 0, maturityDate = inv.maturityDate || 'N/A', statusText = inv.statusText || 'Pending', statusClass = inv.statusClass || 'pending', progressPercentage = Math.max(0, Math.min(100, Number(inv.progressPercentage) || 0)), hashrateValue = inv.hashrate?.value || '0.0', hashrateUnit = inv.hashrate?.unit || 'TH/s', lastUpdated = inv.lastUpdated || new Date().toLocaleTimeString();
+                const planName = inv.planName || 'Cloud Mining';
+                const amount = inv.principal?.netUSD || 0;
+                const durationHours = inv.planDetails?.durationHours || 0;
+                const roiPercentage = inv.planDetails?.percentage || 0;
+                const currentProfitBTC = inv.returns?.cumulative?.netProfitBTC || 0;
+                const currentProfitUSD = inv.returns?.cumulative?.netProfitUSD || 0;
+                const maturityDate = inv.timing?.maturityDate || 'N/A';
+                const statusText = inv.statusText || 'Pending';
+                const statusClass = inv.statusClass || 'pending';
+                const progressPercentage = inv.progress?.contractPercent || 0;
+                const hashrateValue = inv.hashrate?.value || 0;
+                const hashrateUnit = inv.hashrate?.unit || 'TH/s';
+                const lastUpdated = inv.lastUpdated || new Date().toLocaleTimeString();
                 cardsHtml += `<article class="mining-contract-card"><div class="mining-header"><div class="mining-plan-wrap"><span class="mining-plan-icon"><i class="fas fa-microchip"></i></span><div><span class="mining-plan">${planName}</span><span class="mining-contract-label">Cloud mining contract</span></div></div><span class="mining-status ${statusClass}">${statusText}</span></div><div class="mining-profit-hero"><span>Profit earned</span><strong>+$${formatNumberWithCommas(currentProfitUSD, 2)}</strong><small>+${formatNumberWithCommas(currentProfitBTC, 8)} BTC</small></div><div class="mining-metric-grid"><div><span>Investment</span><strong>$${formatNumberWithCommas(amount, 2)}</strong></div><div><span>ROI</span><strong class="accent-value">${roiPercentage}%</strong></div><div><span>Duration</span><strong>${durationHours} hrs</strong></div><div><span>Hashrate</span><strong>${hashrateValue} ${hashrateUnit}</strong></div></div><div class="mining-progress-block"><div class="mining-progress-meta"><span>Contract progress</span><strong>${progressPercentage.toFixed(0)}%</strong></div><div class="mining-progress"><div class="bar" style="width:${progressPercentage}%;"></div></div></div><div class="mining-card-footer"><div><span class="dot"></span><span>Mining active</span></div><span><i class="far fa-calendar"></i> ${maturityDate}</span></div><div class="mining-timestamp">Updated ${lastUpdated}</div></article>`;
             });
             container.innerHTML = cardsHtml + `</div>`;
@@ -12473,7 +12485,15 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             const pageItems = investments.slice(startIndex, startIndex + miningContractsPerPage);
             let rows = '';
             pageItems.forEach(investment => {
-                const planName = investment.planName || 'Cloud Mining Plan', amount = investment.amount || 0, durationHours = investment.durationHours || 0, roiPercentage = investment.profitPercentage || 0, currentProfitBTC = investment.currentProfitBTC || 0, currentProfitUSD = investment.currentProfitUSD || 0, maturityDate = investment.maturityDate || 'N/A', statusText = investment.statusText || 'Pending', statusClass = investment.statusClass || 'pending';
+                const planName = investment.planName || 'Cloud Mining Plan';
+                const amount = investment.principal?.netUSD || 0;
+                const durationHours = investment.planDetails?.durationHours || 0;
+                const roiPercentage = investment.planDetails?.percentage || 0;
+                const currentProfitBTC = investment.returns?.cumulative?.netProfitBTC || 0;
+                const currentProfitUSD = investment.returns?.cumulative?.netProfitUSD || 0;
+                const maturityDate = investment.timing?.maturityDate || 'N/A';
+                const statusText = investment.statusText || 'Pending';
+                const statusClass = investment.statusClass || 'pending';
                 rows += `<tr><td><strong>${planName}</strong></td><td>$${formatNumberWithCommas(amount,2)}</td><td>${durationHours} hrs</td><td><span class="roi-badge">${roiPercentage}%</span></td><td class="profit-positive">+${formatNumberWithCommas(currentProfitBTC,8)} BTC</td><td class="profit-positive">+$${formatNumberWithCommas(currentProfitUSD,2)}</td><td>${maturityDate}</td><td><span class="status-badge ${statusClass}">${statusText}</span></td></tr>`;
             });
             container.innerHTML = `<div class="investments-table-container"><table class="investments-table"><thead><tr><th>Mining Plan</th><th>Investment (USD)</th><th>Duration</th><th>ROI</th><th>Profit Earned (BTC)</th><th>Profit Earned (USD)</th><th>Maturity Date</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`;
