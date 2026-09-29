@@ -992,20 +992,83 @@
         }
 
         .breakdown-row {
-            display: flex;
-            justify-content: space-between;
+            display: grid;
+            grid-template-columns: 1.3fr 1fr 1fr 1fr;
             gap: 8px;
+            align-items: center;
             padding: 7px 0;
             border-bottom: 1px solid var(--border);
-            font-size: .75rem;
+            font-size: .72rem;
             color: var(--text-secondary);
             min-width: 0;
         }
         .breakdown-row:last-child { border-bottom: 0; }
+
+        .breakdown-row .month-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            color: var(--text-primary);
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .breakdown-row .final-badge {
+            font-size: .55rem;
+            padding: 2px 5px;
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            border-radius: 4px;
+            color: var(--accent);
+            font-weight: 700;
+            letter-spacing: .3px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .breakdown-row .amount {
+            text-align: right;
+            white-space: nowrap;
+            font-family: 'Manrope', sans-serif;
+        }
+
         .breakdown-row .profit {
             color: var(--positive);
             font-weight: 600;
+            text-align: right;
             white-space: nowrap;
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .breakdown-row .payout {
+            color: var(--text-primary);
+            font-weight: 600;
+            text-align: right;
+            white-space: nowrap;
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .breakdown-row .payout.final {
+            color: var(--accent);
+        }
+
+        .breakdown-row.header {
+            font-size: .58rem;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            color: var(--text-muted);
+            font-weight: 700;
+            padding: 4px 0;
+            border-bottom: 1px solid var(--border-strong);
+        }
+
+        .breakdown-row.header > span {
+            text-align: right;
+        }
+
+        .breakdown-row.header > span:first-child {
+            text-align: left;
         }
 
         /* Purchase button */
@@ -1163,12 +1226,19 @@
 
             .details-panel, .features-panel, .investment-panel { padding: 18px 16px; }
 
-            .compound-tab { font-size: .68rem; padding: 9px 3px; }
-            .compound-info { font-size: .68rem; }
-
             .duration-tab { padding: 11px 12px; }
             .duration-tab .tab-title { font-size: .8rem; }
             .duration-tab .tab-desc { font-size: .64rem; }
+
+            .breakdown-row {
+                grid-template-columns: 1.3fr 1fr 1fr;
+            }
+            .breakdown-row > span:nth-child(2) {
+                display: none;
+            }
+            .breakdown-row.header > span:nth-child(2) {
+                display: none;
+            }
         }
 
         @media (max-width: 480px) {
@@ -1371,6 +1441,22 @@
     <script>
     // =============================================
     // CLOUD MINING PAGE — FULLY BACKEND-DRIVEN
+    //
+    // ============================================================
+    // PAYOUT MODEL — "PROFIT-ONLY UNTIL FINAL MONTH"
+    // ============================================================
+    // Matches the backend exactly:
+    //
+    //   Month 1              → starts from GROSS principal
+    //   Months 2..N          → start from NET principal (gross − 1st fee)
+    //   Every cycle          → charges feePercent on incoming balance,
+    //                          applies plan.percentage, passes result
+    //                          forward as the next cycle's incoming
+    //   Non-final month end  → user receives PROFIT ONLY
+    //   Final month end      → user receives PRINCIPAL + PROFIT
+    //
+    // `totalReturn` = SUM of actual cash payouts (what user really gets)
+    // `totalProfit` = totalReturn − gross principal
     // =============================================
     const API_BASE = 'https://bithash-backend-hz1a.onrender.com';
     const BTC_LOGO = 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png';
@@ -1424,8 +1510,8 @@
         selectedBalanceType: 'main',
         selectedBalanceBTC: 0,
         selectedBalanceUSD: 0,
-        // FIXED: 0 represents "Single Cycle", while 1, 3, 6, 9, 12 represent
-        // the number of months for a multi-month contract.
+        // 0 represents "Single Cycle". 1, 3, 6, 9, 12 represent the
+        // number of months for a multi-month contract.
         selectedDurationMonths: 0,
         cyclesPerMonth: 1,
         // Guard
@@ -1667,8 +1753,7 @@
 
         // Defaults
         AppState.selectedBalanceType = 'main';
-        // FIXED: Default to "Single Cycle" (0), not 1.
-        AppState.selectedDurationMonths = 0;
+        AppState.selectedDurationMonths = 0; // Single cycle by default
         AppState.breakdownExpanded = false;
     }
 
@@ -1803,12 +1888,11 @@
     function renderDurationTabs() {
         const container = document.getElementById('duration-tabs');
 
-        // FIXED: "Single Cycle" uses a distinct data value of 0.
-        // "1 Month" uses data value 1. This makes the two options
-        // unambiguously distinguishable in state and in the payload.
+        // "Single Cycle" uses data value 0.
+        // "1 Month" uses data value 1.
         const options = [
             {
-                months: 0, // <-- CRITICAL: 0 for "Single Cycle"
+                months: 0,
                 title: 'Single Cycle',
                 icon: 'fa-clock',
                 desc: `One ${AppState.durationHours}h cycle. Returns paid at cycle end.`
@@ -1824,7 +1908,7 @@
 
             sortedMonths.forEach(m => {
                 options.push({
-                    months: m, // 1, 3, 6, 9, 12
+                    months: m,
                     title: `${m} Month${m > 1 ? 's' : ''}`,
                     icon: 'fa-calendar',
                     desc: `Renews every cycle for ${m} month${m > 1 ? 's' : ''}.`
@@ -1844,17 +1928,11 @@
             </button>
         `).join('');
 
-        // Apply active state correctly — only one tab active at a time.
         const allTabs = container.querySelectorAll('.duration-tab');
         allTabs.forEach(t => t.classList.remove('active'));
 
-        // Default active tab: the one that matches the current state.
-        // If state is 0, that's "Single Cycle". If it's a real month
-        // value, that's the matching multi-month tab.
         let activeTab = container.querySelector(`[data-months="${AppState.selectedDurationMonths}"]`);
 
-        // Fallback: if for any reason no matching tab exists, default to
-        // "Single Cycle" so the UI is always in a valid state.
         if (!activeTab && allTabs.length) {
             activeTab = allTabs[0];
             AppState.selectedDurationMonths = 0;
@@ -1873,7 +1951,6 @@
 
                 AppState.selectedDurationMonths = selectedMonths;
 
-                // Only one active tab.
                 allTabs.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
 
@@ -1892,7 +1969,6 @@
         const el = document.getElementById('mode-explainer');
         if (!el) return;
 
-        // Check the state directly. 0 means "Single Cycle".
         const isSingleCycle = AppState.selectedDurationMonths === 0;
 
         if (!isSingleCycle) {
@@ -1902,7 +1978,7 @@
                 <i class="fas fa-calendar"></i>
                 <span>
                     <strong>Multi-Month Contract:</strong>
-                    Your contract runs automatically every ${AppState.durationHours} hours for ${months} month${months > 1 ? 's' : ''} (${totalCycles} total cycles). At the end of each month, your mining returns are credited to your Matured Wallet and a new month begins. Final payout lands in your Matured Wallet at the end of month ${months}.
+                    Your contract runs automatically every ${AppState.durationHours} hours for ${months} month${months > 1 ? 's' : ''} (${totalCycles} total cycles). Months 1–${months - 1} pay <strong>profit only</strong> to your Matured Wallet — the principal stays locked and continues mining. Month ${months} pays <strong>principal + profit</strong> and completes the contract.
                 </span>
             `;
         } else {
@@ -1910,7 +1986,7 @@
                 <i class="fas fa-clock"></i>
                 <span>
                     <strong>Single Cycle:</strong>
-                    Your contract runs for ${AppState.durationHours} hours. When the cycle ends, your returns are credited to your Matured Wallet.
+                    Your contract runs for ${AppState.durationHours} hours. When the cycle ends, your principal + profit are credited to your Matured Wallet.
                 </span>
             `;
         }
@@ -1965,6 +2041,9 @@
 
     // =============================================
     // PROJECTION: SINGLE CYCLE
+    // ------------------------------------------------------------
+    // Single-cycle contract is a full contract of one cycle.
+    // Payout = principal + profit.
     // =============================================
     function calculateSingleCycleProjection(principalUSD) {
         if (principalUSD <= 0) return null;
@@ -1983,7 +2062,9 @@
             cycleReturnUSD,
             cycleProfitUSD,
             hashpower,
-            roiPercent
+            roiPercent,
+            // For a single-cycle contract, payout = principal + profit.
+            payoutUSD: cycleReturnUSD
         };
     }
 
@@ -1991,14 +2072,16 @@
     // PROJECTION: MULTI-MONTH
     // ------------------------------------------------------------
     // Mirrors the backend's calculateContractProjection exactly:
-    //   - Fee is charged on the incoming balance of EVERY cycle.
-    //   - Month 1 starts from GROSS principal ($1,000).
-    //   - Each cycle's return becomes the next cycle's incoming
-    //     balance within the SAME month.
-    //   - At each month boundary, the principal resets to the
-    //     original net starting value (gross − first-cycle fee).
     //
-    // Total Return the user receives = SUM of all monthly payouts.
+    //   • Month 1 starts from GROSS principal.
+    //   • Months 2..N start from the ORIGINAL NET principal.
+    //   • Every cycle charges feePercent on its incoming balance,
+    //     applies plan.percentage, passes result forward.
+    //   • Non-final month end → user receives PROFIT ONLY.
+    //   • Final month end     → user receives PRINCIPAL + PROFIT.
+    //
+    // The returned `totalReturn` is the SUM of actual cash payouts
+    // (what the user really gets), NOT the sum of ending balances.
     // =============================================
     function calculateMultiMonthProjection(principalUSD) {
         if (principalUSD <= 0) return null;
@@ -2006,58 +2089,68 @@
         const months = AppState.selectedDurationMonths;
         const cyclesPerMonth = AppState.cyclesPerMonth;
         const planReturnDecimal = AppState.percentage / 100;
-        const feePercent = AppState.cycleFeePercent / 100;
+        const feeDecimal = AppState.cycleFeePercent / 100;
 
-        // Derive the first-cycle net principal for the month-boundary
-        // reset used by months 2..N. The first-cycle fee is charged
-        // ONCE inside the loop below — NOT pre-deducted here.
-        const firstCycleFeeUSD = principalUSD * feePercent;
+        // First-cycle fee and net principal (reused by months 2..N)
+        const firstCycleFeeUSD = principalUSD * feeDecimal;
         const netPrincipalUSD = principalUSD - firstCycleFeeUSD;
 
-        // Fee accumulator starts at zero. The loop charges every fee,
-        // including cycle 1 of month 1. This prevents double counting.
+        // Fee and payout accumulators
         let totalFeesUSD = 0;
-        let totalReturnUSD = 0;
+        let totalPayoutUSD = 0;
         const monthlyBreakdown = [];
 
-        // Month 1 starts at GROSS principal. Months 2..N start at the
-        // original net principal (month-boundary reset).
+        // Month 1 starts at gross principal.
+        // Months 2..N start at the original net principal.
         let monthStartingPrincipalUSD = principalUSD;
 
         for (let month = 1; month <= months; month++) {
+            const isFinalMonth = (month === months);
+
             let monthIncomingUSD = monthStartingPrincipalUSD;
             let monthFeesUSD = 0;
-            let monthReturnUSD = 0;
+            let monthEndingValueUSD = monthStartingPrincipalUSD;
 
             for (let cycle = 1; cycle <= cyclesPerMonth; cycle++) {
-                // Fee charged at the start of EVERY cycle on the incoming balance.
-                const cycleFeeUSD = monthIncomingUSD * feePercent;
+                // Fee on incoming balance of this cycle
+                const cycleFeeUSD = monthIncomingUSD * feeDecimal;
                 monthFeesUSD += cycleFeeUSD;
 
                 const cycleNetUSD = monthIncomingUSD - cycleFeeUSD;
                 const cycleReturnUSD = cycleNetUSD * (1 + planReturnDecimal);
 
+                // Next cycle's incoming balance
                 monthIncomingUSD = cycleReturnUSD;
-                monthReturnUSD = cycleReturnUSD;
+                monthEndingValueUSD = cycleReturnUSD;
             }
 
+            const monthProfitUSD = monthEndingValueUSD - monthStartingPrincipalUSD;
+
+            // Payout composition:
+            //   Non-final month → profit only
+            //   Final month     → principal + profit (full ending value)
+            const monthPayoutUSD = isFinalMonth
+                ? monthEndingValueUSD
+                : monthProfitUSD;
+
             totalFeesUSD += monthFeesUSD;
-            totalReturnUSD += monthReturnUSD;
+            totalPayoutUSD += monthPayoutUSD;
 
             monthlyBreakdown.push({
                 month,
-                startingValue: monthStartingPrincipalUSD,
-                payout: monthReturnUSD,
-                profit: monthReturnUSD - monthStartingPrincipalUSD,
-                fees: monthFeesUSD
+                isFinalMonth,
+                startingPrincipalUSD: monthStartingPrincipalUSD,
+                endingValueUSD: monthEndingValueUSD,
+                payoutUSD: monthPayoutUSD,
+                profitUSD: monthProfitUSD,
+                feesPaidUSD: monthFeesUSD
             });
 
-            // Month-boundary reset: months 2..N start from the original
-            // net principal (gross minus the first-cycle fee).
+            // Month-boundary reset for months 2..N
             monthStartingPrincipalUSD = netPrincipalUSD;
         }
 
-        const totalProfitUSD = totalReturnUSD - principalUSD;
+        const totalProfitUSD = totalPayoutUSD - principalUSD;
         const hashpower = calculateHashpowerForAmount(netPrincipalUSD);
         const roiPercent = principalUSD > 0 ? (totalProfitUSD / principalUSD) * 100 : 0;
 
@@ -2065,9 +2158,10 @@
             grossInvestmentUSD: principalUSD,
             netPrincipalUSD,
             totalFeesUSD,
-            totalReturnUSD,
+            // NOTE: totalReturnUSD is the ACTUAL cash paid to the user
+            totalReturnUSD: totalPayoutUSD,
             totalProfitUSD,
-            totalPayoutUSD: totalReturnUSD,
+            totalPayoutUSD,
             hashpower,
             roiPercent,
             months,
@@ -2095,7 +2189,6 @@
             return;
         }
 
-        // Check the state directly. 0 means "Single Cycle".
         const isSingleCycle = AppState.selectedDurationMonths === 0;
 
         if (isSingleCycle) {
@@ -2149,11 +2242,11 @@
                     <span class="value">${formatFiat(p.netPrincipalUSD)}</span>
                 </div>
                 <div class="projection-item highlight-green">
-                    <span class="label">Gross Return</span>
-                    <span class="value">${formatFiat(p.cycleReturnUSD)}</span>
+                    <span class="label">Payout (Principal + Profit)</span>
+                    <span class="value">${formatFiat(p.payoutUSD)}</span>
                 </div>
                 <div class="projection-item highlight-green">
-                    <span class="label">Net Return</span>
+                    <span class="label">Net Profit</span>
                     <span class="value">+${formatFiat(p.cycleProfitUSD)}</span>
                 </div>
                 <div class="projection-item">
@@ -2168,7 +2261,7 @@
 
             <div class="projection-note">
                 <i class="fas fa-info-circle"></i>
-                <span>At the end of the cycle, ${formatFiat(p.cycleReturnUSD)} will be credited to your Matured Wallet. The ${AppState.cycleFeePercent}% cycle fee has already been deducted from your gross investment.</span>
+                <span>At the end of the cycle, <strong>${formatFiat(p.payoutUSD)}</strong> (principal + profit) will be credited to your Matured Wallet. The ${AppState.cycleFeePercent}% cycle fee has already been deducted from your gross investment.</span>
             </div>
         `;
     }
@@ -2192,9 +2285,13 @@
 
         const breakdownHtml = p.monthlyBreakdown.map(m => `
             <div class="breakdown-row">
-                <span>Month ${m.month}</span>
-                <span>Payout ${formatFiat(m.payout)}</span>
-                <span class="profit">+${formatFiat(m.profit)}</span>
+                <span class="month-label">
+                    Month ${m.month}
+                    ${m.isFinalMonth ? '<span class="final-badge">Final</span>' : ''}
+                </span>
+                <span class="amount">${formatFiat(m.startingPrincipalUSD)}</span>
+                <span class="payout ${m.isFinalMonth ? 'final' : ''}">${formatFiat(m.payoutUSD)}</span>
+                <span class="profit">+${formatFiat(m.profitUSD)}</span>
             </div>
         `).join('');
 
@@ -2229,11 +2326,11 @@
                     <span class="value">-${formatFiat(p.totalFeesUSD)}</span>
                 </div>
                 <div class="projection-item highlight-green">
-                    <span class="label">Gross Return</span>
+                    <span class="label">Total Payout (Sum of Months)</span>
                     <span class="value">${formatFiat(p.totalReturnUSD)}</span>
                 </div>
                 <div class="projection-item highlight-green">
-                    <span class="label">Net Return</span>
+                    <span class="label">Net Profit</span>
                     <span class="value">+${formatFiat(p.totalProfitUSD)}</span>
                 </div>
                 <div class="projection-item full-width highlight-green">
@@ -2248,13 +2345,19 @@
                     <i class="fas fa-chevron-${AppState.breakdownExpanded ? 'up' : 'down'}"></i>
                 </button>
                 <div id="breakdown-body" style="display:${AppState.breakdownExpanded ? 'block' : 'none'};">
+                    <div class="breakdown-row header">
+                        <span>Month</span>
+                        <span>Starting Principal</span>
+                        <span>Payout</span>
+                        <span>Profit</span>
+                    </div>
                     ${breakdownHtml}
                 </div>
             </div>
 
             <div class="projection-note" style="margin-top:12px;">
                 <i class="fas fa-info-circle"></i>
-                <span>At the end of each month, your mining returns are credited to your Matured Wallet and a new month begins. Final payout lands in your Matured Wallet at the end of month ${p.months}.</span>
+                <span>Months 1–${p.months - 1} pay <strong>profit only</strong> to your Matured Wallet — the principal stays locked and continues mining. Month ${p.months} pays <strong>principal + profit</strong> and completes the contract.</span>
             </div>
         `;
 
@@ -2312,14 +2415,12 @@
             return false;
         }
 
-        // Only enforce KYC when an admin has explicitly restricted this user
         if (AppState.userContext.adminKycRestricted) {
             errorEl.textContent = '';
             updatePurchaseButton('kyc');
             return false;
         }
 
-        // Only enforce transaction restriction when an admin has explicitly restricted this user
         if (AppState.userContext.adminTransactionRestricted) {
             errorEl.textContent = '';
             updatePurchaseButton('txn');
@@ -2442,9 +2543,8 @@
             return;
         }
 
-        // FIXED: Pass the raw selection through unchanged.
+        // Pass the raw selection through unchanged.
         // 0 = Single Cycle, 1/3/6/9/12 = multi-month contract.
-        // The backend now distinguishes 0 (single cycle) from 1 (1-month).
         const autoCompoundMonths = AppState.selectedDurationMonths;
 
         AppState.processingLock = true;
@@ -2472,14 +2572,12 @@
             try { data = await response.json(); } catch { /* noop */ }
 
             if (response.ok) {
-                // FIXED: 1-month now correctly shows the multi-month message.
-                // Only 0 (Single Cycle) shows the single-cycle message.
                 const successMsg = autoCompoundMonths > 0
-                    ? `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated as a ${autoCompoundMonths}-month contract.`
-                    : `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated for one cycle (${AppState.durationHours}h).`;
+                    ? `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated as a ${autoCompoundMonths}-month contract. Months 1–${autoCompoundMonths - 1} pay profit only; month ${autoCompoundMonths} pays principal + profit.`
+                    : `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated for one cycle (${AppState.durationHours}h). Principal + profit will be credited at cycle end.`;
 
                 showNotification('success', 'Purchase Successful', successMsg);
-                setTimeout(() => { window.location.href = 'index'; }, 2200);
+                setTimeout(() => { window.location.href = 'index'; }, 2400);
             } else {
                 throw new Error(data.message || 'Purchase failed');
             }
