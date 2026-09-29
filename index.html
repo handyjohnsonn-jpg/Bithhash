@@ -7562,6 +7562,149 @@
 }
 </style>
 
+
+<!-- PATCH: calculator result layout + monthly payout schedule responsive mapping -->
+<style id="bithash-calculator-responsive-patch-2026-09-29">
+    /* Monthly Net Return reaches the right edge of its result-grid row. */
+    .mining-calculator-section .result-item.monthly-net-return-item {
+        grid-column: span 2;
+        min-width: 0;
+    }
+
+    /*
+     * Monthly Payout Schedule:
+     * Desktop/tablet = Month + three financial columns.
+     * Narrow mobile = Month on its own row, then three equal financial cells.
+     * This keeps Starting Principal, Payout and Profit aligned with their headers.
+     */
+    .calculator-breakdown-body .breakdown-header-row,
+    .calculator-breakdown-body .breakdown-row {
+        grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr));
+    }
+
+    .calculator-breakdown-body .breakdown-header-cell,
+    .calculator-breakdown-body .breakdown-row > span {
+        min-width: 0;
+    }
+
+    @media (max-width: 768px) {
+        .mining-calculator-section .result-item.monthly-net-return-item {
+            grid-column: 1 / -1;
+        }
+
+        .calculator-breakdown-body .breakdown-header-row,
+        .calculator-breakdown-body .breakdown-row {
+            grid-template-columns: minmax(0, 1.15fr) repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .calculator-breakdown-body .breakdown-header-cell {
+            font-size: 0.58rem;
+            line-height: 1.2;
+            white-space: normal;
+            overflow: visible;
+            text-overflow: clip;
+        }
+
+        .calculator-breakdown-body .breakdown-row {
+            padding: 8px 10px;
+        }
+
+        .calculator-breakdown-body .breakdown-row .amount,
+        .calculator-breakdown-body .breakdown-row .payout,
+        .calculator-breakdown-body .breakdown-row .profit {
+            min-width: 0;
+            overflow: visible;
+            text-overflow: clip;
+            white-space: nowrap;
+            font-size: 0.72rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        /*
+         * Compact mobile table:
+         * Month = full width; Starting Principal / Payout / Profit = 3 equal cells.
+         */
+        .calculator-breakdown-body .breakdown-header-row,
+        .calculator-breakdown-body .breakdown-row {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 5px;
+        }
+
+        .calculator-breakdown-body .breakdown-header-row {
+            padding: 6px 8px 8px;
+        }
+
+        .calculator-breakdown-body .breakdown-header-cell:first-child,
+        .calculator-breakdown-body .breakdown-row .month-label {
+            grid-column: 1 / -1;
+        }
+
+        .calculator-breakdown-body .breakdown-header-cell {
+            font-size: 0.55rem;
+            letter-spacing: 0.2px;
+            white-space: normal;
+            overflow: visible;
+            text-overflow: clip;
+        }
+
+        .calculator-breakdown-body .breakdown-header-cell:last-child {
+            text-align: left;
+        }
+
+        .calculator-breakdown-body .breakdown-row {
+            padding: 8px;
+        }
+
+        .calculator-breakdown-body .breakdown-row .month-label {
+            margin-bottom: 1px;
+            font-size: 0.72rem;
+        }
+
+        .calculator-breakdown-body .breakdown-row .amount,
+        .calculator-breakdown-body .breakdown-row .payout,
+        .calculator-breakdown-body .breakdown-row .profit {
+            font-size: 0.68rem;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: visible;
+            text-overflow: clip;
+            text-align: left;
+        }
+
+        .calculator-breakdown-toggle {
+            padding: 11px 12px;
+        }
+
+        .calculator-breakdown-toggle .toggle-label {
+            gap: 8px;
+        }
+
+        .calculator-breakdown-toggle .toggle-label i {
+            width: 16px;
+            flex: 0 0 16px;
+        }
+    }
+
+    @media (max-width: 360px) {
+        .calculator-breakdown-body .breakdown-row {
+            gap: 4px;
+            padding: 7px 6px;
+        }
+
+        .calculator-breakdown-body .breakdown-header-cell {
+            font-size: 0.5rem;
+        }
+
+        .calculator-breakdown-body .breakdown-row .amount,
+        .calculator-breakdown-body .breakdown-row .payout,
+        .calculator-breakdown-body .breakdown-row .profit {
+            font-size: 0.63rem;
+        }
+    }
+</style>
+
 </head>
 <body>
 
@@ -11079,7 +11222,7 @@
                 <div class="calculator-breakdown-container">
                     <button type="button" class="calculator-breakdown-toggle" id="calculator-breakdown-toggle" aria-expanded="false">
                         <span class="toggle-label">
-                            <i class="fas fa-list-ul"></i>
+                            <i class="fas fa-list-ul" style="color: var(--accent);"></i>
                             <span>View Monthly Payout Schedule</span>
                         </span>
                         <i class="fas fa-chevron-down toggle-chevron"></i>
@@ -11153,7 +11296,7 @@
                             <span class="fiat-eq">≈ ${formatUSD(capitalUSD)}</span>
                         </div>
                     </div>
-                    <div class="result-item">
+                    <div class="result-item monthly-net-return-item">
                         <div class="result-label">Monthly Net Return</div>
                         <div class="result-value net-return">
                             <img src="${btcLogo}" class="btc-logo" alt="BTC">
