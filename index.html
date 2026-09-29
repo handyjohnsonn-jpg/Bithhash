@@ -6840,6 +6840,660 @@
 }
 </style>
 
+<!-- ========================================================= -->
+<!-- CALCULATOR UPGRADES: Contract Duration + Monthly Schedule -->
+<!-- ========================================================= -->
+<style id="bithash-calculator-upgrade-2026-09-28">
+/* ----- Contract Duration: premium, organized, modern ----- */
+.calculator-duration-options {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.calculator-duration-btn {
+    position: relative;
+    padding: 18px 8px 14px;
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0.01) 100%);
+    color: var(--text-secondary);
+    border-radius: 14px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 78px;
+    letter-spacing: 0.2px;
+    overflow: hidden;
+}
+
+.calculator-duration-btn .duration-label {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.1;
+    letter-spacing: -0.2px;
+}
+
+.calculator-duration-btn .duration-sub {
+    font-size: 0.62rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    line-height: 1.2;
+}
+
+.calculator-duration-btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.calculator-duration-btn:hover:not(.active) {
+    border-color: rgba(247, 166, 0, 0.35);
+    background: linear-gradient(180deg, rgba(247, 166, 0, 0.06) 0%, rgba(247, 166, 0, 0.01) 100%);
+    transform: translateY(-2px);
+}
+
+.calculator-duration-btn:hover:not(.active)::before {
+    opacity: 0.5;
+}
+
+.calculator-duration-btn.active {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+    border-color: var(--accent);
+    color: #000000;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(247, 166, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.calculator-duration-btn.active .duration-label {
+    color: #000000;
+}
+
+.calculator-duration-btn.active .duration-sub {
+    color: rgba(0, 0, 0, 0.65);
+}
+
+.calculator-duration-btn.active::before {
+    opacity: 1;
+    background: linear-gradient(90deg, transparent, #000000, transparent);
+}
+
+@media (max-width: 768px) {
+    .calculator-duration-options {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+
+    .calculator-duration-btn {
+        min-height: 70px;
+        padding: 14px 6px 10px;
+    }
+
+    .calculator-duration-btn .duration-label {
+        font-size: 0.95rem;
+    }
+
+    .calculator-duration-btn .duration-sub {
+        font-size: 0.55rem;
+        letter-spacing: 0.4px;
+    }
+}
+
+@media (max-width: 480px) {
+    .calculator-duration-options {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 7px;
+    }
+
+    .calculator-duration-btn {
+        min-height: 64px;
+        padding: 12px 4px 8px;
+        border-radius: 12px;
+    }
+
+    .calculator-duration-btn .duration-label {
+        font-size: 0.88rem;
+    }
+
+    .calculator-duration-btn .duration-sub {
+        font-size: 0.52rem;
+    }
+}
+
+/* ----- Result cards: ensure content never overflows ----- */
+.mining-calculator-section .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+}
+
+.mining-calculator-section .result-item {
+    min-width: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.mining-calculator-section .result-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.25;
+}
+
+.mining-calculator-section .result-value {
+    font-size: clamp(0.85rem, 1.2vw, 1rem);
+    font-weight: 700;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+    line-height: 1.3;
+}
+
+.mining-calculator-section .result-value .btc-logo {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.mining-calculator-section .result-value .fiat-eq {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .mining-calculator-section .result-grid {
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 8px;
+    }
+
+    .mining-calculator-section .result-label {
+        font-size: 0.62rem;
+        letter-spacing: 0.2px;
+    }
+
+    .mining-calculator-section .result-value {
+        font-size: clamp(0.8rem, 3vw, 0.92rem);
+    }
+
+    .mining-calculator-section .result-value .btc-logo {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .mining-calculator-section .result-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+    }
+
+    .mining-calculator-section .result-item.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .mining-calculator-section .result-label {
+        font-size: 0.58rem;
+        letter-spacing: 0.1px;
+    }
+
+    .mining-calculator-section .result-value {
+        font-size: 0.82rem;
+    }
+
+    .mining-calculator-section .result-value .btc-logo {
+        width: 13px;
+        height: 13px;
+    }
+}
+
+/* ----- Monthly Payment Schedule: premium toggle + pagination ----- */
+.calculator-breakdown-container {
+    margin-top: 18px;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+}
+
+.calculator-breakdown-toggle {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: inherit;
+    letter-spacing: 0.2px;
+}
+
+.calculator-breakdown-toggle:hover {
+    background: rgba(247, 166, 0, 0.08);
+    border-color: rgba(247, 166, 0, 0.3);
+    color: var(--text-primary);
+}
+
+.calculator-breakdown-toggle .toggle-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.calculator-breakdown-toggle .toggle-label i {
+    color: var(--accent);
+    font-size: 0.9rem;
+    width: 18px;
+    text-align: center;
+}
+
+.calculator-breakdown-toggle .toggle-chevron {
+    transition: transform 0.3s ease;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.calculator-breakdown-toggle[aria-expanded="true"] .toggle-chevron {
+    transform: rotate(180deg);
+}
+
+.calculator-breakdown-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 10px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease, opacity 0.3s ease, margin 0.3s ease;
+    opacity: 0;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.015);
+}
+
+.calculator-breakdown-body.open {
+    max-height: 400px;
+    opacity: 1;
+    margin-top: 12px;
+    padding: 4px;
+    border-color: var(--border);
+}
+
+.breakdown-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    transition: background 0.15s ease;
+    min-width: 0;
+}
+
+.breakdown-row:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.breakdown-row:not(:last-child) {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.breakdown-row .month-label {
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.breakdown-row .month-label .final-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(34, 139, 34, 0.15);
+    border: 1px solid rgba(34, 139, 34, 0.3);
+    color: #58d458;
+    font-size: 0.55rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.breakdown-row .amount {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.breakdown-row .payout {
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.breakdown-row .payout.final {
+    color: #58d458;
+}
+
+.breakdown-row .profit {
+    font-weight: 600;
+    color: #228B22;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Pagination inside monthly schedule */
+.calculator-breakdown-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 10px 4px 4px;
+    margin-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.calculator-breakdown-pagination .pagination-btn {
+    min-width: 76px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-primary);
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.calculator-breakdown-pagination .pagination-btn:hover:not(:disabled) {
+    background: var(--accent);
+    color: #000000;
+    border-color: var(--accent);
+}
+
+.calculator-breakdown-pagination .pagination-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.calculator-breakdown-pagination .pagination-info {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    min-width: 50px;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .breakdown-row {
+        grid-template-columns: 1.2fr 1fr 1fr 1fr;
+        gap: 6px;
+        padding: 8px 10px;
+        font-size: 0.72rem;
+    }
+
+    .breakdown-row .month-label {
+        font-size: 0.74rem;
+    }
+
+    .breakdown-row .payout,
+    .breakdown-row .profit,
+    .breakdown-row .amount {
+        font-size: 0.72rem;
+    }
+
+    .calculator-breakdown-pagination .pagination-btn {
+        min-width: 66px;
+        height: 32px;
+        font-size: 0.68rem;
+        padding: 0 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .breakdown-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 8px;
+        padding: 8px;
+        font-size: 0.68rem;
+    }
+
+    .breakdown-row .month-label {
+        grid-column: 1 / -1;
+        font-size: 0.72rem;
+        margin-bottom: 2px;
+    }
+
+    .breakdown-row .amount,
+    .breakdown-row .payout,
+    .breakdown-row .profit {
+        font-size: 0.68rem;
+    }
+
+    .breakdown-row .profit {
+        text-align: left;
+    }
+
+    .calculator-breakdown-pagination {
+        gap: 8px;
+        padding: 8px 0 2px;
+    }
+
+    .calculator-breakdown-pagination .pagination-btn {
+        min-width: 58px;
+        height: 30px;
+        font-size: 0.62rem;
+        padding: 0 8px;
+    }
+
+    .calculator-breakdown-pagination .pagination-info {
+        font-size: 0.65rem;
+        min-width: 40px;
+    }
+}
+</style>
+
+<script id="bithash-calculator-upgrade-2026-09-28-js">
+(function () {
+    'use strict';
+
+    var BREAKDOWN_PAGE_SIZE = 5;
+
+    function initBreakdownPagination(containerId) {
+        var container = document.getElementById(containerId);
+        if (!container) return;
+
+        var rows = container.querySelectorAll('.breakdown-row');
+        var totalRows = rows.length;
+        if (totalRows === 0) return;
+
+        var totalPages = Math.ceil(totalRows / BREAKDOWN_PAGE_SIZE);
+
+        // Hide all rows beyond first page
+        for (var i = BREAKDOWN_PAGE_SIZE; i < totalRows; i++) {
+            rows[i].style.display = 'none';
+        }
+
+        // Remove existing pagination if any
+        var existingPag = container.parentElement.querySelector('.calculator-breakdown-pagination');
+        if (existingPag) existingPag.remove();
+
+        if (totalPages <= 1) return;
+
+        var currentPage = 1;
+
+        var pagDiv = document.createElement('div');
+        pagDiv.className = 'calculator-breakdown-pagination';
+        pagDiv.innerHTML =
+            '<button class="pagination-btn" data-bp-prev disabled><i class="fas fa-chevron-left" style="font-size:0.6rem;"></i> Prev</button>' +
+            '<span class="pagination-info">' + currentPage + ' / ' + totalPages + '</span>' +
+            '<button class="pagination-btn" data-bp-next>Next <i class="fas fa-chevron-right" style="font-size:0.6rem;"></i></button>';
+
+        container.parentElement.appendChild(pagDiv);
+
+        var prevBtn = pagDiv.querySelector('[data-bp-prev]');
+        var nextBtn = pagDiv.querySelector('[data-bp-next]');
+        var infoEl = pagDiv.querySelector('.pagination-info');
+
+        function renderPage(page) {
+            currentPage = page;
+            var start = (page - 1) * BREAKDOWN_PAGE_SIZE;
+            var end = start + BREAKDOWN_PAGE_SIZE;
+
+            for (var j = 0; j < totalRows; j++) {
+                if (j >= start && j < end) {
+                    rows[j].style.display = 'grid';
+                } else {
+                    rows[j].style.display = 'none';
+                }
+            }
+
+            infoEl.textContent = page + ' / ' + totalPages;
+            prevBtn.disabled = page <= 1;
+            nextBtn.disabled = page >= totalPages;
+        }
+
+        prevBtn.addEventListener('click', function () {
+            if (currentPage > 1) renderPage(currentPage - 1);
+        });
+
+        nextBtn.addEventListener('click', function () {
+            if (currentPage < totalPages) renderPage(currentPage + 1);
+        });
+    }
+
+    function buildBreakdownHtml(breakdownRows, formatUSD) {
+        if (!Array.isArray(breakdownRows) || breakdownRows.length === 0) return '';
+
+        return '<div class="calculator-breakdown-container">' +
+            '<button type="button" class="calculator-breakdown-toggle" id="calculator-breakdown-toggle" aria-expanded="false">' +
+                '<span class="toggle-label">' +
+                    '<i class="fas fa-list-ul"></i>' +
+                    '<span>View Monthly Payout Schedule</span>' +
+                '</span>' +
+                '<i class="fas fa-chevron-down toggle-chevron"></i>' +
+            '</button>' +
+            '<div class="calculator-breakdown-body" id="calculator-breakdown-body">' +
+                breakdownRows.map(function (m) {
+                    return '<div class="breakdown-row">' +
+                        '<span class="month-label">Month ' + m.month +
+                            (m.isFinalMonth ? '<span class="final-badge">Final</span>' : '') +
+                        '</span>' +
+                        '<span class="amount">' + formatUSD(m.startingPrincipalUSD) + '</span>' +
+                        '<span class="payout' + (m.isFinalMonth ? ' final' : '') + '">' + formatUSD(m.payoutUSD) + '</span>' +
+                        '<span class="profit">+' + formatUSD(m.profitUSD) + '</span>' +
+                    '</div>';
+                }).join('') +
+            '</div>' +
+        '</div>';
+    }
+
+    function wireBreakdownToggle() {
+        var toggle = document.getElementById('calculator-breakdown-toggle');
+        if (!toggle) return;
+
+        toggle.addEventListener('click', function () {
+            var body = document.getElementById('calculator-breakdown-body');
+            var labelEl = this.querySelector('.toggle-label span:last-child');
+            if (!body) return;
+            var isOpen = body.classList.toggle('open');
+            this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            if (labelEl) labelEl.textContent = isOpen ? 'Hide Monthly Payout Schedule' : 'View Monthly Payout Schedule';
+        });
+    }
+
+    // Patch renderCalculatorResults to use new breakdown
+    var originalRender = window.renderCalculatorResults;
+    if (typeof originalRender === 'function') {
+        window.renderCalculatorResults = function (calcData) {
+            originalRender(calcData);
+
+            // After original render, find the breakdown container and re-init pagination
+            setTimeout(function () {
+                var breakdownBody = document.getElementById('calculator-breakdown-body');
+                if (breakdownBody) {
+                    initBreakdownPagination('calculator-breakdown-body');
+                    wireBreakdownToggle();
+                }
+            }, 50);
+        };
+    }
+
+    // Also patch when the results container is first populated (legacy path)
+    document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () {
+            var breakdownBody = document.getElementById('calculator-breakdown-body');
+            if (breakdownBody) {
+                initBreakdownPagination('calculator-breakdown-body');
+                wireBreakdownToggle();
+            }
+        }, 500);
+    });
+})();
+</script>
+<!-- ========================================================= -->
+
 </head>
 <body>
 
@@ -7332,11 +7986,26 @@
                             Contract Duration
                         </label>
                         <div class="calculator-duration-options">
-                            <button class="calculator-duration-btn active" data-duration="1" type="button">1 Month</button>
-                            <button class="calculator-duration-btn" data-duration="3" type="button">3 Months</button>
-                            <button class="calculator-duration-btn" data-duration="6" type="button">6 Months</button>
-                            <button class="calculator-duration-btn" data-duration="9" type="button">9 Months</button>
-                            <button class="calculator-duration-btn" data-duration="12" type="button">12 Months</button>
+                            <button class="calculator-duration-btn active" data-duration="1" type="button">
+                                <span class="duration-label">1</span>
+                                <span class="duration-sub">Month</span>
+                            </button>
+                            <button class="calculator-duration-btn" data-duration="3" type="button">
+                                <span class="duration-label">3</span>
+                                <span class="duration-sub">Months</span>
+                            </button>
+                            <button class="calculator-duration-btn" data-duration="6" type="button">
+                                <span class="duration-label">6</span>
+                                <span class="duration-sub">Months</span>
+                            </button>
+                            <button class="calculator-duration-btn" data-duration="9" type="button">
+                                <span class="duration-label">9</span>
+                                <span class="duration-sub">Months</span>
+                            </button>
+                            <button class="calculator-duration-btn" data-duration="12" type="button">
+                                <span class="duration-label">12</span>
+                                <span class="duration-sub">Months</span>
+                            </button>
                         </div>
                     </div>
 
@@ -10339,15 +11008,15 @@
                 : [];
 
             const breakdownHtml = breakdownRows.length > 0 ? `
-                <div class="result-breakdown-container">
-                    <button type="button" class="plan-features-toggle" id="calculator-breakdown-toggle" aria-expanded="false">
+                <div class="calculator-breakdown-container">
+                    <button type="button" class="calculator-breakdown-toggle" id="calculator-breakdown-toggle" aria-expanded="false">
                         <span class="toggle-label">
-                            <i class="fas fa-list-ul" style="color: var(--accent);"></i>
+                            <i class="fas fa-list-ul"></i>
                             <span>View Monthly Payout Schedule</span>
                         </span>
                         <i class="fas fa-chevron-down toggle-chevron"></i>
                     </button>
-                    <div class="plan-features" id="calculator-breakdown-body">
+                    <div class="calculator-breakdown-body" id="calculator-breakdown-body">
                         ${breakdownRows.map(m => `
                             <div class="breakdown-row">
                                 <span class="month-label">
