@@ -6,11 +6,11 @@
 
     <!-- SEO -->
     <title>BitHash | Cloud Mining Contract</title>
-    <meta name="description" content="Purchase Bitcoin cloud mining hashpower. Choose a single-cycle contract or a multi-month contract with automatic renewal.">
+    <meta name="description" content="Rent Bitcoin cloud mining hashpower. Choose a single-cycle contract or a multi-month contract with automatic renewal.">
     <meta name="robots" content="index, follow">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="BitHash Cloud Mining | Purchase Hashpower">
+    <meta property="og:title" content="BitHash Cloud Mining | Rent Hashpower">
     <meta property="og:description" content="Select your Bitcoin cloud mining contract and start earning.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://www.bithashcapital.live/cloudmining.html">
@@ -19,7 +19,7 @@
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="BitHash Cloud Mining | Purchase Hashpower">
+    <meta name="twitter:title" content="BitHash Cloud Mining | Rent Hashpower">
     <meta name="twitter:description" content="Select your Bitcoin cloud mining contract and start earning.">
     <meta name="twitter:image" content="https://media.bithashcapital.live/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png">
 
@@ -1239,6 +1239,18 @@
             .breakdown-row.header > span:nth-child(2) {
                 display: none;
             }
+
+            /* On mobile, reorder: investment panel first, then features, then details */
+            .cloud-grid {
+                display: flex;
+                flex-direction: column;
+            }
+            .cloud-grid > div:first-child {
+                order: 2;
+            }
+            .cloud-grid > div:last-child {
+                order: 1;
+            }
         }
 
         @media (max-width: 480px) {
@@ -1423,7 +1435,6 @@
 
                             <!-- Purchase button -->
                             <button class="purchase-button state-login" id="purchase-button" disabled>
-                                <i class="fas fa-right-to-bracket"></i>
                                 Login to Rent Hashpower
                             </button>
 
@@ -2261,7 +2272,7 @@
 
             <div class="projection-note">
                 <i class="fas fa-info-circle"></i>
-                <span>At the end of the cycle, <strong>${formatFiat(p.payoutUSD)}</strong> (principal + profit) will be credited to your Matured Wallet.</span>
+                <span>Payout credited at cycle end. Fee already deducted.</span>
             </div>
         `;
     }
@@ -2357,7 +2368,7 @@
 
             <div class="projection-note" style="margin-top:12px;">
                 <i class="fas fa-info-circle"></i>
-                <span>Months 1–${p.months - 1} pay <strong>profit only</strong> to your Matured Wallet — the principal stays locked and continues mining. Month ${p.months} pays <strong>principal + profit</strong> and completes the contract.</span>
+                <span>Months 1–${p.months - 1} pay <strong>profit only</strong> to your Matured Wallet. Month ${p.months} pays <strong>principal + profit</strong>.</span>
             </div>
         `;
 
@@ -2465,15 +2476,15 @@
         } else if (state === 'kyc') {
             btn.classList.add('state-kyc');
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-id-card"></i> Complete KYC';
+            btn.innerHTML = 'Complete KYC';
         } else if (state === 'txn') {
             btn.classList.add('state-txn');
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-plus-circle"></i> Complete a Transaction';
+            btn.innerHTML = 'Complete a Transaction';
         } else if (state === 'insufficient') {
             btn.classList.add('state-insufficient');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-lock"></i> Insufficient Balance';
+            btn.innerHTML = 'Insufficient Balance';
         }
     }
 
@@ -2576,13 +2587,13 @@
                     ? `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated as a ${autoCompoundMonths}-month contract. Months 1–${autoCompoundMonths - 1} pay profit only; month ${autoCompoundMonths} pays principal + profit.`
                     : `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated for one cycle (${AppState.durationHours}h). Principal + profit will be credited at cycle end.`;
 
-                showNotification('success', 'Rental Successful', successMsg);
+                showNotification('success', 'Rental Activated', successMsg);
                 setTimeout(() => { window.location.href = 'index'; }, 2400);
             } else {
                 throw new Error(data.message || 'Rental failed');
             }
         } catch (err) {
-            console.error('Rental error:', err);
+            console.error('Purchase error:', err);
             showNotification('error', 'Rental Failed', err.message || 'Please try again.');
             btn.innerHTML = originalHtml;
             btn.disabled = false;
