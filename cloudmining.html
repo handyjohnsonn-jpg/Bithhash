@@ -1840,7 +1840,7 @@
             },
             {
                 icon: 'fa-clock',
-                label: 'Cycle Duration',
+                label: 'Mining Duration',
                 value: `${AppState.durationHours} hours`
             },
             {
@@ -1989,7 +1989,7 @@
                 <i class="fas fa-calendar"></i>
                 <span>
                     <strong>Multi-Month Contract:</strong>
-                    Your contract runs automatically every ${AppState.durationHours} hours for ${months} month${months > 1 ? 's' : ''} (${totalCycles} total cycles). Months 1–${months - 1} pay <strong>profit only</strong> to your Matured Wallet — the principal stays locked and continues mining. Month ${months} pays <strong>principal + profit</strong> and completes the contract.
+                    Your contract runs automatically every ${AppState.durationHours} hours for ${months} month${months > 1 ? 's' : ''} (${totalCycles} total mining cycles). Months 1–${months - 1} pay <strong>Net Mining Returns only</strong> to your Matured Wallet — Capital deployed stays locked until the last mining cycle to continues. Month ${months} pays <strong>Capital deployed + Net Mining Returns</strong> and completes the contract.
                 </span>
             `;
         } else {
@@ -1997,7 +1997,7 @@
                 <i class="fas fa-clock"></i>
                 <span>
                     <strong>Single Cycle:</strong>
-                    Your contract runs for ${AppState.durationHours} hours. When the cycle ends, your principal + profit are credited to your Matured Wallet.
+                    Your contract runs for ${AppState.durationHours} hours. When the cycle ends, your capital deployed + net mining returns are credited to your Matured Wallet.
                 </span>
             `;
         }
@@ -2054,7 +2054,7 @@
     // PROJECTION: SINGLE CYCLE
     // ------------------------------------------------------------
     // Single-cycle contract is a full contract of one cycle.
-    // Payout = principal + profit.
+    // Payout = capital deployed + net mining returns.
     // =============================================
     function calculateSingleCycleProjection(principalUSD) {
         if (principalUSD <= 0) return null;
@@ -2074,7 +2074,7 @@
             cycleProfitUSD,
             hashpower,
             roiPercent,
-            // For a single-cycle contract, payout = principal + profit.
+            // For a single-cycle contract, payout = capital deployed + net mining returns.
             payoutUSD: cycleReturnUSD
         };
     }
@@ -2088,8 +2088,8 @@
     //   • Months 2..N start from the ORIGINAL NET principal.
     //   • Every cycle charges feePercent on its incoming balance,
     //     applies plan.percentage, passes result forward.
-    //   • Non-final month end → user receives PROFIT ONLY.
-    //   • Final month end     → user receives PRINCIPAL + PROFIT.
+    //   • Non-final month end → user receives NET MINING RETURNS ONLY.
+    //   • Final month end     → user receives CAPITAL DEPLOYED + NET MINING RETURNS.
     //
     // The returned `totalReturn` is the SUM of actual cash payouts
     // (what the user really gets), NOT the sum of ending balances.
@@ -2138,8 +2138,8 @@
             const monthProfitUSD = monthEndingValueUSD - monthStartingPrincipalUSD;
 
             // Payout composition:
-            //   Non-final month → profit only
-            //   Final month     → principal + profit (full ending value)
+            //   Non-final month → net mining returns only
+            //   Final month     → capital deployed + net mining returns
             const monthPayoutUSD = isFinalMonth
                 ? monthEndingValueUSD
                 : monthProfitUSD;
@@ -2233,7 +2233,7 @@
 
             <div class="projection-summary">
                 <div class="projection-item">
-                    <span class="label">Gross Investment</span>
+                    <span class="label">Capital Deployed</span>
                     <span class="value">${formatFiat(p.grossInvestmentUSD)}</span>
                 </div>
                 <div class="projection-item highlight-gold">
@@ -2241,7 +2241,7 @@
                     <span class="value">${formatHashpower(p.hashpower)} TH/s</span>
                 </div>
                 <div class="projection-item">
-                    <span class="label">Cycle Duration</span>
+                    <span class="label">Mining Duration</span>
                     <span class="value">${AppState.durationHours} hours</span>
                 </div>
                 <div class="projection-item highlight-red">
@@ -2253,11 +2253,11 @@
                     <span class="value">${formatFiat(p.netPrincipalUSD)}</span>
                 </div>
                 <div class="projection-item highlight-green">
-                    <span class="label">Payout (Principal + Profit)</span>
+                    <span class="label">Payout (Capital + Returns)</span>
                     <span class="value">${formatFiat(p.payoutUSD)}</span>
                 </div>
                 <div class="projection-item highlight-green">
-                    <span class="label">Net Profit</span>
+                    <span class="label">Net Mining Returns</span>
                     <span class="value">+${formatFiat(p.cycleProfitUSD)}</span>
                 </div>
                 <div class="projection-item">
@@ -2313,7 +2313,7 @@
 
             <div class="projection-summary">
                 <div class="projection-item">
-                    <span class="label">Gross Investment</span>
+                    <span class="label">Capital Deployed</span>
                     <span class="value">${formatFiat(p.grossInvestmentUSD)}</span>
                 </div>
                 <div class="projection-item highlight-gold">
@@ -2325,7 +2325,7 @@
                     <span class="value">${p.months} months</span>
                 </div>
                 <div class="projection-item">
-                    <span class="label">Total Cycles</span>
+                    <span class="label">Total Mining Cycles</span>
                     <span class="value">${p.totalCycles}</span>
                 </div>
                 <div class="projection-item">
@@ -2337,11 +2337,11 @@
                     <span class="value">-${formatFiat(p.totalFeesUSD)}</span>
                 </div>
                 <div class="projection-item highlight-green">
-                    <span class="label">Total Payout (Sum of Months)</span>
+                    <span class="label">Total Mining Returns</span>
                     <span class="value">${formatFiat(p.totalReturnUSD)}</span>
                 </div>
                 <div class="projection-item highlight-green">
-                    <span class="label">Net Profit</span>
+                    <span class="label">Net Mining Returns</span>
                     <span class="value">+${formatFiat(p.totalProfitUSD)}</span>
                 </div>
                 <div class="projection-item full-width highlight-green">
@@ -2368,7 +2368,7 @@
 
             <div class="projection-note" style="margin-top:12px;">
                 <i class="fas fa-info-circle"></i>
-                <span>Months 1–${p.months - 1} pay <strong>profit only</strong> to your Matured Wallet. Month ${p.months} pays <strong>principal + profit</strong>.</span>
+                <span>Months 1–${p.months - 1} pay <strong>Net Mining Returns only</strong> to your Matured Wallet. Capital deployed stays locked until the last mining cycle to continues. Month ${p.months} pays <strong>Capital deployed + Net Mining Returns</strong>.</span>
             </div>
         `;
 
@@ -2584,8 +2584,8 @@
 
             if (response.ok) {
                 const successMsg = autoCompoundMonths > 0
-                    ? `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated as a ${autoCompoundMonths}-month contract. Months 1–${autoCompoundMonths - 1} pay profit only; month ${autoCompoundMonths} pays principal + profit.`
-                    : `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated for one cycle (${AppState.durationHours}h). Principal + profit will be credited at cycle end.`;
+                    ? `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated as a ${autoCompoundMonths}-month contract. Months 1–${autoCompoundMonths - 1} pay Net Mining Returns only; month ${autoCompoundMonths} pays Capital deployed + Net Mining Returns.`
+                    : `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated for one cycle (${AppState.durationHours}h). Capital deployed + Net Mining Returns will be credited at cycle end.`;
 
                 showNotification('success', 'Rental Activated', successMsg);
                 setTimeout(() => { window.location.href = 'index'; }, 2400);
