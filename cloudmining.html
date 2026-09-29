@@ -1369,7 +1369,7 @@
                     <!-- RIGHT: Investment panel -->
                     <div>
                         <div class="investment-panel">
-                            <h2><i class="fas fa-wallet"></i> Purchase with Bitcoin</h2>
+                            <h2><i class="fas fa-wallet"></i> Rent Hashpower</h2>
 
                             <!-- Wallet toggle -->
                             <div class="wallet-toggle" id="wallet-toggle">
@@ -2003,7 +2003,7 @@
             card.innerHTML = `
                 <div class="balance-info">
                     <span class="balance-label">Login Required</span>
-                    <span class="balance-asset">Sign in to purchase with BTC</span>
+                    <span class="balance-asset">Sign in to rent with BTC</span>
                 </div>
             `;
             AppState.selectedBalanceBTC = 0;
@@ -2261,7 +2261,7 @@
 
             <div class="projection-note">
                 <i class="fas fa-info-circle"></i>
-                <span>At the end of the cycle, <strong>${formatFiat(p.payoutUSD)}</strong> (principal + profit) will be credited to your Matured Wallet. The ${AppState.cycleFeePercent}% cycle fee has already been deducted from your gross investment.</span>
+                <span>At the end of the cycle, <strong>${formatFiat(p.payoutUSD)}</strong> (principal + profit) will be credited to your Matured Wallet.</span>
             </div>
         `;
     }
@@ -2457,11 +2457,11 @@
         if (state === 'rent') {
             btn.classList.add('state-rent');
             btn.disabled = false;
-            btn.innerHTML = `<i class="fas fa-bolt"></i> Rent hashrate`;
+            btn.innerHTML = `Rent hashrate`;
         } else if (state === 'login') {
             btn.classList.add('state-login');
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-right-to-bracket"></i> Login to Rent Hashpower';
+            btn.innerHTML = 'Login to Rent Hashpower';
         } else if (state === 'kyc') {
             btn.classList.add('state-kyc');
             btn.disabled = false;
@@ -2576,14 +2576,14 @@
                     ? `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated as a ${autoCompoundMonths}-month contract. Months 1–${autoCompoundMonths - 1} pay profit only; month ${autoCompoundMonths} pays principal + profit.`
                     : `Your ${AppState.planName} contract for ${formatFiat(amount)} has been activated for one cycle (${AppState.durationHours}h). Principal + profit will be credited at cycle end.`;
 
-                showNotification('success', 'Purchase Successful', successMsg);
+                showNotification('success', 'Rental Successful', successMsg);
                 setTimeout(() => { window.location.href = 'index'; }, 2400);
             } else {
-                throw new Error(data.message || 'Purchase failed');
+                throw new Error(data.message || 'Rental failed');
             }
         } catch (err) {
-            console.error('Purchase error:', err);
-            showNotification('error', 'Purchase Failed', err.message || 'Please try again.');
+            console.error('Rental error:', err);
+            showNotification('error', 'Rental Failed', err.message || 'Please try again.');
             btn.innerHTML = originalHtml;
             btn.disabled = false;
             AppState.processingLock = false;
