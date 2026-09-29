@@ -10651,8 +10651,9 @@
       updateFacialUI();
 
       try {
-        // Request camera directly from the user's button click. If permission
-        // was already granted by the browser, getUserMedia() reuses that grant.
+        // Camera access MUST come directly from a user gesture.
+        // Do not gate this behind the Permissions API — it is unreliable
+        // across browsers/devices and can falsely report "denied".
         if (!window.isSecureContext) {
           throw new Error('Camera access requires HTTPS (or localhost).');
         }
@@ -10661,18 +10662,8 @@
           throw new Error('This browser does not support camera access.');
         }
 
-        if (navigator.permissions?.query) {
-          try {
-            const permission = await navigator.permissions.query({ name: 'camera' });
-            if (permission.state === 'denied') {
-              throw new DOMException('Camera permission is denied.', 'NotAllowedError');
-            }
-          } catch (permissionError) {
-            // Some browsers do not expose camera through Permissions API.
-            if (permissionError.name === 'NotAllowedError') throw permissionError;
-          }
-        }
-
+        // Let getUserMedia be the single source of truth for permission.
+        // This triggers the browser's native permission prompt if needed.
         const stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: { ideal: 'user' },
@@ -10756,6 +10747,8 @@
           showNotification('error', 'Camera Permission Denied', 'Please allow camera access in your browser settings.');
         } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
           showNotification('error', 'No Camera Found', 'No camera was detected on your device.');
+        } else if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
+          showNotification('error', 'Camera In Use', 'Your camera is being used by another application. Please close it and try again.');
         } else {
           showNotification('error', 'Camera Error', 'Unable to access camera. Please try again.');
         }
