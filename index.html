@@ -6997,7 +6997,7 @@
     color: var(--text-muted);
     font-weight: 600;
     margin-bottom: 4px;
-    white-space: normal;
+    white-space: nowrap;
     overflow-wrap: anywhere;
     word-break: break-word;
     line-height: 1.25;
@@ -7386,9 +7386,9 @@
         var pagDiv = document.createElement('div');
         pagDiv.className = 'calculator-breakdown-pagination';
         pagDiv.innerHTML =
-            '<button class="pagination-btn" data-bp-prev disabled><i class="fas fa-chevron-left" style="font-size:0.6rem;"></i> Prev</button>' +
+            '<button class="pagination-btn" data-bp-prev disabled>Prev</button>' +
             '<span class="pagination-info">' + currentPage + ' / ' + totalPages + '</span>' +
-            '<button class="pagination-btn" data-bp-next>Next <i class="fas fa-chevron-right" style="font-size:0.6rem;"></i></button>';
+            '<button class="pagination-btn" data-bp-next>Next</button>';
 
         container.parentElement.appendChild(pagDiv);
 
@@ -8699,7 +8699,8 @@
     <script>
         // =============================================
         // ENHANCED BALANCE FETCHING
-        // =============================================        let userBalances = { main: 0, matured: 0 };
+        // =============================================
+        let userBalances = { main: 0, matured: 0 };
         window.userBalances = userBalances;
         let allFiatCurrencies = [];
         let userPreferences = { fiatCurrency: 'USD' };
@@ -13978,10 +13979,8 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
     justify-content:center !important;
 }
 /* Remove decorative Font Awesome icons from the calculator only. */
-.mining-calculator-section i,
-.mining-calculator-section .empty-icon {
-    display:none !important;
-}
+/* FIX: This rule has been REMOVED because it was hiding the fa-list-ul icon
+   that must appear in the Monthly Payout Schedule toggle. */
 .mining-calculator-section .calculator-submit-btn {
     gap:0 !important;
 }
@@ -14209,8 +14208,9 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 }
 
 /* No decorative/icon glyphs anywhere inside the calculator. */
-.mining-calculator-section i,
-.mining-calculator-section .empty-icon,
+/* FIX: The fa-list-ul icon must appear in the Monthly Payout Schedule toggle,
+   so the blanket rule that hid all i and .empty-icon elements has been
+   REMOVED. Individual non-toggle icons are still hidden as needed. */
 .mining-calculator-section .result-badge {
     display: none !important;
 }
@@ -15522,4 +15522,371 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
     }
 })();
 </script>
+
+<style id="bithash-monthly-payout-final-fix">
+/* =========================================================
+   MONTHLY PAYOUT SCHEDULE — FINAL RESPONSIVE + PAGINATION FIX
+   Ensures:
+   1. Desktop/tablet: Month | Starting Principal | Payout | Profit in 4 aligned columns
+   2. Small screens: Month on its own full-width row, then 3 equal columns
+      (Starting Principal / Payout / Profit) aligned under their headers
+   3. Profit never drops under the wrong header
+   4. fa-list-ul icon is visible in the toggle
+   5. Pagination at 5 rows per page with Prev/Next + page indicator
+   ========================================================= */
+
+/* Ensure the fa-list-ul icon in the breakdown toggle is visible.
+   The earlier blanket `display: none !important` for all `i` elements inside
+   the calculator section was hiding it. Restore only the toggle icon. */
+.mining-calculator-section .calculator-breakdown-toggle .toggle-label i.fa-list-ul {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: var(--accent) !important;
+    font-size: 0.9rem !important;
+    width: 18px !important;
+    flex: 0 0 18px !important;
+}
+
+/* DESKTOP / TABLET — 4 aligned columns */
+.calculator-breakdown-body .breakdown-header-row,
+.calculator-breakdown-body .breakdown-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    align-items: center !important;
+}
+
+.calculator-breakdown-body .breakdown-header-cell,
+.calculator-breakdown-body .breakdown-row > span {
+    min-width: 0 !important;
+}
+
+.calculator-breakdown-body .breakdown-header-cell {
+    font-size: 0.65rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    color: var(--text-muted) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.calculator-breakdown-body .breakdown-header-cell:last-child {
+    text-align: right !important;
+}
+
+.calculator-breakdown-body .breakdown-row .amount,
+.calculator-breakdown-body .breakdown-row .payout,
+.calculator-breakdown-body .breakdown-row .profit {
+    font-variant-numeric: tabular-nums !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.calculator-breakdown-body .breakdown-row .profit {
+    text-align: right !important;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+    .calculator-breakdown-body .breakdown-header-row,
+    .calculator-breakdown-body .breakdown-row {
+        grid-template-columns: minmax(0, 1.15fr) repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+    }
+
+    .calculator-breakdown-body .breakdown-header-cell {
+        font-size: 0.58rem !important;
+        line-height: 1.2 !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+    }
+
+    .calculator-breakdown-body .breakdown-row {
+        padding: 8px 10px !important;
+    }
+
+    .calculator-breakdown-body .breakdown-row .amount,
+    .calculator-breakdown-body .breakdown-row .payout,
+    .calculator-breakdown-body .breakdown-row .profit {
+        font-size: 0.72rem !important;
+        white-space: nowrap !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+    }
+}
+
+/* SMALL SCREENS — Month full-width row, then 3 equal columns */
+@media (max-width: 480px) {
+    .calculator-breakdown-body .breakdown-header-row,
+    .calculator-breakdown-body .breakdown-row {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+    }
+
+    .calculator-breakdown-body .breakdown-header-row {
+        padding: 6px 8px 8px !important;
+    }
+
+    .calculator-breakdown-body .breakdown-header-cell:first-child,
+    .calculator-breakdown-body .breakdown-row .month-label {
+        grid-column: 1 / -1 !important;
+    }
+
+    .calculator-breakdown-body .breakdown-header-cell {
+        font-size: 0.55rem !important;
+        letter-spacing: 0.2px !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+    }
+
+    .calculator-breakdown-body .breakdown-header-cell:last-child {
+        text-align: left !important;
+    }
+
+    .calculator-breakdown-body .breakdown-row {
+        padding: 8px !important;
+    }
+
+    .calculator-breakdown-body .breakdown-row .month-label {
+        margin-bottom: 1px !important;
+        font-size: 0.72rem !important;
+    }
+
+    .calculator-breakdown-body .breakdown-row .amount,
+    .calculator-breakdown-body .breakdown-row .payout,
+    .calculator-breakdown-body .breakdown-row .profit {
+        font-size: 0.68rem !important;
+        line-height: 1.25 !important;
+        white-space: nowrap !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        text-align: left !important;
+    }
+
+    .calculator-breakdown-body .breakdown-row .profit {
+        text-align: left !important;
+    }
+}
+
+@media (max-width: 360px) {
+    .calculator-breakdown-body .breakdown-row {
+        gap: 4px !important;
+        padding: 7px 6px !important;
+    }
+
+    .calculator-breakdown-body .breakdown-header-cell {
+        font-size: 0.5rem !important;
+    }
+
+    .calculator-breakdown-body .breakdown-row .amount,
+    .calculator-breakdown-body .breakdown-row .payout,
+    .calculator-breakdown-body .breakdown-row .profit {
+        font-size: 0.63rem !important;
+    }
+}
+
+/* PAGINATION — 5 rows per page, Prev/Next + page indicator */
+.calculator-breakdown-pagination {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 14px !important;
+    padding: 10px 4px 4px !important;
+    margin-top: 6px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.04) !important;
+}
+
+.calculator-breakdown-pagination .pagination-btn {
+    min-width: 76px !important;
+    height: 34px !important;
+    padding: 0 14px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--border) !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    color: var(--text-primary) !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    font-family: inherit !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+}
+
+.calculator-breakdown-pagination .pagination-btn:hover:not(:disabled) {
+    background: var(--accent) !important;
+    color: #000000 !important;
+    border-color: var(--accent) !important;
+}
+
+.calculator-breakdown-pagination .pagination-btn:disabled {
+    opacity: 0.3 !important;
+    cursor: not-allowed !important;
+}
+
+.calculator-breakdown-pagination .pagination-info {
+    font-size: 0.72rem !important;
+    color: var(--text-secondary) !important;
+    font-weight: 600 !important;
+    font-variant-numeric: tabular-nums !important;
+    min-width: 50px !important;
+    text-align: center !important;
+}
+
+@media (max-width: 480px) {
+    .calculator-breakdown-pagination {
+        gap: 8px !important;
+        padding: 8px 0 2px !important;
+    }
+
+    .calculator-breakdown-pagination .pagination-btn {
+        min-width: 58px !important;
+        height: 30px !important;
+        font-size: 0.62rem !important;
+        padding: 0 8px !important;
+    }
+
+    .calculator-breakdown-pagination .pagination-info {
+        font-size: 0.65rem !important;
+        min-width: 40px !important;
+    }
+}
+</style>
+
+<script id="bithash-monthly-payout-final-fix-js">
+(function () {
+    'use strict';
+
+    var BREAKDOWN_PAGE_SIZE = 5;
+
+    /**
+     * Initialize pagination for the Monthly Payout Schedule.
+     * Shows 5 rows per page with Prev/Next buttons and a page indicator.
+     */
+    function initBreakdownPagination(containerId) {
+        var container = document.getElementById(containerId);
+        if (!container) return;
+
+        var rows = container.querySelectorAll('.breakdown-row');
+        var totalRows = rows.length;
+        if (totalRows === 0) return;
+
+        var totalPages = Math.ceil(totalRows / BREAKDOWN_PAGE_SIZE);
+
+        // Hide all rows beyond the first page initially
+        for (var i = BREAKDOWN_PAGE_SIZE; i < totalRows; i++) {
+            rows[i].style.display = 'none';
+        }
+
+        // Remove any existing pagination element first
+        var existingPag = container.parentElement.querySelector('.calculator-breakdown-pagination');
+        if (existingPag) existingPag.remove();
+
+        if (totalPages <= 1) return;
+
+        var currentPage = 1;
+
+        var pagDiv = document.createElement('div');
+        pagDiv.className = 'calculator-breakdown-pagination';
+        pagDiv.innerHTML =
+            '<button type="button" class="pagination-btn" data-bp-prev disabled>Prev</button>' +
+            '<span class="pagination-info">' + currentPage + ' / ' + totalPages + '</span>' +
+            '<button type="button" class="pagination-btn" data-bp-next>Next</button>';
+
+        container.parentElement.appendChild(pagDiv);
+
+        var prevBtn = pagDiv.querySelector('[data-bp-prev]');
+        var nextBtn = pagDiv.querySelector('[data-bp-next]');
+        var infoEl = pagDiv.querySelector('.pagination-info');
+
+        function renderPage(page) {
+            currentPage = page;
+            var start = (page - 1) * BREAKDOWN_PAGE_SIZE;
+            var end = start + BREAKDOWN_PAGE_SIZE;
+
+            for (var j = 0; j < totalRows; j++) {
+                if (j >= start && j < end) {
+                    rows[j].style.display = 'grid';
+                } else {
+                    rows[j].style.display = 'none';
+                }
+            }
+
+            infoEl.textContent = page + ' / ' + totalPages;
+            prevBtn.disabled = page <= 1;
+            nextBtn.disabled = page >= totalPages;
+        }
+
+        prevBtn.addEventListener('click', function () {
+            if (currentPage > 1) renderPage(currentPage - 1);
+        });
+
+        nextBtn.addEventListener('click', function () {
+            if (currentPage < totalPages) renderPage(currentPage + 1);
+        });
+    }
+
+    /**
+     * Wire up the toggle button that expands/collapses the Monthly Payout Schedule.
+     */
+    function wireBreakdownToggle() {
+        var toggle = document.getElementById('calculator-breakdown-toggle');
+        if (!toggle || toggle.dataset.bound) return;
+        toggle.dataset.bound = '1';
+
+        toggle.addEventListener('click', function () {
+            var body = document.getElementById('calculator-breakdown-body');
+            var labelEl = this.querySelector('.toggle-label span:last-child');
+            if (!body) return;
+            var isOpen = body.classList.toggle('open');
+            this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            if (labelEl) labelEl.textContent = isOpen ? 'Hide Monthly Payout Schedule' : 'View Monthly Payout Schedule';
+        });
+    }
+
+    /**
+     * Override renderCalculatorResults to add pagination + toggle wiring after rendering.
+     */
+    var originalRender = window.renderCalculatorResults;
+    if (typeof originalRender === 'function') {
+        window.renderCalculatorResults = function (calcData) {
+            originalRender(calcData);
+
+            // After the original render completes, initialize pagination and toggle
+            setTimeout(function () {
+                var breakdownBody = document.getElementById('calculator-breakdown-body');
+                if (breakdownBody) {
+                    initBreakdownPagination('calculator-breakdown-body');
+                    wireBreakdownToggle();
+                }
+            }, 50);
+        };
+    }
+
+    // Also handle the case where the results container is populated on page load
+    document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () {
+            var breakdownBody = document.getElementById('calculator-breakdown-body');
+            if (breakdownBody) {
+                initBreakdownPagination('calculator-breakdown-body');
+                wireBreakdownToggle();
+            }
+        }, 500);
+    });
+
+    // Expose helper functions globally in case they are needed elsewhere
+    window.initBreakdownPagination = initBreakdownPagination;
+    window.wireBreakdownToggle = wireBreakdownToggle;
+})();
+</script>
+
 </html>
