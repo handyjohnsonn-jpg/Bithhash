@@ -7227,6 +7227,9 @@
                         <button class="calculator-mode-tab" data-mode="hashrate" type="button">
                             <span>Hashrate</span>
                         </button>
+                        <button class="calculator-mode-tab" data-mode="single_cycle" type="button">
+                            <span>Single Cycle (Hours)</span>
+                        </button>
                     </div>
 
                     <div class="calculator-field" id="investment-field">
@@ -7249,7 +7252,17 @@
                         </div>
                     </div>
 
-                    <div class="calculator-field">
+                    <div class="calculator-field" id="single-cycle-field" style="display: none;">
+                        <label class="input-label">
+                            Cycle Duration (Hours)
+                        </label>
+                        <div class="calculator-input-wrapper">
+                            <input type="number" id="calculator-hours" placeholder="Enter hours" min="1" step="1" value="">
+                            <span class="input-suffix">hrs</span>
+                        </div>
+                    </div>
+
+                    <div class="calculator-field" id="duration-field">
                         <label class="input-label">
                             Contract Duration
                         </label>
@@ -9869,6 +9882,8 @@
         function initCalculator() {
             const investmentField = document.getElementById('investment-field');
             const hashrateField = document.getElementById('hashrate-field');
+            const singleCycleField = document.getElementById('single-cycle-field');
+            const durationField = document.getElementById('duration-field');
             const modeTabs = document.querySelectorAll('.calculator-mode-tab');
             const durationBtns = document.querySelectorAll('.calculator-duration-btn');
             const submitBtn = document.getElementById('calculator-submit');
@@ -9885,9 +9900,19 @@
                     if (calculatorMode === 'investment') {
                         investmentField.style.display = 'block';
                         hashrateField.style.display = 'none';
-                    } else {
+                        singleCycleField.style.display = 'none';
+                        durationField.style.display = 'block';
+                    } else if (calculatorMode === 'hashrate') {
                         investmentField.style.display = 'none';
                         hashrateField.style.display = 'block';
+                        singleCycleField.style.display = 'none';
+                        durationField.style.display = 'block';
+                    } else {
+                        // single_cycle
+                        investmentField.style.display = 'block';
+                        hashrateField.style.display = 'none';
+                        singleCycleField.style.display = 'block';
+                        durationField.style.display = 'none';
                     }
 
                     // Reset results
@@ -9914,6 +9939,7 @@
             submitBtn.addEventListener('click', async function() {
                 const investment = parseFloat(document.getElementById('calculator-investment').value) || 0;
                 const hashrate = parseFloat(document.getElementById('calculator-hashrate').value) || 0;
+                const hours = parseFloat(document.getElementById('calculator-hours').value) || 0;
                 const duration = parseInt(document.querySelector('.calculator-duration-btn.active')?.dataset.duration || 1);
                 const durationWord = duration === 1 ? 'Month' : 'Months';
 
@@ -9942,20 +9968,38 @@
                     return;
                 }
 
+                if (calculatorMode === 'single_cycle' && (!hours || hours <= 0)) {
+                    resultsContainer.innerHTML = `
+                        <div class="empty-icon" style="color: var(--negative);">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h3 style="color: var(--negative);">Invalid Cycle Duration</h3>
+                        <p>Please enter the cycle duration in hours (must be greater than zero).</p>
+                    `;
+                    resultsContainer.classList.add('empty-state');
+                    return;
+                }
+
                 // Show loading
                 submitBtn.disabled = true;
                 submitBtn.innerHTML = 'Calculating...';
 
                 try {
-                    const payload = {
-                        calculationType: calculatorMode,
-                        durationMonths: duration
-                    };
+                    const payload = {};
 
                     if (calculatorMode === 'investment') {
+                        payload.calculationType = 'investment';
                         payload.investmentAmount = investment;
-                    } else {
+                        payload.durationMonths = duration;
+                    } else if (calculatorMode === 'hashrate') {
+                        payload.calculationType = 'hashrate';
                         payload.hashrateTH = hashrate;
+                        payload.durationMonths = duration;
+                    } else {
+                        // single_cycle
+                        payload.calculationType = 'single_cycle';
+                        payload.investmentAmount = investment;
+                        payload.durationHours = hours;
                     }
 
                     // FIX Bug #1 & #2: calculator must send the JWT so the backend
@@ -9987,6 +10031,8 @@
                     const recommended = investmentCalc.recommendedPlan || investmentCalc.projections?.[0] || {};
                     const hashrateCalc = calcData.hashrateCalculation || {};
                     const recommendedHash = hashrateCalc.recommendedPlan || {};
+                    const singleCycleCalc = calcData.singleCycleCalculation || {};
+                    const recommendedSingle = singleCycleCalc.recommendedPlan || {};
 
                     if (calculatorMode === 'hashrate') {
                         // FIX #9: hashrate mode → show ONLY Capital and Hashrate
@@ -10018,8 +10064,65 @@
                         return;
                     }
 
+                    if (calculatorMode === 'single_cycle') {
+                        // Single-cycle: payout = principal + profit at cycle end.
+                        const totalReturn = recommendedSingle.totalReturnUSD || 0;
+                        const netProfit = recommendedSingle.totalProfitUSD || 0;
+                        const fees = recommendedSingle.totalFeesUSD || 0;
+                        const hashrateValue = recommendedSingle.hashpower || 0;
+                        const capital = recommendedSingle.principalUSD || investment;
+                        const roi = recommendedSingle.roiPercent || 0;
+                        const durationHours = recommendedSingle.durationHours || hours;
+
+                        resultsContainer.innerHTML = `
+                            <div class="result-header">
+                                <span class="result-recommended-note">Recommended contract for your selected terms</span>
+                                <span class="result-contract-badge">${recommendedSingle.planName || 'Single Cycle Estimate'}</span>
+                            </div>
+                            <p class="result-projection-note">
+                                Single-cycle projection for ${durationHours} hour(s)
+                            </p>
+                            <div class="result-grid">
+                                <div class="result-item full-width">
+                                    <div class="result-label">Total Return</div>
+                                    <div class="result-value net-return">${formatMoney(totalReturn)}</div>
+                                </div>
+                                <div class="result-item">
+                                    <div class="result-label">Net Profit</div>
+                                    <div class="result-value net-return">${formatMoney(netProfit)}</div>
+                                </div>
+                                <div class="result-item">
+                                    <div class="result-label">Fees</div>
+                                    <div class="result-value fees">${formatMoney(fees)}</div>
+                                </div>
+                                <div class="result-item">
+                                    <div class="result-label">Hashrate</div>
+                                    <div class="result-value hashrate">${formatNumberWithCommas(hashrateValue)} TH/s</div>
+                                </div>
+                                <div class="result-item">
+                                    <div class="result-label">Capital</div>
+                                    <div class="result-value capital">${formatMoney(capital)}</div>
+                                </div>
+                                <div class="result-item full-width">
+                                    <div class="result-label">ROI (${durationHours} hrs)</div>
+                                    <div class="result-value net-return">${roi}%</div>
+                                </div>
+                            </div>
+                        `;
+                        resultsContainer.classList.remove('empty-state');
+
+                        // FIX #1: on mobile, show results view
+                        if (window.innerWidth <= 768) {
+                            calculatorContainer.classList.add('show-results');
+                        }
+                        return;
+                    }
+
                     // Investment mode → full breakdown with duration in labels
-                    let grossReturn = recommended.totalReturnUSD || 0;
+                    // Backend 'totalReturnUSD' is the ACTUAL cash received across the contract.
+                    // 'totalProfitUSD' is profit only (for multi-month, this is cash minus principal).
+                    // For single-month contracts, principal + profit is paid at the end.
+                    let totalReturn = recommended.totalReturnUSD || 0;
                     let netProfit = recommended.totalProfitUSD || 0;
                     let fees = recommended.totalFeesUSD || 0;
                     let hashrateValue = recommended.hashpower || 0;
@@ -10039,11 +10142,11 @@
                         </p>
                         <div class="result-grid">
                             <div class="result-item full-width">
-                                <div class="result-label">Gross Return (${duration} ${durationWord})</div>
-                                <div class="result-value gross-return">${formatMoney(grossReturn)}</div>
+                                <div class="result-label">Total Return</div>
+                                <div class="result-value net-return">${formatMoney(totalReturn)}</div>
                             </div>
                             <div class="result-item">
-                                <div class="result-label">Net Return (${duration} ${durationWord})</div>
+                                <div class="result-label">Net Profit</div>
                                 <div class="result-value net-return">${formatMoney(netProfit)}</div>
                             </div>
                             <div class="result-item">
@@ -10059,8 +10162,8 @@
                                 <div class="result-value capital">${formatMoney(capital)}</div>
                             </div>
                             <div class="result-item">
-                                <div class="result-label">Monthly Gross Payout</div>
-                                <div class="result-value gross-return">${formatMoney(finalPayout)}</div>
+                                <div class="result-label">Monthly Net Return</div>
+                                <div class="result-value net-return">${formatMoney(finalPayout)}</div>
                             </div>
                             <div class="result-item full-width">
                                 <div class="result-label">ROI (${duration} ${durationWord})</div>
