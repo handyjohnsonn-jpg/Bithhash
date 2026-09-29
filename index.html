@@ -7435,6 +7435,12 @@
                 '<i class="fas fa-chevron-down toggle-chevron"></i>' +
             '</button>' +
             '<div class="calculator-breakdown-body" id="calculator-breakdown-body">' +
+                '<div class="breakdown-header-row">' +
+                    '<span class="breakdown-header-cell">Month</span>' +
+                    '<span class="breakdown-header-cell">Starting Principal</span>' +
+                    '<span class="breakdown-header-cell">Payout</span>' +
+                    '<span class="breakdown-header-cell">Profit</span>' +
+                '</div>' +
                 breakdownRows.map(function (m) {
                     return '<div class="breakdown-row">' +
                         '<span class="month-label">Month ' + m.month +
@@ -7493,6 +7499,68 @@
 })();
 </script>
 <!-- ========================================================= -->
+
+<!-- ADDED: Header row for breakdown table -->
+<style id="bithash-breakdown-header-style">
+.breakdown-header-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px 10px;
+    border-bottom: 1px solid var(--border-strong);
+    margin-bottom: 4px;
+}
+
+.breakdown-header-cell {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.breakdown-header-cell:last-child {
+    text-align: right;
+}
+
+@media (max-width: 768px) {
+    .breakdown-header-row {
+        grid-template-columns: 1.2fr 1fr 1fr 1fr;
+        gap: 6px;
+        padding: 6px 10px 8px;
+    }
+
+    .breakdown-header-cell {
+        font-size: 0.58rem;
+        letter-spacing: 0.3px;
+    }
+}
+
+@media (max-width: 480px) {
+    .breakdown-header-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 8px;
+        padding: 6px 8px 8px;
+    }
+
+    .breakdown-header-cell {
+        font-size: 0.55rem;
+    }
+
+    .breakdown-header-cell:nth-child(1) {
+        grid-column: 1 / -1;
+        margin-bottom: 2px;
+    }
+
+    .breakdown-header-cell:nth-child(4) {
+        text-align: left;
+    }
+}
+</style>
 
 </head>
 <body>
@@ -11017,11 +11085,11 @@
                         <i class="fas fa-chevron-down toggle-chevron"></i>
                     </button>
                     <div class="calculator-breakdown-body" id="calculator-breakdown-body">
-                        <div class="breakdown-row header">
-                            <span>Month</span>
-                            <span>Starting Principal</span>
-                            <span>Payout</span>
-                            <span>Profit</span>
+                        <div class="breakdown-header-row">
+                            <span class="breakdown-header-cell">Month</span>
+                            <span class="breakdown-header-cell">Starting Principal</span>
+                            <span class="breakdown-header-cell">Payout</span>
+                            <span class="breakdown-header-cell">Profit</span>
                         </div>
                         ${breakdownRows.map(m => `
                             <div class="breakdown-row">
@@ -11085,7 +11153,7 @@
                             <span class="fiat-eq">≈ ${formatUSD(capitalUSD)}</span>
                         </div>
                     </div>
-                    <div class="result-item full-width">
+                    <div class="result-item">
                         <div class="result-label">Monthly Net Return</div>
                         <div class="result-value net-return">
                             <img src="${btcLogo}" class="btc-logo" alt="BTC">
