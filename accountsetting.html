@@ -10644,183 +10644,96 @@
       }
     }
 
-    function getFacialCameraDiagnostics() {
-      const diagnostics = {
-        secureContext: window.isSecureContext,
-        protocol: window.location.protocol,
-        hostname: window.location.hostname,
-        mediaDevices: !!navigator.mediaDevices,
-        getUserMedia: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
-        visibility: document.visibilityState,
-        topLevel: window.top === window.self,
-        cameraPolicy: null
-      };
+    /**
+     * Start facial verification.
+     *
+     * IMPORTANT:
+     * Do not use navigator.permissions.query({ name: 'camera' }) as a
+     * gate before getUserMedia(). Some browsers report camera permission
+     * inconsistently, and a "denied" result can prevent getUserMedia()
+     * from ever making the real permission request.
+     *
+     * The browser's getUserMedia() call is the authoritative camera request.
+     * It must be reached directly from the user's button interaction.
+     */
+    async function startFacialVerification() {
+      if (facialState.processing) return;
+
+      facialState.status = 'starting';
+      updateFacialUI();
+
+      // Make sure an old stream cannot interfere with a new request.
+      stopFacialCamera();
 
       try {
-        if (document.permissionsPolicy?.allowsFeature) {
-          diagnostics.cameraPolicy = document.permissionsPolicy.allowsFeature('camera');
-        } else if (document.featurePolicy?.allowsFeature) {
-          diagnostics.cameraPolicy = document.featurePolicy.allowsFeature('camera');
+        if (!window.isSecureContext) {
+          const protocol = window.location.protocol;
+          throw new Error(
+            protocol === 'http:'
+              ? 'Camera access is blocked because this page is not using HTTPS. Please open the secure HTTPS version of BitHash.'
+              : 'Camera access requires a secure browser context.'
+          );
         }
-      } catch (_) {
-        diagnostics.cameraPolicy = null;
-      }
 
-      return diagnostics;
-    }
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+          throw new Error(
+            'Live camera access is not available in this browser. You can use the device camera upload option below.'
+          );
+        }
 
-    function getFacialCameraError(error, diagnostics) {
-      const name = error?.name || '';
-      const message = String(error?.message || '').toLowerCase();
-
-      if (!diagnostics.secureContext) {
-        return {
-          title: 'Secure Connection Required',
-          message: 'Camera access requires a secure HTTPS connection. Please open BitHash using its HTTPS address and try again.'
-        };
-      }
-
-      if (!diagnostics.mediaDevices || !diagnostics.getUserMedia) {
-        return {
-          title: 'Camera Not Available',
-          message: 'This browser does not expose camera access. Please update your browser or try the latest Chrome, Safari, Edge, or Firefox.'
-        };
-      }
-
-      if (diagnostics.cameraPolicy === false) {
-        return {
-          title: 'Camera Access Blocked',
-          message: 'The page is not permitted to use the camera by its browser security policy. Please open the BitHash page directly rather than inside another app or embedded frame.'
-        };
-      }
-
-      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-        return {
-          title: 'Camera Access Blocked',
-          message: 'Camera access was blocked by the browser or device. Tap the camera/lock icon in the address bar, allow Camera for this site, then return here and try again.'
-        };
-      }
-
-      if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-        return {
-          title: 'No Camera Found',
-          message: 'No usable camera was detected. Check that your device has a camera and that no other application is exclusively using it.'
-        };
-      }
-
-      if (name === 'NotReadableError' || name === 'TrackStartError') {
-        return {
-          title: 'Camera Is Busy',
-          message: 'The camera could not be opened because another application or browser tab may be using it. Close other camera apps or tabs and try again.'
-        };
-      }
-
-      if (name === 'OverconstrainedError') {
-        return {
-          title: 'Camera Configuration Error',
-          message: 'The selected camera could not satisfy the requested settings. We can retry using a basic camera configuration.'
-        };
-      }
-
-      if (name === 'SecurityError' || message.includes('permission policy')) {
-        return {
-          title: 'Camera Access Blocked',
-          message: 'Browser security policy is preventing camera access. Open BitHash directly in the browser and make sure camera access is allowed for this site.'
-        };
-      }
-
-      return {
-        title: 'Camera Error',
-        message: error?.message || 'Unable to access the camera. Please check your browser camera settings and try again.'
-      };
-    }
-
-    async function requestFacialCamera() {
-      const diagnostics = getFacialCameraDiagnostics();
-
-      console.info('[BitHash KYC] Camera diagnostics:', diagnostics);
-
-      if (!diagnostics.secureContext) {
-        const error = new Error('Camera access requires HTTPS (or localhost).');
-        error.name = 'SecureContextError';
-        throw error;
-      }
-
-      if (!diagnostics.mediaDevices || !diagnostics.getUserMedia) {
-        const error = new Error('Camera access is not available in this browser.');
-        error.name = 'MediaDevicesUnavailable';
-        throw error;
-      }
-
-      /*
-       * IMPORTANT:
-       * Do not call navigator.permissions.query({ name: 'camera' }) here.
-       * Several browsers/webviews expose a "denied" Permissions API state
-       * differently from getUserMedia(), and pre-checking it can prevent the
-       * browser from showing its normal camera permission prompt.
-       *
-       * getUserMedia() is the authoritative camera-access request and must be
-       * called directly from the user's Start button action.
-       */
-      try {
-        return await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: 'user' },
-            width: { ideal: 1280 },
-            height: { ideal: 720 }
-          },
-          audio: false
-        });
-      } catch (error) {
         /*
-         * Some devices reject optional camera constraints. Retry once with
-         * the least restrictive video request before reporting a failure.
+         * First request:
+         * - front-facing camera is preferred
+         * - constraints are deliberately soft ("ideal") so older/mobile
+         *   browsers can choose a compatible camera.
          */
-        if (error?.name === 'OverconstrainedError') {
-          console.warn('[BitHash KYC] Retrying camera with basic constraints.');
-          return await navigator.mediaDevices.getUserMedia({
+        let stream;
+
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'user' },
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            },
+            audio: false
+          });
+        } catch (firstCameraError) {
+          /*
+           * Some devices reject otherwise valid camera constraints.
+           * Retry once with the minimum compatible request.
+           *
+           * Do NOT retry NotAllowedError here: that means the browser,
+           * operating system, iframe policy, or site permission blocked
+           * camera access and changing constraints cannot fix it.
+           */
+          const retryableConstraintError =
+            firstCameraError?.name === 'OverconstrainedError' ||
+            firstCameraError?.name === 'ConstraintNotSatisfiedError';
+
+          if (!retryableConstraintError) {
+            throw firstCameraError;
+          }
+
+          stream = await navigator.mediaDevices.getUserMedia({
             video: true,
             audio: false
           });
         }
 
-        throw error;
-      }
-    }
-
-    async function startFacialVerification() {
-      if (facialState.processing || facialState.status === 'starting') return;
-
-      facialState.status = 'starting';
-      updateFacialUI();
-
-      let cameraOpened = false;
-
-      try {
-        /*
-         * Camera permission is requested first and directly from the user's
-         * button click. No Permissions API pre-flight is performed.
-         */
-        const stream = await requestFacialCamera();
-
-        facialState.stream = stream;
-        cameraOpened = true;
-
-        // Create the server session only after the camera has opened successfully.
-        let sessionData;
-        try {
-          sessionData = await apiCall(`${API_BASE_URL}/api/users/kyc/facial/session`, {
-            method: 'POST'
-          });
-        } catch (sessionError) {
-          throw new Error(
-            sessionError?.message ||
-            'The camera opened successfully, but the facial verification service could not start the verification session.'
-          );
+        if (!stream) {
+          throw new Error('The browser did not return a camera stream.');
         }
 
+        facialState.stream = stream;
+
+        // Create the server session only after the camera has opened successfully.
+        const sessionData = await apiCall(`${API_BASE_URL}/api/users/kyc/facial/session`, {
+          method: 'POST'
+        });
+
         if (!sessionData?.sessionId) {
-          throw new Error('The camera opened successfully, but the facial verification session could not be created.');
+          throw new Error('Unable to create the facial verification session.');
         }
 
         facialState.sessionId = sessionData.sessionId;
@@ -10828,19 +10741,20 @@
         // Create video element for preview.
         if (!facialVideoElement) {
           facialVideoElement = document.createElement('video');
-          facialVideoElement.style.cssText =
-            'width:100%;max-width:520px;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin:0 auto 16px;display:block;background:#000;border:1px solid var(--border-default);';
-          facialVideoElement.autoplay = true;
-          facialVideoElement.muted = true;
-          facialVideoElement.playsInline = true;
-          facialVideoElement.setAttribute('playsinline', '');
           facialVideoElement.setAttribute('autoplay', '');
+          facialVideoElement.setAttribute('playsinline', '');
           facialVideoElement.setAttribute('muted', '');
+          facialVideoElement.autoplay = true;
+          facialVideoElement.playsInline = true;
+          facialVideoElement.muted = true;
+          facialVideoElement.style.cssText =
+            'width:100%;max-width:520px;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin:0 auto 16px;display:block;background:#05080F;border:1px solid var(--border-default);';
 
           const container = document.getElementById('facial-verification-instructions');
           if (!container) {
             throw new Error('Facial verification container is unavailable.');
           }
+
           container.parentNode.insertBefore(facialVideoElement, container);
         }
 
@@ -10848,29 +10762,25 @@
         facialVideoElement.style.display = 'block';
 
         /*
-         * Safari/iOS and some Android browsers can need one animation frame
-         * before play() succeeds after assigning srcObject.
+         * Wait for the video metadata before playing. This is more reliable
+         * on iOS Safari and mobile Chromium than immediately calling play().
          */
+        if (facialVideoElement.readyState < 2) {
+          await new Promise(resolve => {
+            const timeout = setTimeout(resolve, 2500);
+            facialVideoElement.addEventListener('loadedmetadata', () => {
+              clearTimeout(timeout);
+              resolve();
+            }, { once: true });
+          });
+        }
+
         try {
           await facialVideoElement.play();
         } catch (playError) {
-          console.warn('[BitHash KYC] Video autoplay/play warning:', playError);
-          if (facialVideoElement.readyState < 2) {
-            await new Promise(resolve => {
-              const onLoaded = () => {
-                facialVideoElement.removeEventListener('loadedmetadata', onLoaded);
-                resolve();
-              };
-              facialVideoElement.addEventListener('loadedmetadata', onLoaded, { once: true });
-              setTimeout(resolve, 1500);
-            });
-          }
-          try {
-            await facialVideoElement.play();
-          } catch (_) {
-            // The stream is still valid; the user can interact with the video
-            // element/browser and we do not treat this as a permission failure.
-          }
+          console.warn('Camera preview play() was deferred:', playError);
+          // The stream is still valid. Mobile browsers may start playback
+          // immediately after the next user interaction.
         }
 
         facialState.status = 'camera_ready';
@@ -10879,66 +10789,284 @@
         showNotification(
           'info',
           'Camera Ready',
-          'Position your face and ID clearly inside the frame, then click Capture.'
+          'Position your face in the frame and click Capture.'
         );
 
         // Add capture button dynamically.
-        const captureBtn = document.createElement('button');
-        captureBtn.id = 'facial-capture-btn';
-        captureBtn.className = 'btn btn-primary';
-        captureBtn.type = 'button';
-        captureBtn.innerHTML = '<i class="fas fa-camera"></i> Capture Photo';
-        captureBtn.style.marginTop = '12px';
-
         const container = document.getElementById('facial-verification-instructions');
+        if (!container) {
+          throw new Error('Facial verification controls are unavailable.');
+        }
+
         const existingCapture = document.getElementById('facial-capture-btn');
         if (existingCapture) existingCapture.remove();
+
+        const captureBtn = document.createElement('button');
+        captureBtn.type = 'button';
+        captureBtn.id = 'facial-capture-btn';
+        captureBtn.className = 'btn btn-primary';
+        captureBtn.innerHTML = '<i class="fas fa-camera"></i> Capture Photo';
+        captureBtn.style.marginTop = '12px';
+        captureBtn.addEventListener('click', captureFacialPhoto);
         container.appendChild(captureBtn);
 
-        captureBtn.addEventListener('click', captureFacialPhoto);
-
         // Add cancel button.
+        const existingCancel = document.getElementById('facial-cancel-btn');
+        if (existingCancel) existingCancel.remove();
+
         const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
         cancelBtn.id = 'facial-cancel-btn';
         cancelBtn.className = 'btn btn-outline';
-        cancelBtn.type = 'button';
         cancelBtn.innerHTML = '<i class="fas fa-times"></i> Cancel';
-        cancelBtn.style.marginTop = '8px';
+        cancelBtn.style.marginTop = '12px';
         cancelBtn.style.marginLeft = '8px';
-        container.appendChild(cancelBtn);
-
         cancelBtn.addEventListener('click', function() {
           stopFacialCamera();
           facialState.status = 'idle';
           updateFacialUI();
           showNotification('info', 'Cancelled', 'Facial verification cancelled.');
         });
+        container.appendChild(cancelBtn);
 
       } catch (error) {
-        console.error('[BitHash KYC] Error starting facial verification:', error);
+        console.error('Error starting facial verification:', error);
 
         stopFacialCamera();
 
-        const diagnostics = getFacialCameraDiagnostics();
+        const errorName = String(error?.name || '');
+        const errorMessage = String(error?.message || '');
 
-        /*
-         * Only classify the error as a camera error when the camera request
-         * actually failed. Session/API errors after a successful camera open
-         * must not be reported as "Permission Denied".
-         */
-        if (cameraOpened) {
+        if (
+          errorName === 'NotAllowedError' ||
+          errorName === 'PermissionDeniedError' ||
+          errorName === 'SecurityError'
+        ) {
+          /*
+           * NotAllowedError can mean:
+           * 1. the user/browser denied the site,
+           * 2. the OS denied camera access,
+           * 3. a Permissions-Policy / iframe restriction blocked it.
+           *
+           * Do not claim that the user definitely denied permission.
+           */
+          showCameraPermissionRecovery();
+        } else if (
+          errorName === 'NotFoundError' ||
+          errorName === 'DevicesNotFoundError'
+        ) {
           showNotification(
             'error',
-            'Verification Service Unavailable',
-            error?.message || 'The camera opened, but the verification service could not start. Please try again.'
+            'No Camera Found',
+            'No usable camera was detected. Connect or enable a camera and try again.'
+          );
+          showCameraFallbackInput();
+        } else if (
+          errorName === 'NotReadableError' ||
+          errorName === 'TrackStartError'
+        ) {
+          showNotification(
+            'error',
+            'Camera Is Busy',
+            'The camera may already be in use by another app or browser tab. Close the other camera app and try again.'
+          );
+          showCameraFallbackInput();
+        } else if (
+          errorName === 'OverconstrainedError' ||
+          errorName === 'ConstraintNotSatisfiedError'
+        ) {
+          showNotification(
+            'error',
+            'Camera Configuration Failed',
+            'This device did not accept the requested camera settings. Please try again.'
+          );
+          showCameraFallbackInput();
+        } else if (errorMessage.toLowerCase().includes('https') || !window.isSecureContext) {
+          showNotification(
+            'error',
+            'Secure Connection Required',
+            'Camera access requires the secure HTTPS version of BitHash.'
           );
         } else {
-          const cameraError = getFacialCameraError(error, diagnostics);
-          showNotification('error', cameraError.title, cameraError.message);
+          showNotification(
+            'error',
+            'Camera Unavailable',
+            errorMessage || 'Unable to access the camera. You can use the device camera upload option below.'
+          );
+          showCameraFallbackInput();
         }
 
         facialState.status = 'idle';
         updateFacialUI();
+      }
+    }
+
+    /**
+     * Show a useful recovery message instead of falsely telling every user
+     * that they manually denied camera permission.
+     */
+    function showCameraPermissionRecovery() {
+      const container = document.getElementById('facial-verification-instructions');
+      if (!container) return;
+
+      let recovery = document.getElementById('camera-permission-recovery');
+
+      if (!recovery) {
+        recovery = document.createElement('div');
+        recovery.id = 'camera-permission-recovery';
+        recovery.style.cssText =
+          'margin-top:16px;padding:14px 16px;border:1px solid rgba(247,166,0,.25);border-radius:12px;background:rgba(247,166,0,.06);color:var(--text-secondary);font-size:.82rem;line-height:1.55;';
+
+        recovery.innerHTML = `
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <i class="fas fa-shield-alt" style="color:var(--accent);margin-top:3px;"></i>
+            <div>
+              <strong style="display:block;color:var(--text-primary);margin-bottom:4px;">
+                Camera access is blocked
+              </strong>
+              <span>
+                Your browser or device is currently blocking camera access for this site.
+                Allow camera access for BitHash, then press Retry.
+              </span>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+                <button type="button" id="camera-permission-retry-btn" class="btn btn-primary btn-sm">
+                  <i class="fas fa-redo"></i> Retry Camera
+                </button>
+                <button type="button" id="camera-upload-fallback-btn" class="btn btn-outline btn-sm">
+                  <i class="fas fa-camera"></i> Use Device Camera
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(recovery);
+
+        document
+          .getElementById('camera-permission-retry-btn')
+          ?.addEventListener('click', function() {
+            recovery.remove();
+            startFacialVerification();
+          });
+
+        document
+          .getElementById('camera-upload-fallback-btn')
+          ?.addEventListener('click', function() {
+            openCameraFallback();
+          });
+      }
+    }
+
+    /**
+     * Mobile-safe fallback.
+     * The capture attribute lets supported mobile browsers open the native
+     * camera even when WebRTC getUserMedia is unavailable.
+     */
+    function showCameraFallbackInput() {
+      const container = document.getElementById('facial-verification-instructions');
+      if (!container) return;
+
+      if (document.getElementById('camera-upload-fallback-input')) return;
+
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.id = 'camera-upload-fallback-input';
+      input.accept = 'image/*';
+      input.setAttribute('capture', 'user');
+      input.style.display = 'none';
+      input.addEventListener('change', handleCameraFallbackFile);
+      document.body.appendChild(input);
+
+      const existing = document.getElementById('camera-upload-fallback-btn');
+      if (existing) {
+        existing.onclick = openCameraFallback;
+        return;
+      }
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'camera-upload-fallback-btn';
+      btn.className = 'btn btn-outline';
+      btn.innerHTML = '<i class="fas fa-camera"></i> Use Device Camera';
+      btn.style.marginTop = '12px';
+      btn.addEventListener('click', openCameraFallback);
+      container.appendChild(btn);
+    }
+
+    function openCameraFallback() {
+      let input = document.getElementById('camera-upload-fallback-input');
+
+      if (!input) {
+        showCameraFallbackInput();
+        input = document.getElementById('camera-upload-fallback-input');
+      }
+
+      if (input) input.click();
+    }
+
+    async function handleCameraFallbackFile(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showNotification('error', 'Invalid Image', 'Please capture or select an image file.');
+        return;
+      }
+
+      if (file.size > 10 * 1024 * 1024) {
+        showNotification('error', 'Image Too Large', 'Please use an image smaller than 10MB.');
+        return;
+      }
+
+      try {
+        facialState.captureBlob = file;
+        facialState.status = 'captured';
+
+        const previewContainer = document.getElementById('verification-photo-container');
+        const previewImg = document.getElementById('verification-photo');
+
+        if (previewImg && previewContainer) {
+          previewImg.src = URL.createObjectURL(file);
+          previewContainer.style.display = 'block';
+        }
+
+        /*
+         * The fallback image still needs a server facial session.
+         * Create one here because the normal live-camera flow creates it
+         * only after getUserMedia succeeds.
+         */
+        if (!facialState.sessionId) {
+          const sessionData = await apiCall(`${API_BASE_URL}/api/users/kyc/facial/session`, {
+            method: 'POST'
+          });
+
+          if (!sessionData?.sessionId) {
+            throw new Error('Unable to create the facial verification session.');
+          }
+
+          facialState.sessionId = sessionData.sessionId;
+        }
+
+        stopFacialCamera();
+        updateFacialUI();
+
+        showNotification(
+          'success',
+          'Photo Ready',
+          'Your camera photo is ready. Review it and submit the verification.'
+        );
+      } catch (error) {
+        console.error('Camera fallback error:', error);
+        facialState.captureBlob = null;
+        facialState.status = 'idle';
+        updateFacialUI();
+        showNotification(
+          'error',
+          'Photo Preparation Failed',
+          error.message || 'Unable to prepare the camera photo. Please try again.'
+        );
       }
     }
 
