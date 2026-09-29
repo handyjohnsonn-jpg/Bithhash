@@ -7826,10 +7826,12 @@
         let userPreferences = { fiatCurrency: 'USD' };
 
         // =============================================
-        // REAL-TIME BTC PRICE STATE
+        // BACKEND BTC LOGO + PRICE STATE
+        // Backend always emits btcLogoUrl and btcPriceUSD.
+        // Frontend reads them from the calculator response.
         // =============================================
-        let currentBTCPrice = 43000;
-        let btcLogoUrl = 'https://media.bithashcapital.live/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png';
+        let currentBTCPrice = null;
+        let btcLogoUrl = null;
         let btcPriceInterval = null;
 
         // FIX: track when balance container is visible so header layout can be measured
@@ -7841,58 +7843,26 @@
         }
 
         // =============================================
-        // FETCH REAL-TIME BTC PRICE
+        // READ BACKEND-PROVIDED BTC LOGO + PRICE
         // =============================================
-        async function fetchRealTimeBTCPrice() {
-            try {
-                const response = await fetch('https://bithash-backend-hz1a.onrender.com/api/market/assets');
-                if (response.ok) {
-                    const data = await response.json();
-                    if (data && data.data && Array.isArray(data.data)) {
-                        const btc = data.data.find(a => String(a.symbol).toLowerCase() === 'btc');
-                        if (btc && btc.current_price) {
-                            currentBTCPrice = btc.current_price;
-                            // Update any BTC equivalent displays
-                            updateAllBTCEquivalents();
-                        }
-                    }
-                }
-            } catch (error) {
-                // Silent catch - keep last known price
-            }
-        }
+        function applyBackendCalculatorMeta(calcData, topLevelLogo) {
+            const logo = topLevelLogo || calcData?.btcLogoUrl || null;
+            const price = Number(calcData?.btcPriceUSD);
 
-        // =============================================
-        // FORMAT BTC + FIAT DISPLAY
-        // =============================================
-        function formatBTCDisplay(btcValue, usdValue) {
-            const btc = Number(btcValue) || 0;
-            const usd = Number(usdValue) || 0;
-            const btcFormatted = btc.toFixed(8);
-            const usdFormatted = '$' + usd.toLocaleString('en-US', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            });
-            return {
-                btc: btc,
-                btcFormatted: btcFormatted,
-                usd: usd,
-                usdFormatted: usdFormatted,
-                display: `${btcFormatted} BTC ≈ ${usdFormatted}`
-            };
+            if (logo) btcLogoUrl = logo;
+            if (Number.isFinite(price) && price > 0) currentBTCPrice = price;
+
+            updateAllBTCEquivalents();
         }
 
         // =============================================
         // UPDATE ALL BTC EQUIVALENT DISPLAYS
         // =============================================
         function updateAllBTCEquivalents() {
-            // Update investment input BTC equivalent
             updateInvestmentBTCEquivalent();
 
-            // Update any results displayed
             const resultsContainer = document.getElementById('calculator-results');
             if (resultsContainer && !resultsContainer.classList.contains('empty-state')) {
-                // Re-render results if we have stored calculation data
                 if (window.lastCalculationData) {
                     renderCalculatorResults(window.lastCalculationData);
                 }
@@ -7909,7 +7879,7 @@
 
             const usdAmount = parseFloat(input.value) || 0;
 
-            if (usdAmount > 0 && currentBTCPrice > 0) {
+            if (usdAmount > 0 && currentBTCPrice > 0 && btcLogoUrl) {
                 const btcAmount = usdAmount / currentBTCPrice;
                 display.innerHTML = `
                     <img src="${btcLogoUrl}" class="btc-logo" alt="BTC">
@@ -8128,11 +8098,15 @@
                         allMarketAssets.forEach(asset => {
                             currentPrices[asset.id] = { usd: asset.current_price };
                             if (asset.symbol === 'btc') {
-                                currentBTCPrice = asset.current_price || 43000;
+                                // BTC price from market endpoint; backend calculator
+                                // remains the authoritative source for calculator math.
+                                const btcPrice = Number(asset.current_price);
+                                if (Number.isFinite(btcPrice) && btcPrice > 0) {
+                                    currentBTCPrice = btcPrice;
+                                }
                             }
                         });
 
-                        // Update BTC equivalents after price refresh
                         updateAllBTCEquivalents();
 
                         applyMarketSearch();
@@ -10205,6 +10179,9 @@
                     // Store calculation data for re-rendering on price updates
                     window.lastCalculationData = data.data;
 
+                    // Backend is the single source of truth for BTC logo + price.
+                    applyBackendCalculatorMeta(data.data, data.btcLogoUrl);
+
                     // Render results
                     renderCalculatorResults(data.data);
 
@@ -10242,6 +10219,8 @@
 
         // =============================================
         // RENDER CALCULATOR RESULTS WITH BTC + FIAT DISPLAY
+        // BTC logo ALWAYS appears first, then the BTC figure, then fiat.
+        // This order is preserved on all screen sizes.
         // =============================================
         function renderCalculatorResults(calcData) {
             const resultsContainer = document.getElementById('calculator-results');
@@ -10262,7 +10241,7 @@
             if (calculatorMode === 'hashrate') {
                 // FIX #9: hashrate mode → show ONLY Capital and Hashrate
                 const capitalUSD = Number(recommendedHash.investmentUSD || recommendedHash.effectiveInvestmentUSD || recommendedHash.requiredInvestmentUSD || 0);
-                const capitalBTC = capitalUSD / currentBTCPrice;
+                const capitalBTC = currentBTCPrice > 0 ? (capitalUSD / currentBTCPrice) : 0;
                 const hashValue = Number(recommendedHash.hashpower || recommendedHash.effectiveHashpower || hashrate);
 
                 resultsContainer.innerHTML = `
@@ -10298,14 +10277,14 @@
                 // Single-cycle: payout = principal + profit at cycle end.
                 // Hours come from the DB plan, not user input.
                 const totalReturnUSD = recommendedSingle.totalReturnUSD || 0;
-                const totalReturnBTC = recommendedSingle.totalReturnBTC || (totalReturnUSD / currentBTCPrice);
+                const totalReturnBTC = recommendedSingle.totalReturnBTC || (currentBTCPrice > 0 ? totalReturnUSD / currentBTCPrice : 0);
                 const netProfitUSD = recommendedSingle.totalProfitUSD || 0;
-                const netProfitBTC = recommendedSingle.totalProfitBTC || (netProfitUSD / currentBTCPrice);
+                const netProfitBTC = recommendedSingle.totalProfitBTC || (currentBTCPrice > 0 ? netProfitUSD / currentBTCPrice : 0);
                 const feesUSD = recommendedSingle.totalFeesUSD || 0;
-                const feesBTC = recommendedSingle.totalFeesBTC || (feesUSD / currentBTCPrice);
+                const feesBTC = recommendedSingle.totalFeesBTC || (currentBTCPrice > 0 ? feesUSD / currentBTCPrice : 0);
                 const hashrateValue = recommendedSingle.hashpower || 0;
                 const capitalUSD = recommendedSingle.principalUSD || investment;
-                const capitalBTC = recommendedSingle.principalBTC || (capitalUSD / currentBTCPrice);
+                const capitalBTC = recommendedSingle.principalBTC || (currentBTCPrice > 0 ? capitalUSD / currentBTCPrice : 0);
                 const roi = recommendedSingle.roiPercent || 0;
                 const durationHours = recommendedSingle.durationHours || '';
 
@@ -10374,17 +10353,53 @@
             // 'totalProfitUSD' is profit only (for multi-month, this is cash minus principal).
             // For single-month contracts, principal + profit is paid at the end.
             const totalReturnUSD = recommended.totalReturnUSD || 0;
-            const totalReturnBTC = recommended.totalReturnBTC || (totalReturnUSD / currentBTCPrice);
+            const totalReturnBTC = recommended.totalReturnBTC || (currentBTCPrice > 0 ? totalReturnUSD / currentBTCPrice : 0);
             const netProfitUSD = recommended.totalProfitUSD || 0;
-            const netProfitBTC = recommended.totalProfitBTC || (netProfitUSD / currentBTCPrice);
+            const netProfitBTC = recommended.totalProfitBTC || (currentBTCPrice > 0 ? netProfitUSD / currentBTCPrice : 0);
             const feesUSD = recommended.totalFeesUSD || 0;
-            const feesBTC = recommended.totalFeesBTC || (feesUSD / currentBTCPrice);
+            const feesBTC = recommended.totalFeesBTC || (currentBTCPrice > 0 ? feesUSD / currentBTCPrice : 0);
             const hashrateValue = recommended.hashpower || 0;
             const capitalUSD = investment;
-            const capitalBTC = capitalUSD / currentBTCPrice;
+            const capitalBTC = currentBTCPrice > 0 ? capitalUSD / currentBTCPrice : 0;
             const finalPayoutUSD = recommended.finalPayoutUSD || 0;
-            const finalPayoutBTC = recommended.finalPayoutBTC || (finalPayoutUSD / currentBTCPrice);
+            const finalPayoutBTC = recommended.finalPayoutBTC || (currentBTCPrice > 0 ? finalPayoutUSD / currentBTCPrice : 0);
             const roi = recommended.roiPercent || 0;
+
+            // Monthly payment schedule from backend monthlyBreakdown[]
+            const monthlyBreakdown = recommended.monthlyBreakdown || [];
+            const monthlyBreakdownHtml = monthlyBreakdown.length > 0 ? `
+                <div class="monthly-breakdown-container">
+                    <button class="monthly-breakdown-toggle" type="button" aria-expanded="false" data-monthly-breakdown-toggle>
+                        <span class="toggle-label">
+                            <i class="fas fa-calendar-alt" style="color: var(--accent);"></i>
+                            <span>View Monthly Payment Schedule</span>
+                        </span>
+                        <i class="fas fa-chevron-down toggle-chevron"></i>
+                    </button>
+                    <div class="monthly-breakdown-content" data-monthly-breakdown>
+                        ${monthlyBreakdown.map(m => `
+                            <div class="monthly-breakdown-row">
+                                <div class="monthly-breakdown-label">Month ${m.month}${m.isFinalMonth ? ' (Final)' : ''}</div>
+                                <div class="monthly-breakdown-value">
+                                    <img src="${btcLogoUrl}" class="btc-logo" alt="BTC">
+                                    <span class="btc-amount">${m.payoutBTC.toFixed(8)} BTC</span>
+                                    <span class="fiat-eq">≈ ${formatUSD(m.payoutUSD)}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            // Total cycles for selected duration
+            const totalCycles = recommended.totalCycles || recommended.cyclesPerMonth * duration || 0;
+            const cyclesPerMonth = recommended.cyclesPerMonth || 0;
+            const totalCyclesHtml = totalCycles > 0 ? `
+                <div class="result-item full-width">
+                    <div class="result-label">Total Cycles (${duration} ${durationWord})</div>
+                    <div class="result-value">${totalCycles} cycles${cyclesPerMonth > 0 ? ` (${cyclesPerMonth}/month)` : ''}</div>
+                </div>
+            ` : '';
 
             // Premium result header: the selected contract is the badge;
             // the recommendation text is presented as supporting copy.
@@ -10441,6 +10456,8 @@
                             <span class="fiat-eq">≈ ${formatUSD(finalPayoutUSD)}</span>
                         </div>
                     </div>
+                    ${totalCyclesHtml}
+                    ${monthlyBreakdownHtml}
                     <div class="result-item full-width">
                         <div class="result-label">ROI (${duration} ${durationWord})</div>
                         <div class="result-value net-return">${roi}%</div>
@@ -10448,6 +10465,20 @@
                 </div>
             `;
             resultsContainer.classList.remove('empty-state');
+
+            // Wire up monthly breakdown toggle
+            const monthlyToggle = resultsContainer.querySelector('[data-monthly-breakdown-toggle]');
+            if (monthlyToggle) {
+                monthlyToggle.addEventListener('click', function() {
+                    const parent = this.parentElement;
+                    const content = parent.querySelector('[data-monthly-breakdown]');
+                    const labelEl = this.querySelector('.toggle-label span:last-child');
+                    if (!content) return;
+                    const isOpen = content.classList.toggle('open');
+                    this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                    if (labelEl) labelEl.textContent = isOpen ? 'Hide Monthly Payment Schedule' : 'View Monthly Payment Schedule';
+                });
+            }
 
             // FIX #1: on mobile, show results view
             if (window.innerWidth <= 768) {
@@ -10478,11 +10509,8 @@
 
                 await loadFiatCurrencies();
 
-                // Fetch real-time BTC price and start interval
-                await fetchRealTimeBTCPrice();
-                if (btcPriceInterval) clearInterval(btcPriceInterval);
-                btcPriceInterval = setInterval(fetchRealTimeBTCPrice, 30000);
-
+                // Backend calculator is the authoritative source for BTC logo + price.
+                // The market endpoint only supplements non-calculator UI.
                 await fetchMarketDataFromBackend();
 
                 if (localStorage.getItem('jwtToken')) {
@@ -14115,6 +14143,114 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 
     .trade-gate-tooltip {
         position: relative;
+    }
+
+    /* Monthly payment schedule collapsible — same behavior as plan features toggle */
+    .monthly-breakdown-container {
+        width: 100%;
+        margin-top: 4px;
+    }
+
+    .monthly-breakdown-toggle {
+        width: 100%;
+        padding: 10px 14px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-family: inherit;
+    }
+
+    .monthly-breakdown-toggle:hover {
+        background: rgba(247, 166, 0, 0.08);
+        border-color: rgba(247, 166, 0, 0.25);
+        color: var(--text-primary);
+    }
+
+    .monthly-breakdown-toggle .toggle-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .monthly-breakdown-toggle .toggle-chevron {
+        transition: transform 0.25s ease;
+        font-size: 0.7rem;
+    }
+
+    .monthly-breakdown-toggle[aria-expanded="true"] .toggle-chevron {
+        transform: rotate(180deg);
+    }
+
+    .monthly-breakdown-content {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 4px 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.35s ease, opacity 0.25s ease, margin 0.25s ease;
+        opacity: 0;
+    }
+
+    .monthly-breakdown-content.open {
+        max-height: 800px;
+        opacity: 1;
+        margin-top: 8px;
+    }
+
+    .monthly-breakdown-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .monthly-breakdown-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        white-space: nowrap;
+    }
+
+    .monthly-breakdown-value {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .monthly-breakdown-value .btc-logo {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .monthly-breakdown-value .btc-amount {
+        color: var(--text-primary);
+        font-weight: 600;
+        font-size: 0.82rem;
+    }
+
+    .monthly-breakdown-value .fiat-eq {
+        color: var(--text-muted);
+        font-size: 0.72rem;
+        font-weight: 500;
     }
 </style>
 
