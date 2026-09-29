@@ -502,6 +502,35 @@
             font-size: 0.9rem;
         }
 
+        /* NEW: BTC equivalent display under input */
+        .calculator-input-btc-equiv {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            padding-left: 4px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            min-height: 20px;
+        }
+
+        .calculator-input-btc-equiv .btc-logo {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            object-fit: contain;
+        }
+
+        .calculator-input-btc-equiv .btc-value {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .calculator-input-btc-equiv .fiat-eq {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
         .calculator-mode-tabs {
             display: flex;
             gap: 8px;
@@ -706,12 +735,35 @@
             white-space: nowrap;
         }
 
+        /* NEW: BTC + fiat display in results */
         .result-value {
             font-size: 1rem;
             font-weight: 700;
             color: var(--text-primary);
             overflow-wrap: anywhere;
             word-break: break-word;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .result-value .btc-logo {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .result-value .btc-amount {
+            color: var(--text-primary);
+        }
+
+        .result-value .fiat-eq {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 500;
         }
 
         .result-value.gross-return {
@@ -722,7 +774,15 @@
             color: #228B22;
         }
 
+        .result-value.net-return .btc-amount {
+            color: #228B22;
+        }
+
         .result-value.fees {
+            color: #FF0000;
+        }
+
+        .result-value.fees .btc-amount {
             color: #FF0000;
         }
 
@@ -829,6 +889,11 @@
                 font-size: 0.9rem;
             }
 
+            .result-value .btc-logo {
+                width: 15px;
+                height: 15px;
+            }
+
             /* FIX #1: on mobile, hide inputs and show results full screen */
             .calculator-container.show-results .calculator-inputs {
                 display: none;
@@ -886,6 +951,11 @@
 
             .result-value {
                 font-size: 0.9rem;
+            }
+
+            .result-value .btc-logo {
+                width: 14px;
+                height: 14px;
             }
         }
 
@@ -7228,7 +7298,7 @@
                             <span>Hashrate</span>
                         </button>
                         <button class="calculator-mode-tab" data-mode="single_cycle" type="button">
-                            <span>Single Cycle (Hours)</span>
+                            <span>Single Cycle</span>
                         </button>
                     </div>
 
@@ -7239,6 +7309,9 @@
                         <div class="calculator-input-wrapper">
                             <span class="currency-symbol">$</span>
                             <input type="number" id="calculator-investment" placeholder="Enter amount" min="50" max="1000000" step="50" value="">
+                        </div>
+                        <div class="calculator-input-btc-equiv" id="investment-btc-equiv">
+                            <!-- BTC equivalent will appear here -->
                         </div>
                     </div>
 
@@ -7252,15 +7325,7 @@
                         </div>
                     </div>
 
-                    <div class="calculator-field" id="single-cycle-field" style="display: none;">
-                        <label class="input-label">
-                            Cycle Duration (Hours)
-                        </label>
-                        <div class="calculator-input-wrapper">
-                            <input type="number" id="calculator-hours" placeholder="Enter hours" min="1" step="1" value="">
-                            <span class="input-suffix">hrs</span>
-                        </div>
-                    </div>
+                    <!-- REMOVED: Cycle Duration (Hours) input - hours come from DB plan -->
 
                     <div class="calculator-field" id="duration-field">
                         <label class="input-label">
@@ -7760,12 +7825,100 @@
         let allFiatCurrencies = [];
         let userPreferences = { fiatCurrency: 'USD' };
 
+        // =============================================
+        // REAL-TIME BTC PRICE STATE
+        // =============================================
+        let currentBTCPrice = 43000;
+        let btcLogoUrl = 'https://media.bithashcapital.live/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png';
+        let btcPriceInterval = null;
+
         // FIX: track when balance container is visible so header layout can be measured
         function updateBalanceBarFlag() {
             const container = document.getElementById('user-balance-container');
             if (!container) return;
             const visible = container.style.display && container.style.display !== 'none';
             document.body.classList.toggle('has-balance-bar', !!visible);
+        }
+
+        // =============================================
+        // FETCH REAL-TIME BTC PRICE
+        // =============================================
+        async function fetchRealTimeBTCPrice() {
+            try {
+                const response = await fetch('https://bithash-backend-hz1a.onrender.com/api/market/assets');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data && data.data && Array.isArray(data.data)) {
+                        const btc = data.data.find(a => String(a.symbol).toLowerCase() === 'btc');
+                        if (btc && btc.current_price) {
+                            currentBTCPrice = btc.current_price;
+                            // Update any BTC equivalent displays
+                            updateAllBTCEquivalents();
+                        }
+                    }
+                }
+            } catch (error) {
+                // Silent catch - keep last known price
+            }
+        }
+
+        // =============================================
+        // FORMAT BTC + FIAT DISPLAY
+        // =============================================
+        function formatBTCDisplay(btcValue, usdValue) {
+            const btc = Number(btcValue) || 0;
+            const usd = Number(usdValue) || 0;
+            const btcFormatted = btc.toFixed(8);
+            const usdFormatted = '$' + usd.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            return {
+                btc: btc,
+                btcFormatted: btcFormatted,
+                usd: usd,
+                usdFormatted: usdFormatted,
+                display: `${btcFormatted} BTC ≈ ${usdFormatted}`
+            };
+        }
+
+        // =============================================
+        // UPDATE ALL BTC EQUIVALENT DISPLAYS
+        // =============================================
+        function updateAllBTCEquivalents() {
+            // Update investment input BTC equivalent
+            updateInvestmentBTCEquivalent();
+
+            // Update any results displayed
+            const resultsContainer = document.getElementById('calculator-results');
+            if (resultsContainer && !resultsContainer.classList.contains('empty-state')) {
+                // Re-render results if we have stored calculation data
+                if (window.lastCalculationData) {
+                    renderCalculatorResults(window.lastCalculationData);
+                }
+            }
+        }
+
+        // =============================================
+        // UPDATE INVESTMENT INPUT BTC EQUIVALENT
+        // =============================================
+        function updateInvestmentBTCEquivalent() {
+            const input = document.getElementById('calculator-investment');
+            const display = document.getElementById('investment-btc-equiv');
+            if (!input || !display) return;
+
+            const usdAmount = parseFloat(input.value) || 0;
+
+            if (usdAmount > 0 && currentBTCPrice > 0) {
+                const btcAmount = usdAmount / currentBTCPrice;
+                display.innerHTML = `
+                    <img src="${btcLogoUrl}" class="btc-logo" alt="BTC">
+                    <span class="btc-value">${btcAmount.toFixed(8)} BTC</span>
+                    <span class="fiat-eq">≈ $${usdAmount.toFixed(2)}</span>
+                `;
+            } else {
+                display.innerHTML = '';
+            }
         }
 
         // =============================================
@@ -7928,7 +8081,6 @@
         const BACKEND_API_URL = 'https://bithash-backend-hz1a.onrender.com/api/market/assets';
 
         let currentPrices = {};
-        let currentBTCPrice = 43000;
         let apiRetryCount = 0;
         const MAX_RETRIES = 5;
         const RETRY_DELAY = 30000;
@@ -7975,8 +8127,13 @@
 
                         allMarketAssets.forEach(asset => {
                             currentPrices[asset.id] = { usd: asset.current_price };
-                            if (asset.symbol === 'btc') currentBTCPrice = asset.current_price || 43000;
+                            if (asset.symbol === 'btc') {
+                                currentBTCPrice = asset.current_price || 43000;
+                            }
                         });
+
+                        // Update BTC equivalents after price refresh
+                        updateAllBTCEquivalents();
 
                         applyMarketSearch();
                         document.getElementById('market-empty-state').style.display = 'none';
@@ -9022,6 +9179,26 @@
         }
 
         // =============================================
+        // FORMAT BTC + FIAT COMBINED VALUE
+        // =============================================
+        function formatBTCFiatValue(btcValue, usdValue) {
+            const btc = Number(btcValue) || 0;
+            const usd = Number(usdValue) || 0;
+            const btcFormatted = btc.toFixed(8);
+            const usdFormatted = '$' + usd.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            return {
+                btc: btc,
+                btcFormatted: btcFormatted,
+                usd: usd,
+                usdFormatted: usdFormatted,
+                display: `${btcFormatted} BTC ≈ ${usdFormatted}`
+            };
+        }
+
+        // =============================================
         // FINANCING FUNCTIONS
         // =============================================
         let currentFinancingEligibility = null;
@@ -9882,13 +10059,18 @@
         function initCalculator() {
             const investmentField = document.getElementById('investment-field');
             const hashrateField = document.getElementById('hashrate-field');
-            const singleCycleField = document.getElementById('single-cycle-field');
             const durationField = document.getElementById('duration-field');
             const modeTabs = document.querySelectorAll('.calculator-mode-tab');
             const durationBtns = document.querySelectorAll('.calculator-duration-btn');
             const submitBtn = document.getElementById('calculator-submit');
             const resultsContainer = document.getElementById('calculator-results');
             const calculatorContainer = document.getElementById('calculator-container');
+            const investmentInput = document.getElementById('calculator-investment');
+
+            // Update BTC equivalent on investment input
+            if (investmentInput) {
+                investmentInput.addEventListener('input', updateInvestmentBTCEquivalent);
+            }
 
             // Mode switching
             modeTabs.forEach(tab => {
@@ -9900,18 +10082,15 @@
                     if (calculatorMode === 'investment') {
                         investmentField.style.display = 'block';
                         hashrateField.style.display = 'none';
-                        singleCycleField.style.display = 'none';
                         durationField.style.display = 'block';
                     } else if (calculatorMode === 'hashrate') {
                         investmentField.style.display = 'none';
                         hashrateField.style.display = 'block';
-                        singleCycleField.style.display = 'none';
                         durationField.style.display = 'block';
                     } else {
-                        // single_cycle
+                        // single_cycle - no hours input needed, comes from DB
                         investmentField.style.display = 'block';
                         hashrateField.style.display = 'none';
-                        singleCycleField.style.display = 'block';
                         durationField.style.display = 'none';
                     }
 
@@ -9939,7 +10118,6 @@
             submitBtn.addEventListener('click', async function() {
                 const investment = parseFloat(document.getElementById('calculator-investment').value) || 0;
                 const hashrate = parseFloat(document.getElementById('calculator-hashrate').value) || 0;
-                const hours = parseFloat(document.getElementById('calculator-hours').value) || 0;
                 const duration = parseInt(document.querySelector('.calculator-duration-btn.active')?.dataset.duration || 1);
                 const durationWord = duration === 1 ? 'Month' : 'Months';
 
@@ -9968,13 +10146,13 @@
                     return;
                 }
 
-                if (calculatorMode === 'single_cycle' && (!hours || hours <= 0)) {
+                if (calculatorMode === 'single_cycle' && (!investment || investment < 50)) {
                     resultsContainer.innerHTML = `
                         <div class="empty-icon" style="color: var(--negative);">
                             <i class="fas fa-exclamation-triangle"></i>
                         </div>
-                        <h3 style="color: var(--negative);">Invalid Cycle Duration</h3>
-                        <p>Please enter the cycle duration in hours (must be greater than zero).</p>
+                        <h3 style="color: var(--negative);">Invalid Investment</h3>
+                        <p>Please enter an investment amount between $50 and $1,000,000.</p>
                     `;
                     resultsContainer.classList.add('empty-state');
                     return;
@@ -9996,10 +10174,9 @@
                         payload.hashrateTH = hashrate;
                         payload.durationMonths = duration;
                     } else {
-                        // single_cycle
+                        // single_cycle - hours come from DB plan, not user input
                         payload.calculationType = 'single_cycle';
                         payload.investmentAmount = investment;
-                        payload.durationHours = hours;
                     }
 
                     // FIX Bug #1 & #2: calculator must send the JWT so the backend
@@ -10025,158 +10202,11 @@
                         throw new Error(data.message || 'Calculation failed');
                     }
 
+                    // Store calculation data for re-rendering on price updates
+                    window.lastCalculationData = data.data;
+
                     // Render results
-                    const calcData = data.data;
-                    const investmentCalc = calcData.investmentCalculation || {};
-                    const recommended = investmentCalc.recommendedPlan || investmentCalc.projections?.[0] || {};
-                    const hashrateCalc = calcData.hashrateCalculation || {};
-                    const recommendedHash = hashrateCalc.recommendedPlan || {};
-                    const singleCycleCalc = calcData.singleCycleCalculation || {};
-                    const recommendedSingle = singleCycleCalc.recommendedPlan || {};
-
-                    if (calculatorMode === 'hashrate') {
-                        // FIX #9: hashrate mode → show ONLY Capital and Hashrate
-                        const capital = Number(recommendedHash.investmentUSD || recommendedHash.effectiveInvestmentUSD || recommendedHash.requiredInvestmentUSD || 0);
-                        const hashValue = Number(recommendedHash.hashpower || recommendedHash.effectiveHashpower || hashrate);
-
-                        resultsContainer.innerHTML = `
-                            <div class="result-header">
-                                <span class="result-recommended-note">Recommended contract for your selected terms</span>
-                                <span class="result-contract-badge">${recommendedHash.planName || recommendedHash.plan?.name || 'Contract Estimate'}</span>
-                            </div>
-                            <div class="result-grid">
-                                <div class="result-item">
-                                    <div class="result-label">Capital</div>
-                                    <div class="result-value capital">${formatMoney(capital)}</div>
-                                </div>
-                                <div class="result-item">
-                                    <div class="result-label">Hashrate</div>
-                                    <div class="result-value hashrate">${formatNumberWithCommas(hashValue)} TH/s</div>
-                                </div>
-                            </div>
-                        `;
-                        resultsContainer.classList.remove('empty-state');
-
-                        // FIX #1: on mobile, show results view
-                        if (window.innerWidth <= 768) {
-                            calculatorContainer.classList.add('show-results');
-                        }
-                        return;
-                    }
-
-                    if (calculatorMode === 'single_cycle') {
-                        // Single-cycle: payout = principal + profit at cycle end.
-                        const totalReturn = recommendedSingle.totalReturnUSD || 0;
-                        const netProfit = recommendedSingle.totalProfitUSD || 0;
-                        const fees = recommendedSingle.totalFeesUSD || 0;
-                        const hashrateValue = recommendedSingle.hashpower || 0;
-                        const capital = recommendedSingle.principalUSD || investment;
-                        const roi = recommendedSingle.roiPercent || 0;
-                        const durationHours = recommendedSingle.durationHours || hours;
-
-                        resultsContainer.innerHTML = `
-                            <div class="result-header">
-                                <span class="result-recommended-note">Recommended contract for your selected terms</span>
-                                <span class="result-contract-badge">${recommendedSingle.planName || 'Single Cycle Estimate'}</span>
-                            </div>
-                            <p class="result-projection-note">
-                                Single-cycle projection for ${durationHours} hour(s)
-                            </p>
-                            <div class="result-grid">
-                                <div class="result-item full-width">
-                                    <div class="result-label">Total Mining Return</div>
-                                    <div class="result-value net-return">${formatMoney(totalReturn)}</div>
-                                </div>
-                                <div class="result-item">
-                                    <div class="result-label">Net Mining Returns</div>
-                                    <div class="result-value net-return">${formatMoney(netProfit)}</div>
-                                </div>
-                                <div class="result-item">
-                                    <div class="result-label">Fees</div>
-                                    <div class="result-value fees">${formatMoney(fees)}</div>
-                                </div>
-                                <div class="result-item">
-                                    <div class="result-label">Hashrate</div>
-                                    <div class="result-value hashrate">${formatNumberWithCommas(hashrateValue)} TH/s</div>
-                                </div>
-                                <div class="result-item">
-                                    <div class="result-label">Capital</div>
-                                    <div class="result-value capital">${formatMoney(capital)}</div>
-                                </div>
-                                <div class="result-item full-width">
-                                    <div class="result-label">ROI (${durationHours} hrs)</div>
-                                    <div class="result-value net-return">${roi}%</div>
-                                </div>
-                            </div>
-                        `;
-                        resultsContainer.classList.remove('empty-state');
-
-                        // FIX #1: on mobile, show results view
-                        if (window.innerWidth <= 768) {
-                            calculatorContainer.classList.add('show-results');
-                        }
-                        return;
-                    }
-
-                    // Investment mode → full breakdown with duration in labels
-                    // Backend 'totalReturnUSD' is the ACTUAL cash received across the contract.
-                    // 'totalProfitUSD' is profit only (for multi-month, this is cash minus principal).
-                    // For single-month contracts, principal + profit is paid at the end.
-                    let totalReturn = recommended.totalReturnUSD || 0;
-                    let netProfit = recommended.totalProfitUSD || 0;
-                    let fees = recommended.totalFeesUSD || 0;
-                    let hashrateValue = recommended.hashpower || 0;
-                    let capital = investment;
-                    let finalPayout = recommended.finalPayoutUSD || 0;
-                    let roi = recommended.roiPercent || 0;
-
-                    // Premium result header: the selected contract is the badge;
-                    // the recommendation text is presented as supporting copy.
-                    resultsContainer.innerHTML = `
-                        <div class="result-header">
-                            <span class="result-recommended-note">Recommended contract for your selected terms</span>
-                            <span class="result-contract-badge">${recommended.planName || 'Contract Estimate'}</span>
-                        </div>
-                        <p class="result-projection-note">
-                            Projection for a ${duration} ${durationWord} contract
-                        </p>
-                        <div class="result-grid">
-                            <div class="result-item full-width">
-                                <div class="result-label">Total Mining Return</div>
-                                <div class="result-value net-return">${formatMoney(totalReturn)}</div>
-                            </div>
-                            <div class="result-item">
-                                <div class="result-label">Net Mining Returns</div>
-                                <div class="result-value net-return">${formatMoney(netProfit)}</div>
-                            </div>
-                            <div class="result-item">
-                                <div class="result-label">Fees</div>
-                                <div class="result-value fees">${formatMoney(fees)}</div>
-                            </div>
-                            <div class="result-item">
-                                <div class="result-label">Hashrate</div>
-                                <div class="result-value hashrate">${formatNumberWithCommas(hashrateValue)} TH/s</div>
-                            </div>
-                            <div class="result-item">
-                                <div class="result-label">Capital</div>
-                                <div class="result-value capital">${formatMoney(capital)}</div>
-                            </div>
-                            <div class="result-item">
-                                <div class="result-label">Monthly Net Payout</div>
-                                <div class="result-value net-return">${formatMoney(finalPayout)}</div>
-                            </div>
-                            <div class="result-item full-width">
-                                <div class="result-label">ROI (${duration} ${durationWord})</div>
-                                <div class="result-value net-return">${roi}%</div>
-                            </div>
-                        </div>
-                    `;
-                    resultsContainer.classList.remove('empty-state');
-
-                    // FIX #1: on mobile, show results view
-                    if (window.innerWidth <= 768) {
-                        calculatorContainer.classList.add('show-results');
-                    }
+                    renderCalculatorResults(data.data);
 
                 } catch (error) {
                     resultsContainer.innerHTML = `
@@ -10189,7 +10219,7 @@
                     resultsContainer.classList.add('empty-state');
                 } finally {
                     submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<i class="fas fa-chart-line"></i> Calculate Projection';
+                    submitBtn.innerHTML = 'Calculate Projection';
                 }
             });
 
@@ -10207,6 +10237,221 @@
                 // Insert back button before the results container
                 const resultsParent = resultsContainer.parentNode;
                 resultsParent.insertBefore(backBtn, resultsContainer);
+            }
+        }
+
+        // =============================================
+        // RENDER CALCULATOR RESULTS WITH BTC + FIAT DISPLAY
+        // =============================================
+        function renderCalculatorResults(calcData) {
+            const resultsContainer = document.getElementById('calculator-results');
+            const calculatorContainer = document.getElementById('calculator-container');
+
+            const investmentCalc = calcData.investmentCalculation || {};
+            const recommended = investmentCalc.recommendedPlan || investmentCalc.projections?.[0] || {};
+            const hashrateCalc = calcData.hashrateCalculation || {};
+            const recommendedHash = hashrateCalc.recommendedPlan || {};
+            const singleCycleCalc = calcData.singleCycleCalculation || {};
+            const recommendedSingle = singleCycleCalc.recommendedPlan || {};
+
+            const investment = parseFloat(document.getElementById('calculator-investment')?.value) || 0;
+            const hashrate = parseFloat(document.getElementById('calculator-hashrate')?.value) || 0;
+            const duration = parseInt(document.querySelector('.calculator-duration-btn.active')?.dataset.duration || 1);
+            const durationWord = duration === 1 ? 'Month' : 'Months';
+
+            if (calculatorMode === 'hashrate') {
+                // FIX #9: hashrate mode → show ONLY Capital and Hashrate
+                const capitalUSD = Number(recommendedHash.investmentUSD || recommendedHash.effectiveInvestmentUSD || recommendedHash.requiredInvestmentUSD || 0);
+                const capitalBTC = capitalUSD / currentBTCPrice;
+                const hashValue = Number(recommendedHash.hashpower || recommendedHash.effectiveHashpower || hashrate);
+
+                resultsContainer.innerHTML = `
+                    <div class="result-header">
+                        <span class="result-recommended-note">Recommended contract for your selected terms</span>
+                        <span class="result-contract-badge">${recommendedHash.planName || recommendedHash.plan?.name || 'Contract Estimate'}</span>
+                    </div>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-label">Capital</div>
+                            <div class="result-value capital">
+                                <img src="${btcLogoUrl}" class="btc-logo" alt="BTC">
+                                <span class="btc-amount">${capitalBTC.toFixed(8)} BTC</span>
+                                <span class="fiat-eq">≈ ${formatUSD(capitalUSD)}</span>
+                            </div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Hashrate</div>
+                            <div class="result-value hashrate">${formatNumberWithCommas(hashValue)} TH/s</div>
+                        </div>
+                    </div>
+                `;
+                resultsContainer.classList.remove('empty-state');
+
+                // FIX #1: on mobile, show results view
+                if (window.innerWidth <= 768) {
+                    calculatorContainer.classList.add('show-results');
+                }
+                return;
+            }
+
+            if (calculatorMode === 'single_cycle') {
+                // Single-cycle: payout = principal + profit at cycle end.
+                // Hours come from the DB plan, not user input.
+                const totalReturnUSD = recommendedSingle.totalReturnUSD || 0;
+                const totalReturnBTC = recommendedSingle.totalReturnBTC || (totalReturnUSD / currentBTCPrice);
+                const netProfitUSD = recommendedSingle.totalProfitUSD || 0;
+                const netProfitBTC = recommendedSingle.totalProfitBTC || (netProfitUSD / currentBTCPrice);
+                const feesUSD = recommendedSingle.totalFeesUSD || 0;
+                const feesBTC = recommendedSingle.totalFeesBTC || (feesUSD / currentBTCPrice);
+                const hashrateValue = recommendedSingle.hashpower || 0;
+                const capitalUSD = recommendedSingle.principalUSD || investment;
+                const capitalBTC = recommendedSingle.principalBTC || (capitalUSD / currentBTCPrice);
+                const roi = recommendedSingle.roiPercent || 0;
+                const durationHours = recommendedSingle.durationHours || '';
+
+                resultsContainer.innerHTML = `
+                    <div class="result-header">
+                        <span class="result-recommended-note">Recommended contract for your selected terms</span>
+                        <span class="result-contract-badge">${recommendedSingle.planName || 'Single Cycle Estimate'}</span>
+                    </div>
+                    <p class="result-projection-note">
+                        Single-cycle projection${durationHours ? ` for ${durationHours} hour(s)` : ''}
+                    </p>
+                    <div class="result-grid">
+                        <div class="result-item full-width">
+                            <div class="result-label">Total Mining Return</div>
+                            <div class="result-value net-return">
+                                <img src="${btcLogoUrl}" class="btc-logo" alt="BTC">
+                                <span class="btc-amount">${totalReturnBTC.toFixed(8)} BTC</span>
+                                <span class="fiat-eq">≈ ${formatUSD(totalReturnUSD)}</span>
+                            </div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Net Mining Returns</div>
+                            <div class="result-value net-return">
+                                <img src="${btcLogoUrl}" class="btc-logo" alt="BTC">
+                                <span class="btc-amount">${netProfitBTC.toFixed(8)} BTC</span>
+                                <span class="fiat-eq">≈ ${formatUSD(netProfitUSD)}</span>
+                            </div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Fees</div>
+                            <div class="result-value fees">
+                                <img src="${btcLogoUrl}" class="btc-logo" alt="BTC">
+                                <span class="btc-amount">${feesBTC.toFixed(8)} BTC</span>
+                                <span class="fiat-eq">≈ ${formatUSD(feesUSD)}</span>
+                            </div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Hashrate</div>
+                            <div class="result-value hashrate">${formatNumberWithCommas(hashrateValue)} TH/s</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Capital</div>
+                            <div class="result-value capital">
+                                <img src="${btcLogoUrl}" class="btc-logo" alt="BTC">
+                                <span class="btc-amount">${capitalBTC.toFixed(8)} BTC</span>
+                                <span class="fiat-eq">≈ ${formatUSD(capitalUSD)}</span>
+                            </div>
+                        </div>
+                        <div class="result-item full-width">
+                            <div class="result-label">ROI${durationHours ? ` (${durationHours} hrs)` : ''}</div>
+                            <div class="result-value net-return">${roi}%</div>
+                        </div>
+                    </div>
+                `;
+                resultsContainer.classList.remove('empty-state');
+
+                // FIX #1: on mobile, show results view
+                if (window.innerWidth <= 768) {
+                    calculatorContainer.classList.add('show-results');
+                }
+                return;
+            }
+
+            // Investment mode → full breakdown with duration in labels
+            // Backend 'totalReturnUSD' is the ACTUAL cash received across the contract.
+            // 'totalProfitUSD' is profit only (for multi-month, this is cash minus principal).
+            // For single-month contracts, principal + profit is paid at the end.
+            const totalReturnUSD = recommended.totalReturnUSD || 0;
+            const totalReturnBTC = recommended.totalReturnBTC || (totalReturnUSD / currentBTCPrice);
+            const netProfitUSD = recommended.totalProfitUSD || 0;
+            const netProfitBTC = recommended.totalProfitBTC || (netProfitUSD / currentBTCPrice);
+            const feesUSD = recommended.totalFeesUSD || 0;
+            const feesBTC = recommended.totalFeesBTC || (feesUSD / currentBTCPrice);
+            const hashrateValue = recommended.hashpower || 0;
+            const capitalUSD = investment;
+            const capitalBTC = capitalUSD / currentBTCPrice;
+            const finalPayoutUSD = recommended.finalPayoutUSD || 0;
+            const finalPayoutBTC = recommended.finalPayoutBTC || (finalPayoutUSD / currentBTCPrice);
+            const roi = recommended.roiPercent || 0;
+
+            // Premium result header: the selected contract is the badge;
+            // the recommendation text is presented as supporting copy.
+            resultsContainer.innerHTML = `
+                <div class="result-header">
+                    <span class="result-recommended-note">Recommended contract for your selected terms</span>
+                    <span class="result-contract-badge">${recommended.planName || 'Contract Estimate'}</span>
+                </div>
+                <p class="result-projection-note">
+                    Projection for a ${duration} ${durationWord} contract
+                </p>
+                <div class="result-grid">
+                    <div class="result-item full-width">
+                        <div class="result-label">Total Mining Return</div>
+                        <div class="result-value net-return">
+                            <img src="${btcLogoUrl}" class="btc-logo" alt="BTC">
+                            <span class="btc-amount">${totalReturnBTC.toFixed(8)} BTC</span>
+                            <span class="fiat-eq">≈ ${formatUSD(totalReturnUSD)}</span>
+                        </div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Net Mining Returns</div>
+                        <div class="result-value net-return">
+                            <img src="${btcLogoUrl}" class="btc-logo" alt="BTC">
+                            <span class="btc-amount">${netProfitBTC.toFixed(8)} BTC</span>
+                            <span class="fiat-eq">≈ ${formatUSD(netProfitUSD)}</span>
+                        </div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Fees</div>
+                        <div class="result-value fees">
+                            <img src="${btcLogoUrl}" class="btc-logo" alt="BTC">
+                            <span class="btc-amount">${feesBTC.toFixed(8)} BTC</span>
+                            <span class="fiat-eq">≈ ${formatUSD(feesUSD)}</span>
+                        </div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Hashrate</div>
+                        <div class="result-value hashrate">${formatNumberWithCommas(hashrateValue)} TH/s</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Capital</div>
+                        <div class="result-value capital">
+                            <img src="${btcLogoUrl}" class="btc-logo" alt="BTC">
+                            <span class="btc-amount">${capitalBTC.toFixed(8)} BTC</span>
+                            <span class="fiat-eq">≈ ${formatUSD(capitalUSD)}</span>
+                        </div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Monthly Net Payout</div>
+                        <div class="result-value net-return">
+                            <img src="${btcLogoUrl}" class="btc-logo" alt="BTC">
+                            <span class="btc-amount">${finalPayoutBTC.toFixed(8)} BTC</span>
+                            <span class="fiat-eq">≈ ${formatUSD(finalPayoutUSD)}</span>
+                        </div>
+                    </div>
+                    <div class="result-item full-width">
+                        <div class="result-label">ROI (${duration} ${durationWord})</div>
+                        <div class="result-value net-return">${roi}%</div>
+                    </div>
+                </div>
+            `;
+            resultsContainer.classList.remove('empty-state');
+
+            // FIX #1: on mobile, show results view
+            if (window.innerWidth <= 768) {
+                calculatorContainer.classList.add('show-results');
             }
         }
 
@@ -10232,6 +10477,11 @@
                 await checkAuthState();
 
                 await loadFiatCurrencies();
+
+                // Fetch real-time BTC price and start interval
+                await fetchRealTimeBTCPrice();
+                if (btcPriceInterval) clearInterval(btcPriceInterval);
+                btcPriceInterval = setInterval(fetchRealTimeBTCPrice, 30000);
 
                 await fetchMarketDataFromBackend();
 
@@ -10398,6 +10648,7 @@
         window.addEventListener('beforeunload', function() {
             if (marketDataInterval) clearInterval(marketDataInterval);
             if (fallbackInterval) clearInterval(fallbackInterval);
+            if (btcPriceInterval) clearInterval(btcPriceInterval);
             stopRealTimeUpdates();
         });
 
