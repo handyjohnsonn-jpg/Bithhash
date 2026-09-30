@@ -11103,7 +11103,7 @@
                 let html = '';
                 if (source.electricityFee && (source.electricityFee.usd > 0)) {
                     html += `
-                        <div class="result-item">
+                        <div class="result-item electricity-fee-card">
                             <div class="result-label">Electricity Fee</div>
                             <div class="result-value fees">
                                 <img src="${btcLogo}" class="btc-logo" alt="BTC">
@@ -11114,14 +11114,14 @@
                 }
                 if (source.energyEfficiency && (source.energyEfficiency.joulesPerTH > 0)) {
                     html += `
-                        <div class="result-item">
+                        <div class="result-item energy-efficiency-card">
                             <div class="result-label">Energy Efficiency</div>
                             <div class="result-value hashrate">${source.energyEfficiency.label}</div>
                         </div>`;
                 }
                 if (source.powerCostPerCycle && (source.powerCostPerCycle.usd > 0)) {
                     html += `
-                        <div class="result-item">
+                        <div class="result-item power-cost-card">
                             <div class="result-label">Power Cost / Cycle</div>
                             <div class="result-value fees">
                                 <img src="${btcLogo}" class="btc-logo" alt="BTC">
@@ -11132,12 +11132,14 @@
                 }
                 if (source.electricityRate && (source.electricityRate.allInUSDPerKWh > 0)) {
                     html += `
-                        <div class="result-item">
+                        <div class="result-item electricity-rate-card">
                             <div class="result-label">Electricity Rate</div>
                             <div class="result-value hashrate">$${source.electricityRate.allInUSDPerKWh.toFixed(3)}/kWh</div>
                         </div>`;
                 }
-                return html;
+                return html
+                    ? `<div class="electricity-cards-layout">${html}</div>`
+                    : '';
             };
 
             if (calculatorMode === 'hashrate') {
@@ -11152,7 +11154,7 @@
                         <span class="result-recommended-note">Recommended contract for your selected terms</span>
                         <span class="result-contract-badge">${recommendedHash.planName || recommendedHash.plan?.name || 'Contract Estimate'}</span>
                     </div>
-                    <div class="result-grid hashrate-result-grid">
+                    <div class="result-grid">
                         <div class="result-item">
                             <div class="result-label">Capital</div>
                             <div class="result-value capital">
@@ -11200,7 +11202,7 @@
                     <p class="result-projection-note">
                         Single-cycle projection${durationHours ? ` for ${durationHours} hour(s)` : ''}
                     </p>
-                    <div class="result-grid single-cycle-result-grid">
+                    <div class="result-grid">
                         <div class="result-item full-width">
                             <div class="result-label">Total Mining Return</div>
                             <div class="result-value net-return">
@@ -11238,15 +11240,11 @@
                             </div>
                         </div>
                         ${electricityCards}
-                        <div class="result-item full-width contract-duration-item">
+                        <div class="result-item full-width">
                             <div class="result-label">Contract Duration</div>
-                            <div class="contract-duration-value">
-                                <span class="contract-duration-primary">
-                                    ${durationHours} ${Number(durationHours) === 1 ? 'Hour' : 'Hours'}
-                                </span>
-                                <span class="contract-duration-meta">
-                                    ${cyclesPerMonth} ${cyclesPerMonth === 1 ? 'Cycle' : 'Cycles'} Total
-                                </span>
+                            <div class="result-value hashrate contract-duration-value single-cycle-duration">
+                                <span class="duration-primary">${durationHours} hours</span>
+                                <span class="duration-meta">${cyclesPerMonth} cycle${cyclesPerMonth === 1 ? '' : 's'} total</span>
                             </div>
                         </div>
                     </div>
@@ -11284,7 +11282,7 @@
                 <p class="result-projection-note">
                     Projection for a ${duration} ${durationWord} contract
                 </p>
-                <div class="result-grid contract-result-grid">
+                <div class="result-grid">
                     <div class="result-item full-width">
                         <div class="result-label">Total Mining Return</div>
                         <div class="result-value net-return">
@@ -11330,15 +11328,11 @@
                         </div>
                     </div>
                     ${electricityCards}
-                    <div class="result-item full-width contract-duration-item">
+                    <div class="result-item full-width">
                         <div class="result-label">Contract Duration</div>
-                        <div class="contract-duration-value">
-                            <span class="contract-duration-primary">
-                                ${duration} ${durationWord} Contract
-                            </span>
-                            <span class="contract-duration-meta">
-                                ${duration * cyclesPerMonth} ${duration * cyclesPerMonth === 1 ? 'Cycle' : 'Cycles'} Total
-                            </span>
+                        <div class="result-value hashrate contract-duration-value long-term-duration">
+                            <span class="duration-primary">${duration} ${durationWord} Contract</span>
+                            <span class="duration-meta">${duration * cyclesPerMonth} cycles total</span>
                         </div>
                     </div>
                 </div>
@@ -14785,973 +14779,165 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 }
 </style>
 
-</body>
 
-
-<style id="bithash-hero-two-column-final">
-/* =========================================================
-   HERO TWO-COLUMN FINAL PATCH — 2026-09-26
-   Desktop: hero copy/CTAs on the left, existing hero image on the right.
-   Mobile: normal single-column stack; no overlap and no content changes.
-   Layout-only: existing IDs, links, counters and image source are preserved.
-   ========================================================= */
-
-@media (min-width: 769px) {
-    .hero-section .hero-container {
-        display: grid !important;
-        grid-template-columns: minmax(0, 1fr) minmax(360px, 0.95fr) !important;
-        align-items: center !important;
-        column-gap: clamp(28px, 4vw, 64px) !important;
-        row-gap: 0 !important;
-        max-width: 1280px !important;
-        width: 100% !important;
-        min-width: 0 !important;
+<!-- PATCH: premium electricity-card layout + unified contract-duration styling -->
+<style id="bithash-calculator-electricity-duration-patch-2026-09-30">
+    /*
+     * The four electricity/energy cards are now grouped into their own
+     * responsive grid. This prevents their row/column placement from being
+     * affected by the mining-return cards above them.
+     *
+     * Desktop/tablet:
+     *   Electricity Fee       | Power Cost / Cycle (wide)
+     *   Electricity Fee       | Energy Efficiency (wide)
+     *   Electricity Rate      | remaining space
+     *
+     * Mobile:
+     *   Electricity Fee       | Power Cost / Cycle
+     *   Electricity Fee       | Energy Efficiency
+     *   Electricity Rate      | remaining space
+     */
+    .mining-calculator-section .electricity-cards-layout {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        width: 100%;
+        min-width: 0;
     }
 
-    .hero-section .hero-content {
-        width: 100% !important;
-        max-width: none !important;
-        min-width: 0 !important;
-        margin: 0 !important;
-        text-align: left !important;
+    .mining-calculator-section .electricity-cards-layout > .result-item {
+        min-width: 0;
+        min-height: 0;
     }
 
-    .hero-section .hero-content h1 {
-        max-width: none !important;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
+    @media (min-width: 769px) {
+        .mining-calculator-section .electricity-cards-layout .electricity-fee-card {
+            grid-column: 1;
+            grid-row: 1 / span 2;
+        }
+
+        .mining-calculator-section .electricity-cards-layout .power-cost-card {
+            grid-column: 2 / 4;
+            grid-row: 1;
+        }
+
+        .mining-calculator-section .electricity-cards-layout .energy-efficiency-card {
+            grid-column: 2 / 4;
+            grid-row: 2;
+        }
+
+        .mining-calculator-section .electricity-cards-layout .electricity-rate-card {
+            grid-column: 1;
+            grid-row: 3;
+        }
     }
 
-    .hero-section .hero-content p {
-        max-width: 700px !important;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
+    @media (max-width: 768px) {
+        .mining-calculator-section .electricity-cards-layout {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .mining-calculator-section .electricity-cards-layout .electricity-fee-card {
+            grid-column: 1;
+            grid-row: 1 / span 2;
+        }
+
+        .mining-calculator-section .electricity-cards-layout .power-cost-card {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        .mining-calculator-section .electricity-cards-layout .energy-efficiency-card {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        .mining-calculator-section .electricity-cards-layout .electricity-rate-card {
+            grid-column: 1;
+            grid-row: 3;
+        }
     }
 
-    .hero-section .total-cloud-miners-display {
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
+    @media (max-width: 480px) {
+        .mining-calculator-section .electricity-cards-layout {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+        }
     }
 
-    .hero-section .cloud-miners-text,
-    .hero-section .cloud-miners-trust {
-        text-align: left !important;
-    }
-
-    .hero-section .hero-buttons {
+    /*
+     * Contract Duration: both short-cycle and long-term contracts now share
+     * one premium visual hierarchy. Values/logic remain unchanged.
+     */
+    .mining-calculator-section .contract-duration-value {
+        display: flex !important;
+        align-items: baseline !important;
         justify-content: flex-start !important;
-        align-items: center !important;
         flex-wrap: wrap !important;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
+        column-gap: 9px !important;
+        row-gap: 3px !important;
+        line-height: 1.2 !important;
     }
 
-    .hero-section .hero-integrated-image {
-        width: 100% !important;
-        max-width: none !important;
-        margin: 0 !important;
-        min-width: 0 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        overflow: hidden !important;
+    .mining-calculator-section .contract-duration-value .duration-primary {
+        color: var(--primary) !important;
+        font-size: clamp(0.92rem, 1.35vw, 1.08rem) !important;
+        font-weight: 800 !important;
+        letter-spacing: -0.01em !important;
+        white-space: nowrap !important;
     }
 
-    .hero-section .hero-integrated-image img {
-        display: block !important;
-        width: 100% !important;
-        max-width: 620px !important;
-        height: auto !important;
-        max-height: 500px !important;
-        object-fit: contain !important;
-        object-position: center !important;
-    }
-}
-
-@media (min-width: 769px) and (max-width: 1050px) {
-    .hero-section .hero-container {
-        grid-template-columns: minmax(0, 1fr) minmax(300px, 0.82fr) !important;
-        column-gap: 24px !important;
-        padding-left: 18px !important;
-        padding-right: 18px !important;
-    }
-
-    .hero-section .hero-content h1 {
-        font-size: clamp(2.2rem, 4vw, 2.8rem) !important;
-    }
-}
-
-@media (max-width: 768px) {
-    .hero-section .hero-container {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 20px !important;
-    }
-
-    .hero-section .hero-content {
-        width: 100% !important;
-        max-width: 900px !important;
-        margin: 0 auto !important;
-        text-align: center !important;
-    }
-
-    .hero-section .hero-content h1,
-    .hero-section .hero-content p {
-        margin-left: auto !important;
-        margin-right: auto !important;
-    }
-
-    .hero-section .total-cloud-miners-display {
-        margin-left: auto !important;
-        margin-right: auto !important;
-    }
-
-    .hero-section .cloud-miners-text,
-    .hero-section .cloud-miners-trust {
-        text-align: center !important;
-    }
-
-    .hero-section .hero-buttons {
-        justify-content: center !important;
-    }
-
-    .hero-section .hero-integrated-image {
-        width: 100% !important;
-        max-width: 600px !important;
-        margin: 0 auto !important;
-        align-self: center !important;
-    }
-
-    .hero-section .hero-integrated-image img {
-        width: 100% !important;
-        max-width: 560px !important;
-        height: auto !important;
-        max-height: 360px !important;
-        object-fit: contain !important;
-    }
-}
-</style>
-
-
-<!-- BitHash final trade/card/banner patch — 2026-09-26 -->
-<style id="bithash-final-trade-ui-patch">
-    /* Side navigation arrows are removed from the banner; keep the banner itself unchanged. */
-    #promoPrevBtn,
-    #promoNextBtn,
-    .promo-carousel-arrow {
-        display: none !important;
-    }
-
-    /* Mobile: the complete crypto card must remain inside the slide with all four
-       borders visible. Do not use centeredSlides for the one-card mobile layout. */
-    #trending-movers .market-panel .swiper {
-        overflow: hidden !important;
-        padding: 8px 3px 28px !important;
-    }
-
-    #trending-movers .market-panel .swiper-slide {
-        box-sizing: border-box !important;
-        min-width: 0 !important;
-        padding: 0 2px !important;
-    }
-
-    #trending-movers .market-panel .card {
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        margin: 0 auto !important;
-        box-sizing: border-box !important;
-        overflow: hidden !important;
-    }
-
-    #trending-movers .market-panel .card .chart {
-        width: 100% !important;
-        max-width: 100% !important;
-        display: block !important;
-    }
-
-    @media (max-width: 559px) {
-        #trending-movers .market-panel .swiper {
-            width: 100% !important;
-        }
-
-        #trending-movers .market-panel .swiper-wrapper {
-            width: 100% !important;
-        }
-
-        #trending-movers .market-panel .swiper-slide {
-            width: 100% !important;
-            flex: 0 0 100% !important;
-        }
-
-        #trending-movers .market-panel .card {
-            width: calc(100% - 2px) !important;
-        }
-    }
-
-    /* Trading buttons: disabled states are intentional, not just visual. */
-    .btn-buy[disabled],
-    .btn-sell[disabled],
-    .btn-buy-small[disabled],
-    .order-action-btn[disabled] {
-        opacity: .45 !important;
-        cursor: not-allowed !important;
-        filter: grayscale(.25);
-        transform: none !important;
-    }
-
-    .trade-gate-tooltip {
+    .mining-calculator-section .contract-duration-value .duration-meta {
         position: relative;
+        padding-left: 9px;
+        color: var(--text-secondary) !important;
+        font-size: 0.72rem !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.45px !important;
+        text-transform: uppercase !important;
+        white-space: nowrap !important;
+        opacity: 0.9;
+    }
+
+    .mining-calculator-section .contract-duration-value .duration-meta::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 50%;
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: var(--primary);
+        transform: translateY(-50%);
+    }
+
+    @media (max-width: 768px) {
+        .mining-calculator-section .contract-duration-value .duration-primary {
+            font-size: clamp(0.86rem, 3.4vw, 1rem) !important;
+        }
+
+        .mining-calculator-section .contract-duration-value .duration-meta {
+            font-size: 0.64rem !important;
+            letter-spacing: 0.35px !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .mining-calculator-section .contract-duration-value {
+            column-gap: 7px !important;
+        }
+
+        .mining-calculator-section .contract-duration-value .duration-primary {
+            font-size: 0.84rem !important;
+        }
+
+        .mining-calculator-section .contract-duration-value .duration-meta {
+            font-size: 0.58rem !important;
+        }
     }
 </style>
 
-<script id="bithash-final-trade-ui-patch-js">
-(function () {
-    'use strict';
-
-    const MIN_TRADE_USD_EQUIVALENT = 10;
-    const TRADE_BALANCE_ENDPOINT = 'https://bithash-backend-hz1a.onrender.com/api/users/balances';
-
-    /*
-     * The existing page only consumes main/matured from /api/users/balances.
-     * For crypto trading we deliberately do NOT treat those values as fiat.
-     * BTC can use the existing BTC wallet fields; other coins are read only
-     * when the endpoint exposes an asset-specific balance.
-     */
-    let cryptoTradeBalances = {
-        loaded: false,
-        assets: Object.create(null),
-        raw: null
-    };
-
-    function numberOrNull(value) {
-        if (typeof value === 'number' && Number.isFinite(value)) return value;
-        if (typeof value === 'string' && value.trim() !== '') {
-            const n = Number(value);
-            return Number.isFinite(n) ? n : null;
-        }
-        return null;
-    }
-
-    function normalizeSymbol(value) {
-        return String(value || '').trim().toLowerCase();
-    }
-
-    function firstNumber(object, keys) {
-        if (!object || typeof object !== 'object') return null;
-        for (const key of keys) {
-            const n = numberOrNull(object[key]);
-            if (n !== null && n >= 0) return n;
-        }
-        return null;
-    }
-
-    function readAssetRecord(record) {
-        if (record === null || record === undefined) return null;
-
-        if (typeof record === 'number' || typeof record === 'string') {
-            const quantity = numberOrNull(record);
-            return quantity !== null && quantity >= 0
-                ? { quantity: quantity, usdValue: null }
-                : null;
-        }
-
-        if (typeof record !== 'object') return null;
-
-        const usdValue = firstNumber(record, [
-            'usdValue', 'valueUSD', 'valueUsd', 'usd_value', 'marketValue',
-            'market_value', 'fiatValue', 'fiat_value'
-        ]);
-
-        const quantity = firstNumber(record, [
-            'available', 'availableBalance', 'available_balance', 'free',
-            'balance', 'amount', 'quantity', 'total', 'holding', 'holdings'
-        ]);
-
-        if (quantity === null && usdValue === null) return null;
-        return { quantity: quantity === null ? 0 : quantity, usdValue };
-    }
-
-    function absorbBalanceContainer(container) {
-        if (!container || typeof container !== 'object') return;
-
-        if (Array.isArray(container)) {
-            container.forEach(item => {
-                if (!item || typeof item !== 'object') return;
-                const symbol = normalizeSymbol(
-                    item.symbol || item.asset || item.currency || item.coin || item.ticker
-                );
-                if (!symbol) return;
-
-                const parsed = readAssetRecord(item);
-                if (!parsed) return;
-
-                cryptoTradeBalances.assets[symbol] = {
-                    quantity: parsed.quantity,
-                    usdValue: parsed.usdValue
-                };
-            });
-            return;
-        }
-
-        Object.entries(container).forEach(([key, value]) => {
-            const symbol = normalizeSymbol(key);
-
-            // Do not mistake the site's BTC mining buckets or fiat fields for
-            // generic crypto assets. BTC is handled explicitly below.
-            if (!symbol || ['main', 'matured', 'usd', 'fiat', 'currency'].includes(symbol)) return;
-
-            const parsed = readAssetRecord(value);
-            if (!parsed) return;
-
-            cryptoTradeBalances.assets[symbol] = {
-                quantity: parsed.quantity,
-                usdValue: parsed.usdValue
-            };
-        });
-    }
-
-    function parseCryptoBalances(data) {
-        cryptoTradeBalances.assets = Object.create(null);
-        cryptoTradeBalances.raw = data;
-
-        if (!data || typeof data !== 'object') return;
-
-        const possibleContainers = [
-            data.assets,
-            data.crypto,
-            data.cryptoBalances,
-            data.crypto_balances,
-            data.wallets,
-            data.holdings,
-            data.portfolio,
-            data.balances
-        ];
-
-        possibleContainers.forEach(absorbBalanceContainer);
-
-        // Existing page semantics identify main + matured as the BTC wallet.
-        // This is a crypto balance, not a USD balance.
-        const mainBTC = numberOrNull(data.main);
-        const maturedBTC = numberOrNull(data.matured);
-        if (mainBTC !== null || maturedBTC !== null) {
-            cryptoTradeBalances.assets.btc = {
-                quantity: Math.max(0, mainBTC || 0) + Math.max(0, maturedBTC || 0),
-                usdValue: null
-            };
-        }
-
-        cryptoTradeBalances.loaded = true;
-    }
-
-    async function refreshCryptoTradeBalances() {
-        const token = localStorage.getItem('jwtToken');
-
-        if (!token) {
-            cryptoTradeBalances = {
-                loaded: true,
-                assets: Object.create(null),
-                raw: null
-            };
-            refreshTradeButtons();
-            return;
-        }
-
-        try {
-            const response = await fetch(TRADE_BALANCE_ENDPOINT, {
-                headers: { 'Authorization': `Bearer ${token}` },
-                cache: 'no-store'
-            });
-
-            if (!response.ok) throw new Error('Unable to verify crypto balances');
-
-            const data = await response.json();
-            parseCryptoBalances(data);
-        } catch (error) {
-            cryptoTradeBalances = {
-                loaded: true,
-                assets: Object.create(null),
-                raw: null,
-                error: true
-            };
-        }
-
-        refreshTradeButtons();
-        updateOpenTradeButton();
-    }
-
-    function getAssetPrice(symbol) {
-        const normalized = normalizeSymbol(symbol);
-        if (window.currentModalAsset &&
-            normalizeSymbol(window.currentModalAsset.symbol) === normalized) {
-            const modalPrice = numberOrNull(window.currentModalAsset.current_price);
-            if (modalPrice !== null && modalPrice > 0) return modalPrice;
-        }
-
-        const matchingCard = Array.from(document.querySelectorAll(
-            `#trending-movers .card[data-symbol="${normalized}"]`
-        )).find(Boolean);
-        const cardPrice = numberOrNull(matchingCard && matchingCard.dataset.price);
-        if (cardPrice !== null && cardPrice > 0) return cardPrice;
-
-        const matchingRow = Array.from(document.querySelectorAll(
-            `#market-table-body tr[data-symbol="${normalized}"]`
-        )).find(Boolean);
-        const rowPrice = numberOrNull(matchingRow && matchingRow.dataset.price);
-        if (rowPrice !== null && rowPrice > 0) return rowPrice;
-
-        return 0;
-    }
-
-    function getTradeBalanceUSD(symbol, price) {
-        const normalized = normalizeSymbol(symbol);
-        const entry = cryptoTradeBalances.assets[normalized];
-        if (!entry) return 0;
-
-        const explicitUSD = numberOrNull(entry.usdValue);
-        if (explicitUSD !== null && explicitUSD >= 0) return explicitUSD;
-
-        const quantity = numberOrNull(entry.quantity);
-        const numericPrice = numberOrNull(price) || getAssetPrice(normalized);
-
-        if (quantity === null || quantity < 0 || numericPrice <= 0) return 0;
-        return quantity * numericPrice;
-    }
-
-    function getTradeEligibility(symbol, price) {
-        const token = localStorage.getItem('jwtToken');
-
-        if (!token) {
-            return {
-                allowed: false,
-                reason: 'Login required',
-                balanceUSD: 0
-            };
-        }
-
-        if (!cryptoTradeBalances.loaded || cryptoTradeBalances.error) {
-            return {
-                allowed: false,
-                reason: 'Crypto balance unavailable',
-                balanceUSD: 0
-            };
-        }
-
-        const balanceUSD = getTradeBalanceUSD(symbol, price);
-
-        if (balanceUSD + 1e-9 < MIN_TRADE_USD_EQUIVALENT) {
-            return {
-                allowed: false,
-                reason: `Minimum trade balance is $${MIN_TRADE_USD_EQUIVALENT} equivalent of ${String(symbol).toUpperCase()}`,
-                balanceUSD
-            };
-        }
-
-        return {
-            allowed: true,
-            reason: '',
-            balanceUSD
-        };
-    }
-
-    window.bhGetTradeEligibility = getTradeEligibility;
-    window.bhGetTradeBalanceUSD = getTradeBalanceUSD;
-    window.bhMinTradeUSD = MIN_TRADE_USD_EQUIVALENT;
-
-    function setTradeButtonState(button, symbol, price) {
-        if (!button) return;
-
-        const eligibility = getTradeEligibility(symbol, price);
-        button.disabled = !eligibility.allowed;
-        button.setAttribute('aria-disabled', eligibility.allowed ? 'false' : 'true');
-        button.title = eligibility.allowed
-            ? `Trade ${String(symbol).toUpperCase()}`
-            : eligibility.reason;
-
-        if (!eligibility.allowed) {
-            button.dataset.tradeBlocked = '1';
-        } else {
-            delete button.dataset.tradeBlocked;
-        }
-    }
-
-    function findAsset(symbol) {
-        const normalized = normalizeSymbol(symbol);
-        const card = document.querySelector(
-            `#trending-movers .card[data-symbol="${normalized}"]`
-        );
-        if (card) {
-            return {
-                symbol: normalized,
-                current_price: numberOrNull(card.dataset.price) || 0
-            };
-        }
-
-        const row = document.querySelector(
-            `#market-table-body tr[data-symbol="${normalized}"]`
-        );
-        if (row) {
-            return {
-                symbol: normalized,
-                current_price: numberOrNull(row.dataset.price) || 0
-            };
-        }
-
-        if (window.currentModalAsset &&
-            normalizeSymbol(window.currentModalAsset.symbol) === normalized) {
-            return window.currentModalAsset;
-        }
-
-        return null;
-    }
-
-    function refreshTradeButtons() {
-        document.querySelectorAll('.btn-buy, .btn-sell, .btn-buy-small').forEach(button => {
-            const symbol =
-                button.closest('.card')?.getAttribute('data-symbol') ||
-                button.closest('tr')?.getAttribute('data-symbol') ||
-                button.dataset.symbol;
-
-            if (!symbol) return;
-
-            const asset = findAsset(symbol);
-            const price = numberOrNull(asset && asset.current_price) || getAssetPrice(symbol);
-            setTradeButtonState(button, symbol, price);
-        });
-    }
-
-    function getAssetPriceForTradeGate(symbol) {
-        const normalized = normalizeSymbol(symbol);
-
-        if (window.currentModalAsset &&
-            normalizeSymbol(window.currentModalAsset.symbol) === normalized) {
-            return numberOrNull(window.currentModalAsset.current_price) || 0;
-        }
-
-        const card = document.querySelector(
-            `#trending-movers .card[data-symbol="${normalized}"]`
-        );
-        if (card) return numberOrNull(card.dataset.price) || 0;
-
-        const row = document.querySelector(
-            `#market-table-body tr[data-symbol="${normalized}"]`
-        );
-        if (row) return numberOrNull(row.dataset.price) || 0;
-
-        return 0;
-    }
-
-    function guardTradeEntry(symbol, side) {
-        const eligibility = getTradeEligibility(symbol, getAssetPrice(symbol));
-
-        if (!eligibility.allowed) {
-            if (!localStorage.getItem('jwtToken')) {
-                showNotification('error', 'Authentication Required', 'Please login to trade.');
-                return false;
-            }
-
-            showNotification(
-                'warning',
-                'Trading Unavailable',
-                eligibility.reason || 'Your crypto balance is below the minimum trade requirement.'
-            );
-            return false;
-        }
-
-        return true;
-    }
-
-    /*
-     * Harden the two modal entry points as well as the visible buttons.
-     * A disabled button normally cannot be clicked, but these guards also
-     * protect against programmatic calls and stale/cached markup.
-     */
-    const originalOpenAssetDetailModal = window.openAssetDetailModal;
-    const originalOpenBuyModal = window.openBuyModal;
-    const originalOpenSellModal = window.openSellModal;
-
-    if (typeof originalOpenAssetDetailModal === 'function') {
-        window.openAssetDetailModal = async function (asset) {
-            const result = await originalOpenAssetDetailModal(asset);
-            window.currentModalAsset = asset;
-            setTimeout(updateOpenTradeButton, 0);
-            return result;
-        };
-    }
-
-    if (typeof originalOpenBuyModal === 'function') {
-        window.openBuyModal = function (symbol) {
-            if (!guardTradeEntry(symbol, 'buy')) return;
-            return originalOpenBuyModal(symbol);
-        };
-    }
-
-    if (typeof originalOpenSellModal === 'function') {
-        window.openSellModal = function (symbol) {
-            if (!guardTradeEntry(symbol, 'sell')) return;
-            return originalOpenSellModal(symbol);
-        };
-    }
-
-    /*
-     * The original functions are declared in the same script scope, so inline
-     * handlers may resolve them lexically. Capture clicks at the document level
-     * as the final UI guard.
-     */
-    document.addEventListener('click', function (event) {
-        const button = event.target.closest('.btn-buy, .btn-sell, .btn-buy-small');
-        if (!button) return;
-
-        const symbol =
-            button.closest('.card')?.getAttribute('data-symbol') ||
-            button.closest('tr')?.getAttribute('data-symbol') ||
-            button.dataset.symbol;
-
-        if (!symbol) return;
-
-        const price = getAssetPrice(symbol);
-        const eligibility = getTradeEligibility(symbol, price);
-
-        if (!eligibility.allowed) {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-
-            if (!localStorage.getItem('jwtToken')) {
-                showNotification('error', 'Authentication Required', 'Please login to trade.');
-            } else {
-                showNotification('warning', 'Trading Unavailable', eligibility.reason);
-            }
-        }
-    }, true);
-
-    function updateOpenTradeButton() {
-        const button = document.getElementById('order-action-btn');
-        const asset = window.currentModalAsset;
-        if (!button || !asset) return;
-
-        const price = numberOrNull(asset.current_price) || getAssetPrice(asset.symbol);
-        const eligibility = getTradeEligibility(asset.symbol, price);
-
-        if (!eligibility.allowed) {
-            button.disabled = true;
-            button.title = eligibility.reason;
-            button.innerHTML = localStorage.getItem('jwtToken')
-                ? 'Insufficient Crypto Balance'
-                : 'Login to Trade';
-            return;
-        }
-
-        button.disabled = false;
-        button.title = '';
-        button.innerHTML = currentOrderTab === 'sell' ? 'Sell' : 'Buy';
-    }
-
-    window.updateOpenTradeButton = updateOpenTradeButton;
-
-    /*
-     * Enforce the minimum at the actual order boundary too. The existing order
-     * endpoint is left untouched, but a sell cannot proceed when the selected
-     * crypto holding is worth less than $10 equivalent or when the requested
-     * order exceeds the verified holding value.
-     */
-    const originalExecuteOrder = window.executeOrder;
-    if (typeof originalExecuteOrder === 'function') {
-        window.executeOrder = async function () {
-            const asset = window.currentModalAsset;
-            if (!asset) {
-                showNotification('error', 'Error', 'No asset selected');
-                return;
-            }
-
-            const price = numberOrNull(asset.current_price) || getAssetPrice(asset.symbol);
-            const eligibility = getTradeEligibility(asset.symbol, price);
-
-            if (!eligibility.allowed) {
-                showNotification(
-                    localStorage.getItem('jwtToken') ? 'warning' : 'error',
-                    localStorage.getItem('jwtToken') ? 'Trading Unavailable' : 'Authentication Required',
-                    eligibility.reason || 'Trading is unavailable.'
-                );
-                return;
-            }
-
-            const amount = Number(document.getElementById('order-amount')?.value || 0);
-
-            if (!Number.isFinite(amount) || amount < MIN_TRADE_USD_EQUIVALENT) {
-                showNotification(
-                    'error',
-                    'Minimum Trade',
-                    `The minimum trade is $${MIN_TRADE_USD_EQUIVALENT} equivalent.`
-                );
-                return;
-            }
-
-            if (amount > eligibility.balanceUSD + 1e-9) {
-                showNotification(
-                    'warning',
-                    'Insufficient Crypto Balance',
-                    `Your ${String(asset.symbol).toUpperCase()} balance is worth about $${eligibility.balanceUSD.toFixed(2)}.`
-                );
-                return;
-            }
-
-            return originalExecuteOrder();
-        };
-    }
-
-    // Keep the visible order button synchronized when the selected asset/tab changes.
-    const originalSwitchOrderTab = window.switchOrderTab;
-    if (typeof originalSwitchOrderTab === 'function') {
-        window.switchOrderTab = function (tab) {
-            const result = originalSwitchOrderTab(tab);
-            setTimeout(updateOpenTradeButton, 0);
-            return result;
-        };
-    }
-
-    // Observe dynamically rendered market cards so state remains correct after
-    // pagination, searches and the 15-second market refresh.
-    const observer = new MutationObserver(function () {
-        refreshTradeButtons();
-        updateOpenTradeButton();
-    });
-
-    function bootTradePatch() {
-        refreshCryptoTradeBalances();
-        refreshTradeButtons();
-        updateOpenTradeButton();
-
-        const marketRoot = document.getElementById('trending-movers') || document.body;
-        observer.observe(marketRoot, { childList: true, subtree: true });
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', bootTradePatch, { once: true });
-    } else {
-        bootTradePatch();
-    }
-})();
-</script>
-
-<!-- BitHash calculator layout patch: electricity/efficiency cards + contract duration polish -->
-<style id="bithash-calculator-electricity-layout-patch">
-/* =========================================================
-   ELECTRICITY / EFFICIENCY RESULT LAYOUT
-   Desktop/tablet: the Electricity Fee card owns the full
-   marked-height area; Energy Efficiency is moved below it.
-   Mobile: cards return to a clean single-column flow.
-   ========================================================= */
-
-.mining-calculator-section .result-grid {
-    align-items: stretch !important;
-}
-
-.mining-calculator-section .electricity-fee-item,
-.mining-calculator-section .energy-efficiency-item,
-.mining-calculator-section .power-cost-item,
-.mining-calculator-section .electricity-rate-item {
-    min-width: 0 !important;
-}
-
-/* Desktop: 3-column result grid matching the screenshot. */
-@media (min-width: 769px) {
-    .mining-calculator-section .result-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        grid-auto-flow: row !important;
-        grid-auto-rows: minmax(0, auto);
-    }
-
-    /* The electricity block begins after the monthly payout row. */
-    /* Long-term contract: preserve the existing top metrics, then build
-       the marked electricity area deliberately. */
-    .mining-calculator-section .contract-result-grid .electricity-fee-item {
-        grid-column: 1 !important;
-        grid-row: 4 / span 2 !important;
-        min-height: 100% !important;
-    }
-
-    .mining-calculator-section .contract-result-grid .power-cost-item {
-        grid-column: 3 !important;
-        grid-row: 4 !important;
-    }
-
-    .mining-calculator-section .contract-result-grid .electricity-rate-item {
-        grid-column: 3 !important;
-        grid-row: 5 !important;
-    }
-
-    .mining-calculator-section .contract-result-grid .energy-efficiency-item {
-        grid-column: 2 / 4 !important;
-        grid-row: 6 !important;
-    }
-
-    .mining-calculator-section .contract-result-grid .contract-duration-item {
-        grid-column: 1 / -1 !important;
-        grid-row: 7 !important;
-    }
-
-    /* Single-cycle result: same visual system, without the monthly-payout row. */
-    .mining-calculator-section .single-cycle-result-grid .electricity-fee-item {
-        grid-column: 1 !important;
-        grid-row: 3 / span 2 !important;
-        min-height: 100% !important;
-    }
-
-    .mining-calculator-section .single-cycle-result-grid .power-cost-item {
-        grid-column: 3 !important;
-        grid-row: 3 !important;
-    }
-
-    .mining-calculator-section .single-cycle-result-grid .electricity-rate-item {
-        grid-column: 3 !important;
-        grid-row: 4 !important;
-    }
-
-    .mining-calculator-section .single-cycle-result-grid .energy-efficiency-item {
-        grid-column: 2 / 4 !important;
-        grid-row: 5 !important;
-    }
-
-    .mining-calculator-section .single-cycle-result-grid .contract-duration-item {
-        grid-column: 1 / -1 !important;
-        grid-row: 6 !important;
-    }
-
-    /* Hashrate mode: compact top row, followed by the same electricity layout. */
-    .mining-calculator-section .hashrate-result-grid .electricity-fee-item {
-        grid-column: 1 !important;
-        grid-row: 1 / span 2 !important;
-    }
-
-    .mining-calculator-section .hashrate-result-grid .power-cost-item {
-        grid-column: 3 !important;
-        grid-row: 1 !important;
-    }
-
-    .mining-calculator-section .hashrate-result-grid .electricity-rate-item {
-        grid-column: 3 !important;
-        grid-row: 2 !important;
-    }
-
-    .mining-calculator-section .hashrate-result-grid .energy-efficiency-item {
-        grid-column: 2 / 4 !important;
-        grid-row: 3 !important;
-    }
-}
-
-/* Tablet: preserve the intended order without creating oversized cards. */
-@media (min-width: 769px) and (max-width: 1024px) {
-    .mining-calculator-section .result-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-
-    .mining-calculator-section .electricity-fee-item {
-        grid-column: 1 !important;
-        grid-row: span 2 !important;
-    }
-
-    .mining-calculator-section .power-cost-item,
-    .mining-calculator-section .electricity-rate-item {
-        grid-column: 2 !important;
-    }
-
-    .mining-calculator-section .energy-efficiency-item {
-        grid-column: 1 / -1 !important;
-    }
-
-    .mining-calculator-section .contract-duration-item {
-        grid-column: 1 / -1 !important;
-    }
-}
-
-/* Mobile: one consistent column, no artificial row spanning. */
-@media (max-width: 768px) {
-    .mining-calculator-section .result-grid {
-        grid-template-columns: 1fr !important;
-        grid-auto-flow: row !important;
-        gap: 8px !important;
-    }
-
-    .mining-calculator-section .electricity-fee-item,
-    .mining-calculator-section .power-cost-item,
-    .mining-calculator-section .electricity-rate-item,
-    .mining-calculator-section .energy-efficiency-item,
-    .mining-calculator-section .contract-duration-item {
-        grid-column: 1 / -1 !important;
-        grid-row: auto !important;
-        min-height: 0 !important;
-    }
-
-    /* Keep Energy Efficiency after the electricity/rate block on phones. */
-    .mining-calculator-section .energy-efficiency-item {
-        order: 4 !important;
-    }
-}
-
-/* =========================================================
-   CONTRACT DURATION — unify single-cycle + long-term styling
-   ========================================================= */
-
-.mining-calculator-section .contract-duration-value {
-    display: flex !important;
-    align-items: baseline !important;
-    flex-wrap: wrap !important;
-    gap: 7px 10px !important;
-    min-width: 0 !important;
-    line-height: 1.2 !important;
-}
-
-.mining-calculator-section .contract-duration-primary {
-    color: var(--primary) !important;
-    font-size: clamp(0.92rem, 1.25vw, 1.08rem) !important;
-    font-weight: 800 !important;
-    letter-spacing: -0.01em !important;
-    white-space: nowrap !important;
-}
-
-.mining-calculator-section .contract-duration-meta {
-    display: inline-flex !important;
-    align-items: center !important;
-    color: var(--text-secondary) !important;
-    font-size: 0.72rem !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.45px !important;
-    text-transform: uppercase !important;
-    white-space: nowrap !important;
-    padding-left: 9px !important;
-    border-left: 1px solid rgba(212, 175, 55, 0.35) !important;
-}
-
-@media (max-width: 768px) {
-    .mining-calculator-section .contract-duration-value {
-        gap: 6px 9px !important;
-    }
-
-    .mining-calculator-section .contract-duration-primary {
-        font-size: 0.9rem !important;
-    }
-
-    .mining-calculator-section .contract-duration-meta {
-        font-size: 0.66rem !important;
-    }
-}
-
-@media (max-width: 480px) {
-    .mining-calculator-section .contract-duration-value {
-        align-items: flex-start !important;
-        flex-direction: column !important;
-        gap: 4px !important;
-    }
-
-    .mining-calculator-section .contract-duration-meta {
-        padding-left: 0 !important;
-        border-left: 0 !important;
-        letter-spacing: 0.35px !important;
-    }
-}
-</style>
-
+</body>
 </html>
