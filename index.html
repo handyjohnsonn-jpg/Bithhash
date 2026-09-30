@@ -15771,4 +15771,46 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
     }
 }
 </style>
+
+
+<!-- PATCH: calculator result colour refinement + full-width small-screen cards -->
+<style id="bithash-calculator-results-refinement-2026-09-30">
+/* Scoped strictly to calculator results: neutral financial figures, one restrained accent. */
+.mining-calculator-section .result-value,
+.mining-calculator-section .result-value.gross-return,
+.mining-calculator-section .result-value.net-return,
+.mining-calculator-section .result-value.fees,
+.mining-calculator-section .result-value.hashrate,
+.mining-calculator-section .result-value.capital,
+.mining-calculator-section .result-value .btc-amount,
+.mining-calculator-section .result-value.net-return .btc-amount,
+.mining-calculator-section .result-value.fees .btc-amount {
+    color: var(--text-primary) !important;
+}
+
+/* Keep only the contract term as a restrained amber highlight. */
+.mining-calculator-section .contract-duration-main {
+    color: var(--accent) !important;
+}
+
+/* On mobile and narrow layouts, every calculator result card uses the full row. */
+@media (max-width: 900px) {
+    .mining-calculator-section .result-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        width: 100% !important;
+    }
+
+    .mining-calculator-section .result-grid > .result-item,
+    .mining-calculator-section .result-grid > .result-item.full-width,
+    .mining-calculator-section .result-grid > .result-item-electricity-fee,
+    .mining-calculator-section .result-grid > .result-item-power-cost,
+    .mining-calculator-section .result-grid > .result-item-electricity-rate,
+    .mining-calculator-section .result-grid > .result-item-energy-efficiency {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        justify-self: stretch !important;
+    }
+}
+</style>
 </html>
