@@ -10535,7 +10535,7 @@
                                 <span style="font-size:.7rem;color:var(--text-muted);">J/TH</span>
                             </div>
                         </div>
-                        <div class="plan-metric">
+                        <div class="plan-metric plan-metric-wide">
                             <div class="plan-metric-label"><i class="fas fa-clock" style="color: #4A90D9;"></i> Duration</div>
                             <div class="plan-metric-value">${plan.duration.hours}h</div>
                         </div>
@@ -15740,4 +15740,35 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
     }
 </style>
 
+
+
+<!-- PATCH: align calculator electricity cards and full-width plan duration -->
+<style id="bithash-card-edge-alignment-patch-2026-09-30">
+/* Calculator: Electricity Rate matches the Electricity Fee card width;
+   Energy Efficiency spans the complete result grid. */
+.mining-calculator-section .result-item-electricity-rate {
+    grid-column: span 2 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    justify-self: stretch !important;
+}
+.mining-calculator-section .result-item-energy-efficiency {
+    grid-column: 1 / -1 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    justify-self: stretch !important;
+}
+/* Plan cards: Duration reaches the same left and right edges as the
+   full-width Investment, Bitcoin and Hashpower metric rows. */
+.plan-metrics .plan-metric-wide {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+}
+@media (max-width: 768px) {
+    .mining-calculator-section .result-item-electricity-rate,
+    .mining-calculator-section .result-item-energy-efficiency {
+        grid-column: 1 / -1 !important;
+    }
+}
+</style>
 </html>
