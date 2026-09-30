@@ -11213,44 +11213,7 @@
             const roi = recommended.roiPercent || 0;
             const cyclesPerMonth = recommended.cyclesPerMonth || 1;
 
-            // Monthly payout schedule — same design & behavior as "View Features" toggle.
-            const breakdownRows = Array.isArray(recommended.monthlyBreakdown)
-                ? recommended.monthlyBreakdown
-                : [];
-
-            const breakdownHtml = breakdownRows.length > 0 ? `
-                <div class="calculator-breakdown-container">
-                    <button type="button" class="calculator-breakdown-toggle" id="calculator-breakdown-toggle" aria-expanded="false">
-                        <span class="toggle-label">
-                            <i class="fas fa-list-ul" style="color: var(--accent);"></i>
-                            <span>View Monthly Payout Schedule</span>
-                        </span>
-                        <i class="fas fa-chevron-down toggle-chevron"></i>
-                    </button>
-                    <div class="calculator-breakdown-body" id="calculator-breakdown-body">
-                        <div class="breakdown-header-row">
-                            <span class="breakdown-header-cell">Month</span>
-                            <span class="breakdown-header-cell">Starting Principal</span>
-                            <span class="breakdown-header-cell">Payout</span>
-                            <span class="breakdown-header-cell">Profit</span>
-                        </div>
-                        ${breakdownRows.map(m => `
-                            <div class="breakdown-row">
-                                <span class="month-label">
-                                    Month ${m.month}
-                                    ${m.isFinalMonth ? '<span class="final-badge">Final</span>' : ''}
-                                </span>
-                                <span class="amount">${formatUSD(m.startingPrincipalUSD)}</span>
-                                <span class="payout ${m.isFinalMonth ? 'final' : ''}">${formatUSD(m.payoutUSD)}</span>
-                                <span class="profit">+${formatUSD(m.profitUSD)}</span>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            ` : '';
-
-            // Premium result header: the selected contract is the badge;
-            // the recommendation text is presented as supporting copy.
+            // Investment mode → full breakdown with duration in labels
             resultsContainer.innerHTML = `
                 <div class="result-header">
                     <span class="result-recommended-note">Recommended contract for your selected terms</span>
@@ -11314,23 +11277,8 @@
                         </div>
                     </div>
                 </div>
-                ${breakdownHtml}
             `;
             resultsContainer.classList.remove('empty-state');
-
-            // Wire up the calculator's monthly payout schedule toggle with the
-            // same behavior used by the plan card features toggle.
-            const calcToggle = document.getElementById('calculator-breakdown-toggle');
-            if (calcToggle) {
-                calcToggle.addEventListener('click', function () {
-                    const body = document.getElementById('calculator-breakdown-body');
-                    const labelEl = this.querySelector('.toggle-label span:last-child');
-                    if (!body) return;
-                    const isOpen = body.classList.toggle('open');
-                    this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-                    if (labelEl) labelEl.textContent = isOpen ? 'Hide Monthly Payout Schedule' : 'View Monthly Payout Schedule';
-                });
-            }
 
             // FIX #1: on mobile, show results view
             if (window.innerWidth <= 768) {
