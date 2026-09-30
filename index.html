@@ -11152,7 +11152,7 @@
                         <span class="result-recommended-note">Recommended contract for your selected terms</span>
                         <span class="result-contract-badge">${recommendedHash.planName || recommendedHash.plan?.name || 'Contract Estimate'}</span>
                     </div>
-                    <div class="result-grid">
+                    <div class="result-grid hashrate-result-grid">
                         <div class="result-item">
                             <div class="result-label">Capital</div>
                             <div class="result-value capital">
@@ -11200,7 +11200,7 @@
                     <p class="result-projection-note">
                         Single-cycle projection${durationHours ? ` for ${durationHours} hour(s)` : ''}
                     </p>
-                    <div class="result-grid">
+                    <div class="result-grid single-cycle-result-grid">
                         <div class="result-item full-width">
                             <div class="result-label">Total Mining Return</div>
                             <div class="result-value net-return">
@@ -11238,10 +11238,15 @@
                             </div>
                         </div>
                         ${electricityCards}
-                        <div class="result-item full-width">
+                        <div class="result-item full-width contract-duration-item">
                             <div class="result-label">Contract Duration</div>
-                            <div class="result-value hashrate">
-                                ${durationHours} hours (${cyclesPerMonth} cycles)
+                            <div class="contract-duration-value">
+                                <span class="contract-duration-primary">
+                                    ${durationHours} ${Number(durationHours) === 1 ? 'Hour' : 'Hours'}
+                                </span>
+                                <span class="contract-duration-meta">
+                                    ${cyclesPerMonth} ${cyclesPerMonth === 1 ? 'Cycle' : 'Cycles'} Total
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -11279,7 +11284,7 @@
                 <p class="result-projection-note">
                     Projection for a ${duration} ${durationWord} contract
                 </p>
-                <div class="result-grid">
+                <div class="result-grid contract-result-grid">
                     <div class="result-item full-width">
                         <div class="result-label">Total Mining Return</div>
                         <div class="result-value net-return">
@@ -11325,12 +11330,14 @@
                         </div>
                     </div>
                     ${electricityCards}
-                    <div class="result-item full-width">
+                    <div class="result-item full-width contract-duration-item">
                         <div class="result-label">Contract Duration</div>
-                        <div class="result-value hashrate">
-                            ${duration} ${durationWord} Contract
-                            <span style="display: block; font-size: 0.72rem; font-weight: 500; color: var(--text-secondary); letter-spacing: 0.4px; margin-top: 2px; text-transform: uppercase;">
-                                ${duration * cyclesPerMonth} cycles total
+                        <div class="contract-duration-value">
+                            <span class="contract-duration-primary">
+                                ${duration} ${durationWord} Contract
+                            </span>
+                            <span class="contract-duration-meta">
+                                ${duration * cyclesPerMonth} ${duration * cyclesPerMonth === 1 ? 'Cycle' : 'Cycles'} Total
                             </span>
                         </div>
                     </div>
@@ -15528,4 +15535,223 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
     }
 })();
 </script>
+
+<!-- BitHash calculator layout patch: electricity/efficiency cards + contract duration polish -->
+<style id="bithash-calculator-electricity-layout-patch">
+/* =========================================================
+   ELECTRICITY / EFFICIENCY RESULT LAYOUT
+   Desktop/tablet: the Electricity Fee card owns the full
+   marked-height area; Energy Efficiency is moved below it.
+   Mobile: cards return to a clean single-column flow.
+   ========================================================= */
+
+.mining-calculator-section .result-grid {
+    align-items: stretch !important;
+}
+
+.mining-calculator-section .electricity-fee-item,
+.mining-calculator-section .energy-efficiency-item,
+.mining-calculator-section .power-cost-item,
+.mining-calculator-section .electricity-rate-item {
+    min-width: 0 !important;
+}
+
+/* Desktop: 3-column result grid matching the screenshot. */
+@media (min-width: 769px) {
+    .mining-calculator-section .result-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-auto-flow: row !important;
+        grid-auto-rows: minmax(0, auto);
+    }
+
+    /* The electricity block begins after the monthly payout row. */
+    /* Long-term contract: preserve the existing top metrics, then build
+       the marked electricity area deliberately. */
+    .mining-calculator-section .contract-result-grid .electricity-fee-item {
+        grid-column: 1 !important;
+        grid-row: 4 / span 2 !important;
+        min-height: 100% !important;
+    }
+
+    .mining-calculator-section .contract-result-grid .power-cost-item {
+        grid-column: 3 !important;
+        grid-row: 4 !important;
+    }
+
+    .mining-calculator-section .contract-result-grid .electricity-rate-item {
+        grid-column: 3 !important;
+        grid-row: 5 !important;
+    }
+
+    .mining-calculator-section .contract-result-grid .energy-efficiency-item {
+        grid-column: 2 / 4 !important;
+        grid-row: 6 !important;
+    }
+
+    .mining-calculator-section .contract-result-grid .contract-duration-item {
+        grid-column: 1 / -1 !important;
+        grid-row: 7 !important;
+    }
+
+    /* Single-cycle result: same visual system, without the monthly-payout row. */
+    .mining-calculator-section .single-cycle-result-grid .electricity-fee-item {
+        grid-column: 1 !important;
+        grid-row: 3 / span 2 !important;
+        min-height: 100% !important;
+    }
+
+    .mining-calculator-section .single-cycle-result-grid .power-cost-item {
+        grid-column: 3 !important;
+        grid-row: 3 !important;
+    }
+
+    .mining-calculator-section .single-cycle-result-grid .electricity-rate-item {
+        grid-column: 3 !important;
+        grid-row: 4 !important;
+    }
+
+    .mining-calculator-section .single-cycle-result-grid .energy-efficiency-item {
+        grid-column: 2 / 4 !important;
+        grid-row: 5 !important;
+    }
+
+    .mining-calculator-section .single-cycle-result-grid .contract-duration-item {
+        grid-column: 1 / -1 !important;
+        grid-row: 6 !important;
+    }
+
+    /* Hashrate mode: compact top row, followed by the same electricity layout. */
+    .mining-calculator-section .hashrate-result-grid .electricity-fee-item {
+        grid-column: 1 !important;
+        grid-row: 1 / span 2 !important;
+    }
+
+    .mining-calculator-section .hashrate-result-grid .power-cost-item {
+        grid-column: 3 !important;
+        grid-row: 1 !important;
+    }
+
+    .mining-calculator-section .hashrate-result-grid .electricity-rate-item {
+        grid-column: 3 !important;
+        grid-row: 2 !important;
+    }
+
+    .mining-calculator-section .hashrate-result-grid .energy-efficiency-item {
+        grid-column: 2 / 4 !important;
+        grid-row: 3 !important;
+    }
+}
+
+/* Tablet: preserve the intended order without creating oversized cards. */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .mining-calculator-section .result-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    .mining-calculator-section .electricity-fee-item {
+        grid-column: 1 !important;
+        grid-row: span 2 !important;
+    }
+
+    .mining-calculator-section .power-cost-item,
+    .mining-calculator-section .electricity-rate-item {
+        grid-column: 2 !important;
+    }
+
+    .mining-calculator-section .energy-efficiency-item {
+        grid-column: 1 / -1 !important;
+    }
+
+    .mining-calculator-section .contract-duration-item {
+        grid-column: 1 / -1 !important;
+    }
+}
+
+/* Mobile: one consistent column, no artificial row spanning. */
+@media (max-width: 768px) {
+    .mining-calculator-section .result-grid {
+        grid-template-columns: 1fr !important;
+        grid-auto-flow: row !important;
+        gap: 8px !important;
+    }
+
+    .mining-calculator-section .electricity-fee-item,
+    .mining-calculator-section .power-cost-item,
+    .mining-calculator-section .electricity-rate-item,
+    .mining-calculator-section .energy-efficiency-item,
+    .mining-calculator-section .contract-duration-item {
+        grid-column: 1 / -1 !important;
+        grid-row: auto !important;
+        min-height: 0 !important;
+    }
+
+    /* Keep Energy Efficiency after the electricity/rate block on phones. */
+    .mining-calculator-section .energy-efficiency-item {
+        order: 4 !important;
+    }
+}
+
+/* =========================================================
+   CONTRACT DURATION — unify single-cycle + long-term styling
+   ========================================================= */
+
+.mining-calculator-section .contract-duration-value {
+    display: flex !important;
+    align-items: baseline !important;
+    flex-wrap: wrap !important;
+    gap: 7px 10px !important;
+    min-width: 0 !important;
+    line-height: 1.2 !important;
+}
+
+.mining-calculator-section .contract-duration-primary {
+    color: var(--primary) !important;
+    font-size: clamp(0.92rem, 1.25vw, 1.08rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.01em !important;
+    white-space: nowrap !important;
+}
+
+.mining-calculator-section .contract-duration-meta {
+    display: inline-flex !important;
+    align-items: center !important;
+    color: var(--text-secondary) !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.45px !important;
+    text-transform: uppercase !important;
+    white-space: nowrap !important;
+    padding-left: 9px !important;
+    border-left: 1px solid rgba(212, 175, 55, 0.35) !important;
+}
+
+@media (max-width: 768px) {
+    .mining-calculator-section .contract-duration-value {
+        gap: 6px 9px !important;
+    }
+
+    .mining-calculator-section .contract-duration-primary {
+        font-size: 0.9rem !important;
+    }
+
+    .mining-calculator-section .contract-duration-meta {
+        font-size: 0.66rem !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .mining-calculator-section .contract-duration-value {
+        align-items: flex-start !important;
+        flex-direction: column !important;
+        gap: 4px !important;
+    }
+
+    .mining-calculator-section .contract-duration-meta {
+        padding-left: 0 !important;
+        border-left: 0 !important;
+        letter-spacing: 0.35px !important;
+    }
+}
+</style>
+
 </html>
