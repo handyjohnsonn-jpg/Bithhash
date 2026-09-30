@@ -15701,4 +15701,79 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
     }
 </style>
 
+
+
+<!-- FINAL PATCH: EXTEND CARD CONTENT TO THE MARKED RIGHT EDGE -->
+<style id="bithash-card-right-edge-patch-2026-09-30">
+/*
+ * Layout-only adjustment:
+ * - Plan cards fill their available grid tracks instead of being constrained
+ *   and centered inside them.
+ * - Full-width plan metric panels occupy the complete inner card width.
+ * - Calculator result cards use the full available row width; on compact
+ *   layouts, Energy Efficiency reaches the same right edge as the other
+ *   full-row result cards.
+ * - No API, plan values, navigation, or transaction logic is changed.
+ */
+.plans-section .plans-grid {
+    width: 100%;
+    min-width: 0;
+}
+
+.plans-section .plan-card-premium {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.plans-section .plan-body-premium,
+.plans-section .plan-metrics {
+    width: 100%;
+    min-width: 0;
+}
+
+.plans-section .plan-metric,
+.plans-section .plan-metric-wide {
+    min-width: 0;
+    width: 100%;
+}
+
+.plans-section .plan-metric-wide {
+    grid-column: 1 / -1;
+}
+
+/* Keep the calculator result grid aligned to the panel's full inner width. */
+.mining-calculator-section .result-grid {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mining-calculator-section .result-item {
+    min-width: 0;
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+    .mining-calculator-section .result-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Extend this card to the marked right boundary on compact screens. */
+    .mining-calculator-section .result-item-energy-efficiency {
+        grid-column: 1 / -1 !important;
+        width: 100%;
+    }
+}
+
+@media (min-width: 769px) {
+    /* Two-column span ends flush with the third-column edge. */
+    .mining-calculator-section .result-item-energy-efficiency {
+        grid-column: span 2 !important;
+    }
+}
+</style>
+
 </html>
