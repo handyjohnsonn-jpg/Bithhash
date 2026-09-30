@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5598,6 +5597,22 @@
         </div>
     </div>
 
+    <!-- Wallet Detail Modal -->
+    <div class="admin-modal" id="wallet-detail-modal">
+        <div class="admin-modal-content">
+            <div class="admin-modal-header">
+                <h3>Wallet Details</h3>
+                <button class="close" id="close-wallet-detail-modal">&times;</button>
+            </div>
+            <div class="admin-modal-body" id="wallet-detail-body">
+                <!-- Filled dynamically -->
+            </div>
+            <div class="admin-modal-footer">
+                <button class="admin-btn btn-outline-primary close" id="close-wallet-detail-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Treasury Transfer Modal -->
     <div class="admin-modal treasury-action-modal" id="treasury-transfer-modal">
         <div class="admin-modal-content">
@@ -5987,6 +6002,7 @@
 
         // Investment variables
         let allPlansData = [];
+        let allWalletsData = [];
 
         // Section titles
         const sectionTitles = {
@@ -6245,6 +6261,11 @@
             // Activity detail modal close
             $('#close-activity-detail-modal, #close-activity-detail-btn').on('click', function() {
                 $('#activity-detail-modal').removeClass('show');
+            });
+
+            // Wallet detail modal close
+            $('#close-wallet-detail-modal, #close-wallet-detail-btn').on('click', function() {
+                $('#wallet-detail-modal').removeClass('show');
             });
         });
 
@@ -6611,6 +6632,27 @@
                 } else {
                     networkInput.val('');
                 }
+            });
+
+            // Wallet Addresses actions
+            $(document).on('click', '.view-wallet', function() {
+                const walletId = $(this).data('id');
+                showWalletDetail(walletId);
+            });
+
+            $(document).on('click', '.copy-address', function() {
+                const address = $(this).data('address');
+                navigator.clipboard.writeText(address).then(function() {
+                    toastr.success('Wallet address copied to clipboard');
+                }).catch(function() {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = address;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    toastr.success('Wallet address copied to clipboard');
+                });
             });
         }
 
@@ -9733,6 +9775,7 @@
                     hideLoading();
                     if (response.status === 'success') {
                         var data = response.data;
+                        allWalletsData = data.wallets || [];
                         var tableBody = $('#wallet-addresses-body');
                         tableBody.empty();
 
