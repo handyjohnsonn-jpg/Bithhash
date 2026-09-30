@@ -7705,162 +7705,6 @@
     }
 </style>
 
-
-<!-- PATCH: calculator metric alignment + unified premium contract-duration styling -->
-<style id="bithash-calculator-metrics-contract-patch-2026-09-30">
-    /*
-     * Metric layout
-     * --------------
-     * Desktop/tablet (3-column result grid):
-     *   Electricity Fee   | Electricity Fee   | Power Cost / Cycle
-     *   Electricity Rate  | Energy Efficiency | Energy Efficiency
-     *
-     * This makes the Electricity Fee reach the same right edge as the
-     * two-column Monthly Net Payout card, then places Energy Efficiency
-     * beneath that two-column space beside Electricity Rate.
-     */
-    @media (min-width: 769px) {
-        .mining-calculator-section .result-item.electricity-fee-item {
-            grid-column: span 2;
-        }
-
-        .mining-calculator-section .result-item.power-cost-cycle-item {
-            grid-column: span 1;
-        }
-
-        .mining-calculator-section .result-item.electricity-rate-item {
-            grid-column: span 1;
-        }
-
-        .mining-calculator-section .result-item.energy-efficiency-item {
-            grid-column: span 2;
-        }
-    }
-
-    /*
-     * Tablet / mobile: keep the same visual relationship while allowing
-     * the grid to reduce its number of tracks naturally.
-     */
-    @media (max-width: 768px) {
-        /* Two-column mobile structure:
-         *   Electricity Fee   (full width)
-         *   Power Cost / Cycle (full width)
-         *   Electricity Rate | Energy Efficiency
-         */
-        .mining-calculator-section .result-item.electricity-fee-item,
-        .mining-calculator-section .result-item.power-cost-cycle-item {
-            grid-column: 1 / -1;
-        }
-
-        .mining-calculator-section .result-item.electricity-rate-item {
-            grid-column: auto;
-        }
-
-        .mining-calculator-section .result-item.energy-efficiency-item {
-            grid-column: auto;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .mining-calculator-section .result-item.electricity-fee-item,
-        .mining-calculator-section .result-item.power-cost-cycle-item {
-            grid-column: 1 / -1;
-        }
-
-        .mining-calculator-section .result-item.electricity-rate-item,
-        .mining-calculator-section .result-item.energy-efficiency-item {
-            grid-column: auto;
-        }
-    }
-
-    /* ---------------------------------------------------------------
-       Contract Duration — one premium component for both contract modes
-       --------------------------------------------------------------- */
-    .mining-calculator-section .contract-duration-item {
-        padding-top: 13px;
-        padding-bottom: 13px;
-    }
-
-    .mining-calculator-section .contract-duration-value {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-        color: var(--text-primary);
-        line-height: 1.25;
-        min-width: 0;
-    }
-
-    .mining-calculator-section .contract-duration-main {
-        display: inline-flex;
-        align-items: center;
-        min-width: 0;
-        color: var(--accent);
-        font-size: clamp(0.9rem, 1.35vw, 1.08rem);
-        font-weight: 800;
-        letter-spacing: -0.01em;
-        white-space: normal;
-        overflow-wrap: anywhere;
-    }
-
-    .mining-calculator-section .contract-duration-meta {
-        display: inline-flex;
-        align-items: center;
-        min-height: 24px;
-        padding: 4px 9px;
-        border: 1px solid rgba(247, 166, 0, 0.20);
-        border-radius: 999px;
-        background: rgba(247, 166, 0, 0.07);
-        color: var(--text-secondary);
-        font-size: 0.68rem;
-        font-weight: 700;
-        letter-spacing: 0.45px;
-        line-height: 1;
-        text-transform: uppercase;
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
-
-    @media (max-width: 768px) {
-        .mining-calculator-section .contract-duration-value {
-            justify-content: flex-start;
-            gap: 8px;
-        }
-
-        .mining-calculator-section .contract-duration-main {
-            font-size: clamp(0.86rem, 3.4vw, 1rem);
-        }
-
-        .mining-calculator-section .contract-duration-meta {
-            font-size: 0.64rem;
-            min-height: 22px;
-            padding: 4px 8px;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .mining-calculator-section .contract-duration-item {
-            padding: 11px 10px;
-        }
-
-        .mining-calculator-section .contract-duration-value {
-            align-items: flex-start;
-            flex-direction: column;
-            gap: 7px;
-        }
-
-        .mining-calculator-section .contract-duration-main {
-            font-size: 0.88rem;
-            line-height: 1.25;
-        }
-
-        .mining-calculator-section .contract-duration-meta {
-            font-size: 0.6rem;
-        }
-    }
-</style>
-
 </head>
 <body>
 
@@ -11257,17 +11101,9 @@
             // --- DYNAMIC CARD GENERATION ---
             const buildElectricityCards = (source) => {
                 let html = '';
-                /*
-                 * Electricity metrics are intentionally emitted in layout order:
-                 *   Row A: Electricity Fee (2 columns) + Power Cost / Cycle (1 column)
-                 *   Row B: Electricity Rate (1 column) + Energy Efficiency (2 columns)
-                 *
-                 * The explicit classes below let CSS preserve this structure across
-                 * desktop, tablet and mobile breakpoints without relying on nth-child().
-                 */
                 if (source.electricityFee && (source.electricityFee.usd > 0)) {
                     html += `
-                        <div class="result-item electricity-fee-item">
+                        <div class="result-item result-item-electricity-fee">
                             <div class="result-label">Electricity Fee</div>
                             <div class="result-value fees">
                                 <img src="${btcLogo}" class="btc-logo" alt="BTC">
@@ -11276,9 +11112,16 @@
                             </div>
                         </div>`;
                 }
+                if (source.energyEfficiency && (source.energyEfficiency.joulesPerTH > 0)) {
+                    html += `
+                        <div class="result-item result-item-energy-efficiency">
+                            <div class="result-label">Energy Efficiency</div>
+                            <div class="result-value hashrate">${source.energyEfficiency.label}</div>
+                        </div>`;
+                }
                 if (source.powerCostPerCycle && (source.powerCostPerCycle.usd > 0)) {
                     html += `
-                        <div class="result-item power-cost-cycle-item">
+                        <div class="result-item result-item-power-cost">
                             <div class="result-label">Power Cost / Cycle</div>
                             <div class="result-value fees">
                                 <img src="${btcLogo}" class="btc-logo" alt="BTC">
@@ -11289,16 +11132,9 @@
                 }
                 if (source.electricityRate && (source.electricityRate.allInUSDPerKWh > 0)) {
                     html += `
-                        <div class="result-item electricity-rate-item">
+                        <div class="result-item result-item-electricity-rate">
                             <div class="result-label">Electricity Rate</div>
                             <div class="result-value hashrate">$${source.electricityRate.allInUSDPerKWh.toFixed(3)}/kWh</div>
-                        </div>`;
-                }
-                if (source.energyEfficiency && (source.energyEfficiency.joulesPerTH > 0)) {
-                    html += `
-                        <div class="result-item energy-efficiency-item">
-                            <div class="result-label">Energy Efficiency</div>
-                            <div class="result-value hashrate">${source.energyEfficiency.label}</div>
                         </div>`;
                 }
                 return html;
@@ -11404,7 +11240,7 @@
                         ${electricityCards}
                         <div class="result-item full-width contract-duration-item">
                             <div class="result-label">Contract Duration</div>
-                            <div class="result-value contract-duration-value">
+                            <div class="contract-duration-value">
                                 <span class="contract-duration-main">${durationHours} hours</span>
                                 <span class="contract-duration-meta">${cyclesPerMonth} ${cyclesPerMonth === 1 ? 'cycle' : 'cycles'}</span>
                             </div>
@@ -11492,7 +11328,7 @@
                     ${electricityCards}
                     <div class="result-item full-width contract-duration-item">
                         <div class="result-label">Contract Duration</div>
-                        <div class="result-value contract-duration-value">
+                        <div class="contract-duration-value">
                             <span class="contract-duration-main">${duration} ${durationWord} Contract</span>
                             <span class="contract-duration-meta">${duration * cyclesPerMonth} cycles total</span>
                         </div>
@@ -15691,4 +15527,178 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
     }
 })();
 </script>
+
+<!-- PATCH: calculator result card geometry + premium contract duration styling -->
+<style id="bithash-calculator-result-grid-contract-patch-2026-09-30">
+    /*
+     * Result-card geometry
+     * --------------------
+     * Desktop/tablet: 3-column result grid.
+     * Electricity Fee occupies columns 1-2.
+     * Power Cost / Cycle occupies column 3.
+     * Electricity Rate occupies column 1 on the next row.
+     * Energy Efficiency occupies columns 2-3 on that same row.
+     *
+     * This removes the previous overlap/empty-space arrangement without
+     * changing any calculator values or backend/API logic.
+     */
+    .mining-calculator-section .result-item-electricity-fee,
+    .mining-calculator-section .result-item-energy-efficiency {
+        min-width: 0;
+    }
+
+    .mining-calculator-section .result-item-electricity-fee {
+        grid-column: span 2;
+        order: 1;
+    }
+
+    .mining-calculator-section .result-item-power-cost {
+        grid-column: span 1;
+        order: 2;
+    }
+
+    .mining-calculator-section .result-item-electricity-rate {
+        grid-column: span 1;
+        order: 3;
+    }
+
+    .mining-calculator-section .result-item-energy-efficiency {
+        grid-column: span 2;
+        order: 4;
+    }
+
+    /*
+     * Only the four electricity cards are reordered. All other result cards
+     * retain their existing DOM/order, so this is layout-only.
+     */
+    .mining-calculator-section .result-item-electricity-fee,
+    .mining-calculator-section .result-item-energy-efficiency,
+    .mining-calculator-section .result-item-power-cost,
+    .mining-calculator-section .result-item-electricity-rate {
+        align-self: stretch;
+    }
+
+    /*
+     * Premium Contract Duration
+     * -------------------------
+     * Both single-cycle and long-term outputs now share one visual language:
+     * primary contract term + understated cycle metadata.
+     */
+    .mining-calculator-section .contract-duration-item {
+        order: 5;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .mining-calculator-section .contract-duration-value {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        column-gap: 10px;
+        row-gap: 4px;
+        min-width: 0;
+        max-width: 100%;
+        line-height: 1.2;
+    }
+
+    .mining-calculator-section .contract-duration-main {
+        color: var(--primary) !important;
+        font-size: clamp(0.95rem, 1.45vw, 1.12rem);
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .mining-calculator-section .contract-duration-meta {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 3px 9px;
+        border: 1px solid rgba(212, 175, 55, 0.22);
+        border-radius: 999px;
+        background: rgba(212, 175, 55, 0.06);
+        color: var(--text-secondary);
+        font-size: clamp(0.62rem, 0.9vw, 0.72rem);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    @media (max-width: 768px) {
+        /*
+         * Mobile uses two columns so the two requested pairings remain
+         * intentional rather than creating a third ultra-narrow column:
+         *   Electricity Fee = full row
+         *   Power Cost / Cycle = full row
+         *   Electricity Rate + Energy Efficiency = side-by-side
+         */
+        .mining-calculator-section .result-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .mining-calculator-section .result-item-electricity-fee {
+            grid-column: 1 / -1;
+        }
+
+        .mining-calculator-section .result-item-power-cost {
+            grid-column: 1 / -1;
+        }
+
+        .mining-calculator-section .result-item-electricity-rate {
+            grid-column: span 1;
+        }
+
+        .mining-calculator-section .result-item-energy-efficiency {
+            grid-column: span 1;
+        }
+
+        .mining-calculator-section .contract-duration-main {
+            font-size: clamp(0.88rem, 3.8vw, 1.05rem);
+        }
+
+        .mining-calculator-section .contract-duration-meta {
+            font-size: 0.6rem;
+            min-height: 22px;
+            padding: 3px 8px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .mining-calculator-section .result-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .mining-calculator-section .result-item-electricity-fee,
+        .mining-calculator-section .result-item-power-cost {
+            grid-column: 1 / -1;
+        }
+
+        .mining-calculator-section .result-item-electricity-rate,
+        .mining-calculator-section .result-item-energy-efficiency {
+            grid-column: span 1;
+        }
+
+        .mining-calculator-section .contract-duration-value {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .mining-calculator-section .contract-duration-main {
+            white-space: normal;
+            line-height: 1.25;
+        }
+
+        .mining-calculator-section .contract-duration-meta {
+            font-size: 0.58rem;
+        }
+    }
+</style>
+
 </html>
