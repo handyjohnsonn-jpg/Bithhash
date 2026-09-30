@@ -1,5 +1,3 @@
-[file name]: index.html
-[file content begin]
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10527,20 +10525,8 @@
                             </div>
                         </div>
                         <div class="plan-metric">
-                            <div class="plan-metric-label">
-                                <i class="fas fa-microchip" style="color:#9B59B6;"></i> Hardware
-                            </div>
-                            <div class="plan-metric-value">${plan.hardwareModel || '—'}</div>
-                        </div>
-
-                        <div class="plan-metric">
-                            <div class="plan-metric-label">
-                                <i class="fas fa-bolt" style="color:#F39C12;"></i> Efficiency
-                            </div>
-                            <div class="plan-metric-value">
-                                ${Number(plan.joulesPerTH || 0).toFixed(1)}
-                                <span style="font-size:.7rem;color:var(--text-muted);">J/TH</span>
-                            </div>
+                            <div class="plan-metric-label"><i class="fas fa-arrow-up" style="color: #228B22;"></i> Return</div>
+                            <div class="plan-metric-value highlight-positive">+${plan.percentage}%</div>
                         </div>
                         <div class="plan-metric">
                             <div class="plan-metric-label"><i class="fas fa-clock" style="color: #4A90D9;"></i> Duration</div>
@@ -11149,12 +11135,6 @@
                 const roi = recommendedSingle.roiPercent || 0;
                 const durationHours = recommendedSingle.durationHours || '';
                 const cyclesPerMonth = recommendedSingle.cyclesPerMonth || 1;
-                const electricityFeeUSD = recommendedSingle.electricityFee?.usd || 0;
-                const electricityFeeBTC = recommendedSingle.electricityFee?.btc || 0;
-                const energyEfficiency = recommendedSingle.energyEfficiency?.joulesPerTH || 0;
-                const powerCostPerCycleUSD = recommendedSingle.powerCostPerCycle?.usd || 0;
-                const powerCostPerCycleBTC = recommendedSingle.powerCostPerCycle?.btc || 0;
-                const electricityRate = recommendedSingle.electricityRate?.allInUSDPerKWh || 0;
 
                 resultsContainer.innerHTML = `
                     <div class="result-header">
@@ -11189,39 +11169,6 @@
                                 <span class="fiat-eq">≈ ${formatUSD(feesUSD)}</span>
                             </div>
                         </div>
-                        ${electricityFeeUSD > 0 ? `
-                        <div class="result-item">
-                            <div class="result-label">Electricity Fee</div>
-                            <div class="result-value fees">
-                                <img src="${btcLogo}" class="btc-logo" alt="BTC">
-                                <span class="btc-amount">${electricityFeeBTC.toFixed(8)} BTC</span>
-                                <span class="fiat-eq">≈ ${formatUSD(electricityFeeUSD)}</span>
-                            </div>
-                        </div>` : ''}
-                        ${energyEfficiency > 0 ? `
-                        <div class="result-item">
-                            <div class="result-label">Energy Efficiency</div>
-                            <div class="result-value">
-                                ${Number(energyEfficiency).toFixed(1)}
-                                <span style="font-size:.7rem;color:var(--text-muted);">J/TH</span>
-                            </div>
-                        </div>` : ''}
-                        ${powerCostPerCycleUSD > 0 ? `
-                        <div class="result-item">
-                            <div class="result-label">Power Cost / Mining Cycle</div>
-                            <div class="result-value fees">
-                                <img src="${btcLogo}" class="btc-logo" alt="BTC">
-                                <span class="btc-amount">${powerCostPerCycleBTC.toFixed(8)} BTC</span>
-                                <span class="fiat-eq">≈ ${formatUSD(powerCostPerCycleUSD)}</span>
-                            </div>
-                        </div>` : ''}
-                        ${electricityRate > 0 ? `
-                        <div class="result-item">
-                            <div class="result-label">Electricity Rate</div>
-                            <div class="result-value">
-                                $${Number(electricityRate).toFixed(3)}/kWh
-                            </div>
-                        </div>` : ''}
                         <div class="result-item">
                             <div class="result-label">Hashrate</div>
                             <div class="result-value hashrate">${formatNumberWithCommas(hashrateValue)} TH/s</div>
@@ -11265,12 +11212,6 @@
             const finalPayoutBTC = recommended.monthlyNetPayout?.btc || 0;
             const roi = recommended.roiPercent || 0;
             const cyclesPerMonth = recommended.cyclesPerMonth || 1;
-            const electricityFeeUSD = recommended.electricityFee?.usd || 0;
-            const electricityFeeBTC = recommended.electricityFee?.btc || 0;
-            const energyEfficiency = recommended.energyEfficiency?.joulesPerTH || 0;
-            const powerCostPerCycleUSD = recommended.powerCostPerCycle?.usd || 0;
-            const powerCostPerCycleBTC = recommended.powerCostPerCycle?.btc || 0;
-            const electricityRate = recommended.electricityRate?.allInUSDPerKWh || 0;
 
             // Investment mode → full breakdown with duration in labels
             resultsContainer.innerHTML = `
@@ -11306,39 +11247,6 @@
                             <span class="fiat-eq">≈ ${formatUSD(feesUSD)}</span>
                         </div>
                     </div>
-                    ${electricityFeeUSD > 0 ? `
-                    <div class="result-item">
-                        <div class="result-label">Electricity Fee</div>
-                        <div class="result-value fees">
-                            <img src="${btcLogo}" class="btc-logo" alt="BTC">
-                            <span class="btc-amount">${electricityFeeBTC.toFixed(8)} BTC</span>
-                            <span class="fiat-eq">≈ ${formatUSD(electricityFeeUSD)}</span>
-                        </div>
-                    </div>` : ''}
-                    ${energyEfficiency > 0 ? `
-                    <div class="result-item">
-                        <div class="result-label">Energy Efficiency</div>
-                        <div class="result-value">
-                            ${Number(energyEfficiency).toFixed(1)}
-                            <span style="font-size:.7rem;color:var(--text-muted);">J/TH</span>
-                        </div>
-                    </div>` : ''}
-                    ${powerCostPerCycleUSD > 0 ? `
-                    <div class="result-item">
-                        <div class="result-label">Power Cost / Mining Cycle</div>
-                        <div class="result-value fees">
-                            <img src="${btcLogo}" class="btc-logo" alt="BTC">
-                            <span class="btc-amount">${powerCostPerCycleBTC.toFixed(8)} BTC</span>
-                            <span class="fiat-eq">≈ ${formatUSD(powerCostPerCycleUSD)}</span>
-                        </div>
-                    </div>` : ''}
-                    ${electricityRate > 0 ? `
-                    <div class="result-item">
-                        <div class="result-label">Electricity Rate</div>
-                        <div class="result-value">
-                            $${Number(electricityRate).toFixed(3)}/kWh
-                        </div>
-                    </div>` : ''}
                     <div class="result-item">
                         <div class="result-label">Hashrate</div>
                         <div class="result-value hashrate">${formatNumberWithCommas(hashrateValue)} TH/s</div>
@@ -15564,4 +15472,3 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 })();
 </script>
 </html>
-[file content end]
