@@ -1466,6 +1466,13 @@
     //   Non-final month end  → user receives PROFIT ONLY
     //   Final month end      → user receives PRINCIPAL + PROFIT
     //
+    // ELECTRICITY MODEL:
+    //   Every cycle charges an electricity cost derived from the
+    //   hardware's J/TH rating, the cycle duration, and the frozen
+    //   all-in rate (base + demand) plus a wall-power derating. The
+    //   rate and hardware are frozen at contract activation and do
+    //   NOT change during the contract's life.
+    //
     // `totalReturn` = SUM of actual cash payouts (what user really gets)
     // `totalProfit` = totalReturn − gross principal
     // =============================================
@@ -1475,6 +1482,15 @@
     // Fallback fee if plan does not expose one. Backend charges
     // plan.cycleFeePercent if present, otherwise global 3%.
     const DEFAULT_CYCLE_FEE_PERCENT = 3;
+
+    // Fallback electricity parameters if the plan does not expose them.
+    // These MUST match the backend's ELEC_FALLBACK values.
+    const ELEC_FALLBACK = {
+        rateBaseUSDPerKWh: 0.055,
+        rateDemandUSDPerKWh: 0.030,
+        wallPowerDerating: 1.06,
+        joulesPerTH: 15.0
+    };
 
     // Backend hashrate formula constants (mirrors server.js)
     const BTC_PER_TH_PER_HOUR = 0.000025 / 24;
@@ -1500,6 +1516,16 @@
         features: [],
         hashrateDisplay: '',
         cycleFeePercent: DEFAULT_CYCLE_FEE_PERCENT,
+
+        // Hardware + electricity (frozen at contract creation on the backend)
+        hardwareModel: '',
+        hardwareVendor: '',
+        joulesPerTH: ELEC_FALLBACK.joulesPerTH,
+        wallPowerDerating: ELEC_FALLBACK.wallPowerDerating,
+        electricityRateBaseUSDPerKWh: ELEC_FALLBACK.rateBaseUSDPerKWh,
+        electricityRateDemandUSDPerKWh: ELEC_FALLBACK.rateDemandUSDPerKWh,
+        electricityRateAllInUSDPerKWh: ELEC_FALLBACK.rateBaseUSDPerKWh + ELEC_FALLBACK.rateDemandUSDPerKWh,
+
         // Auto-compound config
         allowAutoCompound: true,
         autoCompoundOptions: [3, 6, 9, 12],
@@ -1727,6 +1753,33 @@
         AppState.features = Array.isArray(plan.features) ? plan.features : [];
         AppState.hashrateDisplay = plan.hashrate?.display || '';
 
+        // Hardware identity (may be empty for legacy plans)
+        AppState.hardwareModel = plan.hardwareModel || '';
+        AppState.hardwareVendor = plan.hardwareVendor || '';
+        AppState.joulesPerTH = Number(plan.joulesPerTH) || ELEC_FALLBACK.joulesPerTH;
+
+        // Electricity rates (prefer plan override, fall back to defaults)
+        const rateBase = Number(plan.electricityRate?.baseUSDPerKWh);
+        const rateDemand = Number(plan.electricityRate?.demandUSDPerKWh);
+        const rateAllIn = Number(plan.electricityRate?.allInUSDPerKWh);
+        const derating = Number(plan.wallPowerDerating);
+
+        AppState.electricityRateBaseUSDPerKWh = Number.isFinite(rateBase) && rateBase >= 0
+            ? rateBase
+            : ELEC_FALLBACK.rateBaseUSDPerKWh;
+
+        AppState.electricityRateDemandUSDPerKWh = Number.isFinite(rateDemand) && rateDemand >= 0
+            ? rateDemand
+            : ELEC_FALLBACK.rateDemandUSDPerKWh;
+
+        AppState.electricityRateAllInUSDPerKWh = Number.isFinite(rateAllIn) && rateAllIn > 0
+            ? rateAllIn
+            : (AppState.electricityRateBaseUSDPerKWh + AppState.electricityRateDemandUSDPerKWh);
+
+        AppState.wallPowerDerating = Number.isFinite(derating) && derating >= 1
+            ? derating
+            : ELEC_FALLBACK.wallPowerDerating;
+
         // Cycle fee (per-plan override, else global)
         const feeOverride = Number(plan.cycleFeePercent);
         AppState.cycleFeePercent = Number.isFinite(feeOverride) && feeOverride >= 0
@@ -1783,9 +1836,6 @@
         if (AppState.durationHours > 0) {
             badges.push({ icon: 'fa-clock', label: `${AppState.durationHours}h cycle` });
         }
-        if (AppState.percentage > 0) {
-            badges.push({ icon: 'fa-arrow-trend-up', label: `+${AppState.percentage}% per cycle` });
-        }
         if (AppState.cyclesPerMonth > 0) {
             badges.push({ icon: 'fa-rotate', label: `${AppState.cyclesPerMonth} cycles/month` });
         }
@@ -1816,6 +1866,23 @@
     }
 
     // =============================================
+    // ELECTRICITY PER CYCLE (mirrors backend helper)
+    // ------------------------------------------------------------
+    //   wallWatts    = hashrateTH × joulesPerTH × wallPowerDerating
+    //   kwhPerCycle  = (wallWatts × durationHours) / 1000
+    //   costPerCycle = kwhPerCycle × rateAllInUSDPerKWh
+    // =============================================
+    function calculateElectricityCostForCycle(hashrateTH, durationHours) {
+        const hp = Number(hashrateTH) || 0;
+        if (hp <= 0 || !durationHours || durationHours <= 0) return 0;
+
+        const wallWatts = hp * AppState.joulesPerTH * AppState.wallPowerDerating;
+        const kwh = (wallWatts * durationHours) / 1000;
+        const cost = kwh * AppState.electricityRateAllInUSDPerKWh;
+        return Math.max(0, cost);
+    }
+
+    // =============================================
     // RENDER: Contract Details Grid
     // =============================================
     function renderDetailsGrid() {
@@ -1825,18 +1892,24 @@
         // (net of the cycle fee, matching the backend).
         const minNetPrincipal = AppState.minAmount * (1 - AppState.cycleFeePercent / 100);
         const minHashpower = calculateHashpowerForAmount(minNetPrincipal);
+        const minCyclePowerCost = calculateElectricityCostForCycle(minHashpower, AppState.durationHours);
 
         const details = [
+            {
+                icon: 'fa-microchip',
+                label: 'Hardware Model',
+                value: AppState.hardwareModel || '—',
+                gold: true
+            },
+            {
+                icon: 'fa-bolt',
+                label: 'Energy Efficiency',
+                value: `${Number(AppState.joulesPerTH).toFixed(1)} J/TH`
+            },
             {
                 icon: 'fa-coins',
                 label: 'Investment Range',
                 value: `${formatFiat(AppState.minAmount)} – ${formatFiat(AppState.maxAmount)}`
-            },
-            {
-                icon: 'fa-percentage',
-                label: 'Return Rate',
-                value: `+${AppState.percentage}%`,
-                positive: true
             },
             {
                 icon: 'fa-clock',
@@ -1849,10 +1922,14 @@
                 value: `${AppState.cyclesPerMonth} cycles`
             },
             {
-                icon: 'fa-microchip',
-                label: 'Hashrate Deployed',
-                value: minHashpower > 0 ? `${formatHashpower(minHashpower)} TH/s` : 'Calculating...',
-                gold: true
+                icon: 'fa-fire-flame-simple',
+                label: 'Power Cost / Cycle',
+                value: minCyclePowerCost > 0 ? `${formatFiat(minCyclePowerCost)}` : 'Calculating...'
+            },
+            {
+                icon: 'fa-plug-circle-bolt',
+                label: 'Electricity Rate',
+                value: `$${Number(AppState.electricityRateAllInUSDPerKWh).toFixed(3)}/kWh`
             },
             {
                 icon: 'fa-ticket',
@@ -2054,7 +2131,7 @@
     // PROJECTION: SINGLE CYCLE
     // ------------------------------------------------------------
     // Single-cycle contract is a full contract of one cycle.
-    // Payout = capital deployed + net mining returns.
+    // Payout = capital deployed + net mining returns − electricity.
     // =============================================
     function calculateSingleCycleProjection(principalUSD) {
         if (principalUSD <= 0) return null;
@@ -2062,8 +2139,12 @@
         const feeUSD = principalUSD * (AppState.cycleFeePercent / 100);
         const netPrincipalUSD = principalUSD - feeUSD;
         const cycleReturnUSD = netPrincipalUSD * (1 + AppState.percentage / 100);
-        const cycleProfitUSD = cycleReturnUSD - netPrincipalUSD;
+        const grossCycleProfitUSD = cycleReturnUSD - netPrincipalUSD;
+
         const hashpower = calculateHashpowerForAmount(netPrincipalUSD);
+        const powerCostUSD = calculateElectricityCostForCycle(hashpower, AppState.durationHours);
+
+        const cycleProfitUSD = grossCycleProfitUSD - powerCostUSD;
         const roiPercent = principalUSD > 0 ? (cycleProfitUSD / principalUSD) * 100 : 0;
 
         return {
@@ -2071,23 +2152,27 @@
             feeUSD,
             netPrincipalUSD,
             cycleReturnUSD,
+            grossCycleProfitUSD,
+            powerCostUSD,
             cycleProfitUSD,
             hashpower,
             roiPercent,
-            // For a single-cycle contract, payout = capital deployed + net mining returns.
-            payoutUSD: cycleReturnUSD
+            // For a single-cycle contract, payout = capital deployed + net mining returns
+            payoutUSD: cycleReturnUSD - powerCostUSD
         };
     }
 
     // =============================================
     // PROJECTION: MULTI-MONTH
     // ------------------------------------------------------------
-    // Mirrors the backend's calculateContractProjection exactly:
+    // Mirrors the backend's calculateContractProjection exactly,
+    // with an electricity deduction added to every cycle.
     //
     //   • Month 1 starts from GROSS principal.
     //   • Months 2..N start from the ORIGINAL NET principal.
     //   • Every cycle charges feePercent on its incoming balance,
-    //     applies plan.percentage, passes result forward.
+    //     applies plan.percentage, passes result forward,
+    //     then deducts electricity for that cycle.
     //   • Non-final month end → user receives NET MINING RETURNS ONLY.
     //   • Final month end     → user receives CAPITAL DEPLOYED + NET MINING RETURNS.
     //
@@ -2106,9 +2191,13 @@
         const firstCycleFeeUSD = principalUSD * feeDecimal;
         const netPrincipalUSD = principalUSD - firstCycleFeeUSD;
 
-        // Fee and payout accumulators
+        // Initial hashrate — sized on the net principal, mirrors backend
+        const initialHashpower = calculateHashpowerForAmount(netPrincipalUSD);
+
+        // Fee, payout, and electricity accumulators
         let totalFeesUSD = 0;
         let totalPayoutUSD = 0;
+        let totalPowerCostUSD = 0;
         const monthlyBreakdown = [];
 
         // Month 1 starts at gross principal.
@@ -2120,6 +2209,7 @@
 
             let monthIncomingUSD = monthStartingPrincipalUSD;
             let monthFeesUSD = 0;
+            let monthPowerCostUSD = 0;
             let monthEndingValueUSD = monthStartingPrincipalUSD;
 
             for (let cycle = 1; cycle <= cyclesPerMonth; cycle++) {
@@ -2130,21 +2220,33 @@
                 const cycleNetUSD = monthIncomingUSD - cycleFeeUSD;
                 const cycleReturnUSD = cycleNetUSD * (1 + planReturnDecimal);
 
+                // Electricity for this cycle — hashrate recomputed on the
+                // cycle's own net principal, matching backend cron behaviour.
+                const cycleHashpower = calculateHashpowerForAmount(cycleNetUSD);
+                const cyclePowerCostUSD = calculateElectricityCostForCycle(
+                    cycleHashpower,
+                    AppState.durationHours
+                );
+                monthPowerCostUSD += cyclePowerCostUSD;
+
                 // Next cycle's incoming balance
                 monthIncomingUSD = cycleReturnUSD;
                 monthEndingValueUSD = cycleReturnUSD;
             }
 
-            const monthProfitUSD = monthEndingValueUSD - monthStartingPrincipalUSD;
+            // Month gross profit (before power) and net profit (after power)
+            const monthGrossProfitUSD = monthEndingValueUSD - monthStartingPrincipalUSD;
+            const monthNetProfitUSD = monthGrossProfitUSD - monthPowerCostUSD;
 
             // Payout composition:
-            //   Non-final month → net mining returns only
-            //   Final month     → capital deployed + net mining returns
+            //   Non-final month → net mining returns only (after power)
+            //   Final month     → capital deployed + net mining returns (after power)
             const monthPayoutUSD = isFinalMonth
-                ? monthEndingValueUSD
-                : monthProfitUSD;
+                ? (monthStartingPrincipalUSD + monthNetProfitUSD)
+                : monthNetProfitUSD;
 
             totalFeesUSD += monthFeesUSD;
+            totalPowerCostUSD += monthPowerCostUSD;
             totalPayoutUSD += monthPayoutUSD;
 
             monthlyBreakdown.push({
@@ -2153,8 +2255,9 @@
                 startingPrincipalUSD: monthStartingPrincipalUSD,
                 endingValueUSD: monthEndingValueUSD,
                 payoutUSD: monthPayoutUSD,
-                profitUSD: monthProfitUSD,
-                feesPaidUSD: monthFeesUSD
+                profitUSD: monthNetProfitUSD,
+                feesPaidUSD: monthFeesUSD,
+                powerCostUSD: monthPowerCostUSD
             });
 
             // Month-boundary reset for months 2..N
@@ -2162,18 +2265,18 @@
         }
 
         const totalProfitUSD = totalPayoutUSD - principalUSD;
-        const hashpower = calculateHashpowerForAmount(netPrincipalUSD);
         const roiPercent = principalUSD > 0 ? (totalProfitUSD / principalUSD) * 100 : 0;
 
         return {
             grossInvestmentUSD: principalUSD,
             netPrincipalUSD,
             totalFeesUSD,
+            totalPowerCostUSD,
             // NOTE: totalReturnUSD is the ACTUAL cash paid to the user
             totalReturnUSD: totalPayoutUSD,
             totalProfitUSD,
             totalPayoutUSD,
-            hashpower,
+            hashpower: initialHashpower,
             roiPercent,
             months,
             totalCycles: months * cyclesPerMonth,
@@ -2248,6 +2351,10 @@
                     <span class="label">Cycle Fee (${AppState.cycleFeePercent}%)</span>
                     <span class="value">-${formatFiat(p.feeUSD)}</span>
                 </div>
+                <div class="projection-item highlight-red">
+                    <span class="label">Electricity (Cycle)</span>
+                    <span class="value">-${formatFiat(p.powerCostUSD)}</span>
+                </div>
                 <div class="projection-item">
                     <span class="label">Net Deployed Capital</span>
                     <span class="value">${formatFiat(p.netPrincipalUSD)}</span>
@@ -2260,10 +2367,6 @@
                     <span class="label">Net Mining Returns</span>
                     <span class="value">+${formatFiat(p.cycleProfitUSD)}</span>
                 </div>
-                <div class="projection-item">
-                    <span class="label">Cycle Return Rate</span>
-                    <span class="value" style="color:var(--positive);">+${AppState.percentage}%</span>
-                </div>
                 <div class="projection-item full-width highlight-green">
                     <span class="label">ROI (1 Cycle)</span>
                     <span class="value">${p.roiPercent.toFixed(2)}%</span>
@@ -2272,7 +2375,7 @@
 
             <div class="projection-note">
                 <i class="fas fa-info-circle"></i>
-                <span>Payout credited at cycle end. Fee already deducted.</span>
+                <span>Payout credited at cycle end. Fee and electricity already deducted.</span>
             </div>
         `;
     }
@@ -2335,6 +2438,10 @@
                 <div class="projection-item highlight-red">
                     <span class="label">Total Fees</span>
                     <span class="value">-${formatFiat(p.totalFeesUSD)}</span>
+                </div>
+                <div class="projection-item highlight-red">
+                    <span class="label">Total Electricity</span>
+                    <span class="value">-${formatFiat(p.totalPowerCostUSD)}</span>
                 </div>
                 <div class="projection-item highlight-green">
                     <span class="label">Total Mining Returns</span>
