@@ -150,19 +150,6 @@
             --gold: #D4AF37;
             --gold-light: #FFD700;
 
-            /* =============================================
-               CALCULATOR RESULT COLOR ROLES (3-COLOR SYSTEM)
-               =============================================
-               --result-positive : returns / hashrate / term (brand accent)
-               --result-neutral  : capital and costs (white)
-               --result-muted    : supporting fiat equivalents (gray)
-               --result-negative : reserved, not used on these cards
-            */
-            --result-positive: var(--accent);
-            --result-neutral:  var(--text-primary);
-            --result-muted:    var(--text-muted);
-            --result-negative: var(--negative);
-
             /* FIX #1/#2: reserved safe gap between fixed elements and banner */
             --site-header-height: 72px;
             --banner-control-gap: 20px;
@@ -7718,6 +7705,173 @@
     }
 </style>
 
+
+<!-- PATCH: calculator results — systematic professional layout -->
+<style id="bithash-calculator-results-systematic-v20261001">
+    .mining-calculator-section .calc-result-topline {
+        display:flex;
+        align-items:flex-start;
+        justify-content:space-between;
+        gap:18px;
+        margin:0 0 14px;
+    }
+    .mining-calculator-section .calc-result-eyebrow {
+        color:var(--accent,#F7A600);
+        font-size:.66rem;
+        font-weight:800;
+        letter-spacing:.14em;
+        text-transform:uppercase;
+        margin-bottom:3px;
+    }
+    .mining-calculator-section .calc-result-note {
+        color:var(--text-muted,#6C7480);
+        font-size:.78rem;
+        line-height:1.45;
+    }
+    .mining-calculator-section .calc-result-plan {
+        flex:0 0 auto;
+        max-width:46%;
+        padding:6px 10px;
+        border:1px solid rgba(247,166,0,.22);
+        border-radius:999px;
+        background:rgba(247,166,0,.055);
+        color:var(--text-secondary,#B7BDC6);
+        font-size:.68rem;
+        font-weight:700;
+        line-height:1.2;
+        text-align:center;
+        overflow:hidden;
+        text-overflow:ellipsis;
+        white-space:nowrap;
+    }
+    .mining-calculator-section .calc-result-hero {
+        position:relative;
+        margin-bottom:22px;
+        padding:24px 26px 22px;
+        border:1px solid rgba(247,166,0,.22);
+        border-radius:14px;
+        background:linear-gradient(180deg,rgba(247,166,0,.075),rgba(255,255,255,.025));
+        overflow:hidden;
+    }
+    .mining-calculator-section .calc-result-hero::before {
+        content:"";
+        position:absolute;
+        inset:0 auto 0 0;
+        width:3px;
+        background:var(--accent,#F7A600);
+    }
+    .mining-calculator-section .calc-result-hero-label,
+    .mining-calculator-section .calc-result-section-title {
+        color:var(--text-secondary,#B7BDC6);
+        font-size:.68rem;
+        font-weight:800;
+        letter-spacing:.1em;
+        text-transform:uppercase;
+    }
+    .mining-calculator-section .calc-result-hero-value {
+        margin-top:5px;
+        color:var(--accent,#F7A600);
+        font-size:clamp(1.55rem,3vw,2.25rem);
+        font-weight:800;
+        letter-spacing:-.025em;
+        line-height:1.15;
+        word-break:break-word;
+    }
+    .mining-calculator-section .calc-result-hero-fiat {
+        margin-top:4px;
+        color:var(--text-muted,#6C7480);
+        font-size:.78rem;
+    }
+    .mining-calculator-section .calc-result-hero-support {
+        margin-top:15px;
+        padding-top:12px;
+        border-top:1px solid rgba(255,255,255,.07);
+        color:var(--text-secondary,#B7BDC6);
+        font-size:.76rem;
+    }
+    .mining-calculator-section .calc-result-section {
+        margin-top:24px;
+    }
+    .mining-calculator-section .calc-result-section-title {
+        margin-bottom:10px;
+    }
+    .mining-calculator-section .calc-result-section-grid {
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:10px;
+    }
+    .mining-calculator-section .calc-result-card {
+        min-width:0;
+        padding:15px 16px;
+        border:1px solid rgba(255,255,255,.07);
+        border-radius:11px;
+        background:rgba(255,255,255,.025);
+    }
+    .mining-calculator-section .calc-result-label {
+        color:var(--text-muted,#6C7480);
+        font-size:.68rem;
+        font-weight:700;
+        letter-spacing:.03em;
+        line-height:1.35;
+    }
+    .mining-calculator-section .calc-result-value {
+        margin-top:6px;
+        color:var(--text-primary,#FFF);
+        font-size:clamp(.88rem,1.4vw,1.02rem);
+        font-weight:750;
+        line-height:1.3;
+        overflow-wrap:anywhere;
+    }
+    .mining-calculator-section .calc-result-meta {
+        margin-top:4px;
+        color:var(--text-muted,#6C7480);
+        font-size:.68rem;
+        line-height:1.35;
+    }
+    .mining-calculator-section .calc-tone-accent {
+        border-color:rgba(247,166,0,.16);
+    }
+    .mining-calculator-section .calc-tone-accent .calc-result-value {
+        color:var(--accent,#F7A600);
+    }
+    .mining-calculator-section .calc-tone-cost {
+        border-color:rgba(247,166,0,.10);
+        background:rgba(247,166,0,.018);
+    }
+    .mining-calculator-section .calc-tone-cost .calc-result-label {
+        color:#9D8660;
+    }
+    .mining-calculator-section .calc-tone-technical .calc-result-value {
+        color:var(--text-secondary,#B7BDC6);
+    }
+    .mining-calculator-section .calc-tone-muted .calc-result-value {
+        color:var(--text-secondary,#B7BDC6);
+    }
+    .mining-calculator-section .calc-section-costs .calc-result-section-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    @media (max-width:700px) {
+        .mining-calculator-section .calc-result-topline {
+            align-items:flex-start;
+            flex-direction:column;
+            gap:9px;
+        }
+        .mining-calculator-section .calc-result-plan {
+            max-width:100%;
+        }
+        .mining-calculator-section .calc-result-hero {
+            padding:20px 19px 18px;
+        }
+        .mining-calculator-section .calc-result-section-grid,
+        .mining-calculator-section .calc-section-costs .calc-result-section-grid {
+            grid-template-columns:1fr;
+        }
+        .mining-calculator-section .calc-result-card {
+            padding:14px 15px;
+        }
+    }
+</style>
+
 </head>
 <body>
 
@@ -11109,247 +11263,135 @@
             const duration = parseInt(document.querySelector('.calculator-duration-btn.active')?.dataset.duration || 1);
             const durationWord = duration === 1 ? 'Month' : 'Months';
 
-            const btcLogo = calcData.btcLogoUrl || window.btcLogoUrl;
+            const cleanNumber = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
+            const btc = (value) => `${cleanNumber(value).toFixed(8)} BTC`;
+            const usd = (value) => formatUSD(cleanNumber(value));
 
-            // --- DYNAMIC CARD GENERATION ---
-            const buildElectricityCards = (source) => {
+            const metric = (label, value, extra = '', tone = 'neutral', wide = false) => `
+                <div class="calc-result-card calc-tone-${tone}${wide ? ' calc-result-card-wide' : ''}">
+                    <div class="calc-result-label">${label}</div>
+                    <div class="calc-result-value">${value}</div>
+                    ${extra ? `<div class="calc-result-meta">${extra}</div>` : ''}
+                </div>`;
+
+            const section = (title, content, className = '') => `
+                <section class="calc-result-section ${className}">
+                    <div class="calc-result-section-title">${title}</div>
+                    <div class="calc-result-section-grid">${content}</div>
+                </section>`;
+
+            const header = (planName, note) => `
+                <div class="calc-result-topline">
+                    <div>
+                        <div class="calc-result-eyebrow">MINING PROJECTION</div>
+                        <div class="calc-result-note">${note}</div>
+                    </div>
+                    <span class="calc-result-plan">${planName || 'Contract Estimate'}</span>
+                </div>`;
+
+            const hero = (label, value, fiat, supporting) => `
+                <div class="calc-result-hero">
+                    <div class="calc-result-hero-label">${label}</div>
+                    <div class="calc-result-hero-value">${value}</div>
+                    <div class="calc-result-hero-fiat">${fiat}</div>
+                    <div class="calc-result-hero-support">${supporting}</div>
+                </div>`;
+
+            const buildOperatingCosts = (source) => {
                 let html = '';
-                if (source.electricityFee && (source.electricityFee.usd > 0)) {
-                    html += `
-                        <div class="result-item result-item-electricity-fee">
-                            <div class="result-label">Electricity Fee</div>
-                            <div class="result-value fees">
-                                <img src="${btcLogo}" class="btc-logo" alt="BTC">
-                                <span class="btc-amount">${source.electricityFee.btc.toFixed(8)} BTC</span>
-                                <span class="fiat-eq">≈ ${formatUSD(source.electricityFee.usd)}</span>
-                            </div>
-                        </div>`;
+                if (source.electricityFee && cleanNumber(source.electricityFee.usd) > 0) {
+                    html += metric('Electricity Fee', btc(source.electricityFee.btc), `≈ ${usd(source.electricityFee.usd)}`, 'cost');
                 }
-                if (source.energyEfficiency && (source.energyEfficiency.joulesPerTH > 0)) {
-                    html += `
-                        <div class="result-item result-item-energy-efficiency">
-                            <div class="result-label">Energy Efficiency</div>
-                            <div class="result-value hashrate">${source.energyEfficiency.label}</div>
-                        </div>`;
+                if (source.powerCostPerCycle && cleanNumber(source.powerCostPerCycle.usd) > 0) {
+                    html += metric('Power Cost / Cycle', btc(source.powerCostPerCycle.btc), `≈ ${usd(source.powerCostPerCycle.usd)}`, 'cost');
                 }
-                if (source.powerCostPerCycle && (source.powerCostPerCycle.usd > 0)) {
-                    html += `
-                        <div class="result-item result-item-power-cost">
-                            <div class="result-label">Power Cost / Cycle</div>
-                            <div class="result-value fees">
-                                <img src="${btcLogo}" class="btc-logo" alt="BTC">
-                                <span class="btc-amount">${source.powerCostPerCycle.btc.toFixed(8)} BTC</span>
-                                <span class="fiat-eq">≈ ${formatUSD(source.powerCostPerCycle.usd)}</span>
-                            </div>
-                        </div>`;
+                return html;
+            };
+
+            const buildConfiguration = (source, hashValue, durationText, cycleText) => {
+                let html = '';
+                html += metric('Hashrate', `${formatNumberWithCommas(cleanNumber(hashValue))} TH/s`, '', 'accent');
+                html += metric('Contract Duration', durationText, cycleText, 'accent');
+                if (source.electricityRate && cleanNumber(source.electricityRate.allInUSDPerKWh) > 0) {
+                    html += metric('Electricity Rate', `$${cleanNumber(source.electricityRate.allInUSDPerKWh).toFixed(3)}/kWh`, 'All-in electricity rate', 'technical');
                 }
-                if (source.electricityRate && (source.electricityRate.allInUSDPerKWh > 0)) {
-                    html += `
-                        <div class="result-item result-item-electricity-rate">
-                            <div class="result-label">Electricity Rate</div>
-                            <div class="result-value hashrate">$${source.electricityRate.allInUSDPerKWh.toFixed(3)}/kWh</div>
-                        </div>`;
+                if (source.energyEfficiency && cleanNumber(source.energyEfficiency.joulesPerTH) > 0) {
+                    html += metric('Energy Efficiency', source.energyEfficiency.label, 'Mining hardware efficiency', 'technical');
                 }
                 return html;
             };
 
             if (calculatorMode === 'hashrate') {
-                const capitalUSD = Number(recommendedHash.investment?.usd || recommendedHash.effectiveInvestment?.usd || recommendedHash.requiredInvestment?.usd || 0);
-                const capitalBTC = Number(recommendedHash.investment?.btc || recommendedHash.effectiveInvestment?.btc || recommendedHash.requiredInvestment?.btc || 0);
-                const hashValue = Number(recommendedHash.effectiveHashpower || recommendedHash.hashpower || hashrate);
-
-                const electricityCards = buildElectricityCards(recommendedHash);
-
-                resultsContainer.innerHTML = `
-                    <div class="result-header">
-                        <span class="result-recommended-note">Recommended contract for your selected terms</span>
-                        <span class="result-contract-badge">${recommendedHash.planName || recommendedHash.plan?.name || 'Contract Estimate'}</span>
-                    </div>
-                    <div class="result-grid">
-                        <div class="result-item">
-                            <div class="result-label">Capital</div>
-                            <div class="result-value capital">
-                                <img src="${btcLogo}" class="btc-logo" alt="BTC">
-                                <span class="btc-amount">${capitalBTC.toFixed(8)} BTC</span>
-                                <span class="fiat-eq">≈ ${formatUSD(capitalUSD)}</span>
-                            </div>
-                        </div>
-                        <div class="result-item">
-                            <div class="result-label">Hashrate</div>
-                            <div class="result-value hashrate">${formatNumberWithCommas(hashValue)} TH/s</div>
-                        </div>
-                        ${electricityCards}
-                    </div>
-                `;
-                resultsContainer.classList.remove('empty-state');
-
-                if (window.innerWidth <= 768) {
-                    calculatorContainer.classList.add('show-results');
-                }
-                return;
-            }
-
-            if (calculatorMode === 'single_cycle') {
-                const totalReturnUSD = recommendedSingle.totalReturn?.usd || 0;
-                const totalReturnBTC = recommendedSingle.totalReturn?.btc || 0;
-                const netProfitUSD = recommendedSingle.totalProfit?.usd || 0;
-                const netProfitBTC = recommendedSingle.totalProfit?.btc || 0;
-                const feesUSD = recommendedSingle.totalFees?.usd || 0;
-                const feesBTC = recommendedSingle.totalFees?.btc || 0;
-                const hashrateValue = recommendedSingle.hashpower || 0;
-                const capitalUSD = recommendedSingle.principal?.usd || investment;
-                const capitalBTC = recommendedSingle.principal?.btc || 0;
-                const roi = recommendedSingle.roiPercent || 0;
-                const durationHours = recommendedSingle.durationHours || '';
-                const cyclesPerMonth = recommendedSingle.cyclesPerMonth || 1;
-
-                const electricityCards = buildElectricityCards(recommendedSingle);
+                const capitalUSD = cleanNumber(recommendedHash.investment?.usd || recommendedHash.effectiveInvestment?.usd || recommendedHash.requiredInvestment?.usd);
+                const capitalBTC = cleanNumber(recommendedHash.investment?.btc || recommendedHash.effectiveInvestment?.btc || recommendedHash.requiredInvestment?.btc);
+                const hashValue = cleanNumber(recommendedHash.effectiveHashpower || recommendedHash.hashpower || hashrate);
+                const planName = recommendedHash.planName || recommendedHash.plan?.name || 'Contract Estimate';
+                const durationHours = cleanNumber(recommendedHash.durationHours);
+                const cycles = cleanNumber(recommendedHash.cyclesPerMonth) || 1;
+                const source = recommendedHash;
 
                 resultsContainer.innerHTML = `
-                    <div class="result-header">
-                        <span class="result-recommended-note">Recommended contract for your selected terms</span>
-                        <span class="result-contract-badge">${recommendedSingle.planName || 'Single Cycle Estimate'}</span>
-                    </div>
-                    <p class="result-projection-note">
-                        Single-cycle projection${durationHours ? ` for ${durationHours} hour(s)` : ''}
-                    </p>
-                    <div class="result-grid">
-                        <div class="result-item full-width">
-                            <div class="result-label">Total Mining Return</div>
-                            <div class="result-value net-return">
-                                <img src="${btcLogo}" class="btc-logo" alt="BTC">
-                                <span class="btc-amount">${totalReturnBTC.toFixed(8)} BTC</span>
-                                <span class="fiat-eq">≈ ${formatUSD(totalReturnUSD)}</span>
-                            </div>
-                        </div>
-                        <div class="result-item">
-                            <div class="result-label">Net Mining Returns</div>
-                            <div class="result-value net-return">
-                                <img src="${btcLogo}" class="btc-logo" alt="BTC">
-                                <span class="btc-amount">${netProfitBTC.toFixed(8)} BTC</span>
-                                <span class="fiat-eq">≈ ${formatUSD(netProfitUSD)}</span>
-                            </div>
-                        </div>
-                        <div class="result-item">
-                            <div class="result-label">Total Fees</div>
-                            <div class="result-value fees">
-                                <img src="${btcLogo}" class="btc-logo" alt="BTC">
-                                <span class="btc-amount">${feesBTC.toFixed(8)} BTC</span>
-                                <span class="fiat-eq">≈ ${formatUSD(feesUSD)}</span>
-                            </div>
-                        </div>
-                        <div class="result-item">
-                            <div class="result-label">Hashrate</div>
-                            <div class="result-value hashrate">${formatNumberWithCommas(hashrateValue)} TH/s</div>
-                        </div>
-                        <div class="result-item">
-                            <div class="result-label">Capital</div>
-                            <div class="result-value capital">
-                                <img src="${btcLogo}" class="btc-logo" alt="BTC">
-                                <span class="btc-amount">${capitalBTC.toFixed(8)} BTC</span>
-                                <span class="fiat-eq">≈ ${formatUSD(capitalUSD)}</span>
-                            </div>
-                        </div>
-                        ${electricityCards}
-                        <div class="result-item full-width contract-duration-item">
-                            <div class="result-label">Contract Duration</div>
-                            <div class="contract-duration-value">
-                                <span class="contract-duration-main">${durationHours} hours</span>
-                                <span class="contract-duration-meta">${cyclesPerMonth} ${cyclesPerMonth === 1 ? 'cycle' : 'cycles'}</span>
-                            </div>
-                        </div>
-                    </div>
+                    ${header(planName, 'Allocation based on your selected hashrate and contract terms')}
+                    ${hero('CAPITAL REQUIRED', btc(capitalBTC), `≈ ${usd(capitalUSD)}`, `${formatNumberWithCommas(hashValue)} TH/s of mining power`)}
+                    ${section('MINING CONFIGURATION', buildConfiguration(source, hashValue, durationHours ? `${durationHours} Hours` : `${duration} ${durationWord}`, `${cycles} ${cycles === 1 ? 'cycle' : 'cycles'} / month`), 'calc-section-configuration')}
+                    ${section('OPERATING COSTS', buildOperatingCosts(source) || metric('Operating Costs', 'Included in projection', 'No separate cost data returned', 'muted'), 'calc-section-costs')}
                 `;
-                resultsContainer.classList.remove('empty-state');
+            } else if (calculatorMode === 'single_cycle') {
+                const totalReturnUSD = cleanNumber(recommendedSingle.totalReturn?.usd);
+                const totalReturnBTC = cleanNumber(recommendedSingle.totalReturn?.btc);
+                const netProfitUSD = cleanNumber(recommendedSingle.totalProfit?.usd);
+                const netProfitBTC = cleanNumber(recommendedSingle.totalProfit?.btc);
+                const feesUSD = cleanNumber(recommendedSingle.totalFees?.usd);
+                const feesBTC = cleanNumber(recommendedSingle.totalFees?.btc);
+                const hashrateValue = cleanNumber(recommendedSingle.hashpower);
+                const capitalUSD = cleanNumber(recommendedSingle.principal?.usd || investment);
+                const capitalBTC = cleanNumber(recommendedSingle.principal?.btc);
+                const durationHours = cleanNumber(recommendedSingle.durationHours);
+                const cyclesPerMonth = cleanNumber(recommendedSingle.cyclesPerMonth) || 1;
+                const planName = recommendedSingle.planName || 'Single Cycle Estimate';
 
-                if (window.innerWidth <= 768) {
-                    calculatorContainer.classList.add('show-results');
-                }
-                return;
+                resultsContainer.innerHTML = `
+                    ${header(planName, `Single-cycle projection${durationHours ? ` for ${durationHours} hour(s)` : ''}`)}
+                    ${hero('NET MINING RETURNS', btc(netProfitBTC), `≈ ${usd(netProfitUSD)}`, `${formatNumberWithCommas(hashrateValue)} TH/s · ${durationHours || 'Single'} ${durationHours ? 'hours' : 'cycle'}`)}
+                    ${section('FINANCIAL SUMMARY',
+                        metric('Capital Deployed', btc(capitalBTC), `≈ ${usd(capitalUSD)}`, 'neutral') +
+                        metric('Total Mining Return', btc(totalReturnBTC), `≈ ${usd(totalReturnUSD)}`, 'neutral') +
+                        metric('Total Fees', btc(feesBTC), `≈ ${usd(feesUSD)}`, 'cost') +
+                        metric('Net Mining Returns', btc(netProfitBTC), `≈ ${usd(netProfitUSD)}`, 'accent'), 'calc-section-financial')}
+                    ${section('MINING CONFIGURATION', buildConfiguration(recommendedSingle, hashrateValue, durationHours ? `${durationHours} Hours` : 'Single Cycle', `${cyclesPerMonth} ${cyclesPerMonth === 1 ? 'cycle' : 'cycles'} / month`), 'calc-section-configuration')}
+                    ${section('OPERATING COSTS', buildOperatingCosts(recommendedSingle) || metric('Operating Costs', 'Included in projection', 'No separate cost data returned', 'muted'), 'calc-section-costs')}
+                `;
+            } else {
+                const totalReturnUSD = cleanNumber(recommended.totalReturn?.usd);
+                const totalReturnBTC = cleanNumber(recommended.totalReturn?.btc);
+                const netProfitUSD = cleanNumber(recommended.totalProfit?.usd);
+                const netProfitBTC = cleanNumber(recommended.totalProfit?.btc);
+                const feesUSD = cleanNumber(recommended.totalFees?.usd);
+                const feesBTC = cleanNumber(recommended.totalFees?.btc);
+                const hashrateValue = cleanNumber(recommended.hashpower);
+                const capitalUSD = cleanNumber(recommended.principal?.usd || investment);
+                const capitalBTC = cleanNumber(recommended.principal?.btc);
+                const finalPayoutUSD = cleanNumber(recommended.monthlyNetPayout?.usd);
+                const finalPayoutBTC = cleanNumber(recommended.monthlyNetPayout?.btc);
+                const cyclesPerMonth = cleanNumber(recommended.cyclesPerMonth) || 1;
+                const totalCycles = duration * cyclesPerMonth;
+                const planName = recommended.planName || 'Contract Estimate';
+
+                resultsContainer.innerHTML = `
+                    ${header(planName, `Projection for a ${duration} ${durationWord} contract`)}
+                    ${hero('NET MINING RETURNS', btc(netProfitBTC), `≈ ${usd(netProfitUSD)}`, `${formatNumberWithCommas(hashrateValue)} TH/s · ${totalCycles} total cycles`)}
+                    ${section('FINANCIAL SUMMARY',
+                        metric('Capital Deployed', btc(capitalBTC), `≈ ${usd(capitalUSD)}`, 'neutral') +
+                        metric('Gross Mining Returns', btc(totalReturnBTC), `≈ ${usd(totalReturnUSD)}`, 'neutral') +
+                        metric('Mining Fees', btc(feesBTC), `≈ ${usd(feesUSD)}`, 'cost') +
+                        metric('Net Mining Returns', btc(netProfitBTC), `≈ ${usd(netProfitUSD)}`, 'accent') +
+                        (finalPayoutBTC > 0 || finalPayoutUSD > 0 ? metric('Monthly Net Payout', btc(finalPayoutBTC), `≈ ${usd(finalPayoutUSD)}`, 'accent') : ''), 'calc-section-financial')}
+                    ${section('MINING CONFIGURATION', buildConfiguration(recommended, hashrateValue, `${duration} ${durationWord}`, `${totalCycles} total cycles`), 'calc-section-configuration')}
+                    ${section('OPERATING COSTS', buildOperatingCosts(recommended) || metric('Operating Costs', 'Included in projection', 'No separate cost data returned', 'muted'), 'calc-section-costs')}
+                `;
             }
 
-            // Investment mode → full breakdown with duration in labels
-            const totalReturnUSD = recommended.totalReturn?.usd || 0;
-            const totalReturnBTC = recommended.totalReturn?.btc || 0;
-            const netProfitUSD = recommended.totalProfit?.usd || 0;
-            const netProfitBTC = recommended.totalProfit?.btc || 0;
-            const feesUSD = recommended.totalFees?.usd || 0;
-            const feesBTC = recommended.totalFees?.btc || 0;
-            const hashrateValue = recommended.hashpower || 0;
-            const capitalUSD = recommended.principal?.usd || investment;
-            const capitalBTC = recommended.principal?.btc || 0;
-            const finalPayoutUSD = recommended.monthlyNetPayout?.usd || 0;
-            const finalPayoutBTC = recommended.monthlyNetPayout?.btc || 0;
-            const roi = recommended.roiPercent || 0;
-            const cyclesPerMonth = recommended.cyclesPerMonth || 1;
-
-            const electricityCards = buildElectricityCards(recommended);
-
-            resultsContainer.innerHTML = `
-                <div class="result-header">
-                    <span class="result-recommended-note">Recommended contract for your selected terms</span>
-                    <span class="result-contract-badge">${recommended.planName || 'Contract Estimate'}</span>
-                </div>
-                <p class="result-projection-note">
-                    Projection for a ${duration} ${durationWord} contract
-                </p>
-                <div class="result-grid">
-                    <div class="result-item full-width">
-                        <div class="result-label">Total Mining Return</div>
-                        <div class="result-value net-return">
-                            <img src="${btcLogo}" class="btc-logo" alt="BTC">
-                            <span class="btc-amount">${totalReturnBTC.toFixed(8)} BTC</span>
-                            <span class="fiat-eq">≈ ${formatUSD(totalReturnUSD)}</span>
-                        </div>
-                    </div>
-                    <div class="result-item">
-                        <div class="result-label">Net Mining Returns</div>
-                        <div class="result-value net-return">
-                            <img src="${btcLogo}" class="btc-logo" alt="BTC">
-                            <span class="btc-amount">${netProfitBTC.toFixed(8)} BTC</span>
-                            <span class="fiat-eq">≈ ${formatUSD(netProfitUSD)}</span>
-                        </div>
-                    </div>
-                    <div class="result-item">
-                        <div class="result-label">Total Fees</div>
-                        <div class="result-value fees">
-                            <img src="${btcLogo}" class="btc-logo" alt="BTC">
-                            <span class="btc-amount">${feesBTC.toFixed(8)} BTC</span>
-                            <span class="fiat-eq">≈ ${formatUSD(feesUSD)}</span>
-                        </div>
-                    </div>
-                    <div class="result-item">
-                        <div class="result-label">Hashrate</div>
-                        <div class="result-value hashrate">${formatNumberWithCommas(hashrateValue)} TH/s</div>
-                    </div>
-                    <div class="result-item">
-                        <div class="result-label">Capital</div>
-                        <div class="result-value capital">
-                            <img src="${btcLogo}" class="btc-logo" alt="BTC">
-                            <span class="btc-amount">${capitalBTC.toFixed(8)} BTC</span>
-                            <span class="fiat-eq">≈ ${formatUSD(capitalUSD)}</span>
-                        </div>
-                    </div>
-                    <div class="result-item monthly-net-return-item">
-                        <div class="result-label">Monthly Net Payout</div>
-                        <div class="result-value net-return">
-                            <img src="${btcLogo}" class="btc-logo" alt="BTC">
-                            <span class="btc-amount">${finalPayoutBTC.toFixed(8)} BTC</span>
-                            <span class="fiat-eq">≈ ${formatUSD(finalPayoutUSD)}</span>
-                        </div>
-                    </div>
-                    ${electricityCards}
-                    <div class="result-item full-width contract-duration-item">
-                        <div class="result-label">Contract Duration</div>
-                        <div class="contract-duration-value">
-                            <span class="contract-duration-main">${duration} ${durationWord} Contract</span>
-                            <span class="contract-duration-meta">${duration * cyclesPerMonth} cycles total</span>
-                        </div>
-                    </div>
-                </div>
-            `;
             resultsContainer.classList.remove('empty-state');
-
             if (window.innerWidth <= 768) {
                 calculatorContainer.classList.add('show-results');
             }
@@ -15911,105 +15953,56 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 }
 </style>
 
-<!-- =========================================================
-     CALCULATOR RESULT CARDS — SYSTEMATIC REORDER + 3-COLOR SYSTEM
-     Single consolidated replacement for the overlapping
-     order/color patches. Layout-only + color-only.
-     No HTML, JS, data, endpoint, or behavior changes.
-     ========================================================= -->
-<style id="bithash-calculator-results-systematic-2026-10-01">
-    /* --- Systematic visual order ---------------------------------------
-       Inputs first, hero return, derived returns, costs, spec, term.
-       Only `order` and `grid-column` are set; DOM is untouched.        */
-    .mining-calculator-section .result-grid > .result-item           { order: 20; }
-    .mining-calculator-section .result-grid > .result-item.full-width{ order: 10; } /* hero return */
-
-    .mining-calculator-section .result-item-capital                  { order: 1; }
-    .mining-calculator-section .result-item-hashrate                 { order: 2; }
-    .mining-calculator-section .result-item-net-return               { order: 3; }
-    .mining-calculator-section .result-item-monthly-net-return-item,
-    .mining-calculator-section .monthly-net-return-item              { order: 4; }
-    .mining-calculator-section .result-item-total-fees               { order: 5; }
-    .mining-calculator-section .result-item-electricity-fee          { order: 6; }
-    .mining-calculator-section .result-item-power-cost               { order: 7; }
-    .mining-calculator-section .result-item-electricity-rate         { order: 8; }
-    .mining-calculator-section .result-item-energy-efficiency        { order: 9; }
-    .mining-calculator-section .contract-duration-item               { order: 30; }
-
-    /* --- 3-COLOR SYSTEM (professional) ---------------------------------
-       --result-positive : returns, hashrate, contract term  (brand gold)
-       --result-neutral  : capital + all cost lines          (white)
-       --result-muted    : supporting fiat equivalents       (gray)
-       Red and green are intentionally not used on these cards.        */
-    .mining-calculator-section .result-value.net-return,
-    .mining-calculator-section .result-value.net-return .btc-amount,
-    .mining-calculator-section .result-value.hashrate,
-    .mining-calculator-section .contract-duration-main {
-        color: var(--result-positive, var(--accent)) !important;
-    }
-
-    .mining-calculator-section .result-value.capital,
-    .mining-calculator-section .result-value.capital .btc-amount,
-    .mining-calculator-section .result-value.fees,
-    .mining-calculator-section .result-value.fees .btc-amount,
-    .mining-calculator-section .result-value.gross-return,
-    .mining-calculator-section .result-value.gross-return .btc-amount {
-        color: var(--result-neutral, var(--text-primary)) !important;
-    }
-
-    .mining-calculator-section .result-value .fiat-eq {
-        color: var(--result-muted, var(--text-muted)) !important;
-    }
-
-    /* --- Cost block visual grouping (keeps all four lines visually equal) */
-    .mining-calculator-section .result-item-electricity-fee,
-    .mining-calculator-section .result-item-power-cost,
-    .mining-calculator-section .result-item-electricity-rate,
-    .mining-calculator-section .result-item-energy-efficiency {
-        align-self: stretch;
-        min-width: 0;
-    }
-
-    /* --- Desktop / tablet geometry: 3-column result grid --------------
-       Row 1: Capital | Hashrate | (empty)
-       Row 2: Total Mining Return (full width)
-       Row 3: Net Return | Monthly Net Payout | (empty)
-       Row 4: Total Fees | Electricity Fee | Power Cost
-       Row 5: Electricity Rate | Energy Efficiency (span 2)
-       Row 6: Contract Duration (full width)                            */
-    @media (min-width: 901px) {
-        .mining-calculator-section .result-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-        .mining-calculator-section .result-item.full-width,
-        .mining-calculator-section .contract-duration-item {
-            grid-column: 1 / -1;
-        }
-        .mining-calculator-section .result-item-energy-efficiency {
-            grid-column: span 2;
-        }
-    }
-
-    /* --- Mobile / small screens: every result card is full width ------ */
-    @media (max-width: 900px) {
-        .mining-calculator-section .result-grid {
-            grid-template-columns: minmax(0, 1fr) !important;
-            width: 100% !important;
-        }
-        .mining-calculator-section .result-grid > .result-item,
-        .mining-calculator-section .result-grid > .result-item.full-width,
-        .mining-calculator-section .result-grid > .result-item-electricity-fee,
-        .mining-calculator-section .result-grid > .result-item-power-cost,
-        .mining-calculator-section .result-grid > .result-item-electricity-rate,
-        .mining-calculator-section .result-grid > .result-item-energy-efficiency,
-        .mining-calculator-section .result-grid > .monthly-net-return-item,
-        .mining-calculator-section .result-grid > .contract-duration-item {
-            grid-column: 1 / -1 !important;
-            width: 100% !important;
-            min-width: 0 !important;
-            justify-self: stretch !important;
-        }
-    }
-</style>
-
 </html>
+
+<style id="bithash-calculator-result-text-colors-mobile-fullwidth-2026-09-30">
+/* =========================================================
+   CALCULATOR RESULT TEXT ONLY — requested color correction
+   No other section colors, structure, data, API, or behavior changed.
+   ========================================================= */
+
+/* Positive/primary result figures: restrained brand accent. */
+.mining-calculator-section .result-value.net-return,
+.mining-calculator-section .result-value.net-return .btc-amount,
+.mining-calculator-section .result-value.hashrate {
+    color: var(--primary) !important;
+}
+
+/* Neutral financial figures: remove aggressive red/green treatment. */
+.mining-calculator-section .result-value.fees,
+.mining-calculator-section .result-value.fees .btc-amount,
+.mining-calculator-section .result-value.capital,
+.mining-calculator-section .result-value.capital .btc-amount {
+    color: var(--text-primary) !important;
+}
+
+/* Fiat equivalents remain the existing muted result text. */
+.mining-calculator-section .result-value .fiat-eq {
+    color: var(--text-muted) !important;
+}
+
+/*
+   Mobile + small screens:
+   every calculator result card uses the full available result width.
+   This affects only the calculator result grid.
+*/
+@media (max-width: 768px) {
+    .mining-calculator-section .result-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .mining-calculator-section .result-grid .result-item,
+    .mining-calculator-section .result-grid .result-item.full-width,
+    .mining-calculator-section .result-grid .result-item-electricity-fee,
+    .mining-calculator-section .result-grid .result-item-energy-efficiency,
+    .mining-calculator-section .result-grid .result-item-power-cost,
+    .mining-calculator-section .result-grid .result-item-electricity-rate,
+    .mining-calculator-section .result-grid .monthly-net-return-item,
+    .mining-calculator-section .result-grid .contract-duration-item {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+}
+</style>
