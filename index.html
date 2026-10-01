@@ -11097,8 +11097,22 @@
             const durationWord = duration === 1 ? 'Month' : 'Months';
             const btcLogo = calcData.btcLogoUrl || window.btcLogoUrl;
 
-            // Results are intentionally divided into user-priority sections.
-            // The calculator/API values remain unchanged; only presentation/order is changed.
+            /*
+             * CALCULATOR RESULT HIERARCHY
+             * --------------------------------
+             * 1. Primary mining result
+             * 2. Net return / payout
+             * 3. Capital + hashrate
+             * 4. Contract duration
+             * 5. Fees / operating costs
+             * 6. Electricity rate + energy efficiency
+             *
+             * A deliberate pair shares one row at 50% / 50% on desktop.
+             * A single card in a row becomes 100% width.
+             * Mobile collapses every row to one column.
+             * No calculations, API fields, endpoints, or DB values change.
+             */
+
             const resultCard = (label, valueHTML, classes = '') => `
                 <div class="result-item ${classes}">
                     <div class="result-label">${label}</div>
@@ -11108,28 +11122,27 @@
             const btcValue = (amountBTC, amountUSD, extraClass = '') => `
                 <img src="${btcLogo}" class="btc-logo" alt="BTC">
                 <span class="btc-amount">${Number(amountBTC || 0).toFixed(8)} BTC</span>
-                <span class="fiat-eq">≈ ${formatUSD(Number(amountUSD || 0))}</span>`;
+                <span class="fiat-eq">≈ ${formatUSD(Number(amountUSD || 0))}</span>
+            `;
 
             const resultRow = (...cards) => `
                 <div class="result-row${cards.length === 1 ? ' result-row-single' : ''}">
                     ${cards.join('')}
                 </div>`;
 
-            const resultSection = (title, subtitle, rows) => `
-                <section class="calculator-result-section">
-                    <div class="calculator-result-section-heading">
-                        <h4>${title}</h4>
-                        ${subtitle ? `<p>${subtitle}</p>` : ''}
-                    </div>
-                    <div class="calculator-result-section-body">
-                        ${rows}
-                    </div>
-                </section>`;
+            const resultSection = (title, subtitle = '') => `
+                <div class="result-section-heading">
+                    <div class="result-section-title">${title}</div>
+                    ${subtitle ? `<div class="result-section-subtitle">${subtitle}</div>` : ''}
+                </div>`;
 
-            const buildElectricityRows = (source) => {
+            const fullResult = (label, valueHTML, classes = '') =>
+                resultRow(resultCard(label, valueHTML, `full-width ${classes}`));
+
+            const buildElectricityCards = (source) => {
                 const cards = [];
 
-                if (source.electricityFee && source.electricityFee.usd > 0) {
+                if (source.electricityFee && Number(source.electricityFee.usd) > 0) {
                     cards.push(resultCard(
                         'Electricity Fee',
                         btcValue(source.electricityFee.btc, source.electricityFee.usd),
@@ -11137,7 +11150,7 @@
                     ));
                 }
 
-                if (source.powerCostPerCycle && source.powerCostPerCycle.usd > 0) {
+                if (source.powerCostPerCycle && Number(source.powerCostPerCycle.usd) > 0) {
                     cards.push(resultCard(
                         'Power Cost / Cycle',
                         btcValue(source.powerCostPerCycle.btc, source.powerCostPerCycle.usd),
@@ -11145,7 +11158,7 @@
                     ));
                 }
 
-                if (source.electricityRate && source.electricityRate.allInUSDPerKWh > 0) {
+                if (source.electricityRate && Number(source.electricityRate.allInUSDPerKWh) > 0) {
                     cards.push(resultCard(
                         'Electricity Rate',
                         `$${Number(source.electricityRate.allInUSDPerKWh).toFixed(3)}/kWh`,
@@ -11153,50 +11166,62 @@
                     ));
                 }
 
-                if (source.energyEfficiency && source.energyEfficiency.joulesPerTH > 0) {
+                if (source.energyEfficiency && Number(source.energyEfficiency.joulesPerTH) > 0) {
                     cards.push(resultCard(
                         'Energy Efficiency',
-                        source.energyEfficiency.label || `${Number(source.energyEfficiency.joulesPerTH).toFixed(2)} J/TH`,
+                        source.energyEfficiency.label,
                         'result-item-energy-efficiency'
                     ));
                 }
 
-                let rows = '';
-                for (let i = 0; i < cards.length; i += 2) {
-                    rows += resultRow(...cards.slice(i, i + 2));
-                }
-                return rows;
+                let html = '';
+                if (cards.length > 0) html += resultRow(...cards.slice(0, 2));
+                if (cards.length > 2) html += resultRow(...cards.slice(2, 4));
+                return html;
             };
 
             const resultHeader = (planName, projectionNote = '') => `
                 <div class="result-header">
                     <span class="result-recommended-note">Recommended contract for your selected terms</span>
-                    <span class="result-contract-badge">${planName || 'Contract Estimate'}</span>
+                    <span class="result-contract-badge">${planName}</span>
                 </div>
-                ${projectionNote ? `<p class="result-projection-note">${projectionNote}</p>` : ''}`;
+                ${projectionNote ? `<p class="result-projection-note">${projectionNote}</p>` : ''}
+            `;
 
             if (calculatorMode === 'hashrate') {
-                const capitalUSD = Number(recommendedHash.investment?.usd || recommendedHash.effectiveInvestment?.usd || recommendedHash.requiredInvestment?.usd || 0);
-                const capitalBTC = Number(recommendedHash.investment?.btc || recommendedHash.effectiveInvestment?.btc || recommendedHash.requiredInvestment?.btc || 0);
-                const hashValue = Number(recommendedHash.effectiveHashpower || recommendedHash.hashpower || hashrate);
+                const capitalUSD = Number(
+                    recommendedHash.investment?.usd ||
+                    recommendedHash.effectiveInvestment?.usd ||
+                    recommendedHash.requiredInvestment?.usd || 0
+                );
+                const capitalBTC = Number(
+                    recommendedHash.investment?.btc ||
+                    recommendedHash.effectiveInvestment?.btc ||
+                    recommendedHash.requiredInvestment?.btc || 0
+                );
+                const hashValue = Number(
+                    recommendedHash.effectiveHashpower ||
+                    recommendedHash.hashpower ||
+                    hashrate
+                );
 
                 resultsContainer.innerHTML = `
-                    ${resultHeader(recommendedHash.planName || recommendedHash.plan?.name || 'Contract Estimate')}
-                    <div class="calculator-result-sections">
-                        ${resultSection(
-                            'Investment & Mining Capacity',
-                            'The capital required and the mining capacity associated with your selected hashrate.',
-                            resultRow(
-                                resultCard('Capital', btcValue(capitalBTC, capitalUSD), 'capital'),
-                                resultCard('Hashrate', `${formatNumberWithCommas(hashValue)} TH/s`, 'hashrate')
-                            )
+                    ${resultHeader(
+                        recommendedHash.planName ||
+                        recommendedHash.plan?.name ||
+                        'Contract Estimate'
+                    )}
+
+                    <div class="result-grid">
+                        ${resultSection('Mining Position', 'The capital requirement and mining capacity for the selected hashrate.')}
+                        ${resultRow(
+                            resultCard('Capital', btcValue(capitalBTC, capitalUSD), 'capital-result-item'),
+                            resultCard('Hashrate', `<span class="hashrate-value">${formatNumberWithCommas(hashValue)} TH/s</span>`, 'hashrate-result-item')
                         )}
-                        ${resultSection(
-                            'Operating Costs & Infrastructure',
-                            'Electricity costs and the infrastructure metrics behind the mining operation.',
-                            buildElectricityRows(recommendedHash)
-                        )}
-                    </div>`;
+                        ${resultSection('Fees & Operating Costs', 'Electricity and infrastructure costs associated with the mining operation.')}
+                        ${buildElectricityCards(recommendedHash)}
+                    </div>
+                `;
 
                 resultsContainer.classList.remove('empty-state');
                 if (window.innerWidth <= 768) calculatorContainer.classList.add('show-results');
@@ -11204,15 +11229,15 @@
             }
 
             if (calculatorMode === 'single_cycle') {
-                const totalReturnUSD = Number(recommendedSingle.totalReturn?.usd || 0);
-                const totalReturnBTC = Number(recommendedSingle.totalReturn?.btc || 0);
-                const netProfitUSD = Number(recommendedSingle.totalProfit?.usd || 0);
-                const netProfitBTC = Number(recommendedSingle.totalProfit?.btc || 0);
-                const feesUSD = Number(recommendedSingle.totalFees?.usd || 0);
-                const feesBTC = Number(recommendedSingle.totalFees?.btc || 0);
-                const hashrateValue = Number(recommendedSingle.hashpower || 0);
-                const capitalUSD = Number(recommendedSingle.principal?.usd || investment);
-                const capitalBTC = Number(recommendedSingle.principal?.btc || 0);
+                const totalReturnUSD = recommendedSingle.totalReturn?.usd || 0;
+                const totalReturnBTC = recommendedSingle.totalReturn?.btc || 0;
+                const netProfitUSD = recommendedSingle.totalProfit?.usd || 0;
+                const netProfitBTC = recommendedSingle.totalProfit?.btc || 0;
+                const feesUSD = recommendedSingle.totalFees?.usd || 0;
+                const feesBTC = recommendedSingle.totalFees?.btc || 0;
+                const hashrateValue = recommendedSingle.hashpower || 0;
+                const capitalUSD = recommendedSingle.principal?.usd || investment;
+                const capitalBTC = recommendedSingle.principal?.btc || 0;
                 const durationHours = recommendedSingle.durationHours || '';
                 const cyclesPerMonth = recommendedSingle.cyclesPerMonth || 1;
 
@@ -11221,50 +11246,46 @@
                         recommendedSingle.planName || 'Single Cycle Estimate',
                         `Single-cycle projection${durationHours ? ` for ${durationHours} hour(s)` : ''}`
                     )}
-                    <div class="calculator-result-sections">
-                        ${resultSection(
-                            'Projected Returns',
-                            'Start with the projected mining outcome before reviewing the costs behind it.',
-                            resultRow(
-                                resultCard('Total Mining Return', btcValue(totalReturnBTC, totalReturnUSD, 'gross-return'), 'full-width gross-return'),
-                                resultCard('Net Mining Returns', btcValue(netProfitBTC, netProfitUSD, 'net-return'), 'net-return')
-                            )
+
+                    <div class="result-grid">
+                        ${resultSection('Projected Return', 'The expected result from one mining cycle.')}
+                        ${fullResult('Total Mining Return', btcValue(totalReturnBTC, totalReturnUSD, 'gross-return'), 'primary-result-item')}
+
+                        ${resultRow(
+                            resultCard('Net Mining Returns', btcValue(netProfitBTC, netProfitUSD, 'net-return'), 'net-result-item'),
+                            resultCard('Capital', btcValue(capitalBTC, capitalUSD, 'capital'), 'capital-result-item')
                         )}
-                        ${resultSection(
-                            'Capital & Mining Capacity',
-                            'The capital committed and mining capacity used for this cycle.',
-                            resultRow(
-                                resultCard('Capital', btcValue(capitalBTC, capitalUSD), 'capital'),
-                                resultCard('Hashrate', `${formatNumberWithCommas(hashrateValue)} TH/s`, 'hashrate')
-                            ) + resultRow(
-                                resultCard('Contract Duration', `<div class="contract-duration-value"><span class="contract-duration-main">${durationHours} hours</span><span class="contract-duration-meta">${cyclesPerMonth} ${cyclesPerMonth === 1 ? 'cycle' : 'cycles'}</span></div>`, 'full-width contract-duration-item')
-                            )
+
+
+                        ${resultSection('Mining Position', 'The mining capacity and cycle term used for this projection.')}
+                        ${resultRow(
+                            resultCard('Hashrate', `<span class="hashrate-value">${formatNumberWithCommas(hashrateValue)} TH/s</span>`, 'hashrate-result-item'),
+                            resultCard('Contract Duration', `<div class="contract-duration-value"><span class="contract-duration-main">${durationHours} hours</span><span class="contract-duration-meta">${cyclesPerMonth} ${cyclesPerMonth === 1 ? 'cycle' : 'cycles'}</span></div>`, 'contract-duration-item')
                         )}
-                        ${resultSection(
-                            'Fees & Operating Costs',
-                            'Fees are shown before the underlying electricity and power costs.',
-                            resultRow(resultCard('Total Fees', btcValue(feesBTC, feesUSD), 'fees full-width')) + buildElectricityRows(recommendedSingle)
-                        )}
-                    </div>`;
+
+
+                        ${resultSection('Fees & Operating Costs', 'Cycle fees and electricity-related operating costs.')}
+                        ${fullResult('Total Fees', btcValue(feesBTC, feesUSD, 'fees'), 'fees-result-item')}
+                        ${buildElectricityCards(recommendedSingle)}
+                    </div>
+                `;
 
                 resultsContainer.classList.remove('empty-state');
                 if (window.innerWidth <= 768) calculatorContainer.classList.add('show-results');
                 return;
             }
 
-            // Investment mode — highest-value outputs first, then capital/capacity,
-            // then contract terms, fees and the underlying operating-cost details.
-            const totalReturnUSD = Number(recommended.totalReturn?.usd || 0);
-            const totalReturnBTC = Number(recommended.totalReturn?.btc || 0);
-            const netProfitUSD = Number(recommended.totalProfit?.usd || 0);
-            const netProfitBTC = Number(recommended.totalProfit?.btc || 0);
-            const feesUSD = Number(recommended.totalFees?.usd || 0);
-            const feesBTC = Number(recommended.totalFees?.btc || 0);
-            const hashrateValue = Number(recommended.hashpower || 0);
-            const capitalUSD = Number(recommended.principal?.usd || investment);
-            const capitalBTC = Number(recommended.principal?.btc || 0);
-            const finalPayoutUSD = Number(recommended.monthlyNetPayout?.usd || 0);
-            const finalPayoutBTC = Number(recommended.monthlyNetPayout?.btc || 0);
+            const totalReturnUSD = recommended.totalReturn?.usd || 0;
+            const totalReturnBTC = recommended.totalReturn?.btc || 0;
+            const netProfitUSD = recommended.totalProfit?.usd || 0;
+            const netProfitBTC = recommended.totalProfit?.btc || 0;
+            const feesUSD = recommended.totalFees?.usd || 0;
+            const feesBTC = recommended.totalFees?.btc || 0;
+            const hashrateValue = recommended.hashpower || 0;
+            const capitalUSD = recommended.principal?.usd || investment;
+            const capitalBTC = recommended.principal?.btc || 0;
+            const finalPayoutUSD = recommended.monthlyNetPayout?.usd || 0;
+            const finalPayoutBTC = recommended.monthlyNetPayout?.btc || 0;
             const cyclesPerMonth = recommended.cyclesPerMonth || 1;
 
             resultsContainer.innerHTML = `
@@ -11272,33 +11293,36 @@
                     recommended.planName || 'Contract Estimate',
                     `Projection for a ${duration} ${durationWord} contract`
                 )}
-                <div class="calculator-result-sections">
-                    ${resultSection(
-                        'Projected Returns',
-                        'The most important outcome of the selected mining contract.',
-                        resultRow(
-                            resultCard('Total Mining Return', btcValue(totalReturnBTC, totalReturnUSD), 'full-width gross-return')
-                        ) + resultRow(
-                            resultCard('Net Mining Returns', btcValue(netProfitBTC, netProfitUSD), 'net-return'),
-                            resultCard('Monthly Net Payout', btcValue(finalPayoutBTC, finalPayoutUSD), 'net-return monthly-net-return-item')
-                        )
+
+                <div class="result-grid">
+                    ${resultSection('Projected Returns', 'Your expected mining outcome based on the selected contract terms.')}
+                    ${fullResult('Total Mining Return', btcValue(totalReturnBTC, totalReturnUSD, 'gross-return'), 'primary-result-item')}
+
+                    ${resultRow(
+                        resultCard('Net Mining Returns', btcValue(netProfitBTC, netProfitUSD, 'net-return'), 'net-result-item'),
+                        resultCard('Monthly Net Payout', btcValue(finalPayoutBTC, finalPayoutUSD, 'net-return'), 'monthly-net-return-item')
                     )}
-                    ${resultSection(
-                        'Capital & Mining Capacity',
-                        'What is committed and the mining capacity attached to the projection.',
-                        resultRow(
-                            resultCard('Capital', btcValue(capitalBTC, capitalUSD), 'capital'),
-                            resultCard('Hashrate', `${formatNumberWithCommas(hashrateValue)} TH/s`, 'hashrate')
-                        ) + resultRow(
-                            resultCard('Contract Duration', `<div class="contract-duration-value"><span class="contract-duration-main">${duration} ${durationWord} Contract</span><span class="contract-duration-meta">${duration * cyclesPerMonth} cycles total</span></div>`, 'full-width contract-duration-item')
-                        )
+
+                    ${resultSection('Contract & Mining Position', 'The capital committed, mining capacity, and selected contract term.')}
+                    ${resultRow(
+                        resultCard('Capital', btcValue(capitalBTC, capitalUSD, 'capital'), 'capital-result-item'),
+                        resultCard('Hashrate', `<span class="hashrate-value">${formatNumberWithCommas(hashrateValue)} TH/s</span>`, 'hashrate-result-item')
                     )}
-                    ${resultSection(
-                        'Fees & Operating Costs',
-                        'Direct fees first, followed by the electricity costs that support the mining operation.',
-                        resultRow(resultCard('Total Fees', btcValue(feesBTC, feesUSD), 'fees full-width')) + buildElectricityRows(recommended)
+
+                    ${fullResult(
+                        'Contract Duration',
+                        `<div class="contract-duration-value">
+                            <span class="contract-duration-main">${duration} ${durationWord} Contract</span>
+                            <span class="contract-duration-meta">${duration * cyclesPerMonth} cycles total</span>
+                        </div>`,
+                        'contract-duration-item'
                     )}
-                </div>`;
+
+                    ${resultSection('Fees & Operating Costs', 'Costs deducted from or associated with the mining operation.')}
+                    ${fullResult('Total Fees', btcValue(feesBTC, feesUSD, 'fees'), 'fees-result-item')}
+                    ${buildElectricityCards(recommended)}
+                </div>
+            `;
 
             resultsContainer.classList.remove('empty-state');
             if (window.innerWidth <= 768) calculatorContainer.classList.add('show-results');
@@ -15929,129 +15953,74 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 </style>
 
 
-
-<!-- PATCH: calculator semantic result sections — 2026-10-01 -->
-<style id="bithash-calculator-semantic-result-sections-2026-10-01">
+<style id="bithash-calculator-result-row-layout-2026-10-01">
 /*
- * Calculator result hierarchy
- * ---------------------------
- * The calculator is intentionally divided into sections rather than one
- * undifferentiated grid:
- *   1. Projected Returns
- *   2. Capital & Mining Capacity
- *   3. Fees & Operating Costs
- *
- * The renderer owns the order. These rules only control presentation.
+ * FINAL CALCULATOR RESULT LAYOUT
+ * --------------------------------
+ * The renderer now creates explicit result rows. This patch intentionally
+ * neutralizes earlier conflicting result-grid rules without changing any
+ * calculator values, API behavior, or database data.
  */
-.mining-calculator-section .calculator-result-sections {
+
+/* The result area is a vertical stack of semantic rows. */
+.mining-calculator-section .result-grid {
     display: flex !important;
     flex-direction: column !important;
-    gap: 18px !important;
     width: 100% !important;
-    min-width: 0 !important;
+    gap: 10px !important;
 }
 
-.mining-calculator-section .calculator-result-section {
-    width: 100% !important;
-    min-width: 0 !important;
-}
-
-.mining-calculator-section .calculator-result-section-heading {
-    display: flex !important;
-    align-items: baseline !important;
-    justify-content: space-between !important;
-    gap: 12px !important;
-    margin: 0 0 9px !important;
-    padding: 0 2px !important;
-}
-
-.mining-calculator-section .calculator-result-section-heading h4 {
-    margin: 0 !important;
-    font-size: .76rem !important;
-    line-height: 1.25 !important;
-    font-weight: 800 !important;
-    letter-spacing: .08em !important;
-    text-transform: uppercase !important;
-    color: var(--text-primary) !important;
-}
-
-.mining-calculator-section .calculator-result-section-heading p {
-    margin: 0 !important;
-    max-width: 65% !important;
-    font-size: .68rem !important;
-    line-height: 1.4 !important;
-    color: var(--text-muted) !important;
-    text-align: right !important;
-}
-
-.mining-calculator-section .calculator-result-section-body {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 9px !important;
-    width: 100% !important;
-    min-width: 0 !important;
-}
-
+/* Every deliberate two-card row is exactly 50% / 50% on desktop. */
 .mining-calculator-section .result-row {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 9px !important;
+    gap: 10px !important;
     width: 100% !important;
     min-width: 0 !important;
 }
 
-.mining-calculator-section .result-row-single {
+/* A row containing one card uses the complete available width. */
+.mining-calculator-section .result-row.result-row-single {
     grid-template-columns: minmax(0, 1fr) !important;
 }
 
+/* Full-width cards always occupy the complete row. */
+.mining-calculator-section .result-row .result-item.full-width {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+}
+
+/* Prevent older grid-column patches from creating unexpected widths. */
 .mining-calculator-section .result-row .result-item {
     width: 100% !important;
     min-width: 0 !important;
     margin: 0 !important;
-    box-sizing: border-box !important;
-    align-self: stretch !important;
-}
-
-.mining-calculator-section .result-row .result-item.full-width {
-    grid-column: 1 / -1 !important;
-}
-
-/* Prevent legacy grid/order patches from changing the new semantic rows. */
-.mining-calculator-section .result-row .result-item-electricity-fee,
-.mining-calculator-section .result-row .result-item-power-cost,
-.mining-calculator-section .result-row .result-item-electricity-rate,
-.mining-calculator-section .result-row .result-item-energy-efficiency,
-.mining-calculator-section .result-row .contract-duration-item {
-    grid-column: auto !important;
-    order: initial !important;
-}
-
-.mining-calculator-section .result-row .result-item-electricity-fee,
-.mining-calculator-section .result-row .result-item-power-cost,
-.mining-calculator-section .result-row .result-item-electricity-rate,
-.mining-calculator-section .result-row .result-item-energy-efficiency {
     justify-self: stretch !important;
 }
 
+/* Keep the card contents stable when long BTC/fiat values are returned. */
 .mining-calculator-section .result-row .result-value {
     min-width: 0 !important;
     max-width: 100% !important;
 }
 
+.mining-calculator-section .result-row .btc-amount,
+.mining-calculator-section .result-row .fiat-eq,
+.mining-calculator-section .result-row .hashrate-value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* Mobile: every card becomes a single full-width row. */
 @media (max-width: 768px) {
-    .mining-calculator-section .calculator-result-section-heading {
-        display: block !important;
+    .mining-calculator-section .result-grid {
+        gap: 8px !important;
     }
 
-    .mining-calculator-section .calculator-result-section-heading p {
-        max-width: none !important;
-        margin-top: 3px !important;
-        text-align: left !important;
-    }
-
-    .mining-calculator-section .result-row,
-    .mining-calculator-section .result-row-single {
+    .mining-calculator-section .result-row {
         grid-template-columns: minmax(0, 1fr) !important;
+        gap: 8px !important;
     }
 
     .mining-calculator-section .result-row .result-item,
@@ -16059,6 +16028,40 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
         grid-column: 1 / -1 !important;
         width: 100% !important;
     }
+}
+
+/* Desktop/tablet: paired cards stay side-by-side until mobile breakpoint. */
+@media (min-width: 769px) {
+    .mining-calculator-section .result-row:not(.result-row-single) .result-item {
+        grid-column: auto !important;
+    }
+}
+</style>
+
+
+<style id="bithash-calculator-result-sections-2026-10-01">
+.mining-calculator-section .result-section-heading {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 18px 0 2px !important;
+    padding: 11px 2px 7px !important;
+    border-bottom: 1px solid var(--border, rgba(255,255,255,.10)) !important;
+}
+.mining-calculator-section .result-section-heading:first-child { margin-top: 0 !important; }
+.mining-calculator-section .result-section-title {
+    color: var(--text-primary) !important; font-size: .82rem !important; font-weight: 800 !important;
+    letter-spacing: .08em !important; text-transform: uppercase !important; line-height: 1.25 !important;
+}
+.mining-calculator-section .result-section-subtitle {
+    margin-top: 3px !important; color: var(--text-muted, var(--text-secondary)) !important;
+    font-size: .70rem !important; font-weight: 500 !important; line-height: 1.4 !important;
+}
+.mining-calculator-section .result-section-heading + .result-row { margin-top: 7px !important; }
+@media (max-width: 768px) {
+    .mining-calculator-section .result-section-heading { margin-top: 15px !important; padding: 10px 0 6px !important; }
+    .mining-calculator-section .result-section-title { font-size: .76rem !important; }
+    .mining-calculator-section .result-section-subtitle { font-size: .67rem !important; }
 }
 </style>
 
