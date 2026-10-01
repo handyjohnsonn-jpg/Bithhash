@@ -15773,11 +15773,92 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 </style>
 
 
+<!-- PATCH: calculator results color refinement + full-width mobile/small-screen cards -->
+<style id="bithash-calculator-colors-mobile-fullwidth-patch-2026-09-30">
+/* =========================================================
+   CALCULATOR RESULTS — PROFESSIONAL COLOR REFINEMENT
+   Color-only for the calculator result values/badge.
+   No structure, HTML, endpoint, calculations or behavior changed.
+   ========================================================= */
+.mining-calculator-section .result-value,
+.mining-calculator-section .result-value .btc-amount,
+.mining-calculator-section .result-value.gross-return,
+.mining-calculator-section .result-value.capital,
+.mining-calculator-section .result-value.fees,
+.mining-calculator-section .result-value.fees .btc-amount {
+    color: var(--text-primary) !important;
+}
 
-<!-- PATCH: requested calculator result text colors + small-screen card width -->
+/* Keep one restrained brand accent for important output values. */
+.mining-calculator-section .result-value.net-return,
+.mining-calculator-section .result-value.net-return .btc-amount,
+.mining-calculator-section .result-value.hashrate {
+    color: var(--accent) !important;
+}
+
+/* Fiat equivalents remain quiet secondary information. */
+.mining-calculator-section .result-value .fiat-eq {
+    color: var(--text-muted) !important;
+}
+
+/* Recommended contract badge: remove the competing green treatment. */
+.mining-calculator-section .result-contract-badge {
+    background: rgba(247, 166, 0, 0.08) !important;
+    border-color: rgba(247, 166, 0, 0.28) !important;
+    color: var(--accent) !important;
+}
+
+/* Keep the existing result-card surfaces neutral and restrained. */
+.mining-calculator-section .result-item {
+    background: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* =========================================================
+   MOBILE / SMALL SCREENS — EVERY CALCULATOR RESULT CARD FULL WIDTH
+   No DOM/HTML structure is changed; this only changes the grid geometry.
+   ========================================================= */
+@media (max-width: 768px) {
+    .mining-calculator-section .result-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        width: 100% !important;
+    }
+
+    .mining-calculator-section .result-grid > .result-item,
+    .mining-calculator-section .result-grid > .result-item.full-width,
+    .mining-calculator-section .result-grid > .result-item-electricity-fee,
+    .mining-calculator-section .result-grid > .result-item-power-cost,
+    .mining-calculator-section .result-grid > .result-item-electricity-rate,
+    .mining-calculator-section .result-grid > .result-item-energy-efficiency {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        justify-self: stretch !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .mining-calculator-section .result-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        width: 100% !important;
+    }
+
+    .mining-calculator-section .result-grid > .result-item,
+    .mining-calculator-section .result-grid > .result-item.full-width,
+    .mining-calculator-section .result-grid > .result-item-electricity-fee,
+    .mining-calculator-section .result-grid > .result-item-power-cost,
+    .mining-calculator-section .result-grid > .result-item-electricity-rate,
+    .mining-calculator-section .result-grid > .result-item-energy-efficiency {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+    }
+}
+</style>
+
+
+<!-- PATCH: requested result text colors only + preserve full-width mobile result cards -->
 <style id="bithash-calculator-requested-text-colors-only-2026-09-30">
-/* Text colors are scoped to the named calculator result values only.
-   No section/card backgrounds, borders, badges, or other sections are changed. */
+/* Only the named calculator result text is recolored. No card, section,
+   badge, background, border, layout structure, or other section colors change. */
 .mining-calculator-section .result-value.net-return,
 .mining-calculator-section .result-value.net-return .btc-amount,
 .mining-calculator-section .result-value.hashrate {
@@ -15797,7 +15878,7 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
     color: var(--text-muted) !important;
 }
 
-/* Keep every calculator result card full-width on mobile and small screens. */
+/* All result cards use the full available row on phones and small screens. */
 @media (max-width: 900px) {
     .mining-calculator-section .result-grid {
         grid-template-columns: minmax(0, 1fr) !important;
@@ -15818,3 +15899,55 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 </style>
 
 </html>
+
+<style id="bithash-calculator-result-text-colors-mobile-fullwidth-2026-09-30">
+/* =========================================================
+   CALCULATOR RESULT TEXT ONLY — requested color correction
+   No other section colors, structure, data, API, or behavior changed.
+   ========================================================= */
+
+/* Positive/primary result figures: restrained brand accent. */
+.mining-calculator-section .result-value.net-return,
+.mining-calculator-section .result-value.net-return .btc-amount,
+.mining-calculator-section .result-value.hashrate {
+    color: var(--primary) !important;
+}
+
+/* Neutral financial figures: remove aggressive red/green treatment. */
+.mining-calculator-section .result-value.fees,
+.mining-calculator-section .result-value.fees .btc-amount,
+.mining-calculator-section .result-value.capital,
+.mining-calculator-section .result-value.capital .btc-amount {
+    color: var(--text-primary) !important;
+}
+
+/* Fiat equivalents remain the existing muted result text. */
+.mining-calculator-section .result-value .fiat-eq {
+    color: var(--text-muted) !important;
+}
+
+/*
+   Mobile + small screens:
+   every calculator result card uses the full available result width.
+   This affects only the calculator result grid.
+*/
+@media (max-width: 768px) {
+    .mining-calculator-section .result-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .mining-calculator-section .result-grid .result-item,
+    .mining-calculator-section .result-grid .result-item.full-width,
+    .mining-calculator-section .result-grid .result-item-electricity-fee,
+    .mining-calculator-section .result-grid .result-item-energy-efficiency,
+    .mining-calculator-section .result-grid .result-item-power-cost,
+    .mining-calculator-section .result-grid .result-item-electricity-rate,
+    .mining-calculator-section .result-grid .monthly-net-return-item,
+    .mining-calculator-section .result-grid .contract-duration-item {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+}
+</style>
