@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3659,6 +3658,14 @@
             }
         });
 
+        // ============================================================
+        // FIX: checkAuthState no longer deletes jwtToken on transient
+        // failures. It only clears the token when the backend explicitly
+        // returns 401 (Unauthorized) or 403 (Forbidden). Network errors,
+        // 5xx server errors, rate-limits, and timeouts leave the token
+        // intact so the user is NOT silently demoted to Guest on
+        // subsequent authenticated requests (e.g. the mining calculator).
+        // ============================================================
         async function checkAuthState() {
             try {
                 const token = localStorage.getItem('jwtToken');
@@ -3670,7 +3677,7 @@
                 });
                 if (response.ok) {
                     window.location.href = 'dashboard';
-                } else {
+                } else if (response.status === 401 || response.status === 403) {
                     localStorage.removeItem('jwtToken');
                 }
             } catch (error) {
