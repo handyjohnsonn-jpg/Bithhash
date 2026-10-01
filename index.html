@@ -150,6 +150,19 @@
             --gold: #D4AF37;
             --gold-light: #FFD700;
 
+            /* =============================================
+               CALCULATOR RESULT COLOR ROLES (3-COLOR SYSTEM)
+               =============================================
+               --result-positive : returns / hashrate / term (brand accent)
+               --result-neutral  : capital and costs (white)
+               --result-muted    : supporting fiat equivalents (gray)
+               --result-negative : reserved, not used on these cards
+            */
+            --result-positive: var(--accent);
+            --result-neutral:  var(--text-primary);
+            --result-muted:    var(--text-muted);
+            --result-negative: var(--negative);
+
             /* FIX #1/#2: reserved safe gap between fixed elements and banner */
             --site-header-height: 72px;
             --banner-control-gap: 20px;
@@ -15898,56 +15911,105 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 }
 </style>
 
-</html>
+<!-- =========================================================
+     CALCULATOR RESULT CARDS — SYSTEMATIC REORDER + 3-COLOR SYSTEM
+     Single consolidated replacement for the overlapping
+     order/color patches. Layout-only + color-only.
+     No HTML, JS, data, endpoint, or behavior changes.
+     ========================================================= -->
+<style id="bithash-calculator-results-systematic-2026-10-01">
+    /* --- Systematic visual order ---------------------------------------
+       Inputs first, hero return, derived returns, costs, spec, term.
+       Only `order` and `grid-column` are set; DOM is untouched.        */
+    .mining-calculator-section .result-grid > .result-item           { order: 20; }
+    .mining-calculator-section .result-grid > .result-item.full-width{ order: 10; } /* hero return */
 
-<style id="bithash-calculator-result-text-colors-mobile-fullwidth-2026-09-30">
-/* =========================================================
-   CALCULATOR RESULT TEXT ONLY — requested color correction
-   No other section colors, structure, data, API, or behavior changed.
-   ========================================================= */
+    .mining-calculator-section .result-item-capital                  { order: 1; }
+    .mining-calculator-section .result-item-hashrate                 { order: 2; }
+    .mining-calculator-section .result-item-net-return               { order: 3; }
+    .mining-calculator-section .result-item-monthly-net-return-item,
+    .mining-calculator-section .monthly-net-return-item              { order: 4; }
+    .mining-calculator-section .result-item-total-fees               { order: 5; }
+    .mining-calculator-section .result-item-electricity-fee          { order: 6; }
+    .mining-calculator-section .result-item-power-cost               { order: 7; }
+    .mining-calculator-section .result-item-electricity-rate         { order: 8; }
+    .mining-calculator-section .result-item-energy-efficiency        { order: 9; }
+    .mining-calculator-section .contract-duration-item               { order: 30; }
 
-/* Positive/primary result figures: restrained brand accent. */
-.mining-calculator-section .result-value.net-return,
-.mining-calculator-section .result-value.net-return .btc-amount,
-.mining-calculator-section .result-value.hashrate {
-    color: var(--primary) !important;
-}
-
-/* Neutral financial figures: remove aggressive red/green treatment. */
-.mining-calculator-section .result-value.fees,
-.mining-calculator-section .result-value.fees .btc-amount,
-.mining-calculator-section .result-value.capital,
-.mining-calculator-section .result-value.capital .btc-amount {
-    color: var(--text-primary) !important;
-}
-
-/* Fiat equivalents remain the existing muted result text. */
-.mining-calculator-section .result-value .fiat-eq {
-    color: var(--text-muted) !important;
-}
-
-/*
-   Mobile + small screens:
-   every calculator result card uses the full available result width.
-   This affects only the calculator result grid.
-*/
-@media (max-width: 768px) {
-    .mining-calculator-section .result-grid {
-        grid-template-columns: minmax(0, 1fr) !important;
+    /* --- 3-COLOR SYSTEM (professional) ---------------------------------
+       --result-positive : returns, hashrate, contract term  (brand gold)
+       --result-neutral  : capital + all cost lines          (white)
+       --result-muted    : supporting fiat equivalents       (gray)
+       Red and green are intentionally not used on these cards.        */
+    .mining-calculator-section .result-value.net-return,
+    .mining-calculator-section .result-value.net-return .btc-amount,
+    .mining-calculator-section .result-value.hashrate,
+    .mining-calculator-section .contract-duration-main {
+        color: var(--result-positive, var(--accent)) !important;
     }
 
-    .mining-calculator-section .result-grid .result-item,
-    .mining-calculator-section .result-grid .result-item.full-width,
-    .mining-calculator-section .result-grid .result-item-electricity-fee,
-    .mining-calculator-section .result-grid .result-item-energy-efficiency,
-    .mining-calculator-section .result-grid .result-item-power-cost,
-    .mining-calculator-section .result-grid .result-item-electricity-rate,
-    .mining-calculator-section .result-grid .monthly-net-return-item,
-    .mining-calculator-section .result-grid .contract-duration-item {
-        grid-column: 1 / -1 !important;
-        width: 100% !important;
-        min-width: 0 !important;
-        box-sizing: border-box !important;
+    .mining-calculator-section .result-value.capital,
+    .mining-calculator-section .result-value.capital .btc-amount,
+    .mining-calculator-section .result-value.fees,
+    .mining-calculator-section .result-value.fees .btc-amount,
+    .mining-calculator-section .result-value.gross-return,
+    .mining-calculator-section .result-value.gross-return .btc-amount {
+        color: var(--result-neutral, var(--text-primary)) !important;
     }
-}
+
+    .mining-calculator-section .result-value .fiat-eq {
+        color: var(--result-muted, var(--text-muted)) !important;
+    }
+
+    /* --- Cost block visual grouping (keeps all four lines visually equal) */
+    .mining-calculator-section .result-item-electricity-fee,
+    .mining-calculator-section .result-item-power-cost,
+    .mining-calculator-section .result-item-electricity-rate,
+    .mining-calculator-section .result-item-energy-efficiency {
+        align-self: stretch;
+        min-width: 0;
+    }
+
+    /* --- Desktop / tablet geometry: 3-column result grid --------------
+       Row 1: Capital | Hashrate | (empty)
+       Row 2: Total Mining Return (full width)
+       Row 3: Net Return | Monthly Net Payout | (empty)
+       Row 4: Total Fees | Electricity Fee | Power Cost
+       Row 5: Electricity Rate | Energy Efficiency (span 2)
+       Row 6: Contract Duration (full width)                            */
+    @media (min-width: 901px) {
+        .mining-calculator-section .result-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .mining-calculator-section .result-item.full-width,
+        .mining-calculator-section .contract-duration-item {
+            grid-column: 1 / -1;
+        }
+        .mining-calculator-section .result-item-energy-efficiency {
+            grid-column: span 2;
+        }
+    }
+
+    /* --- Mobile / small screens: every result card is full width ------ */
+    @media (max-width: 900px) {
+        .mining-calculator-section .result-grid {
+            grid-template-columns: minmax(0, 1fr) !important;
+            width: 100% !important;
+        }
+        .mining-calculator-section .result-grid > .result-item,
+        .mining-calculator-section .result-grid > .result-item.full-width,
+        .mining-calculator-section .result-grid > .result-item-electricity-fee,
+        .mining-calculator-section .result-grid > .result-item-power-cost,
+        .mining-calculator-section .result-grid > .result-item-electricity-rate,
+        .mining-calculator-section .result-grid > .result-item-energy-efficiency,
+        .mining-calculator-section .result-grid > .monthly-net-return-item,
+        .mining-calculator-section .result-grid > .contract-duration-item {
+            grid-column: 1 / -1 !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            justify-self: stretch !important;
+        }
+    }
 </style>
+
+</html>
