@@ -876,7 +876,7 @@
         }
 
         /* ============================================= */
-        /* PROJECTION PANEL — calculator-style result grid */
+        /* PROJECTION PANEL — MATCHES CALCULATOR STYLE */
         /* ============================================= */
         .projection-panel {
             border: 1px solid var(--border);
@@ -888,67 +888,226 @@
 
         .projection-header {
             display: flex;
+            flex-direction: column;
             align-items: center;
             gap: 8px;
-            margin-bottom: 14px;
-            padding-bottom: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
             border-bottom: 1px solid var(--border);
-        }
-        .projection-header i { color: var(--accent); font-size: .9rem; }
-        .projection-header h3 {
-            font-size: .85rem;
-            font-weight: 650;
-            color: var(--text-primary);
+            text-align: center;
         }
 
-        /* result grid mirrors calculator result-grid */
-        .projection-summary {
+        .projection-header .result-recommended-note {
+            display: block;
+            font-family: 'Georgia', 'Times New Roman', 'Playfair Display', serif;
+            font-size: 0.82rem;
+            font-weight: 400;
+            font-style: italic;
+            letter-spacing: 0.09em;
+            text-transform: none;
+            color: #E8D9A8;
+            margin-bottom: 0;
+            text-align: center;
+            line-height: 1.5;
+            position: relative;
+            padding: 0 22px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+        }
+
+        .projection-header .result-recommended-note::before,
+        .projection-header .result-recommended-note::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 16px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.75), transparent);
+            transform: translateY(-50%);
+        }
+
+        .projection-header .result-recommended-note::before {
+            left: 0;
+        }
+
+        .projection-header .result-recommended-note::after {
+            right: 0;
+        }
+
+        .projection-header .result-contract-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            max-width: 100%;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(247, 166, 0, 0.08);
+            border: 1px solid rgba(247, 166, 0, 0.28);
+            color: var(--accent);
+            font-size: .74rem;
+            font-weight: 800;
+            letter-spacing: .35px;
+            text-transform: none;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .projection-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            margin-top: 14px;
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            border-radius: var(--radius-sm);
+            font-size: .74rem;
+            line-height: 1.55;
+            color: var(--text-secondary);
+            overflow-wrap: anywhere;
+        }
+
+        .projection-note i {
+            color: var(--accent);
+            font-size: .8rem;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .projection-note span {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* ============================================= */
+        /* RESULT GRID — MATCHES CALCULATOR */
+        /* ============================================= */
+        .result-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 10px;
-            margin-bottom: 14px;
+            align-items: stretch;
         }
 
-        .projection-item {
-            background: var(--bg-hover);
-            border-radius: var(--radius-sm);
-            padding: 11px 12px;
+        .result-section-title {
+            grid-column: 1 / -1;
+            width: 100%;
+            padding: 14px 2px 4px;
+            margin: 4px 0 0;
+            color: var(--text-secondary);
+            font-size: clamp(.68rem, .9vw, .78rem);
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            line-height: 1.2;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .result-section-title:first-child {
+            margin-top: 0;
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 12px 14px;
             min-width: 0;
-            align-self: stretch;
+            grid-column: span 1;
+            width: 100%;
+            justify-self: stretch;
         }
 
-        .projection-item.full-width {
+        .result-item.full-width {
             grid-column: 1 / -1;
         }
 
-        .projection-item .label {
-            display: block;
-            font-size: .62rem;
+        .result-item.contract-duration-item {
+            grid-column: 1 / -1;
+        }
+
+        .result-label {
+            font-size: 0.68rem;
             text-transform: uppercase;
-            letter-spacing: .5px;
+            letter-spacing: 0.35px;
             color: var(--text-muted);
             font-weight: 600;
             margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: visible;
+            word-break: normal;
+            overflow-wrap: normal;
+            line-height: 1.2;
         }
 
-        .projection-item .value {
-            font-size: .92rem;
+        .result-value {
+            font-size: clamp(0.78rem, 1.25vw, 1rem);
             font-weight: 700;
             color: var(--text-primary);
-            font-family: 'Manrope', sans-serif;
             overflow-wrap: anywhere;
             word-break: break-word;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            min-width: 0;
+            line-height: 1.3;
         }
 
-        .projection-item.highlight-green .value { color: var(--positive); }
-        .projection-item.highlight-red .value { color: var(--negative); }
-        .projection-item.highlight-gold .value { color: var(--accent); }
-
-        /* Contract Duration card — matches reference calculator layout */
-        .contract-duration-item {
-            grid-column: 1 / -1 !important;
+        .result-value .btc-logo {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            object-fit: contain;
+            flex-shrink: 0;
         }
 
+        .result-value .btc-amount {
+            color: var(--text-primary);
+        }
+
+        .result-value .fiat-eq {
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 500;
+        }
+
+        /* Result value semantic colors */
+        .result-value.gross-return,
+        .result-value.gross-return .btc-amount,
+        .result-value.capital,
+        .result-value.capital .btc-amount {
+            color: #F2F4F7 !important;
+        }
+
+        .result-value.net-return,
+        .result-value.net-return .btc-amount {
+            color: #58B88A !important;
+        }
+
+        .result-value.fees,
+        .result-value.fees .btc-amount {
+            color: #D6A66B !important;
+        }
+
+        .result-value.hashrate {
+            color: #91B5D5 !important;
+        }
+
+        .result-value .fiat-eq {
+            color: var(--text-muted) !important;
+        }
+
+        /* Electricity cost styling */
+        .electricity-cost-value,
+        .electricity-cost-value .btc-amount {
+            color: #D9A36A !important;
+        }
+
+        .electricity-metric-value {
+            color: #82A8C9 !important;
+        }
+
+        /* Contract Duration premium styling */
         .contract-duration-value {
             display: flex;
             align-items: baseline;
@@ -986,38 +1145,13 @@
             white-space: nowrap;
         }
 
-        /* Projection note — premium inline callout */
-        .projection-note {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            padding: 12px 14px;
-            margin-top: 14px;
-            background: var(--accent-soft);
-            border: 1px solid var(--accent-border);
-            border-radius: var(--radius-sm);
-            font-size: .74rem;
-            line-height: 1.55;
-            color: var(--text-secondary);
-            overflow-wrap: anywhere;
-        }
-
-        .projection-note i {
-            color: var(--accent);
-            font-size: .8rem;
-            margin-top: 2px;
-            flex-shrink: 0;
-        }
-
-        .projection-note span {
-            flex: 1;
-            min-width: 0;
-        }
-
-        /* Monthly breakdown */
+        /* ============================================= */
+        /* MONTHLY BREAKDOWN */
+        /* ============================================= */
         .monthly-breakdown {
             border-top: 1px solid var(--border);
             padding-top: 12px;
+            margin-top: 16px;
         }
 
         .breakdown-header {
@@ -1040,7 +1174,7 @@
 
         .breakdown-row {
             display: grid;
-            grid-template-columns: 1.3fr 1fr 1fr 1fr;
+            grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr));
             gap: 8px;
             align-items: center;
             padding: 7px 0;
@@ -1078,6 +1212,7 @@
             text-align: right;
             white-space: nowrap;
             font-family: 'Manrope', sans-serif;
+            font-size: 0.72rem;
         }
 
         .breakdown-row .profit {
@@ -1086,6 +1221,7 @@
             text-align: right;
             white-space: nowrap;
             font-family: 'Manrope', sans-serif;
+            font-size: 0.72rem;
         }
 
         .breakdown-row .payout {
@@ -1094,6 +1230,7 @@
             text-align: right;
             white-space: nowrap;
             font-family: 'Manrope', sans-serif;
+            font-size: 0.72rem;
         }
 
         .breakdown-row .payout.final {
@@ -1118,7 +1255,9 @@
             text-align: left;
         }
 
-        /* Purchase button */
+        /* ============================================= */
+        /* PURCHASE BUTTON */
+        /* ============================================= */
         .purchase-button {
             width: 100%;
             padding: 14px 22px;
@@ -1277,14 +1416,23 @@
             .duration-tab .tab-title { font-size: .8rem; }
             .duration-tab .tab-desc { font-size: .64rem; }
 
+            /* Mobile breakdown — 2 columns */
             .breakdown-row {
-                grid-template-columns: 1.3fr 1fr 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px;
+                padding: 8px 10px;
             }
-            .breakdown-row > span:nth-child(2) {
-                display: none;
+            .breakdown-row .month-label {
+                grid-column: 1 / -1;
+                margin-bottom: 2px;
             }
-            .breakdown-row.header > span:nth-child(2) {
-                display: none;
+            .breakdown-row .amount,
+            .breakdown-row .payout,
+            .breakdown-row .profit {
+                text-align: left;
+            }
+            .breakdown-row .profit {
+                text-align: left;
             }
 
             /* On mobile, reorder: investment panel first, then features, then details */
@@ -1299,13 +1447,21 @@
                 order: 1;
             }
 
-            /* projection cards stack cleanly on small screens */
-            .projection-summary {
-                grid-template-columns: 1fr 1fr;
+            /* Result grid on mobile - single column */
+            .result-grid {
+                grid-template-columns: minmax(0, 1fr) !important;
+                gap: 8px !important;
             }
-            .projection-item.full-width,
-            .contract-duration-item {
-                grid-column: 1 / -1;
+
+            .result-grid .result-item,
+            .result-grid .result-item.full-width,
+            .result-grid .result-item.contract-duration-item {
+                grid-column: 1 / -1 !important;
+                width: 100% !important;
+            }
+
+            .result-label {
+                font-size: clamp(.70rem, 2.8vw, .84rem) !important;
             }
         }
 
@@ -1322,8 +1478,6 @@
                 gap: 6px;
             }
 
-            .projection-summary { grid-template-columns: 1fr; }
-
             .balance-card {
                 flex-direction: column;
                 align-items: flex-start;
@@ -1331,18 +1485,49 @@
             .balance-amounts { text-align: left; width: 100%; }
             .balance-crypto { justify-content: flex-start; }
 
-            /* Contract duration card responsive */
+            .result-grid {
+                grid-template-columns: minmax(0, 1fr) !important;
+                gap: 7px !important;
+            }
+
+            .result-item {
+                padding: 9px 10px !important;
+                border-radius: 9px !important;
+            }
+
+            .result-section-title {
+                font-size: .62rem !important;
+                letter-spacing: .06em !important;
+                padding-top: 10px !important;
+            }
+
+            .result-label {
+                font-size: .54rem !important;
+            }
+
+            .result-value {
+                font-size: clamp(.68rem, 3vw, .82rem) !important;
+                gap: 4px !important;
+            }
+
+            .result-value .fiat-eq {
+                font-size: .66rem !important;
+            }
+
+            .contract-duration-meta {
+                font-size: .56rem !important;
+                min-height: 20px !important;
+                padding: 2px 7px !important;
+            }
+
+            .contract-duration-main {
+                font-size: clamp(0.88rem, 3.8vw, 1.05rem);
+            }
+
             .contract-duration-value {
                 align-items: flex-start;
                 flex-direction: column;
                 gap: 6px;
-            }
-            .contract-duration-main {
-                white-space: normal;
-                line-height: 1.25;
-            }
-            .contract-duration-meta {
-                font-size: 0.58rem;
             }
         }
 
@@ -2364,7 +2549,8 @@
         if (amount <= 0) {
             panel.innerHTML = `
                 <div class="projection-header">
-                    <h3>Contract Projection</h3>
+                    <span class="result-recommended-note">Recommended contract for your selected terms</span>
+                    <span class="result-contract-badge">Contract Estimate</span>
                 </div>
                 <div style="font-size:.8rem;color:var(--text-muted);text-align:center;padding:16px 0;">
                     Enter an investment amount to see your projection.
@@ -2390,7 +2576,8 @@
         if (!p) {
             panel.innerHTML = `
                 <div class="projection-header">
-                    <h3>Contract Projection</h3>
+                    <span class="result-recommended-note">Recommended contract for your selected terms</span>
+                    <span class="result-contract-badge">Contract Estimate</span>
                 </div>
                 <div style="font-size:.8rem;color:var(--text-muted);text-align:center;padding:16px 0;">
                     Unable to calculate projection for this amount.
@@ -2401,47 +2588,65 @@
 
         panel.innerHTML = `
             <div class="projection-header">
-                <h3>Cycle Projection</h3>
+                <span class="result-recommended-note">Recommended contract for your selected terms</span>
+                <span class="result-contract-badge">Single Cycle</span>
             </div>
 
-            <div class="projection-summary">
-                <div class="projection-item">
-                    <span class="label">Capital Deployed</span>
-                    <span class="value">${formatFiat(p.grossInvestmentUSD)}</span>
+            <div class="result-grid">
+                <div class="result-section-title">Returns</div>
+                <div class="result-item full-width">
+                    <div class="result-label">Payout (Capital + Returns)</div>
+                    <div class="result-value net-return">
+                        <img src="${BTC_LOGO}" class="btc-logo" alt="BTC">
+                        <span class="btc-amount">${formatFiat(p.payoutUSD)}</span>
+                    </div>
                 </div>
-                <div class="projection-item highlight-gold">
-                    <span class="label">Hashrate Deployed</span>
-                    <span class="value">${formatHashpower(p.hashpower)} TH/s</span>
+                <div class="result-item">
+                    <div class="result-label">Net Mining Returns</div>
+                    <div class="result-value net-return">
+                        <img src="${BTC_LOGO}" class="btc-logo" alt="BTC">
+                        <span class="btc-amount">+${formatFiat(p.cycleProfitUSD)}</span>
+                    </div>
                 </div>
-                <div class="projection-item">
-                    <span class="label">Mining Duration</span>
-                    <span class="value">${AppState.durationHours} hours</span>
+                <div class="result-item">
+                    <div class="result-label">Cycle Fee (${AppState.cycleFeePercent}%)</div>
+                    <div class="result-value fees">
+                        <img src="${BTC_LOGO}" class="btc-logo" alt="BTC">
+                        <span class="btc-amount">-${formatFiat(p.feeUSD)}</span>
+                    </div>
                 </div>
-                <div class="projection-item highlight-red">
-                    <span class="label">Cycle Fee (${AppState.cycleFeePercent}%)</span>
-                    <span class="value">-${formatFiat(p.feeUSD)}</span>
+
+                <div class="result-section-title">Capital & Mining</div>
+                <div class="result-item">
+                    <div class="result-label">Capital Deployed</div>
+                    <div class="result-value capital">
+                        <span class="btc-amount">${formatFiat(p.grossInvestmentUSD)}</span>
+                    </div>
                 </div>
-                <div class="projection-item highlight-red">
-                    <span class="label">Electricity (Cycle)</span>
-                    <span class="value">-${formatFiat(p.powerCostUSD)}</span>
+                <div class="result-item">
+                    <div class="result-label">Hashrate Deployed</div>
+                    <div class="result-value hashrate">${formatHashpower(p.hashpower)} TH/s</div>
                 </div>
-                <div class="projection-item">
-                    <span class="label">Net Deployed Capital</span>
-                    <span class="value">${formatFiat(p.netPrincipalUSD)}</span>
-                </div>
-                <div class="projection-item highlight-green">
-                    <span class="label">Payout (Capital + Returns)</span>
-                    <span class="value">${formatFiat(p.payoutUSD)}</span>
-                </div>
-                <div class="projection-item highlight-green">
-                    <span class="label">Net Mining Returns</span>
-                    <span class="value">+${formatFiat(p.cycleProfitUSD)}</span>
-                </div>
-                <div class="projection-item full-width contract-duration-item">
-                    <span class="label">Contract Duration</span>
+                <div class="result-item contract-duration-item">
+                    <div class="result-label">Contract Duration</div>
                     <div class="contract-duration-value">
                         <span class="contract-duration-main">${AppState.durationHours} hours</span>
                         <span class="contract-duration-meta">1 mining cycle</span>
+                    </div>
+                </div>
+
+                <div class="result-section-title">Fees & Operating Costs</div>
+                <div class="result-item">
+                    <div class="result-label">Electricity (Cycle)</div>
+                    <div class="result-value electricity-cost-value">
+                        <img src="${BTC_LOGO}" class="btc-logo" alt="BTC">
+                        <span class="btc-amount">-${formatFiat(p.powerCostUSD)}</span>
+                    </div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Net Deployed Capital</div>
+                    <div class="result-value capital">
+                        <span class="btc-amount">${formatFiat(p.netPrincipalUSD)}</span>
                     </div>
                 </div>
             </div>
@@ -2461,7 +2666,8 @@
         if (!p) {
             panel.innerHTML = `
                 <div class="projection-header">
-                    <h3>Contract Projection</h3>
+                    <span class="result-recommended-note">Recommended contract for your selected terms</span>
+                    <span class="result-contract-badge">Contract Estimate</span>
                 </div>
                 <div style="font-size:.8rem;color:var(--text-muted);text-align:center;padding:16px 0;">
                     Unable to calculate projection for this amount.
@@ -2484,51 +2690,65 @@
 
         panel.innerHTML = `
             <div class="projection-header">
-                <h3>Contract Projection</h3>
+                <span class="result-recommended-note">Recommended contract for your selected terms</span>
+                <span class="result-contract-badge">${p.months} Month${p.months > 1 ? 's' : ''} Contract</span>
             </div>
 
-            <div class="projection-summary">
-                <div class="projection-item">
-                    <span class="label">Capital Deployed</span>
-                    <span class="value">${formatFiat(p.grossInvestmentUSD)}</span>
+            <div class="result-grid">
+                <div class="result-section-title">Returns</div>
+                <div class="result-item full-width">
+                    <div class="result-label">Total Mining Return</div>
+                    <div class="result-value gross-return">
+                        <img src="${BTC_LOGO}" class="btc-logo" alt="BTC">
+                        <span class="btc-amount">${formatFiat(p.totalReturnUSD)}</span>
+                    </div>
                 </div>
-                <div class="projection-item highlight-gold">
-                    <span class="label">Hashrate Deployed</span>
-                    <span class="value">${formatHashpower(p.hashpower)} TH/s</span>
+                <div class="result-item">
+                    <div class="result-label">Net Mining Returns</div>
+                    <div class="result-value net-return">
+                        <img src="${BTC_LOGO}" class="btc-logo" alt="BTC">
+                        <span class="btc-amount">+${formatFiat(p.totalProfitUSD)}</span>
+                    </div>
                 </div>
-                <div class="projection-item">
-                    <span class="label">Contract Duration</span>
-                    <span class="value">${p.months} months</span>
+                <div class="result-item">
+                    <div class="result-label">Total Fees</div>
+                    <div class="result-value fees">
+                        <img src="${BTC_LOGO}" class="btc-logo" alt="BTC">
+                        <span class="btc-amount">-${formatFiat(p.totalFeesUSD)}</span>
+                    </div>
                 </div>
-                <div class="projection-item">
-                    <span class="label">Total Mining Cycles</span>
-                    <span class="value">${p.totalCycles}</span>
+
+                <div class="result-section-title">Capital & Mining</div>
+                <div class="result-item">
+                    <div class="result-label">Capital Deployed</div>
+                    <div class="result-value capital">
+                        <span class="btc-amount">${formatFiat(p.grossInvestmentUSD)}</span>
+                    </div>
                 </div>
-                <div class="projection-item">
-                    <span class="label">Net Deployed Capital</span>
-                    <span class="value">${formatFiat(p.netPrincipalUSD)}</span>
+                <div class="result-item">
+                    <div class="result-label">Hashrate Deployed</div>
+                    <div class="result-value hashrate">${formatHashpower(p.hashpower)} TH/s</div>
                 </div>
-                <div class="projection-item highlight-red">
-                    <span class="label">Total Fees</span>
-                    <span class="value">-${formatFiat(p.totalFeesUSD)}</span>
-                </div>
-                <div class="projection-item highlight-red">
-                    <span class="label">Total Electricity</span>
-                    <span class="value">-${formatFiat(p.totalPowerCostUSD)}</span>
-                </div>
-                <div class="projection-item highlight-green">
-                    <span class="label">Total Mining Returns</span>
-                    <span class="value">${formatFiat(p.totalReturnUSD)}</span>
-                </div>
-                <div class="projection-item highlight-green">
-                    <span class="label">Net Mining Returns</span>
-                    <span class="value">+${formatFiat(p.totalProfitUSD)}</span>
-                </div>
-                <div class="projection-item full-width contract-duration-item">
-                    <span class="label">Contract Duration</span>
+                <div class="result-item contract-duration-item">
+                    <div class="result-label">Contract Duration</div>
                     <div class="contract-duration-value">
-                        <span class="contract-duration-main">${p.months} ${p.months === 1 ? 'Month' : 'Months'} Contract</span>
+                        <span class="contract-duration-main">${p.months} Month${p.months > 1 ? 's' : ''} Contract</span>
                         <span class="contract-duration-meta">${p.totalCycles} mining cycles</span>
+                    </div>
+                </div>
+
+                <div class="result-section-title">Fees & Operating Costs</div>
+                <div class="result-item">
+                    <div class="result-label">Electricity (Total)</div>
+                    <div class="result-value electricity-cost-value">
+                        <img src="${BTC_LOGO}" class="btc-logo" alt="BTC">
+                        <span class="btc-amount">-${formatFiat(p.totalPowerCostUSD)}</span>
+                    </div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Net Deployed Capital</div>
+                    <div class="result-value capital">
+                        <span class="btc-amount">${formatFiat(p.netPrincipalUSD)}</span>
                     </div>
                 </div>
             </div>
@@ -2919,7 +3139,8 @@
 
     // =============================================
     // BOOTSTRAP
-    // =============================================    window.addEventListener('load', initialize);
+    // =============================================
+    window.addEventListener('load', initialize);
     </script>
     <script src="tracker.js"></script>
 </body>
