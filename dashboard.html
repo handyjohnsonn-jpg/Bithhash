@@ -1,3 +1,5 @@
+[file name]: dashboard.html
+[file content begin]
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9120,15 +9122,29 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 <!-- CSS FOR THE NEW ACTIVE MINING CONTRACT CARDS  -->
 <!-- ============================================= -->
 <style>
-    /* Enhanced Active Mining Contract Cards */
-    .mining-contracts-grid {
+    /* This is the new CSS for the Active Mining Contract Cards */
+    .active-contracts-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
         gap: 18px;
         padding: 0;
     }
+    
+    /* Desktop: 3 cards per view */
+    @media (min-width: 1025px) {
+        .active-contracts-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
 
-    .mining-contract-card {
+    /* Mobile: 1 card per view */
+    @media (max-width: 768px) {
+        .active-contracts-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .active-contract-card {
         background: var(--bg-base);
         border-radius: var(--border-radius-lg);
         border: 1px solid var(--border);
@@ -9140,14 +9156,14 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         overflow: hidden;
     }
 
-    .mining-contract-card:hover {
+    .active-contract-card:hover {
         transform: translateY(-2px);
         border-color: rgba(247,166,0,.2);
         box-shadow: 0 10px 30px -8px rgba(0,0,0,0.4);
     }
 
     /* Card Header */
-    .mining-card-header {
+    .ac-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -9158,14 +9174,14 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         flex-wrap: wrap;
     }
 
-    .mining-plan-info {
+    .ac-plan-info {
         display: flex;
         align-items: center;
         gap: 10px;
         min-width: 0;
     }
 
-    .mining-plan-icon {
+    .ac-plan-icon {
         width: 34px;
         height: 34px;
         border-radius: 10px;
@@ -9178,13 +9194,13 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         font-size: 0.8rem;
     }
 
-    .mining-plan-text {
+    .ac-plan-text {
         display: flex;
         flex-direction: column;
         min-width: 0;
     }
 
-    .mining-plan-name {
+    .ac-plan-name {
         font-size: 0.9rem;
         font-weight: 700;
         color: var(--text-primary);
@@ -9192,20 +9208,20 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         overflow: hidden;
         text-overflow: ellipsis;
     }
-
-    .mining-plan-sub {
+    
+    .ac-plan-sub {
         font-size: 0.6rem;
         color: var(--text-muted);
     }
 
-    .mining-status-badges {
+    .ac-status-badges {
         display: flex;
         gap: 6px;
         flex-shrink: 0;
         align-items: center;
     }
 
-    .mining-badge {
+    .ac-badge {
         font-size: 0.6rem;
         font-weight: 650;
         padding: 3px 10px;
@@ -9214,26 +9230,26 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         letter-spacing: 0.2px;
     }
 
-    .mining-badge.month-badge {
+    .ac-badge.month-badge {
+        color: #FFFFFF;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.12);
+    }
+    
+    .ac-badge.cycle-badge {
         color: #FFFFFF;
         background: rgba(255,255,255,0.08);
         border: 1px solid rgba(255,255,255,0.12);
     }
 
-    .mining-badge.cycle-badge {
-        color: #FFFFFF;
-        background: rgba(255,255,255,0.08);
-        border: 1px solid rgba(255,255,255,0.12);
-    }
-
-    .mining-badge.active-badge {
+    .ac-badge.active-badge {
         color: var(--success);
         background: rgba(34,197,94,.1);
         border: 1px solid rgba(34,197,94,.2);
     }
 
     /* Profit Hero */
-    .mining-profit-hero {
+    .ac-profit-hero {
         display: flex;
         flex-direction: column;
         gap: 6px;
@@ -9242,7 +9258,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         border-bottom: 1px solid var(--border);
     }
 
-    .mining-profit-label {
+    .ac-profit-label {
         font-size: 0.65rem;
         color: var(--text-muted);
         font-weight: 500;
@@ -9250,7 +9266,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         letter-spacing: 0.4px;
     }
 
-    .mining-profit-values {
+    .ac-profit-values {
         display: flex;
         justify-content: space-between;
         align-items: baseline;
@@ -9258,21 +9274,21 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         flex-wrap: wrap;
     }
 
-    .mining-profit-values strong {
+    .ac-profit-values strong {
         font-size: 1.25rem;
         font-weight: 750;
         color: var(--success);
         letter-spacing: -0.02em;
     }
 
-    .mining-profit-values small {
+    .ac-profit-values small {
         font-size: 0.7rem;
         color: var(--text-muted);
         font-weight: 500;
     }
 
     /* Data Rows */
-    .mining-data-rows {
+    .ac-data-rows {
         display: flex;
         flex-direction: column;
         padding: 10px 16px;
@@ -9280,7 +9296,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         border-bottom: 1px solid var(--border);
     }
 
-    .mining-data-row {
+    .ac-data-row {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -9288,13 +9304,13 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         padding: 3px 0;
     }
 
-    .mining-data-row .label {
+    .ac-data-row .ac-label {
         color: var(--text-muted);
         font-weight: 500;
         flex-shrink: 0;
     }
 
-    .mining-data-row .value {
+    .ac-data-row .ac-value {
         color: var(--text-primary);
         font-weight: 600;
         text-align: right;
@@ -9305,40 +9321,40 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         justify-content: flex-end;
     }
 
-    .mining-data-row .value.hashrate {
+    .ac-data-row .ac-value.hashrate {
         color: #D4AF37;
         font-weight: 700;
     }
 
-    .mining-data-row .value.hashrate .change {
+    .ac-data-row .ac-value.hashrate .change {
         font-size: 0.6rem;
         font-weight: 600;
         padding: 1px 6px;
         border-radius: 10px;
     }
 
-    .mining-data-row .value.hashrate .change.up {
+    .ac-data-row .ac-value.hashrate .change.up {
         color: var(--positive);
         background: rgba(34,197,94,.1);
     }
 
-    .mining-data-row .value.hashrate .change.down {
+    .ac-data-row .ac-value.hashrate .change.down {
         color: var(--negative);
         background: rgba(239,68,68,.1);
     }
 
-    .mining-data-row .value.red {
+    .ac-data-row .ac-value.red {
         color: var(--error);
         font-weight: 700;
     }
-
-    .mining-data-row .value.green {
+    
+    .ac-data-row .ac-value.green {
         color: var(--success);
         font-weight: 700;
     }
 
     /* Fee Strip */
-    .mining-fee-strip {
+    .ac-fee-strip {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -9349,26 +9365,26 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         flex-wrap: wrap;
     }
 
-    .mining-fee-strip .fee-label {
+    .ac-fee-strip .fee-label {
         font-size: 0.65rem;
         color: var(--text-muted);
         font-weight: 500;
     }
 
-    .mining-fee-strip .fee-amount {
+    .ac-fee-strip .fee-amount {
         color: var(--error);
         font-weight: 700;
         font-size: 0.78rem;
     }
-
-    .mining-fee-strip .fee-sub {
+    
+    .ac-fee-strip .fee-sub {
         font-size: 0.6rem;
         color: var(--text-muted);
         font-weight: 500;
     }
 
     /* Progress Bars */
-    .mining-progress-group {
+    .ac-progress-group {
         display: flex;
         flex-direction: column;
         gap: 8px;
@@ -9376,13 +9392,13 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         border-bottom: 1px solid var(--border);
     }
 
-    .mining-progress-item {
+    .ac-progress-item {
         display: flex;
         flex-direction: column;
         gap: 4px;
     }
 
-    .mining-progress-header {
+    .ac-progress-header {
         display: flex;
         justify-content: space-between;
         font-size: 0.6rem;
@@ -9390,38 +9406,38 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         font-weight: 500;
     }
 
-    .mining-progress-header span:last-child {
+    .ac-progress-header span:last-child {
         font-weight: 650;
         color: var(--text-secondary);
     }
 
-    .mining-progress-bar {
+    .ac-progress-bar {
         height: 5px;
         background: rgba(255,255,255,0.06);
         border-radius: 4px;
         overflow: hidden;
     }
 
-    .mining-progress-bar .fill {
+    .ac-progress-bar .fill {
         height: 100%;
         border-radius: 4px;
         transition: width 0.3s ease;
     }
 
-    .mining-progress-bar .fill.contract {
+    .ac-progress-bar .fill.contract {
         background: linear-gradient(90deg, #F7A600, #FFB11A);
     }
 
-    .mining-progress-bar .fill.month {
+    .ac-progress-bar .fill.month {
         background: linear-gradient(90deg, #22C55E, #34D399);
     }
 
-    .mining-progress-bar .fill.cycle {
+    .ac-progress-bar .fill.cycle {
         background: linear-gradient(90deg, #D4AF37, #FFD700);
     }
 
     /* Timeline / Event Rows */
-    .mining-events {
+    .ac-events {
         display: flex;
         flex-direction: column;
         gap: 6px;
@@ -9429,7 +9445,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         border-bottom: 1px solid var(--border);
     }
 
-    .mining-event-row {
+    .ac-event-row {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -9437,7 +9453,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         padding: 3px 0;
     }
 
-    .mining-event-row .event-label {
+    .ac-event-row .ac-event-label {
         color: var(--text-muted);
         font-weight: 500;
         display: flex;
@@ -9445,33 +9461,33 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         gap: 5px;
     }
 
-    .mining-event-row .event-label i {
+    .ac-event-row .ac-event-label i {
         font-size: 0.6rem;
         width: 14px;
         text-align: center;
     }
 
-    .mining-event-row .event-value {
+    .ac-event-row .ac-event-value {
         color: var(--text-primary);
         font-weight: 600;
         font-size: 0.72rem;
         text-align: right;
     }
 
-    .mining-event-row .event-value.gold {
+    .ac-event-row .ac-event-value.gold {
         color: #D4AF37;
     }
-
-    .mining-event-row .event-value.green {
+    
+    .ac-event-row .ac-event-value.green {
         color: var(--success);
     }
 
-    .mining-event-row .event-value.amber {
+    .ac-event-row .ac-event-value.amber {
         color: var(--warning);
     }
 
     /* Card Footer */
-    .mining-card-footer {
+    .ac-card-footer {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -9483,7 +9499,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         flex-wrap: wrap;
     }
 
-    .mining-active-indicator {
+    .ac-active-indicator {
         display: flex;
         align-items: center;
         gap: 5px;
@@ -9491,7 +9507,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         font-weight: 600;
     }
 
-    .mining-active-indicator .dot {
+    .ac-active-indicator .dot {
         width: 6px;
         height: 6px;
         border-radius: 50%;
@@ -9499,7 +9515,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         animation: minePulse 1.2s infinite;
     }
 
-    .mining-timestamp {
+    .ac-timestamp {
         font-size: 0.58rem;
         color: var(--text-muted);
     }
@@ -9519,7 +9535,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         border-radius: 15px;
         background: rgba(255,255,255,.008);
     }
-
+    
     .mining-empty-state .premium-empty-icon {
         width: 48px;
         height: 48px;
@@ -9531,18 +9547,18 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         place-items: center;
         font-size: 1.2rem;
     }
-
+    
     .mining-empty-state .mining-empty-copy {
         display: flex;
         flex-direction: column;
         gap: 3px;
     }
-
+    
     .mining-empty-state .mining-empty-copy strong {
         color: var(--text-primary);
         font-size: .83rem;
     }
-
+    
     .mining-empty-state .mining-empty-copy span {
         color: var(--text-muted);
         font-size: .68rem;
@@ -9576,27 +9592,27 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     }
 
     @media (max-width: 768px) {
-        .mining-contracts-grid {
+        .active-contracts-grid {
             grid-template-columns: 1fr;
         }
-        .mining-card-header {
+        .ac-header {
             flex-direction: column;
             align-items: flex-start;
         }
-        .mining-status-badges {
+        .ac-status-badges {
             width: 100%;
             justify-content: flex-start;
         }
     }
 
     @media (max-width: 480px) {
-        .mining-profit-values strong {
+        .ac-profit-values strong {
             font-size: 1.05rem;
         }
-        .mining-data-row {
+        .ac-data-row {
             font-size: 0.68rem;
         }
-        .mining-event-row {
+        .ac-event-row {
             font-size: 0.65rem;
         }
     }
@@ -12912,7 +12928,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             
             if (!countdownInterval) countdownInterval = setInterval(() => { loadInvestments(); }, 1000);
             
-            let cardsHtml = `<div class="mining-contracts-grid">`;
+            let cardsHtml = `<div class="active-contracts-grid">`;
             
             pageItems.forEach(inv => {
                 // Helper function to safely format values
@@ -12922,61 +12938,106 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 };
                 
                 const planName = inv.planName || 'Mining Contract';
-                const planData = inv.planDetails || {};
+                
+                // Capital
+                const grossCapitalUSD = inv.capital?.gross?.usd || 0;
+                const grossCapitalBTC = inv.capital?.gross?.btc || 0;
+                const netCapitalUSD = inv.capital?.net?.usd || 0;
+                const netCapitalBTC = inv.capital?.net?.btc || 0;
+                
+                // Fees
+                const totalFeesUSD = inv.fees?.totalPaid?.usd || 0;
+                const totalFeesBTC = inv.fees?.totalPaid?.btc || 0;
+                const totalFeesPercent = inv.fees?.totalPaid?.percentOfGross || 0;
+                const creationFeeUSD = inv.fees?.creation?.usd || 0;
+                const creationFeeBTC = inv.fees?.creation?.btc || 0;
+                const cyclesCharged = inv.fees?.cyclesCharged || 0;
+                
+                // Hardware
+                const hardwareModel = inv.hardware?.model || '';
+                const hardwareVendor = inv.hardware?.vendor || '';
+                const currentHashrate = inv.hardware?.hashrate || 0;
+                const hashrateUnit = inv.hardware?.hashrateUnit || 'TH/s';
+                const joulesPerTH = inv.hardware?.joulesPerTH || 0;
+                const wallPowerDerating = inv.hardware?.wallPowerDerating || 1.06;
+                
+                // Electricity
+                const electricityRate = inv.electricity?.rateAllInUSDPerKWh || 0;
+                const wallWatts = inv.electricity?.wallWatts || 0;
+                const kwhPerCycle = inv.electricity?.kwhPerCycle || 0;
+                const powerCostPerCycleUSD = inv.electricity?.powerCostPerCycle?.usd || 0;
+                const powerCostPerCycleBTC = inv.electricity?.powerCostPerCycle?.btc || 0;
+                
+                // Real-time Earnings
+                const realtime = inv.realtime || {};
+                const elapsed = realtime.elapsed || {};
+                const cycleFraction = elapsed.cycleFraction || 0;
+                const monthFraction = elapsed.monthFraction || 0;
+                
+                const cycleEarned = realtime.cycleEarned || {};
+                const cycleGrossUSD = cycleEarned.gross?.usd || 0;
+                const cycleGrossBTC = cycleEarned.gross?.btc || 0;
+                const cycleNetUSD = cycleEarned.net?.usd || 0;
+                const cycleNetBTC = cycleEarned.net?.btc || 0;
+                
+                const monthEarned = realtime.monthEarned || {};
+                const monthGrossUSD = monthEarned.gross?.usd || 0;
+                const monthGrossBTC = monthEarned.gross?.btc || 0;
+                const monthNetUSD = monthEarned.net?.usd || 0;
+                const monthNetBTC = monthEarned.net?.btc || 0;
+                
+                const lifetimeEarned = realtime.lifetimeEarned || {};
+                const lifetimeGrossUSD = lifetimeEarned.gross?.usd || 0;
+                const lifetimeGrossBTC = lifetimeEarned.gross?.btc || 0;
+                const lifetimeNetUSD = lifetimeEarned.net?.usd || 0;
+                const lifetimeNetBTC = lifetimeEarned.net?.btc || 0;
+                
+                const kwhThisCycle = realtime.kwh?.thisCycle || 0;
+                const kwhThisMonth = realtime.kwh?.thisMonth || 0;
+                const kwhLifetime = realtime.kwh?.lifetime || 0;
+                
+                // Timing
+                const durationHours = inv.timing?.durationHours || 0;
+                const nextCycleAtLabel = inv.timing?.nextCycleAtLabel || '—';
+                const contractEndAtLabel = inv.timing?.contractEndAtLabel || '—';
+                const timeRemaining = inv.timing?.timeRemaining || {};
+                const countdown = timeRemaining.countdown || '00:00:00';
+                const humanReadable = timeRemaining.humanReadable || '—';
+                
+                // Cycle Info
                 const cycleInfo = inv.cycleInfo || {};
-                const returns = inv.returns || {};
-                const hashrate = inv.hashrate || {};
-                const timing = inv.timing || {};
-                const fees = inv.fees || {};
+                const currentCycle = cycleInfo.currentCycle || 1;
+                const currentMonth = cycleInfo.currentMonth || 1;
+                const totalCycles = cycleInfo.totalCycles || 1;
+                const cyclesPerMonth = cycleInfo.cyclesPerMonth || 1;
+                const isMultiMonth = cycleInfo.isMultiMonth || false;
+                const remainingCycles = cycleInfo.remainingCycles || 0;
+                const remainingMonths = cycleInfo.remainingMonths || 0;
+                const autoCompoundMonths = cycleInfo.autoCompoundMonths || 1;
+                const isAutoCompound = cycleInfo.isAutoCompoundActive || false;
+                
+                // Progress
                 const progress = inv.progress || {};
-                const btcPriceData = inv.btcPrice || {};
-                
-                const currentHashrate = hashrate.value || 0;
-                const hashrateUnit = hashrate.unit || 'TH/s';
-                const hashrateChange = hashrate.changePercent || 0;
-                
-                const monthProfitUSD = returns.monthToDate?.profitUSD || 0;
-                const monthProfitBTC = returns.monthToDate?.profitBTC || 0;
-                
-                const grossUSD = inv.principal?.grossUSD || 0;
-                const netUSD = inv.principal?.netUSD || 0;
-                const netBTC = inv.principal?.netBTC || 0;
-                const roiPerCycle = planData.percentage || 0;
-                const cycleLength = planData.durationHours || 0;
-                
-                const feesPaidUSD = fees.totalPaidUSD || 0;
-                const feesPaidBTC = fees.totalPaidBTC || 0;
-                const feesPaidPercent = fees.totalPaidPercent || 0;
-                const cyclesCharged = fees.cyclesCharged || 0;
-                const cycleFeePercent = fees.perCyclePercent || 0;
-                
                 const contractProgress = progress.contractPercent || 0;
                 const monthProgress = progress.monthPercent || 0;
                 const cycleProgress = progress.cyclePercent || 0;
                 
-                const nextPayoutAt = timing.nextCycleAtLabel || '—';
-                const nextMonthResetAt = timing.nextMonthResetAtLabel || '—';
-                const contractMaturesAt = timing.contractEndAtLabel || '—';
-                
-                const currentCycle = cycleInfo.currentCycle || 1;
-                const totalCycles = cycleInfo.totalCycles || 1;
-                const cyclesPerMonth = cycleInfo.cyclesPerMonth || 1;
-                const currentMonth = cycleInfo.currentMonth || 1;
-                const autoCompoundMonths = cycleInfo.autoCompoundMonths || 1;
-                const isAutoCompound = cycleInfo.isAutoCompoundActive || false;
+                // Status
+                const status = inv.status || 'pending';
+                const statusText = inv.statusText || 'Pending';
+                const statusClass = inv.statusClass || 'pending';
                 const isMatured = inv.isMatured || false;
                 
-                const statusText = inv.statusText || 'Active';
-                const statusClass = inv.statusClass || 'active';
-                const lastUpdated = inv.lastUpdated || new Date().toLocaleTimeString();
+                // BTC Price
+                const btcPrice = inv.btcPrice || {};
+                const currentBtcPrice = btcPrice.current || 0;
+                const btcPriceSource = btcPrice.source || 'live';
+                
+                // Recent Cycles
+                const recentCycles = inv.recentCycles || [];
                 
                 // Determine contract type label
-                const contractTypeLabel = isAutoCompound ? `${autoCompoundMonths}-Month Contract` : 'Hourly Contract';
-                
-                // Hashrate change indicator
-                const hashrateChangeClass = hashrateChange >= 0 ? 'up' : 'down';
-                const hashrateChangeIcon = hashrateChange >= 0 ? '↑' : '↓';
-                const hashrateChangeText = hashrateChange !== 0 ? `${hashrateChangeIcon} ${Math.abs(hashrateChange).toFixed(1)}% vs last cycle` : '';
+                const contractTypeLabel = isMultiMonth ? `${autoCompoundMonths}-Month Contract` : 'Hourly Contract';
                 
                 // Cycle badge
                 const cycleBadgeText = `Cycle ${currentCycle} / ${cyclesPerMonth} (this month)`;
@@ -12988,135 +13049,189 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 const cycleBarWidth = Math.min(100, Math.max(0, cycleProgress));
                 
                 // Status badge
-                let statusBadge = `<span class="mining-badge active-badge">${statusText}</span>`;
+                let statusBadge = `<span class="ac-badge active-badge">${statusText}</span>`;
                 if (isMatured) {
-                    statusBadge = `<span class="mining-badge active-badge" style="color: var(--warning); background: rgba(255,184,0,.1); border-color: rgba(255,184,0,.2);">${statusText}</span>`;
+                    statusBadge = `<span class="ac-badge active-badge" style="color: var(--warning); background: rgba(255,184,0,.1); border-color: rgba(255,184,0,.2);">${statusText}</span>`;
+                }
+                
+                // Recent cycles HTML (only show first 3 for brevity)
+                let recentCyclesHtml = '';
+                if (recentCycles.length > 0) {
+                    recentCycles.slice(0, 3).forEach(cycle => {
+                        const cycleGrossBTC = cycle.realized?.grossEarnedBTC || 0;
+                        const cycleGrossUSD = cycle.realized?.grossEarnedUSD || 0;
+                        const cycleNetBTC = cycle.realized?.netEarnedBTC || 0;
+                        const cycleNetUSD = cycle.realized?.netEarnedUSD || 0;
+                        recentCyclesHtml += `
+                            <div class="ac-data-row" style="padding-left: 8px; border-left: 2px solid var(--border);">
+                                <span class="ac-label" style="font-size: 0.6rem;">Cycle ${cycle.cycleNumber}</span>
+                                <span class="ac-value green" style="font-size: 0.65rem;">
+                                    +$${fmt(cycleNetUSD)} <span style="font-weight:400;opacity:.6;">(+${fmt(cycleNetBTC, 8)} BTC)</span>
+                                </span>
+                            </div>
+                        `;
+                    });
                 }
                 
                 cardsHtml += `
-                    <article class="mining-contract-card">
+                    <article class="active-contract-card">
                         <!-- Header -->
-                        <div class="mining-card-header">
-                            <div class="mining-plan-info">
-                                <span class="mining-plan-icon"><i class="fas fa-microchip"></i></span>
-                                <div class="mining-plan-text">
-                                    <span class="mining-plan-name">${planName}</span>
-                                    <span class="mining-plan-sub">${contractTypeLabel}</span>
+                        <div class="ac-header">
+                            <div class="ac-plan-info">
+                                <span class="ac-plan-icon"><i class="fas fa-microchip"></i></span>
+                                <div class="ac-plan-text">
+                                    <span class="ac-plan-name">${planName}</span>
+                                    <span class="ac-plan-sub">${contractTypeLabel}</span>
                                 </div>
                             </div>
-                            <div class="mining-status-badges">
-                                ${isAutoCompound ? `<span class="mining-badge month-badge">${monthBadgeText}</span>` : ''}
-                                <span class="mining-badge cycle-badge">${cycleBadgeText}</span>
+                            <div class="ac-status-badges">
+                                ${isAutoCompound ? `<span class="ac-badge month-badge">${monthBadgeText}</span>` : ''}
+                                <span class="ac-badge cycle-badge">${cycleBadgeText}</span>
                                 ${statusBadge}
                             </div>
                         </div>
                         
-                        <!-- Profit Hero -->
-                        <div class="mining-profit-hero">
-                            <span class="mining-profit-label">Profit earned this month</span>
-                            <div class="mining-profit-values">
-                                <strong>+$${fmt(monthProfitUSD)}</strong>
-                                <small>+${fmt(monthProfitBTC, 8)} BTC</small>
+                        <!-- Profit Hero - Most important: what the user is earning NOW -->
+                        <div class="ac-profit-hero">
+                            <span class="ac-profit-label">Profit earned this cycle</span>
+                            <div class="ac-profit-values">
+                                <strong>+$${fmt(cycleNetUSD)}</strong>
+                                <small>+${fmt(cycleNetBTC, 8)} BTC</small>
                             </div>
                         </div>
                         
-                        <!-- Key Metrics -->
-                        <div class="mining-data-rows">
-                            <div class="mining-data-row">
-                                <span class="label">Gross invested</span>
-                                <span class="value">$${fmt(grossUSD)}</span>
+                        <!-- Key Metrics - Capital & Hardware -->
+                        <div class="ac-data-rows">
+                            <div class="ac-data-row">
+                                <span class="ac-label">Capital (Gross / Net)</span>
+                                <span class="ac-value">$${fmt(grossCapitalUSD)} / $${fmt(netCapitalUSD)}</span>
                             </div>
-                            <div class="mining-data-row">
-                                <span class="label">Net principal</span>
-                                <span class="value">$${fmt(netUSD)} <span style="font-weight:400;font-size:.6rem;color:var(--text-muted);">(${fmt(netBTC, 8)} BTC)</span></span>
+                            <div class="ac-data-row">
+                                <span class="ac-label">Net Capital (BTC)</span>
+                                <span class="ac-value">${fmt(netCapitalBTC, 8)} BTC</span>
                             </div>
-                            <div class="mining-data-row">
-                                <span class="label">ROI / cycle</span>
-                                <span class="value green">${roiPerCycle}%</span>
+                            <div class="ac-data-row">
+                                <span class="ac-label">Hashrate</span>
+                                <span class="ac-value hashrate">${fmt(currentHashrate, 2)} ${hashrateUnit}</span>
                             </div>
-                            <div class="mining-data-row">
-                                <span class="label">Cycle length</span>
-                                <span class="value">${cycleLength}h</span>
+                            <div class="ac-data-row">
+                                <span class="ac-label">Duration per Cycle</span>
+                                <span class="ac-value">${durationHours}h</span>
                             </div>
-                            <div class="mining-data-row">
-                                <span class="label">Hashrate</span>
-                                <span class="value hashrate">
-                                    ${fmt(currentHashrate, 2)} ${hashrateUnit}
-                                    ${hashrateChangeText ? `<span class="change ${hashrateChangeClass}">${hashrateChangeText}</span>` : ''}
-                                </span>
+                            <div class="ac-data-row">
+                                <span class="ac-label">Hardware</span>
+                                <span class="ac-value">${hardwareModel || '—'} ${hardwareVendor ? `(${hardwareVendor})` : ''}</span>
+                            </div>
+                            <div class="ac-data-row">
+                                <span class="ac-label">Energy Efficiency</span>
+                                <span class="ac-value">${fmt(joulesPerTH, 1)} J/TH</span>
                             </div>
                         </div>
                         
                         <!-- Fee Strip -->
-                        <div class="mining-fee-strip">
+                        <div class="ac-fee-strip">
                             <div>
                                 <span class="fee-label">Fees paid so far</span>
-                                <span class="fee-amount">$${fmt(feesPaidUSD)}</span>
-                                <span class="fee-sub">· ${fmt(feesPaidBTC, 6)} BTC</span>
+                                <span class="fee-amount">$${fmt(totalFeesUSD)}</span>
+                                <span class="fee-sub">· ${fmt(totalFeesBTC, 6)} BTC</span>
                             </div>
                             <div>
-                                <span class="fee-sub">(${feesPaidPercent.toFixed(2)}% of gross, ${cyclesCharged} cycles charged)</span>
+                                <span class="fee-sub">(${totalFeesPercent.toFixed(2)}% of gross, ${cyclesCharged} cycles charged)</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Real-time Earnings Summary -->
+                        <div class="ac-data-rows" style="background: rgba(34,197,94,.02);">
+                            <div class="ac-data-row">
+                                <span class="ac-label">This Month (Gross)</span>
+                                <span class="ac-value green">+$${fmt(monthGrossUSD)} <span style="font-weight:400;font-size:.6rem;opacity:.7;">(+${fmt(monthGrossBTC, 8)} BTC)</span></span>
+                            </div>
+                            <div class="ac-data-row">
+                                <span class="ac-label">This Month (Net)</span>
+                                <span class="ac-value green">+$${fmt(monthNetUSD)} <span style="font-weight:400;font-size:.6rem;opacity:.7;">(+${fmt(monthNetBTC, 8)} BTC)</span></span>
+                            </div>
+                            <div class="ac-data-row">
+                                <span class="ac-label">Lifetime (Net)</span>
+                                <span class="ac-value green">+$${fmt(lifetimeNetUSD)} <span style="font-weight:400;font-size:.6rem;opacity:.7;">(+${fmt(lifetimeNetBTC, 8)} BTC)</span></span>
+                            </div>
+                            <div class="ac-data-row">
+                                <span class="ac-label">Power Cost / Cycle</span>
+                                <span class="ac-value red">-$${fmt(powerCostPerCycleUSD)} <span style="font-weight:400;font-size:.6rem;opacity:.7;">(-${fmt(powerCostPerCycleBTC, 6)} BTC)</span></span>
                             </div>
                         </div>
                         
                         <!-- Progress Bars -->
-                        <div class="mining-progress-group">
-                            <div class="mining-progress-item">
-                                <div class="mining-progress-header">
+                        <div class="ac-progress-group">
+                            <div class="ac-progress-item">
+                                <div class="ac-progress-header">
                                     <span>Contract progress</span>
-                                    <span>${contractProgress.toFixed(0)}%</span>
+                                    <span>${contractProgress.toFixed(1)}%</span>
                                 </div>
-                                <div class="mining-progress-bar">
+                                <div class="ac-progress-bar">
                                     <div class="fill contract" style="width:${contractBarWidth}%;"></div>
                                 </div>
                             </div>
-                            ${isAutoCompound ? `
-                            <div class="mining-progress-item">
-                                <div class="mining-progress-header">
+                            ${isMultiMonth ? `
+                            <div class="ac-progress-item">
+                                <div class="ac-progress-header">
                                     <span>Month ${currentMonth} progress</span>
-                                    <span>${monthProgress.toFixed(0)}%</span>
+                                    <span>${monthProgress.toFixed(1)}%</span>
                                 </div>
-                                <div class="mining-progress-bar">
+                                <div class="ac-progress-bar">
                                     <div class="fill month" style="width:${monthBarWidth}%;"></div>
                                 </div>
                             </div>
                             ` : ''}
-                            <div class="mining-progress-item">
-                                <div class="mining-progress-header">
+                            <div class="ac-progress-item">
+                                <div class="ac-progress-header">
                                     <span>Cycle ${currentCycle} progress</span>
-                                    <span>${cycleProgress.toFixed(0)}%</span>
+                                    <span>${cycleProgress.toFixed(1)}%</span>
                                 </div>
-                                <div class="mining-progress-bar">
+                                <div class="ac-progress-bar">
                                     <div class="fill cycle" style="width:${cycleBarWidth}%;"></div>
                                 </div>
                             </div>
                         </div>
                         
                         <!-- Timeline Events -->
-                        <div class="mining-events">
-                            <div class="mining-event-row">
-                                <span class="event-label"><i class="fas fa-clock"></i> Next payout</span>
-                                <span class="event-value gold">${nextPayoutAt} <span style="font-weight:400;color:var(--text-muted);">(Cycle ${currentCycle + 1})</span></span>
+                        <div class="ac-events">
+                            <div class="ac-event-row">
+                                <span class="ac-event-label"><i class="fas fa-clock"></i> Next payout</span>
+                                <span class="ac-event-value gold">${nextCycleAtLabel} <span style="font-weight:400;color:var(--text-muted);">(Cycle ${currentCycle + 1})</span></span>
                             </div>
-                            ${isAutoCompound ? `
-                            <div class="mining-event-row">
-                                <span class="event-label"><i class="fas fa-calendar-check"></i> Next month sweep</span>
-                                <span class="event-value amber">${nextMonthResetAt}</span>
+                            ${isMultiMonth ? `
+                            <div class="ac-event-row">
+                                <span class="ac-event-label"><i class="fas fa-calendar-check"></i> Next month sweep</span>
+                                <span class="ac-event-value amber">${inv.timing?.nextMonthResetAtLabel || '—'}</span>
                             </div>
                             ` : ''}
-                            <div class="mining-event-row">
-                                <span class="event-label"><i class="fas fa-flag-checkered"></i> Contract matures</span>
-                                <span class="event-value green">${contractMaturesAt}</span>
+                            <div class="ac-event-row">
+                                <span class="ac-event-label"><i class="fas fa-flag-checkered"></i> Contract matures</span>
+                                <span class="ac-event-value green">${contractEndAtLabel}</span>
+                            </div>
+                            <div class="ac-event-row">
+                                <span class="ac-event-label"><i class="fas fa-hourglass-half"></i> Time remaining</span>
+                                <span class="ac-event-value">${humanReadable} <span style="font-weight:400;color:var(--text-muted);">(${countdown})</span></span>
                             </div>
                         </div>
                         
+                        <!-- Recent Completed Cycles -->
+                        ${recentCyclesHtml ? `
+                        <div class="ac-data-rows" style="border-bottom:none;">
+                            <div class="ac-data-row" style="margin-bottom: 2px;">
+                                <span class="ac-label" style="font-size: 0.6rem; font-weight: 600; color: var(--text-secondary);">Recent completed cycles</span>
+                            </div>
+                            ${recentCyclesHtml}
+                        </div>
+                        ` : ''}
+                        
                         <!-- Footer -->
-                        <div class="mining-card-footer">
-                            <div class="mining-active-indicator">
+                        <div class="ac-card-footer">
+                            <div class="ac-active-indicator">
                                 <span class="dot"></span>
                                 <span>${isMatured ? 'Awaiting settlement' : 'Mining active'}</span>
                             </div>
-                            <span class="mining-timestamp">Updated ${lastUpdated}</span>
+                            <span class="ac-timestamp">BTC: $${fmt(currentBtcPrice)} (${btcPriceSource})</span>
                         </div>
                     </article>
                 `;
@@ -13157,12 +13272,12 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                     let newRowsHtml = '';
                     investments.forEach(investment => {
                         const planName = investment.planName || 'Cloud Mining Plan';
-                        const amount = investment.principal?.netUSD || 0;
-                        const durationHours = investment.planDetails?.durationHours || 0;
-                        const roiPercentage = investment.planDetails?.percentage || 0;
-                        const currentProfitBTC = investment.returns?.currentCycle?.profitBTC || 0;
-                        const currentProfitUSD = investment.returns?.currentCycle?.profitUSD || 0;
-                        const maturityDate = investment.timing?.maturityDate || 'N/A';
+                        const amount = investment.capital?.net?.usd || 0;
+                        const durationHours = investment.timing?.durationHours || 0;
+                        const roiPercentage = 0; // Not provided in new API
+                        const currentProfitBTC = investment.realtime?.cycleEarned?.net?.btc || 0;
+                        const currentProfitUSD = investment.realtime?.cycleEarned?.net?.usd || 0;
+                        const maturityDate = investment.timing?.contractEndDate || 'N/A';
                         const statusText = investment.statusText || 'Pending';
                         const statusClass = investment.statusClass || 'pending';
                         newRowsHtml += `<tr><td><strong>${planName}</strong></td><td>$${formatNumberWithCommas(amount, 2)}</td><td>${durationHours} hrs</td><td><span class="roi-badge">${roiPercentage}%</span></td><td class="profit-positive">+${formatNumberWithCommas(currentProfitBTC, 8)} BTC</td><td class="profit-positive">+$${formatNumberWithCommas(currentProfitUSD, 2)}</td><td>${maturityDate}</td><td><span class="status-badge ${statusClass}">${statusText}</span></td></tr>`;
@@ -13196,12 +13311,12 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             let rows = '';
             pageItems.forEach(investment => {
                 const planName = investment.planName || 'Cloud Mining Plan';
-                const amount = investment.principal?.netUSD || 0;
-                const durationHours = investment.planDetails?.durationHours || 0;
-                const roiPercentage = investment.planDetails?.percentage || 0;
-                const currentProfitBTC = investment.returns?.currentCycle?.profitBTC || 0;
-                const currentProfitUSD = investment.returns?.currentCycle?.profitUSD || 0;
-                const maturityDate = investment.timing?.maturityDate || 'N/A';
+                const amount = investment.capital?.net?.usd || 0;
+                const durationHours = investment.timing?.durationHours || 0;
+                const roiPercentage = 0;
+                const currentProfitBTC = investment.realtime?.cycleEarned?.net?.btc || 0;
+                const currentProfitUSD = investment.realtime?.cycleEarned?.net?.usd || 0;
+                const maturityDate = investment.timing?.contractEndDate || 'N/A';
                 const statusText = investment.statusText || 'Pending';
                 const statusClass = investment.statusClass || 'pending';
                 rows += `<tr><td><strong>${planName}</strong></td><td>$${formatNumberWithCommas(amount,2)}</td><td>${durationHours} hrs</td><td><span class="roi-badge">${roiPercentage}%</span></td><td class="profit-positive">+${formatNumberWithCommas(currentProfitBTC,8)} BTC</td><td class="profit-positive">+$${formatNumberWithCommas(currentProfitUSD,2)}</td><td>${maturityDate}</td><td><span class="status-badge ${statusClass}">${statusText}</span></td></tr>`;
