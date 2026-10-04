@@ -4127,7 +4127,7 @@
                     <div class="admin-tab" data-wallet-tab="addresses">Wallet Addresses</div>
                     <div class="admin-tab" data-wallet-tab="transactions">Transactions</div>
                     <div class="admin-tab" data-wallet-tab="alerts">Alerts</div>
-                    <div class="admin-tab" data-wallet-tab="treasury">Treasury</div>
+                    <div class="admin-tab" data-wallet-tab="treasury">Treasury Wallets</div>
                     <div class="admin-tab" data-wallet-tab="reports">Reports</div>
                 </div>
 
@@ -4136,17 +4136,17 @@
                         <div class="admin-stat-card">
                             <h3>Treasury Wallets</h3>
                             <div class="stat-value" id="wm-total-addresses">0</div>
-                            <div class="stat-change"><i class="fas fa-wallet"></i><span>Database role = treasury</span></div>
+                            <div class="stat-change"><i class="fas fa-wallet"></i><span>Configured wallets</span></div>
                         </div>
                         <div class="admin-stat-card">
                             <h3>Funded Treasury Wallets</h3>
                             <div class="stat-value" id="wm-active-addresses">0</div>
-                            <div class="stat-change"><i class="fas fa-check-circle"></i><span>Live chain balance above zero</span></div>
+                            <div class="stat-change"><i class="fas fa-check-circle"></i><span>Currently funded</span></div>
                         </div>
                         <div class="admin-stat-card">
                             <h3>Indexed Chain Events</h3>
                             <div class="stat-value" id="wm-total-chain-events">0</div>
-                            <div class="stat-change"><i class="fas fa-link"></i><span>Treasury activity only</span></div>
+                            <div class="stat-change"><i class="fas fa-link"></i><span>Blockchain activity</span></div>
                         </div>
                         <div class="admin-stat-card">
                             <h3>Treasury Inflow Today</h3>
@@ -4171,7 +4171,7 @@
                         <div class="admin-stat-card">
                             <h3>Treasury Valuation</h3>
                             <div class="stat-value" id="wm-assets-under-mgmt">$0</div>
-                            <div class="stat-change"><i class="fas fa-coins"></i><span>Derived valuation; chain is authoritative</span></div>
+                            <div class="stat-change"><i class="fas fa-coins"></i><span>Current valuation</span></div>
                         </div>
                         <div class="admin-stat-card">
                             <h3>Pending Blockchain Transactions</h3>
@@ -4195,15 +4195,11 @@
                         </div>
                     </div>
 
-                    <div class="wm-chain-truth-note" style="margin-bottom:12px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);color:var(--text-secondary);font-size:12px;">
-                        <strong style="color:var(--text-primary);">Chain-truth mode:</strong> address ownership and user relationships come from the database; balances, fees, transaction status, confirmations and outgoing transaction state are read from the configured blockchain/RPC layer. Private keys are never exposed to this page.
-                    </div>
-
-                    <div class="wm-ops-toolbar">
+                                        <div class="wm-ops-toolbar">
                         <div>
                             <span class="wm-connection-dot" id="wm-realtime-dot"></span>
                             <strong id="wm-realtime-status">CONNECTING</strong>
-                            <span class="wm-muted" id="wm-realtime-detail">Waiting for backend realtime channel</span>
+                            <span class="wm-muted" id="wm-realtime-detail"></span>
                         </div>
                         <div class="wm-toolbar-actions">
                             <button id="wm-force-refresh" class="admin-btn btn-outline-primary btn-sm"><i class="fas fa-sync-alt"></i> Sync View</button>
@@ -4213,7 +4209,7 @@
 
                     <div class="wm-ops-grid">
                         <div class="admin-card wm-ops-card">
-                            <div class="admin-card-header"><h3>Operational Metrics</h3><span class="wm-muted">Backend-derived</span></div>
+                            <div class="admin-card-header"><h3>Operational Metrics</h3></div>
                             <div class="wm-metric-grid">
                                 <button class="wm-metric" data-wm-filter="pending"><span>Pending incoming</span><strong id="wm-op-pending-in">—</strong></button>
                                 <button class="wm-metric" data-wm-filter="pending"><span>Pending outgoing</span><strong id="wm-op-pending-out">—</strong></button>
@@ -4235,7 +4231,7 @@
                             <div class="wm-attention-list" id="wm-attention-list"><div class="wm-empty">No backend attention data received.</div></div>
                         </div>
                         <div class="admin-card wm-ops-card">
-                            <div class="admin-card-header"><h3>Tracked Treasury Operations</h3><span class="wm-muted">Request → broadcast → confirmation</span></div>
+                            <div class="admin-card-header"><h3>Tracked Treasury Operations</h3></div>
                             <div class="wm-operation-list" id="wm-operation-list"><div class="wm-empty">No locally tracked operations.</div></div>
                         </div>
                     </div>
@@ -4272,7 +4268,7 @@
                             <h3>Recent Activity Timeline</h3>
                             <div class="live-indicator" style="display:flex;align-items:center;font-size:10px;color:var(--positive);font-weight:600;gap:4px;">
                                 <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--text-muted);"></span>
-                                <span id="wm-activity-live-label">BACKEND STATUS</span>
+                                <span id="wm-activity-live-label">LIVE</span>
                             </div>
                             <div class="admin-card-actions">
                                 <button id="refresh-wm-activity"><i class="fas fa-sync-alt"></i> Refresh</button>
@@ -9657,8 +9653,8 @@
                         $('#wm-active-networks').text(data.activeNetworks || 0);
                         $('#wm-last-sync').text(data.lastBlockchainSyncTime ? formatActivityTime(data.lastBlockchainSyncTime) : 'Not synced');
                         setWalletRealtimeStatus(data.lastSyncStatus || 'degraded', data.syncStates?.length
-                            ? `${data.syncStates.length} treasury wallet sync state(s)`
-                            : 'No treasury sync has completed');
+                            ? `${data.syncStates.length} wallet connection(s)`
+                            : 'No recent activity');
                         renderWalletNetworkHealth(data.syncStates || []);
 
                         renderWalletCharts(data);
@@ -9678,7 +9674,7 @@
             const list = $('#wm-network-health').empty();
             if (!syncStates.length) {
                 list.append($('<div>').addClass('wm-empty').text('No configured treasury sync providers have completed a sync.'));
-                $('#wm-network-health-note').text('Awaiting successful sync');
+                $('#wm-network-health-note').text('No recent activity');
                 return;
             }
             syncStates.forEach(function(state) {
@@ -9688,7 +9684,7 @@
                 if (state.lastError) line.append($('<small>').text(state.lastError));
                 list.append(line);
             });
-            $('#wm-network-health-note').text('Per-wallet chain provider status');
+            $('#wm-network-health-note').text('Wallet status');
         }
 
         function renderWalletCharts(data) {
@@ -9794,15 +9790,15 @@
                             row.append($('<td>').append($('<span>').text(address || 'N/A')).append(' ').append($('<button>').addClass('copy-btn').attr('data-copy', address || '').text('Copy')));
                             row.append($('<td>').text(wallet.network || wallet.networkId || 'N/A'));
                             row.append($('<td>').text(wallet.coin || wallet.asset || wallet.assetSymbol || 'N/A'));
-                            row.append($('<td>').html(`${escapeHtml(owner)}<br><small style="color:var(--text-muted)">User deposit address</small>`));
+                            row.append($('<td>').html(`${escapeHtml(owner)}<br>`));
                             row.append($('<td>').text(ownerUserId));
                             row.append($('<td>').text(wallet.signingEnabled === false || wallet.watchOnly ? 'View only' : 'Not used for deposit ownership'));
                             row.append($('<td>').text(wallet.label || 'N/A'));
                             row.append($('<td>').text(wallet.generatedDate ? formatActivityTime(wallet.generatedDate) : (wallet.createdAt ? formatActivityTime(wallet.createdAt) : 'Configured')));
                             row.append($('<td>').addClass('wm-chain-balance').text('Loading…'));
                             row.append($('<td>').addClass('wm-chain-event-count').text('—'));
-                            row.append($('<td>').addClass('wm-chain-last-activity').text('Chain query'));
-                            row.append($('<td>').addClass('wm-chain-last-activity').text('Chain query'));
+                            row.append($('<td>').addClass('wm-chain-last-activity').text('Loading…'));
+                            row.append($('<td>').addClass('wm-chain-last-activity').text('Loading…'));
                             row.append($('<td>').html(`<span class="admin-badge ${wallet.status === 'active' ? 'badge-success' : 'badge-warning'}">${escapeHtml(wallet.status || 'Unknown')}</span>`));
                             const actions = $('<td>');
                             actions.append($('<button>').addClass('admin-btn btn-outline-primary btn-sm view-wallet').attr('data-id', walletId || '').html('<i class="fas fa-eye"></i>'));
@@ -9883,7 +9879,7 @@
                         row.append($('<td>').text(tx.tokenSymbol || 'N/A'));
                         row.append($('<td>').html(`<span class="tx-category-badge ${directionClass}">${escapeHtml(tx.direction || 'N/A')}</span>`));
                         row.append($('<td>').text(tx.amount ?? 0));
-                        row.append($('<td>').text('—')); // Fiat valuation is intentionally not a source of wallet truth.
+                        row.append($('<td>').text('—'));
                         row.append($('<td>').text(tx.fromAddress || tx.from || 'N/A'));
                         row.append($('<td>').text(tx.toAddress || tx.to || 'N/A'));
                         row.append($('<td>').text(tx.platformWallet || tx.walletAddress || 'N/A'));
@@ -10018,7 +10014,7 @@
                             row.append($('<td>').text(wallet.signingEnabled === false || wallet.watchOnly ? 'View only' : 'Signer configured'));
                             row.append($('<td>').addClass('treasury-live-balance').text('Loading…'));
                             row.append($('<td>').addClass('treasury-pending-balance').text('—'));
-                            row.append($('<td>').addClass('treasury-last-activity').text('Chain query'));
+                            row.append($('<td>').addClass('treasury-last-activity').text('Loading…'));
                             row.append($('<td>').html(`<span class="admin-badge ${wallet.status === 'active' ? 'badge-success' : 'badge-warning'}">${escapeHtml(wallet.status || 'Unknown')}</span>`));
                             const actions = $('<td>');
                             actions.append($('<button>').addClass('admin-btn btn-outline-primary btn-sm view-wallet').attr('data-id', walletId || '').html('<i class="fas fa-eye"></i>'));
