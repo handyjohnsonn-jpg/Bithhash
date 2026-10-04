@@ -4169,9 +4169,9 @@
                             <div class="stat-change"><i class="fas fa-arrow-up"></i><span>All time</span></div>
                         </div>
                         <div class="admin-stat-card">
-                            <h3>Treasury Balance (USD)</h3>
+                            <h3>Treasury Valuation</h3>
                             <div class="stat-value" id="wm-assets-under-mgmt">$0</div>
-                            <div class="stat-change"><i class="fas fa-coins"></i><span>Total value</span></div>
+                            <div class="stat-change"><i class="fas fa-coins"></i><span>Derived valuation; chain is authoritative</span></div>
                         </div>
                         <div class="admin-stat-card">
                             <h3>Pending Blockchain Transactions</h3>
@@ -4193,6 +4193,10 @@
                             <div class="stat-value" id="wm-last-sync" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">-</div>
                             <div class="stat-change"><i class="fas fa-sync-alt"></i><span>Sync status</span></div>
                         </div>
+                    </div>
+
+                    <div class="wm-chain-truth-note" style="margin-bottom:12px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);color:var(--text-secondary);font-size:12px;">
+                        <strong style="color:var(--text-primary);">Chain-truth mode:</strong> address ownership and user relationships come from the database; balances, fees, transaction status, confirmations and outgoing transaction state are read from the configured blockchain/RPC layer. Private keys are never exposed to this page.
                     </div>
 
                     <div class="wm-ops-toolbar">
@@ -6655,30 +6659,24 @@
         }
 
         function loadTreasuryTransferData() {
-            showLoading('Loading treasury data...');
+            showLoading('Loading blockchain networks...');
             $.ajax({
-                url: 'https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/treasury/networks',
+                url: `${WM_API}/networks`,
                 type: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`,
-                    'X-CSRF-TOKEN': csrfToken
-                },
+                headers: wmHeaders(),
                 success: function(response) {
                     hideLoading();
                     if (response.status === 'success') {
-                        const networks = response.data.networks || [];
-                        const networkSelect = $('#transfer-source-network');
-                        networkSelect.empty().append('<option value="">Select Network</option>');
+                        const networks = response.data?.networks || [];
+                        const networkSelect = $('#transfer-source-network').empty().append('<option value="">Select Network</option>');
                         networks.forEach(function(net) {
-                            networkSelect.append(`<option value="${net.id}">${net.name}</option>`);
+                            networkSelect.append($('<option>').val(net.id || net.networkId).text(net.name || net.id || net.networkId));
                         });
-                    } else {
-                        toastr.error('Failed to load networks');
-                    }
+                    } else toastr.error(response.message || 'Failed to load networks');
                 },
-                error: function() {
+                error: function(xhr) {
                     hideLoading();
-                    toastr.error('Failed to load treasury data');
+                    toastr.error(wmApiError(xhr, 'Failed to load blockchain networks'));
                 }
             });
         }
@@ -6688,74 +6686,66 @@
                 $('#transfer-source-asset').empty().append('<option value="">Select Asset</option>');
                 return;
             }
-            showLoading('Loading assets...');
             $.ajax({
-                url: `https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/treasury/assets?network=${networkId}`,
+                url: `${WM_API}/assets?network=${encodeURIComponent(networkId)}`,
                 type: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`,
-                    'X-CSRF-TOKEN': csrfToken
-                },
+                headers: wmHeaders(),
                 success: function(response) {
-                    hideLoading();
-                    if (response.status === 'success') {
-                        const assets = (response.data.assets || []).filter(asset => asset.supportsOutgoing);
-                        const assetSelect = $('#transfer-source-asset');
-                        assetSelect.empty().append('<option value="">Select Asset</option>');
-                        if (assets.length === 0) {
-                            assetSelect.append('<option value="" disabled>No configured signer for outgoing transfers</option>');
-                        }
-                        assets.forEach(function(asset) {
-                            assetSelect.append(`<option value="${asset.symbol}" data-balance="${asset.balance}">${asset.symbol} (${asset.balance.toFixed(8)})</option>`);
-                        });
-                    }
+                    if (response.status !== 'success') return toastr.error(response.message || 'Failed to load assets');
+                    const assets = (response.data?.assets || []).filter(asset => asset.supportsOutgoing !== false);
+                    const assetSelect = $('#transfer-source-asset').empty().append('<option value="">Select Asset</option>');
+                    if (!assets.length) assetSelect.append('<option value="" disabled>No outgoing asset configured</option>');
+                    assets.forEach(function(asset) {
+                        assetSelect.append($('<option>').val(asset.symbol || asset.id).text(asset.symbol || asset.name || asset.id));
+                    });
                 },
-                error: function() {
-                    hideLoading();
-                    toastr.error('Failed to load assets');
-                }
+                error: function(xhr) { toastr.error(wmApiError(xhr, 'Failed to load assets')); }
             });
         }
 
         function loadTransferWalletInfo(assetSymbol) {
-            if (!assetSymbol) {
+            const networkId = $('#transfer-source-network').val();
+            if (!assetSymbol || !networkId) {
+                wmSelectedTransferWallet = null;
                 $('#transfer-source-wallet').text('Select an asset to view');
                 $('#transfer-balance-display').text('0.00000000');
-                $('#transfer-balance-usd').text('$0.00');
+                $('#transfer-balance-usd').text('On-chain state');
                 $('#copy-source-wallet').hide();
                 return;
             }
-            const networkId = $('#transfer-source-network').val();
-            if (!networkId) return;
 
-            showLoading('Loading wallet info...');
             $.ajax({
-                url: `https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/treasury/wallet-info?network=${networkId}&asset=${assetSymbol}`,
+                url: `${WM_API}/wallets?network=${encodeURIComponent(networkId)}&asset=${encodeURIComponent(assetSymbol)}&role=treasury&outgoing=true&limit=100`,
                 type: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`,
-                    'X-CSRF-TOKEN': csrfToken
-                },
+                headers: wmHeaders(),
                 success: function(response) {
-                    hideLoading();
-                    if (response.status === 'success') {
-                        const data = response.data;
-                        $('#transfer-source-wallet').text(data.address || 'No wallet found');
-                        $('#transfer-balance-display').text((data.balance || 0).toFixed(8));
-                        $('#transfer-balance-usd').text('$' + (data.balanceUsd || 0).toFixed(2));
-                        if (data.address) {
-                            $('#copy-source-wallet').show().data('copy', data.address);
-                        } else {
-                            $('#copy-source-wallet').hide();
-                        }
+                    if (response.status !== 'success') return toastr.error(response.message || 'Failed to load treasury wallets');
+                    const wallets = response.data?.wallets || [];
+                    if (!wallets.length) {
+                        wmSelectedTransferWallet = null;
+                        $('#transfer-source-wallet').text('No configured source wallet');
+                        $('#transfer-balance-display').text('0.00000000');
+                        $('#transfer-balance-usd').text('On-chain state unavailable');
+                        $('#copy-source-wallet').hide();
+                        validateTransferForm();
+                        return;
+                    }
+                    const preferred = wallets[0];
+                    const walletId = wmWalletId(preferred);
+                    wmFetchWalletState(walletId, true).then(function(state) {
+                        const chain = state?.chainState || state?.chain || state || {};
+                        wmSelectedTransferWallet = Object.assign({}, preferred, { id: walletId }, chain);
+                        $('#transfer-source-wallet').text(wmWalletAddress(preferred) || 'No wallet found');
+                        $('#transfer-balance-display').text(wmFormatAmount(chain.spendableBalance ?? chain.confirmedBalance ?? chain.balance ?? 0));
+                        $('#transfer-balance-usd').text('Live on-chain balance');
+                        if (wmWalletAddress(preferred)) $('#copy-source-wallet').show().data('copy', wmWalletAddress(preferred)); else $('#copy-source-wallet').hide();
                         fetchTransferGasFee(assetSymbol);
                         validateTransferForm();
-                    }
+                    }).catch(function(xhr) {
+                        toastr.error(wmApiError(xhr, 'Failed to fetch live wallet balance'));
+                    });
                 },
-                error: function() {
-                    hideLoading();
-                    toastr.error('Failed to load wallet info');
-                }
+                error: function(xhr) { toastr.error(wmApiError(xhr, 'Failed to load source wallet')); }
             });
         }
 
@@ -6763,58 +6753,42 @@
             const networkId = $('#transfer-source-network').val();
             const amount = parseFloat($('#transfer-amount-input').val()) || 0;
             const destination = $('#transfer-destination-input').val().trim();
-
-            if (!assetSymbol || !networkId || amount <= 0 || !destination) {
+            const walletId = wmSelectedTransferWallet?.id || wmSelectedTransferWallet?._id;
+            if (!assetSymbol || !networkId || !walletId || amount <= 0 || !destination) {
                 $('#transfer-gas-fee').text('0.00000000');
-                $('#transfer-gas-fee-usd').text('$0.00');
+                $('#transfer-gas-fee-asset').text('-');
+                $('#transfer-gas-fee-balance').text('');
+                $('#transfer-gas-fee-usd').text('On-chain estimate unavailable');
                 return;
             }
-
-            $.ajax({
-                url: `https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/treasury/estimate-gas`,
-                type: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify({
-                    networkId: networkId,
-                    asset: assetSymbol,
-                    amount: amount,
-                    destinationAddress: destination
-                }),
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`,
-                    'X-CSRF-TOKEN': csrfToken
-                },
-                success: function(response) {
-                    if (response.status === 'success') {
-                        const data = response.data;
-                        $('#transfer-gas-fee').text((data.gasFee || 0).toFixed(8));
-                        $('#transfer-gas-fee-asset').text(data.feeAsset || assetSymbol);
-                        $('#transfer-gas-fee-balance').text(`Available: ${(data.feeBalance || 0).toFixed(8)} ${data.feeAsset || assetSymbol}`);
-                        $('#transfer-gas-fee-usd').text('$' + (data.gasFeeUsd || 0).toFixed(2));
-                        updateTransferNetAmount();
-                    }
-                },
-                error: function() {
-                    $('#transfer-gas-fee').text('0.00000000');
-                    $('#transfer-gas-fee-asset').text('Unavailable');
-                    $('#transfer-gas-fee-balance').text('');
-                    $('#transfer-gas-fee-usd').text('$0.00');
+            wmEstimateFee({
+                walletId,
+                networkId,
+                asset: assetSymbol,
+                amount: String(amount),
+                destinationAddress: destination
+            }).done(function(response) {
+                if (response.status === 'success') {
+                    const data = response.data || {};
+                    $('#transfer-gas-fee').text(wmFormatAmount(data.gasFee ?? data.estimatedFee ?? 0));
+                    $('#transfer-gas-fee-asset').text(data.feeAsset || data.feeCurrency || assetSymbol);
+                    $('#transfer-gas-fee-balance').text(data.feeBalance != null ? `Available: ${wmFormatAmount(data.feeBalance)} ${data.feeAsset || data.feeCurrency || assetSymbol}` : 'Live RPC fee balance');
+                    $('#transfer-gas-fee-usd').text('RPC estimate');
+                    updateTransferNetAmount();
                 }
+            }).fail(function(xhr) {
+                $('#transfer-gas-fee').text('0.00000000');
+                $('#transfer-gas-fee-asset').text('Unavailable');
+                $('#transfer-gas-fee-balance').text('');
+                $('#transfer-gas-fee-usd').text('On-chain estimate unavailable');
+                if (destination) toastr.warning(wmApiError(xhr, 'Unable to estimate network fee'));
             });
         }
 
         function updateTransferNetAmount() {
             const amount = parseFloat($('#transfer-amount-input').val()) || 0;
-            const netAmount = amount;
-            $('#transfer-net-amount').text(netAmount.toFixed(8));
-            const balanceUsd = parseFloat($('#transfer-balance-usd').text().replace('$', '')) || 0;
-            const balance = parseFloat($('#transfer-balance-display').text()) || 0;
-            if (balance > 0) {
-                const price = balanceUsd / balance;
-                $('#transfer-net-usd').text('$' + (netAmount * price).toFixed(2));
-            } else {
-                $('#transfer-net-usd').text('$0.00');
-            }
+            $('#transfer-net-amount').text(wmFormatAmount(amount));
+            $('#transfer-net-usd').text('Chain amount only');
         }
 
         function updateTransferAmounts() {
@@ -6828,83 +6802,53 @@
             const confirmed = $('#transfer-confirm-check').is(':checked');
             const balance = parseFloat($('#transfer-balance-display').text()) || 0;
             const gasFee = parseFloat($('#transfer-gas-fee').text()) || 0;
-            const feeBalance = parseFloat($('#transfer-gas-fee-balance').text().replace(/^Available:\s*/, '')) || 0;
             const feeAsset = $('#transfer-gas-fee-asset').text();
-
-            let valid = true;
-            let message = '';
-
-            if (!asset) { valid = false; message = 'Please select an asset'; }
+            let valid = true, message = '';
+            if (!wmSelectedTransferWallet?.id) { valid = false; message = 'No treasury source wallet with live chain state is selected'; }
+            else if (!asset) { valid = false; message = 'Please select an asset'; }
             else if (!amount || amount <= 0) { valid = false; message = 'Please enter a valid amount'; }
-            else if (amount > balance) { valid = false; message = `Amount exceeds available balance (${balance.toFixed(8)})`; }
-            else if (feeAsset === asset && amount + gasFee > balance) { valid = false; message = `Amount plus network fee exceeds available balance (${balance.toFixed(8)})`; }
-            else if (feeAsset && feeAsset !== 'Unavailable' && feeAsset !== asset && gasFee > feeBalance) { valid = false; message = `Insufficient ${feeAsset} balance for network fees`; }
+            else if (amount > balance) { valid = false; message = `Amount exceeds live on-chain spendable balance (${balance.toFixed(8)})`; }
+            else if (feeAsset === asset && amount + gasFee > balance) { valid = false; message = 'Amount plus live network fee exceeds the on-chain spendable balance'; }
             else if (!destination || destination.length < 10) { valid = false; message = 'Please enter a valid destination address'; }
             else if (!confirmed) { valid = false; message = 'Please confirm the transfer'; }
-
-            $('#execute-transfer-btn').prop('disabled', !valid);
-            if (!valid && message) {
-                $('#execute-transfer-btn').attr('title', message);
-            } else {
-                $('#execute-transfer-btn').removeAttr('title');
-            }
+            $('#execute-transfer-btn').prop('disabled', !valid).attr('title', valid ? '' : message);
             return valid;
         }
 
         function executeTreasuryTransfer() {
             if (!validateTransferForm()) return;
-
-            const data = {
+            const payload = {
+                walletId: wmSelectedTransferWallet.id || wmSelectedTransferWallet._id,
                 networkId: $('#transfer-source-network').val(),
                 asset: $('#transfer-source-asset').val(),
-                amount: parseFloat($('#transfer-amount-input').val()),
+                amount: String(parseFloat($('#transfer-amount-input').val())),
                 destinationAddress: $('#transfer-destination-input').val().trim(),
                 memo: $('#transfer-memo-input').val().trim(),
                 notes: $('#transfer-notes-input').val().trim()
             };
-
-            showLoading('Executing transfer...');
-            $('#execute-transfer-btn').prop('disabled', true).html('<span class="admin-loading"></span> Processing...');
-
-            $.ajax({
-                url: 'https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/treasury/transfer',
-                type: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify(data),
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`,
-                    'X-CSRF-TOKEN': csrfToken
-                },
-                success: function(response) {
-                    hideLoading();
-                    $('#execute-transfer-btn').prop('disabled', false).html('<i class="fas fa-paper-plane"></i> Execute Transfer');
-
-                    if (response.status === 'success') {
-                        const result = response.data;
-                        const operation = result.transfer || result.transaction || result;
-                        wmTrackOperation(result, 'Transfer');
-                        const statusDiv = $('#transfer-status-message');
-                        statusDiv.removeClass('error pending').addClass('success').text(
-                            `Transfer accepted: ${operation.amount || 0} ${operation.asset || ''}; tx ${operation.txHash || 'awaiting chain indexing'}; fee ${operation.fee || 0} ${operation.feeAsset || operation.asset || ''}`
-                        ).show();
-
-                        toastr.success(`Transfer of ${operation.amount || 0} ${operation.asset || ''} accepted and is being tracked`);
-                        resetTransferFormModal();
-                        loadTreasurySummary();
-                        loadTransferHistory();
-                    } else {
-                        const statusDiv = $('#transfer-status-message');
-                        statusDiv.removeClass('success pending').addClass('error').html(`<i class="fas fa-exclamation-circle"></i> ${response.message || 'Transfer failed'}`).show();
-                        toastr.error(response.message || 'Transfer failed');
-                    }
-                },
-                error: function(xhr) {
-                    hideLoading();
-                    $('#execute-transfer-btn').prop('disabled', false).html('<i class="fas fa-paper-plane"></i> Execute Transfer');
-                    const statusDiv = $('#transfer-status-message');
-                    statusDiv.removeClass('success pending').addClass('error').html(`<i class="fas fa-exclamation-circle"></i> ${xhr.responseJSON?.message || 'Transfer failed. Please try again.'}`).show();
-                    toastr.error(xhr.responseJSON?.message || 'Transfer failed');
-                }
+            showLoading('Preparing blockchain transaction...');
+            $('#execute-transfer-btn').prop('disabled', true).html('<span class="admin-loading"></span> Preparing...');
+            wmPrepareTransaction(payload).then(function(response) {
+                if (response.status !== 'success') throw { responseJSON: { message: response.message || 'Transaction preparation failed' } };
+                return wmRunTransactionLifecycle(response.data || {}, function(stage) {
+                    $('#execute-transfer-btn').html(`<span class="admin-loading"></span> ${stage.charAt(0).toUpperCase()+stage.slice(1)}...`);
+                });
+            }).then(function(response) {
+                hideLoading();
+                $('#execute-transfer-btn').prop('disabled', false).html('<i class="fas fa-paper-plane"></i> Execute Transfer');
+                const operation = wmResolveOperation(response);
+                wmTrackOperation(response, 'Transfer');
+                $('#transfer-status-message').removeClass('error pending').addClass('success').text(`Transaction broadcast: ${operation.txHash || operation.hash || 'awaiting chain hash'}. Confirmation status is read from the blockchain.`).show();
+                toastr.success('Transaction broadcast; blockchain confirmation tracking started');
+                resetTransferFormModal();
+                loadTreasurySummary();
+                loadTransferHistory();
+            }).catch(function(xhr) {
+                hideLoading();
+                $('#execute-transfer-btn').prop('disabled', false).html('<i class="fas fa-paper-plane"></i> Execute Transfer');
+                const msg = wmApiError(xhr, 'Blockchain transaction lifecycle failed');
+                $('#transfer-status-message').removeClass('success pending').addClass('error').text(msg).show();
+                toastr.error(msg);
             });
         }
 
@@ -6912,7 +6856,7 @@
             $('#treasury-transfer-form')[0]?.reset();
             $('#transfer-source-wallet').text('Select an asset to view');
             $('#transfer-balance-display').text('0.00000000');
-            $('#transfer-balance-usd').text('$0.00');
+            $('#transfer-balance-usd').text('Live on-chain state');
             $('#copy-source-wallet').hide();
             $('#transfer-status-message').hide().removeClass('success error pending');
             $('#execute-transfer-btn').prop('disabled', true);
@@ -6920,37 +6864,20 @@
             $('#transfer-gas-fee').text('0.00000000');
             $('#transfer-gas-fee-asset').text('-');
             $('#transfer-gas-fee-balance').text('');
-            $('#transfer-gas-fee-usd').text('$0.00');
+            $('#transfer-gas-fee-usd').text('On-chain estimate unavailable');
             $('#transfer-net-amount').text('0.00000000');
             $('#transfer-net-usd').text('$0.00');
         }
 
         function loadTreasurySweepData() {
-            showLoading('Loading sweep data...');
             $.ajax({
-                url: 'https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/treasury/networks',
-                type: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`,
-                    'X-CSRF-TOKEN': csrfToken
-                },
+                url: `${WM_API}/networks`, type: 'GET', headers: wmHeaders(),
                 success: function(response) {
-                    hideLoading();
-                    if (response.status === 'success') {
-                        const networks = response.data.networks || [];
-                        const networkSelect = $('#sweep-network');
-                        networkSelect.empty().append('<option value="">Select Network</option>');
-                        networks.forEach(function(net) {
-                            networkSelect.append(`<option value="${net.id}">${net.name}</option>`);
-                        });
-                    } else {
-                        toastr.error('Failed to load networks');
-                    }
+                    if (response.status !== 'success') return toastr.error(response.message || 'Failed to load networks');
+                    const select = $('#sweep-network').empty().append('<option value="">Select Network</option>');
+                    (response.data?.networks || []).forEach(net => select.append($('<option>').val(net.id || net.networkId).text(net.name || net.id || net.networkId)));
                 },
-                error: function() {
-                    hideLoading();
-                    toastr.error('Failed to load sweep data');
-                }
+                error: function(xhr) { toastr.error(wmApiError(xhr, 'Failed to load sweep networks')); }
             });
         }
 
@@ -6959,97 +6886,79 @@
                 $('#sweep-asset').empty().append('<option value="">Select Asset</option>');
                 $('#sweep-total-wallets').text('0');
                 $('#sweep-total-balance').text('0.00000000');
+                treasuryData.wallets = [];
                 return;
             }
-            showLoading('Loading wallets...');
             $.ajax({
-                url: `https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/treasury/sweep-info?network=${networkId}`,
-                type: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`,
-                    'X-CSRF-TOKEN': csrfToken
-                },
+                url: `${WM_API}/wallets?network=${encodeURIComponent(networkId)}&role=deposit&limit=500`,
+                type: 'GET', headers: wmHeaders(),
                 success: function(response) {
-                    hideLoading();
-                    if (response.status === 'success') {
-                        const data = response.data;
-                        const assetSelect = $('#sweep-asset');
-                        assetSelect.empty().append('<option value="">Select Asset</option>');
-                        const assets = data.assets || [];
-                        assets.forEach(function(asset) {
-                            assetSelect.append(`<option value="${asset}">${asset}</option>`);
-                        });
-
-                        treasuryData.wallets = data.wallets || [];
-                        $('#sweep-total-wallets').text(treasuryData.wallets.length);
-                        const totalBalance = treasuryData.wallets.reduce(function(sum, w) { return sum + (w.balance || 0); }, 0);
-                        $('#sweep-total-balance').text(totalBalance.toFixed(8));
-                        fetchSweepGasFee();
-                    }
+                    if (response.status !== 'success') return toastr.error(response.message || 'Failed to load treasury wallets');
+                    const wallets = response.data?.wallets || [];
+                    treasuryData.wallets = wallets.map(w => Object.assign({}, w, { id: wmWalletId(w), address: wmWalletAddress(w), balance: 0 }));
+                    const assets = [...new Set(treasuryData.wallets.map(w => w.asset || w.coin || w.assetSymbol).filter(Boolean))];
+                    const assetSelect = $('#sweep-asset').empty().append('<option value="">Select Asset</option>');
+                    assets.forEach(a => assetSelect.append($('<option>').val(a).text(a)));
+                    loadSweepWalletsByAsset($('#sweep-asset').val());
                 },
-                error: function() {
-                    hideLoading();
-                    toastr.error('Failed to load wallets');
-                }
+                error: function(xhr) { toastr.error(wmApiError(xhr, 'Failed to load sweep wallets')); }
             });
         }
 
         function loadSweepWalletsByAsset(assetSymbol) {
             if (!assetSymbol) return;
-            const networkId = $('#sweep-network').val();
-            if (!networkId) return;
-
-            const filtered = treasuryData.wallets.filter(function(w) { return w.asset === assetSymbol; });
-            $('#sweep-total-wallets').text(filtered.length);
-            const totalBalance = filtered.reduce(function(sum, w) { return sum + (w.balance || 0); }, 0);
-            $('#sweep-total-balance').text(totalBalance.toFixed(8));
-            fetchSweepGasFee();
-            validateSweepForm();
+            const selected = treasuryData.wallets.filter(w => (w.asset || w.coin || w.assetSymbol) === assetSymbol);
+            const stateRequests = selected.map(function(wallet) {
+                return wmFetchWalletState(wallet.id, true).then(function(state) {
+                    const chain = state?.chainState || state?.chain || state || {};
+                    wallet.balance = Number(chain.spendableBalance ?? chain.confirmedBalance ?? chain.balance ?? 0) || 0;
+                    wallet.chainState = chain;
+                    return wallet;
+                }).catch(function() { wallet.balance = 0; return wallet; });
+            });
+            $.when.apply($, stateRequests).always(function() {
+                const valid = selected.filter(w => w.balance > 0);
+                $('#sweep-total-wallets').text(valid.length);
+                const totalBalance = valid.reduce((sum, w) => sum + w.balance, 0);
+                $('#sweep-total-balance').text(totalBalance.toFixed(8));
+                fetchSweepGasFee();
+                validateSweepForm();
+            });
         }
 
         function fetchSweepGasFee() {
             const asset = $('#sweep-asset').val();
             const destination = $('#sweep-destination-input').val().trim();
             const totalBalance = parseFloat($('#sweep-total-balance').text()) || 0;
-
-            if (!asset || !destination || totalBalance <= 0) {
+            const walletIds = (treasuryData.wallets || []).filter(w => w.balance > 0).map(w => w.id);
+            if (!asset || !destination || totalBalance <= 0 || !walletIds.length) {
                 $('#sweep-gas-fee').text('0.00000000');
-                $('#sweep-gas-fee-usd').text('$0.00');
+                $('#sweep-gas-fee-usd').text('On-chain estimate unavailable');
                 $('#sweep-net-amount').text('0.00000000');
-                $('#sweep-net-usd').text('$0.00');
+                $('#sweep-net-usd').text('Chain amount only');
                 return;
             }
-
-            $.ajax({
-                url: `https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/treasury/estimate-gas`,
-                type: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify({
-                    networkId: $('#sweep-network').val(),
-                    asset: asset,
-                    amount: totalBalance,
-                    destinationAddress: destination
-                }),
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`,
-                    'X-CSRF-TOKEN': csrfToken
-                },
-                success: function(response) {
-                    if (response.status === 'success') {
-                        const data = response.data;
-                        $('#sweep-gas-fee').text((data.gasFee || 0).toFixed(8));
-                        $('#sweep-gas-fee-usd').text('$' + (data.gasFeeUsd || 0).toFixed(2));
-                        const netAmount = Math.max(0, totalBalance - (data.gasFee || 0));
-                        $('#sweep-net-amount').text(netAmount.toFixed(8));
-                        const usdValue = data.gasFeeUsd || 0;
-                        const usdPerCoin = usdValue / (data.gasFee || 1);
-                        $('#sweep-net-usd').text('$' + (netAmount * usdPerCoin).toFixed(2));
-                    }
-                },
-                error: function() {
-                    $('#sweep-gas-fee').text('0.00000000');
-                    $('#sweep-gas-fee-usd').text('$0.00');
+            wmEstimateFee({
+                operationType: 'sweep',
+                walletIds,
+                networkId: $('#sweep-network').val(),
+                asset,
+                amount: String(totalBalance),
+                destinationAddress: destination
+            }).done(function(response) {
+                if (response.status === 'success') {
+                    const data = response.data || {};
+                    const fee = Number(data.gasFee ?? data.estimatedFee ?? 0) || 0;
+                    $('#sweep-gas-fee').text(wmFormatAmount(fee));
+                    $('#sweep-gas-fee-usd').text('RPC estimate');
+                    $('#sweep-net-amount').text(wmFormatAmount(Math.max(0, totalBalance - fee)));
+                    $('#sweep-net-usd').text('Chain amount only');
                 }
+            }).fail(function(xhr) {
+                $('#sweep-gas-fee').text('0.00000000');
+                $('#sweep-gas-fee-usd').text('On-chain estimate unavailable');
+                $('#sweep-net-amount').text('0.00000000');
+                $('#sweep-net-usd').text('Chain amount only');
             });
         }
 
@@ -7082,61 +6991,38 @@
 
         function executeTreasurySweep() {
             if (!validateSweepForm()) return;
-
-            const data = {
+            const eligibleWallets = (treasuryData.wallets || []).filter(w => w.balance > (parseFloat($('#sweep-min-balance').val()) || 0));
+            const payload = {
+                operationType: 'sweep',
                 networkId: $('#sweep-network').val(),
                 asset: $('#sweep-asset').val(),
                 destinationAddress: $('#sweep-destination-input').val().trim(),
-                minBalance: parseFloat($('#sweep-min-balance').val()) || 0,
+                minBalance: String(parseFloat($('#sweep-min-balance').val()) || 0),
+                walletIds: eligibleWallets.map(w => w.id),
                 includeAllWallets: true
             };
-
-            showLoading('Executing sweep...');
-            $('#execute-sweep-btn').prop('disabled', true).html('<span class="admin-loading"></span> Sweeping...');
-
-            $.ajax({
-                url: 'https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/treasury/sweep',
-                type: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify(data),
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`,
-                    'X-CSRF-TOKEN': csrfToken
-                },
-                success: function(response) {
-                    hideLoading();
-                    $('#execute-sweep-btn').prop('disabled', false).html('<i class="fas fa-broom"></i> Execute Sweep');
-
-                    if (response.status === 'success') {
-                        const result = response.data;
-                        wmTrackOperation(result, 'Sweep');
-                        const statusDiv = $('#sweep-status-message');
-                        statusDiv.removeClass('error pending').addClass('success').html(`
-                            <i class="fas fa-check-circle"></i>
-                            <strong>Sweep request accepted</strong><br>
-                            Wallets Swept: ${result.walletsSwept || 0}<br>
-                            Total Amount: ${result.totalAmount || 0} ${result.asset}<br>
-                            Tx Count: ${result.transactionCount || 0}
-                            ${result.txHashes ? `<br>Tx Hashes: ${result.txHashes.join(', ')}` : ''}
-                        `).show();
-
-                        toastr.success(`Sweep completed: ${result.walletsSwept || 0} wallets swept`);
-                        resetSweepForm();
-                        loadTreasurySummary();
-                        loadTransferHistory();
-                    } else {
-                        const statusDiv = $('#sweep-status-message');
-                        statusDiv.removeClass('success pending').addClass('error').html(`<i class="fas fa-exclamation-circle"></i> ${response.message || 'Sweep failed'}`).show();
-                        toastr.error(response.message || 'Sweep failed');
-                    }
-                },
-                error: function(xhr) {
-                    hideLoading();
-                    $('#execute-sweep-btn').prop('disabled', false).html('<i class="fas fa-broom"></i> Execute Sweep');
-                    const statusDiv = $('#sweep-status-message');
-                    statusDiv.removeClass('success pending').addClass('error').html(`<i class="fas fa-exclamation-circle"></i> ${xhr.responseJSON?.message || 'Sweep failed. Please try again.'}`).show();
-                    toastr.error(xhr.responseJSON?.message || 'Sweep failed');
-                }
+            showLoading('Preparing blockchain sweep...');
+            $('#execute-sweep-btn').prop('disabled', true).html('<span class="admin-loading"></span> Preparing...');
+            wmPrepareTransaction(payload).then(function(response) {
+                if (response.status !== 'success') throw { responseJSON: { message: response.message || 'Sweep preparation failed' } };
+                return wmRunTransactionLifecycle(response.data || {}, function(stage) {
+                    $('#execute-sweep-btn').html(`<span class="admin-loading"></span> ${stage.charAt(0).toUpperCase()+stage.slice(1)}...`);
+                });
+            }).then(function(response) {
+                hideLoading();
+                $('#execute-sweep-btn').prop('disabled', false).html('<i class="fas fa-broom"></i> Execute Sweep');
+                const result = wmResolveOperation(response);
+                wmTrackOperation(response, 'Sweep');
+                $('#sweep-status-message').removeClass('error pending').addClass('success').text(`Sweep broadcast. ${result.txHash || result.hash || 'Transaction hashes will be indexed from chain.'}`).show();
+                toastr.success('Sweep broadcast; blockchain confirmation tracking started');
+                resetSweepForm();
+                loadTreasurySummary();
+            }).catch(function(xhr) {
+                hideLoading();
+                $('#execute-sweep-btn').prop('disabled', false).html('<i class="fas fa-broom"></i> Execute Sweep');
+                const msg = wmApiError(xhr, 'Blockchain sweep lifecycle failed');
+                $('#sweep-status-message').removeClass('success pending').addClass('error').text(msg).show();
+                toastr.error(msg);
             });
         }
 
@@ -7154,65 +7040,29 @@
         }
 
         function loadTreasuryWithdrawData() {
-            showLoading('Loading withdrawal data...');
             $.ajax({
-                url: 'https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/treasury/networks',
-                type: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`,
-                    'X-CSRF-TOKEN': csrfToken
-                },
+                url: `${WM_API}/networks`, type: 'GET', headers: wmHeaders(),
                 success: function(response) {
-                    hideLoading();
-                    if (response.status === 'success') {
-                        const networks = response.data.networks || [];
-                        const networkSelect = $('#withdraw-network');
-                        networkSelect.empty().append('<option value="">Select Network</option>');
-                        networks.forEach(function(net) {
-                            networkSelect.append(`<option value="${net.id}">${net.name}</option>`);
-                        });
-                    } else {
-                        toastr.error('Failed to load networks');
-                    }
+                    if (response.status !== 'success') return toastr.error(response.message || 'Failed to load networks');
+                    const select = $('#withdraw-network').empty().append('<option value="">Select Network</option>');
+                    (response.data?.networks || []).forEach(net => select.append($('<option>').val(net.id || net.networkId).text(net.name || net.id || net.networkId)));
                 },
-                error: function() {
-                    hideLoading();
-                    toastr.error('Failed to load withdrawal data');
-                }
+                error: function(xhr) { toastr.error(wmApiError(xhr, 'Failed to load withdrawal networks')); }
             });
         }
 
         function loadWithdrawAssets(networkId) {
-            if (!networkId) {
-                $('#withdraw-asset').empty().append('<option value="">Select Asset</option>');
-                return;
-            }
-            showLoading('Loading assets...');
+            if (!networkId) { $('#withdraw-asset').empty().append('<option value="">Select Asset</option>'); return; }
             $.ajax({
-                url: `https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/treasury/assets?network=${networkId}`,
-                type: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`,
-                    'X-CSRF-TOKEN': csrfToken
-                },
+                url: `${WM_API}/assets?network=${encodeURIComponent(networkId)}`, type: 'GET', headers: wmHeaders(),
                 success: function(response) {
-                    hideLoading();
-                    if (response.status === 'success') {
-                        const assets = (response.data.assets || []).filter(asset => asset.supportsOutgoing);
-                        const assetSelect = $('#withdraw-asset');
-                        assetSelect.empty().append('<option value="">Select Asset</option>');
-                        if (assets.length === 0) {
-                            assetSelect.append('<option value="" disabled>No configured signer for outgoing withdrawals</option>');
-                        }
-                        assets.forEach(function(asset) {
-                            assetSelect.append(`<option value="${asset.symbol}" data-balance="${asset.balance}">${asset.symbol} (${asset.balance.toFixed(8)})</option>`);
-                        });
-                    }
+                    if (response.status !== 'success') return toastr.error(response.message || 'Failed to load assets');
+                    const assets = (response.data?.assets || []).filter(asset => asset.supportsOutgoing !== false);
+                    const select = $('#withdraw-asset').empty().append('<option value="">Select Asset</option>');
+                    if (!assets.length) select.append('<option value="" disabled>No outgoing asset configured</option>');
+                    assets.forEach(asset => select.append($('<option>').val(asset.symbol || asset.id).text(asset.symbol || asset.name || asset.id)));
                 },
-                error: function() {
-                    hideLoading();
-                    toastr.error('Failed to load assets');
-                }
+                error: function(xhr) { toastr.error(wmApiError(xhr, 'Failed to load withdrawal assets')); }
             });
         }
 
@@ -7220,101 +7070,84 @@
             if (!assetSymbol) {
                 $('#withdraw-from-wallet').empty().append('<option value="">Select Source Wallet</option>');
                 $('#withdraw-balance-value').text('0.00000000');
-                $('#withdraw-balance-usd').text('$0.00');
+                $('#withdraw-balance-usd').text('Live on-chain state');
+                wmSelectedWithdrawWallet = null;
                 return;
             }
             const networkId = $('#withdraw-network').val();
             if (!networkId) return;
-
-            showLoading('Loading wallets...');
             $.ajax({
-                url: `https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/treasury/wallets?network=${networkId}&asset=${assetSymbol}`,
-                type: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`,
-                    'X-CSRF-TOKEN': csrfToken
-                },
+                url: `${WM_API}/wallets?network=${encodeURIComponent(networkId)}&asset=${encodeURIComponent(assetSymbol)}&role=treasury&outgoing=true&limit=100`,
+                type: 'GET', headers: wmHeaders(),
                 success: function(response) {
-                    hideLoading();
-                    if (response.status === 'success') {
-                        const wallets = response.data.wallets || [];
-                        const walletSelect = $('#withdraw-from-wallet');
-                        walletSelect.empty().append('<option value="">Select Source Wallet</option>');
-                        wallets.forEach(function(w) {
-                            walletSelect.append(`<option value="${w.address}" data-balance="${w.balance}" data-usd-value="${w.usdValue || 0}">${w.address.substring(0, 20)}... (${w.balance.toFixed(8)})</option>`);
-                        });
-                    }
+                    if (response.status !== 'success') return toastr.error(response.message || 'Failed to load source wallets');
+                    const wallets = response.data?.wallets || [];
+                    const select = $('#withdraw-from-wallet').empty().append('<option value="">Select Source Wallet</option>');
+                    wallets.forEach(function(w) {
+                        const id = wmWalletId(w);
+                        select.append($('<option>').val(id || '').attr('data-address', wmWalletAddress(w)).text((wmWalletAddress(w) || id || 'Wallet').slice(0, 28) + ((wmWalletAddress(w) || '').length > 28 ? '...' : '')));
+                    });
                 },
-                error: function() {
-                    hideLoading();
-                    toastr.error('Failed to load wallets');
-                }
+                error: function(xhr) { toastr.error(wmApiError(xhr, 'Failed to load source wallets')); }
             });
         }
 
-        function loadWithdrawBalance(walletAddress) {
-            if (!walletAddress) {
+        function loadWithdrawBalance(walletId) {
+            if (!walletId) {
+                wmSelectedWithdrawWallet = null;
                 $('#withdraw-balance-value').text('0.00000000');
-                $('#withdraw-balance-usd').text('$0.00');
+                $('#withdraw-balance-usd').text('Live on-chain state');
+                validateWithdrawForm();
                 return;
             }
             const selected = $('#withdraw-from-wallet option:selected');
-            const balance = parseFloat(selected.data('balance')) || 0;
-            const balanceUsd = parseFloat(selected.data('usdValue')) || 0;
-            $('#withdraw-balance-value').text(balance.toFixed(8));
-            $('#withdraw-balance-usd').text('$' + balanceUsd.toFixed(2));
-            fetchWithdrawGasFee();
-            validateWithdrawForm();
+            const address = selected.attr('data-address') || '';
+            wmFetchWalletState(walletId, true).then(function(state) {
+                const chain = state?.chainState || state?.chain || state || {};
+                wmSelectedWithdrawWallet = { id: walletId, address, ...chain };
+                $('#withdraw-balance-value').text(wmFormatAmount(chain.spendableBalance ?? chain.confirmedBalance ?? chain.balance ?? 0));
+                $('#withdraw-balance-usd').text('Live on-chain balance');
+                fetchWithdrawGasFee();
+                validateWithdrawForm();
+            }).catch(function(xhr) { toastr.error(wmApiError(xhr, 'Failed to fetch live source-wallet balance')); });
         }
 
         function fetchWithdrawGasFee() {
             const asset = $('#withdraw-asset').val();
             const destination = $('#withdraw-destination-input').val().trim();
             const amount = parseFloat($('#withdraw-amount-input').val()) || 0;
-
-            if (!asset || !destination || amount <= 0) {
+            const walletId = wmSelectedWithdrawWallet?.id;
+            if (!asset || !destination || amount <= 0 || !walletId) {
                 $('#withdraw-gas-fee').text('0.00000000');
-                $('#withdraw-gas-fee-usd').text('$0.00');
+                $('#withdraw-gas-fee-asset').text('-');
+                $('#withdraw-gas-fee-balance').text('');
+                $('#withdraw-gas-fee-usd').text('On-chain estimate unavailable');
                 $('#withdraw-net-amount').text('0.00000000');
-                $('#withdraw-net-usd').text('$0.00');
+                $('#withdraw-net-usd').text('Chain amount only');
                 return;
             }
-
-            $.ajax({
-                url: `https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/treasury/estimate-gas`,
-                type: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify({
-                    networkId: $('#withdraw-network').val(),
-                    asset: asset,
-                    amount: amount,
-                    destinationAddress: destination
-                }),
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`,
-                    'X-CSRF-TOKEN': csrfToken
-                },
-                success: function(response) {
-                    if (response.status === 'success') {
-                        const data = response.data;
-                        $('#withdraw-gas-fee').text((data.gasFee || 0).toFixed(8));
-                        $('#withdraw-gas-fee-asset').text(data.feeAsset || asset);
-                        $('#withdraw-gas-fee-balance').text(`Available: ${(data.feeBalance || 0).toFixed(8)} ${data.feeAsset || asset}`);
-                        $('#withdraw-gas-fee-usd').text('$' + (data.gasFeeUsd || 0).toFixed(2));
-                        const netAmount = amount;
-                        $('#withdraw-net-amount').text(netAmount.toFixed(8));
-                        const balance = parseFloat($('#withdraw-balance-value').text()) || 0;
-                        const balanceUsd = parseFloat($('#withdraw-balance-usd').text().replace('$', '')) || 0;
-                        const usdPerCoin = balance > 0 ? balanceUsd / balance : 0;
-                        $('#withdraw-net-usd').text('$' + (netAmount * usdPerCoin).toFixed(2));
-                    }
-                },
-                error: function() {
-                    $('#withdraw-gas-fee').text('0.00000000');
-                    $('#withdraw-gas-fee-asset').text('Unavailable');
-                    $('#withdraw-gas-fee-balance').text('');
-                    $('#withdraw-gas-fee-usd').text('$0.00');
+            wmEstimateFee({
+                walletId,
+                networkId: $('#withdraw-network').val(),
+                asset,
+                amount: String(amount),
+                destinationAddress: destination
+            }).done(function(response) {
+                if (response.status === 'success') {
+                    const data = response.data || {};
+                    $('#withdraw-gas-fee').text(wmFormatAmount(data.gasFee ?? data.estimatedFee ?? 0));
+                    $('#withdraw-gas-fee-asset').text(data.feeAsset || data.feeCurrency || asset);
+                    $('#withdraw-gas-fee-balance').text(data.feeBalance != null ? `Available: ${wmFormatAmount(data.feeBalance)} ${data.feeAsset || data.feeCurrency || asset}` : 'Live RPC fee balance');
+                    $('#withdraw-gas-fee-usd').text('RPC estimate');
+                    $('#withdraw-net-amount').text(wmFormatAmount(amount));
+                    $('#withdraw-net-usd').text('Chain amount only');
                 }
+            }).fail(function(xhr) {
+                $('#withdraw-gas-fee').text('0.00000000');
+                $('#withdraw-gas-fee-asset').text('Unavailable');
+                $('#withdraw-gas-fee-balance').text('');
+                $('#withdraw-gas-fee-usd').text('On-chain estimate unavailable');
+                if (destination) toastr.warning(wmApiError(xhr, 'Unable to estimate network fee'));
             });
         }
 
@@ -7330,98 +7163,67 @@
             const confirmed = $('#withdraw-confirm-check').is(':checked');
             const balance = parseFloat($('#withdraw-balance-value').text()) || 0;
             const gasFee = parseFloat($('#withdraw-gas-fee').text()) || 0;
-            const feeBalance = parseFloat($('#withdraw-gas-fee-balance').text().replace(/^Available:\s*/, '')) || 0;
             const feeAsset = $('#withdraw-gas-fee-asset').text();
-
-            let valid = true;
-            let message = '';
-
-            if (!asset) { valid = false; message = 'Please select an asset'; }
-            else if (!wallet) { valid = false; message = 'Please select a source wallet'; }
+            let valid = true, message = '';
+            if (!wmSelectedWithdrawWallet?.id || !wallet) { valid = false; message = 'Select a source wallet with live on-chain state'; }
+            else if (!asset) { valid = false; message = 'Please select an asset'; }
             else if (!amount || amount <= 0) { valid = false; message = 'Please enter a valid amount'; }
-            else if (amount > balance) { valid = false; message = `Amount exceeds available balance (${balance.toFixed(8)})`; }
-            else if (feeAsset === asset && amount + gasFee > balance) { valid = false; message = `Amount plus network fee exceeds available balance (${balance.toFixed(8)})`; }
-            else if (feeAsset && feeAsset !== 'Unavailable' && feeAsset !== asset && gasFee > feeBalance) { valid = false; message = `Insufficient ${feeAsset} balance for network fees`; }
+            else if (amount > balance) { valid = false; message = 'Amount exceeds live on-chain spendable balance'; }
+            else if (feeAsset === asset && amount + gasFee > balance) { valid = false; message = 'Amount plus network fee exceeds live on-chain spendable balance'; }
             else if (!destination || destination.length < 10) { valid = false; message = 'Please enter a valid destination address'; }
             else if (!confirmed) { valid = false; message = 'Please confirm the withdrawal'; }
-
-            $('#execute-withdraw-btn').prop('disabled', !valid);
-            if (!valid && message) {
-                $('#execute-withdraw-btn').attr('title', message);
-            } else {
-                $('#execute-withdraw-btn').removeAttr('title');
-            }
+            $('#execute-withdraw-btn').prop('disabled', !valid).attr('title', valid ? '' : message);
             return valid;
         }
 
         function executeTreasuryWithdraw() {
             if (!validateWithdrawForm()) return;
-
-            const data = {
+            const payload = {
+                walletId: wmSelectedWithdrawWallet.id,
                 networkId: $('#withdraw-network').val(),
                 asset: $('#withdraw-asset').val(),
-                amount: parseFloat($('#withdraw-amount-input').val()),
+                amount: String(parseFloat($('#withdraw-amount-input').val())),
                 destinationAddress: $('#withdraw-destination-input').val().trim(),
                 memo: $('#withdraw-memo-input').val().trim(),
                 notes: $('#withdraw-notes-input').val().trim()
             };
-
-            showLoading('Executing withdrawal...');
-            $('#execute-withdraw-btn').prop('disabled', true).html('<span class="admin-loading"></span> Processing...');
-
-            $.ajax({
-                url: 'https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/treasury/withdraw',
-                type: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify(data),
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`,
-                    'X-CSRF-TOKEN': csrfToken
-                },
-                success: function(response) {
-                    hideLoading();
-                    $('#execute-withdraw-btn').prop('disabled', false).html('<i class="fas fa-arrow-up"></i> Execute Withdrawal');
-
-                    if (response.status === 'success') {
-                        const result = response.data;
-                        const operation = result.withdrawal || result.transaction || result;
-                        wmTrackOperation(result, 'Withdrawal');
-                        const statusDiv = $('#withdraw-status-message');
-                        statusDiv.removeClass('error pending').addClass('success').text(
-                            `Withdrawal accepted: ${operation.amount || 0} ${operation.asset || ''}; tx ${operation.txHash || 'awaiting chain indexing'}; fee ${operation.fee || 0} ${operation.feeAsset || operation.asset || ''}`
-                        ).show();
-
-                        toastr.success(`Withdrawal of ${operation.amount || 0} ${operation.asset || ''} accepted and is being tracked`);
-                        resetWithdrawForm();
-                        loadTreasurySummary();
-                        loadTransferHistory();
-                    } else {
-                        const statusDiv = $('#withdraw-status-message');
-                        statusDiv.removeClass('success pending').addClass('error').html(`<i class="fas fa-exclamation-circle"></i> ${response.message || 'Withdrawal failed'}`).show();
-                        toastr.error(response.message || 'Withdrawal failed');
-                    }
-                },
-                error: function(xhr) {
-                    hideLoading();
-                    $('#execute-withdraw-btn').prop('disabled', false).html('<i class="fas fa-arrow-up"></i> Execute Withdrawal');
-                    const statusDiv = $('#withdraw-status-message');
-                    statusDiv.removeClass('success pending').addClass('error').html(`<i class="fas fa-exclamation-circle"></i> ${xhr.responseJSON?.message || 'Withdrawal failed. Please try again.'}`).show();
-                    toastr.error(xhr.responseJSON?.message || 'Withdrawal failed');
-                }
+            showLoading('Preparing blockchain withdrawal...');
+            $('#execute-withdraw-btn').prop('disabled', true).html('<span class="admin-loading"></span> Preparing...');
+            wmPrepareTransaction(Object.assign({ operationType: 'withdrawal' }, payload)).then(function(response) {
+                if (response.status !== 'success') throw { responseJSON: { message: response.message || 'Withdrawal preparation failed' } };
+                return wmRunTransactionLifecycle(response.data || {}, function(stage) {
+                    $('#execute-withdraw-btn').html(`<span class="admin-loading"></span> ${stage.charAt(0).toUpperCase()+stage.slice(1)}...`);
+                });
+            }).then(function(response) {
+                hideLoading();
+                $('#execute-withdraw-btn').prop('disabled', false).html('<i class="fas fa-arrow-up"></i> Execute Withdrawal');
+                const operation = wmResolveOperation(response);
+                wmTrackOperation(response, 'Withdrawal');
+                $('#withdraw-status-message').removeClass('error pending').addClass('success').text(`Transaction broadcast: ${operation.txHash || operation.hash || 'awaiting chain hash'}. Confirmation is tracked from blockchain state.`).show();
+                toastr.success('Withdrawal broadcast; blockchain confirmation tracking started');
+                resetWithdrawForm();
+                loadTreasurySummary();
+                loadTransferHistory();
+            }).catch(function(xhr) {
+                hideLoading();
+                $('#execute-withdraw-btn').prop('disabled', false).html('<i class="fas fa-arrow-up"></i> Execute Withdrawal');
+                const msg = wmApiError(xhr, 'Blockchain withdrawal lifecycle failed');
+                $('#withdraw-status-message').removeClass('success pending').addClass('error').text(msg).show();
+                toastr.error(msg);
             });
         }
 
         function resetWithdrawForm() {
             $('#treasury-withdraw-form')[0]?.reset();
             $('#withdraw-balance-value').text('0.00000000');
-            $('#withdraw-balance-usd').text('$0.00');
+            $('#withdraw-balance-usd').text('Live on-chain state');
             $('#withdraw-status-message').hide().removeClass('success error pending');
             $('#execute-withdraw-btn').prop('disabled', true);
             $('#withdraw-confirm-check').prop('checked', false);
             $('#withdraw-gas-fee').text('0.00000000');
             $('#withdraw-gas-fee-asset').text('-');
             $('#withdraw-gas-fee-balance').text('');
-            $('#withdraw-gas-fee-usd').text('$0.00');
+            $('#withdraw-gas-fee-usd').text('On-chain estimate unavailable');
             $('#withdraw-net-amount').text('0.00000000');
             $('#withdraw-net-usd').text('$0.00');
         }
@@ -9494,21 +9296,199 @@
         }
 
         function wmTrackOperation(payload, operationType) {
-            const operation = payload?.transfer || payload?.withdrawal || payload?.transaction || payload || {};
+            const operation = payload?.transfer || payload?.withdrawal || payload?.transaction || payload?.operation || payload || {};
+            const operationId = operation.operationId || operation.id || payload?.operationId || '';
+            const txHash = operation.txHash || operation.hash || payload?.txHash || '';
             const row = $('<div>').addClass('wm-operation-row');
             row.append($('<strong>').text(operationType));
             row.append($('<span>').text(`${operation.amount || '0'} ${operation.asset || ''}`.trim()));
-            row.append($('<span>').text(operation.txHash || 'Awaiting chain indexing'));
-            row.append($('<span>').text(operation.status || payload?.broadcastStatus || 'pending'));
+            row.append($('<span>').text(txHash || 'Awaiting blockchain broadcast'));
+            row.append($('<span>').text(operation.status || payload?.broadcastStatus || 'broadcast_pending'));
+            if (operationId) row.attr('data-operation-id', operationId);
             const list = $('#wm-operation-list');
             list.find('.wm-empty').remove();
             list.prepend(row);
-            setWalletRealtimeStatus('syncing', 'Treasury transaction broadcast; requesting index refresh');
-            $.ajax({
-                url: 'https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/sync',
-                type: 'POST',
-                headers: { 'Authorization': `Bearer ${adminToken}`, 'X-CSRF-TOKEN': csrfToken }
+            setWalletRealtimeStatus('healthy', txHash ? 'Blockchain transaction broadcast; waiting for chain confirmation' : 'Transaction lifecycle started');
+            loadWalletTransactions();
+        }
+
+        /* ============================================================
+           WALLET MANAGEMENT — CHAIN-TRUTH API CONTRACT
+           ------------------------------------------------------------
+           Database responsibilities:
+             - user <-> address relationship
+             - wallet/network/asset metadata
+             - labels, roles, status and audit metadata
+
+           Blockchain/RPC responsibilities:
+             - balances and spendable balances
+             - gas/fee estimation
+             - nonce/UTXO state
+             - transaction discovery/status/confirmations
+             - transaction preparation and broadcast
+
+           Signer responsibilities:
+             - signing only; private keys/seeds NEVER enter this page
+
+           Expected backend endpoints:
+             GET  /wallets
+             GET  /wallets/:walletId/state
+             GET  /networks
+             GET  /assets?network=...
+             GET  /transactions
+             GET  /transactions/:txHash
+             POST /fees/estimate
+             POST /transactions/prepare
+             POST /transactions/:operationId/approve
+             POST /transactions/:operationId/sign
+             POST /transactions/:operationId/broadcast
+             POST /sync
+
+           A cached/indexed transaction may be returned by the API, but
+           chain/RPC state is authoritative whenever state is available.
+           ============================================================ */
+        const WM_API = 'https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management';
+        const WM_CHAIN_STATE_TTL = 15000;
+        const wmChainStateCache = new Map();
+        const wmOperationCache = new Map();
+        let wmSelectedTransferWallet = null;
+        let wmSelectedWithdrawWallet = null;
+
+        function wmHeaders(extra) {
+            return Object.assign({
+                'Authorization': `Bearer ${adminToken}`,
+                'X-CSRF-TOKEN': csrfToken
+            }, extra || {});
+        }
+
+        function wmApiError(xhr, fallback) {
+            return xhr?.responseJSON?.message || xhr?.responseJSON?.error || fallback || 'Wallet operation failed';
+        }
+
+        function wmWalletId(wallet) {
+            return wallet?.id || wallet?._id || wallet?.walletId || null;
+        }
+
+        function wmWalletAddress(wallet) {
+            return wallet?.address || wallet?.walletAddress || '';
+        }
+
+        function wmFormatAmount(value) {
+            if (value === null || value === undefined || value === '') return '0';
+            const n = Number(value);
+            return Number.isFinite(n) ? n.toFixed(8) : String(value);
+        }
+
+        function wmApplyChainState(state, target) {
+            const chain = state?.chainState || state?.chain || state || {};
+            if (!target) return chain;
+
+            target.balance = chain.balance ?? chain.confirmedBalance ?? chain.availableBalance ?? 0;
+            target.confirmedBalance = chain.confirmedBalance ?? chain.balance ?? 0;
+            target.unconfirmedBalance = chain.unconfirmedBalance ?? 0;
+            target.spendableBalance = chain.spendableBalance ?? chain.availableBalance ?? chain.confirmedBalance ?? chain.balance ?? 0;
+            target.blockNumber = chain.blockNumber ?? chain.blockHeight ?? null;
+            target.confirmations = chain.confirmations ?? 0;
+            target.lastUpdated = chain.lastUpdated || chain.fetchedAt || new Date().toISOString();
+            return chain;
+        }
+
+        function wmFetchWalletState(walletId, force) {
+            if (!walletId) return $.Deferred().reject().promise();
+            const cached = wmChainStateCache.get(walletId);
+            if (!force && cached && Date.now() - cached.at < WM_CHAIN_STATE_TTL) {
+                return $.Deferred().resolve(cached.data).promise();
+            }
+            return $.ajax({
+                url: `${WM_API}/wallets/${encodeURIComponent(walletId)}/state`,
+                type: 'GET',
+                headers: wmHeaders()
+            }).then(function(response) {
+                const data = response?.data || {};
+                wmChainStateCache.set(walletId, { at: Date.now(), data });
+                return data;
             });
+        }
+
+        function wmEstimateFee(payload) {
+            return $.ajax({
+                url: `${WM_API}/fees/estimate`,
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(payload),
+                headers: wmHeaders()
+            });
+        }
+
+        function wmPrepareTransaction(payload) {
+            return $.ajax({
+                url: `${WM_API}/transactions/prepare`,
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(payload),
+                headers: wmHeaders()
+            });
+        }
+
+        function wmApproveTransaction(operationId) {
+            return $.ajax({
+                url: `${WM_API}/transactions/${encodeURIComponent(operationId)}/approve`,
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({}),
+                headers: wmHeaders()
+            });
+        }
+
+        function wmSignTransaction(operationId) {
+            return $.ajax({
+                url: `${WM_API}/transactions/${encodeURIComponent(operationId)}/sign`,
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({}),
+                headers: wmHeaders()
+            });
+        }
+
+        function wmBroadcastTransaction(operationId) {
+            return $.ajax({
+                url: `${WM_API}/transactions/${encodeURIComponent(operationId)}/broadcast`,
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({}),
+                headers: wmHeaders()
+            });
+        }
+
+        function wmRunTransactionLifecycle(payload, ui) {
+            const operationId = payload?.operationId || payload?.id || payload?.operation?.operationId;
+            if (!operationId) return $.Deferred().reject({ responseJSON: { message: 'Backend did not return operationId' } }).promise();
+
+            wmOperationCache.set(operationId, { ...payload, operationId, state: 'prepared' });
+            if (ui) ui('prepared', payload);
+
+            const approval = payload?.approvalRequired === false ? $.Deferred().resolve({ status: 'success', data: payload }).promise() : wmApproveTransaction(operationId);
+            return approval.then(function(approvalResponse) {
+                const approvalData = approvalResponse?.data || {};
+                wmOperationCache.set(operationId, Object.assign({}, wmOperationCache.get(operationId), approvalData, { state: 'approved' }));
+                if (ui) ui('approved', approvalResponse);
+                return wmSignTransaction(operationId);
+            }).then(function(signResponse) {
+                const signData = signResponse?.data || {};
+                wmOperationCache.set(operationId, Object.assign({}, wmOperationCache.get(operationId), signData, { state: 'signed' }));
+                if (ui) ui('signed', signResponse);
+                return wmBroadcastTransaction(operationId);
+            }).then(function(broadcastResponse) {
+                const broadcastData = broadcastResponse?.data || {};
+                wmOperationCache.set(operationId, Object.assign({}, wmOperationCache.get(operationId), broadcastData, { state: 'broadcast' }));
+                if (ui) ui('broadcast', broadcastResponse);
+                return broadcastResponse;
+            });
+        }
+
+        function wmResolveOperation(response) {
+            const data = response?.data || {};
+            return data.transfer || data.withdrawal || data.transaction || data.operation || data;
         }
 
         function initWalletRealtime() {
@@ -9531,48 +9511,51 @@
                 transports: ['websocket', 'polling']
             });
             walletManagementSocket.on('connect', function() {
-                setWalletRealtimeStatus('connecting', 'Authorizing treasury feed');
+                setWalletRealtimeStatus('connecting', 'Authorizing blockchain event feed');
                 walletManagementSocket.emit('subscribe_wallet_management');
             });
             walletManagementSocket.on('disconnect', function() {
-                setWalletRealtimeStatus('disconnected', 'Realtime connection lost');
+                setWalletRealtimeStatus('disconnected', 'Blockchain realtime connection lost');
             });
             walletManagementSocket.on('wallet_management_initial', function(payload) {
                 const lastSync = payload?.lastSuccessfulSyncAt;
                 if (lastSync) $('#wm-last-sync').text(formatActivityTime(lastSync));
                 const states = payload?.syncStates || [];
                 const healthy = states.length > 0 && states.every(state => state.status === 'healthy');
-                setWalletRealtimeStatus(healthy ? 'healthy' : 'degraded', `${states.length} treasury wallet sync state(s)`);
+                setWalletRealtimeStatus(healthy ? 'healthy' : 'degraded', `${states.length} blockchain watcher state(s)`);
                 refreshWalletManagementView();
             });
-            walletManagementSocket.on('wallet_management_transaction', function() {
-                setWalletRealtimeStatus('healthy', 'Treasury chain activity received');
+            walletManagementSocket.on('wallet_management_transaction', function(payload) {
+                const tx = payload?.transaction || payload || {};
+                const walletId = tx.walletId || tx.sourceWalletId || tx.destinationWalletId;
+                if (walletId) wmChainStateCache.delete(walletId);
+                setWalletRealtimeStatus('healthy', `Blockchain activity received${tx.txHash ? `: ${tx.txHash}` : ''}`);
                 clearTimeout(walletManagementRefreshTimer);
-                walletManagementRefreshTimer = setTimeout(refreshWalletManagementView, 500);
+                walletManagementRefreshTimer = setTimeout(refreshWalletManagementView, 250);
             });
             walletManagementSocket.on('wallet_management_sync_status', function(payload) {
-                setWalletRealtimeStatus(payload?.status || 'degraded', payload?.message || 'Treasury synchronization updated');
+                setWalletRealtimeStatus(payload?.status || 'degraded', payload?.message || 'Blockchain indexer status updated');
                 if (payload?.lastSuccessfulSyncAt) $('#wm-last-sync').text(formatActivityTime(payload.lastSuccessfulSyncAt));
                 refreshWalletManagementView();
             });
             walletManagementSocket.on('wallet_management_error', function(payload) {
-                setWalletRealtimeStatus('error', payload?.message || 'Treasury realtime authorization failed');
+                setWalletRealtimeStatus('error', payload?.message || 'Blockchain realtime authorization failed');
             });
         }
 
         function initWalletTabs() {
             initWalletRealtime();
             $('#wm-force-refresh').off('click').on('click', function() {
-                setWalletRealtimeStatus('syncing', 'Requesting blockchain synchronization');
+                setWalletRealtimeStatus('syncing', 'Requesting blockchain reconciliation');
                 $.ajax({
                     url: 'https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/sync',
                     type: 'POST',
                     headers: { 'Authorization': `Bearer ${adminToken}`, 'X-CSRF-TOKEN': csrfToken },
                     success: function() {
-                        setWalletRealtimeStatus('syncing', 'Treasury synchronization started');
+                        setWalletRealtimeStatus('syncing', 'Blockchain reconciliation requested');
                     },
                     error: function(xhr) {
-                        setWalletRealtimeStatus('error', xhr.responseJSON?.message || 'Treasury synchronization failed');
+                        setWalletRealtimeStatus('error', xhr.responseJSON?.message || 'Blockchain reconciliation request failed');
                     }
                 });
             });
@@ -9733,68 +9716,81 @@
             showLoading('Loading wallet addresses...');
             var search = $('#wallet-search').val() || '';
             var limit = parseInt($('#wallet-addr-limit').val()) || 50;
+            var url = `${WM_API}/wallets?page=${currentPage.walletAddresses}&limit=${limit}`;
+            if (search) url += '&search=' + encodeURIComponent(search);
 
             $.ajax({
-                url: 'https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/wallets?page=' + currentPage.walletAddresses + '&limit=' + limit + '&search=' + encodeURIComponent(search),
+                url: url,
                 type: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`,
-                    'X-CSRF-TOKEN': csrfToken
-                },
+                headers: wmHeaders(),
                 success: function(response) {
                     hideLoading();
-                    if (response.status === 'success') {
-                        var data = response.data;
-                        var tableBody = $('#wallet-addresses-body');
-                        tableBody.empty();
-
-                        if (data.wallets && data.wallets.length > 0) {
-                            data.wallets.forEach(function(wallet) {
-                                var row = `
-                                    <tr>
-                                        <td><input type="checkbox" class="wallet-checkbox" value="${wallet._id}"></td>
-                                        <td>${wallet.address} <button class="copy-btn" data-copy="${wallet.address}">Copy</button></td>
-                                        <td>${wallet.network || 'N/A'}</td>
-                                        <td>${wallet.coin || 'N/A'}</td>
-                                        <td>${wallet.ownerLabel || 'Platform Treasury'}</td>
-                                        <td>${wallet._id || 'N/A'}</td>
-                                        <td>${wallet.signingEnabled ? 'Enabled' : 'View only'}</td>
-                                        <td>${wallet.label || 'N/A'}</td>
-                                        <td>${wallet.generatedDate ? formatActivityTime(wallet.generatedDate) : 'Configured'}</td>
-                                        <td>${wallet.balance || 0}</td>
-                                        <td>${wallet.depositCount || 0}</td>
-                                        <td>${wallet.lastDeposit ? formatActivityTime(wallet.lastDeposit) : 'Never'}</td>
-                                        <td>${wallet.lastActivity ? formatActivityTime(wallet.lastActivity) : 'Never'}</td>
-                                        <td><span class="admin-badge ${wallet.status === 'active' ? 'badge-success' : 'badge-warning'}">${wallet.status || 'Unknown'}</span></td>
-                                        <td>
-                                            <button class="admin-btn btn-outline-primary btn-sm view-wallet" data-id="${wallet._id}"><i class="fas fa-eye"></i></button>
-                                            <button class="admin-btn btn-outline-primary btn-sm copy-address" data-address="${wallet.address}"><i class="fas fa-copy"></i></button>
-                                        </td>
-                                    </tr>
-                                `;
-                                tableBody.append(row);
-                            });
-                        } else {
-                            tableBody.append('<tr><td colspan="15" class="empty-state"><i class="fas fa-wallet"></i><p>No wallets found</p></td></tr>');
-                        }
-
-                        totalPages.walletAddresses = data.totalPages || 1;
-                        $('#wallet-addresses-pagination .page-info').text('Page ' + currentPage.walletAddresses + ' of ' + totalPages.walletAddresses);
-                        $('#wallet-addr-prev').prop('disabled', currentPage.walletAddresses <= 1);
-                        $('#wallet-addr-next').prop('disabled', currentPage.walletAddresses >= totalPages.walletAddresses);
-                    } else {
+                    if (response.status !== 'success') {
                         toastr.error(response.message || 'Failed to load wallet addresses');
+                        return;
                     }
+                    var data = response.data || {};
+                    var wallets = data.wallets || [];
+                    var tableBody = $('#wallet-addresses-body').empty();
+                    if (!wallets.length) {
+                        tableBody.append('<tr><td colspan="15" class="empty-state"><i class="fas fa-wallet"></i><p>No wallet addresses found</p></td></tr>');
+                    } else {
+                        wallets.forEach(function(wallet) {
+                            const walletId = wmWalletId(wallet);
+                            const address = wmWalletAddress(wallet);
+                            const owner = wallet.ownerLabel || wallet.owner?.label || wallet.userLabel || wallet.user?.email || 'Unassigned';
+                            const row = $('<tr>').attr('data-wallet-id', walletId || '');
+                            row.append($('<td>').html(`<input type="checkbox" class="wallet-checkbox" value="${escapeHtml(walletId || '')}">`));
+                            row.append($('<td>').append($('<span>').text(address || 'N/A')).append(' ').append($('<button>').addClass('copy-btn').attr('data-copy', address || '').text('Copy')));
+                            row.append($('<td>').text(wallet.network || wallet.networkId || 'N/A'));
+                            row.append($('<td>').text(wallet.coin || wallet.asset || wallet.assetSymbol || 'N/A'));
+                            row.append($('<td>').text(owner));
+                            row.append($('<td>').text(walletId || 'N/A'));
+                            row.append($('<td>').text(wallet.signingEnabled === false || wallet.watchOnly ? 'View only' : 'Signer configured'));
+                            row.append($('<td>').text(wallet.label || 'N/A'));
+                            row.append($('<td>').text(wallet.generatedDate ? formatActivityTime(wallet.generatedDate) : (wallet.createdAt ? formatActivityTime(wallet.createdAt) : 'Configured')));
+                            row.append($('<td>').addClass('wm-chain-balance').text('Loading…'));
+                            row.append($('<td>').addClass('wm-chain-event-count').text('—'));
+                            row.append($('<td>').addClass('wm-chain-last-activity').text('Chain query'));
+                            row.append($('<td>').addClass('wm-chain-last-activity').text('Chain query'));
+                            row.append($('<td>').html(`<span class="admin-badge ${wallet.status === 'active' ? 'badge-success' : 'badge-warning'}">${escapeHtml(wallet.status || 'Unknown')}</span>`));
+                            const actions = $('<td>');
+                            actions.append($('<button>').addClass('admin-btn btn-outline-primary btn-sm view-wallet').attr('data-id', walletId || '').html('<i class="fas fa-eye"></i>'));
+                            actions.append(' ');
+                            actions.append($('<button>').addClass('admin-btn btn-outline-primary btn-sm copy-address').attr('data-address', address || '').html('<i class="fas fa-copy"></i>'));
+                            row.append(actions);
+                            tableBody.append(row);
+
+                            if (walletId) {
+                                wmFetchWalletState(walletId, false).then(function(state) {
+                                    const chain = state?.chainState || state?.chain || state || {};
+                                    row.find('.wm-chain-balance').text(wmFormatAmount(chain.spendableBalance ?? chain.confirmedBalance ?? chain.balance ?? 0));
+                                    row.find('.wm-chain-event-count').text(chain.transactionCount ?? chain.eventCount ?? '—');
+                                    row.find('.wm-chain-last-activity').eq(0).text(chain.lastIncomingAt ? formatActivityTime(chain.lastIncomingAt) : (chain.lastActivityAt ? formatActivityTime(chain.lastActivityAt) : 'Never'));
+                                    row.find('.wm-chain-last-activity').eq(1).text(chain.lastOutgoingAt ? formatActivityTime(chain.lastOutgoingAt) : (chain.lastActivityAt ? formatActivityTime(chain.lastActivityAt) : 'Never'));
+                                }).catch(function() {
+                                    row.find('.wm-chain-balance').text('Unavailable');
+                                    row.find('.wm-chain-event-count').text('—');
+                                });
+                            } else {
+                                row.find('.wm-chain-balance').text('Unavailable');
+                            }
+                        });
+                    }
+                    totalPages.walletAddresses = data.totalPages || data.pagination?.totalPages || 1;
+                    $('#wallet-addresses-pagination .page-info').text('Page ' + currentPage.walletAddresses + ' of ' + totalPages.walletAddresses);
+                    $('#wallet-addr-prev').prop('disabled', currentPage.walletAddresses <= 1);
+                    $('#wallet-addr-next').prop('disabled', currentPage.walletAddresses >= totalPages.walletAddresses);
                 },
                 error: function(xhr) {
                     hideLoading();
-                    toastr.error(xhr.responseJSON?.message || 'Failed to load wallet addresses');
+                    toastr.error(wmApiError(xhr, 'Failed to load wallet addresses'));
                 }
             });
         }
 
         function loadWalletTransactions() {
-            showLoading('Loading transactions...');
+            showLoading('Loading blockchain transactions...');
             var search = $('#tx-search').val() || '';
             var network = $('#tx-filter-network').val() || 'all';
             var asset = $('#tx-filter-asset').val() || 'all';
@@ -9803,7 +9799,7 @@
             var quick = $('#tx-filter-quick').val() || 'all';
             var limit = parseInt($('#wallet-tx-limit').val()) || 50;
 
-            var url = 'https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/transactions?page=' + currentPage.walletTx + '&limit=' + limit;
+            var url = `${WM_API}/transactions?page=${currentPage.walletTx}&limit=${limit}`;
             if (search) url += '&search=' + encodeURIComponent(search);
             if (network !== 'all') url += '&network=' + encodeURIComponent(network);
             if (asset !== 'all') url += '&asset=' + encodeURIComponent(asset);
@@ -9814,69 +9810,55 @@
             $.ajax({
                 url: url,
                 type: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`,
-                    'X-CSRF-TOKEN': csrfToken
-                },
+                headers: wmHeaders(),
                 success: function(response) {
                     hideLoading();
-                    if (response.status === 'success') {
-                        var data = response.data;
-                        var tableBody = $('#wallet-tx-body');
-                        tableBody.empty();
-
-                        populateTxFilters(data);
-
-                        if (data.transactions && data.transactions.length > 0) {
-                            data.transactions.forEach(function(tx) {
-                                var statusClass = tx.status === 'confirmed' ? 'badge-success' :
-                                                   tx.status === 'pending' ? 'badge-warning' : 'badge-danger';
-                                var directionClass = tx.direction === 'incoming' ? 'tx-category-incoming' : 'tx-category-outgoing';
-                                var row = `
-                                    <tr class="tx-clickable" data-id="${tx._id}">
-                                        <td>${tx.txHash || 'N/A'}</td>
-                                        <td>${formatActivityTime(tx.timestamp)}</td>
-                                        <td>${tx.age || 'N/A'}</td>
-                                        <td>${tx.network || 'N/A'}</td>
-                                        <td>${tx.asset || 'N/A'}</td>
-                                        <td>${tx.tokenSymbol || 'N/A'}</td>
-                                        <td><span class="tx-category-badge ${directionClass}">${tx.direction || 'N/A'}</span></td>
-                                        <td>${tx.amount || 0}</td>
-                                        <td>${tx.fiatValue ? '$' + tx.fiatValue : 'N/A'}</td>
-                                        <td style="font-size:11px;">${tx.fromAddress || 'N/A'}</td>
-                                        <td style="font-size:11px;">${tx.toAddress || 'N/A'}</td>
-                                        <td style="font-size:11px;">${tx.platformWallet || 'N/A'}</td>
-                                        <td>${tx.assignedUser || 'N/A'}</td>
-                                        <td>${tx.gasFee || 'N/A'}</td>
-                                        <td>${tx.feeAsset || 'N/A'}</td>
-                                        <td>${tx.blockNumber || 'N/A'}</td>
-                                        <td>${tx.confirmations || 0}</td>
-                                        <td><span class="admin-badge ${statusClass}">${tx.status || 'N/A'}</span></td>
-                                        <td>${tx.transactionType || 'N/A'}</td>
-                                        <td>${tx.method || 'N/A'}</td>
-                                        <td>${tx.memoTag || 'N/A'}</td>
-                                        <td>
-                                            <button class="admin-btn btn-outline-primary btn-sm view-tx-detail-wm" data-id="${tx._id}"><i class="fas fa-eye"></i></button>
-                                        </td>
-                                    </tr>
-                                `;
-                                tableBody.append(row);
-                            });
-                        } else {
-                            tableBody.append('<tr><td colspan="22" class="empty-state"><i class="fas fa-exchange-alt"></i><p>No transactions found</p></td></tr>');
-                        }
-
-                        totalPages.walletTx = data.totalPages || 1;
-                        $('#wallet-tx-pagination .page-info').text('Page ' + currentPage.walletTx + ' of ' + totalPages.walletTx);
-                        $('#wallet-tx-prev').prop('disabled', currentPage.walletTx <= 1);
-                        $('#wallet-tx-next').prop('disabled', currentPage.walletTx >= totalPages.walletTx);
-                    } else {
-                        toastr.error(response.message || 'Failed to load transactions');
+                    if (response.status !== 'success') {
+                        toastr.error(response.message || 'Failed to load blockchain transactions');
+                        return;
                     }
+                    var data = response.data || {};
+                    var tableBody = $('#wallet-tx-body').empty();
+                    populateTxFilters(data);
+                    (data.transactions || []).forEach(function(tx) {
+                        const statusClass = tx.status === 'confirmed' ? 'badge-success' : tx.status === 'pending' ? 'badge-warning' : 'badge-danger';
+                        const directionClass = tx.direction === 'incoming' ? 'tx-category-incoming' : 'tx-category-outgoing';
+                        const txId = tx.txHash || tx.hash || tx._id || '';
+                        const row = $('<tr>').addClass('tx-clickable').attr('data-id', txId);
+                        row.append($('<td>').text(tx.txHash || tx.hash || 'N/A'));
+                        row.append($('<td>').text(formatActivityTime(tx.timestamp || tx.blockTimestamp || tx.createdAt)));
+                        row.append($('<td>').text(tx.age || 'N/A'));
+                        row.append($('<td>').text(tx.network || 'N/A'));
+                        row.append($('<td>').text(tx.asset || 'N/A'));
+                        row.append($('<td>').text(tx.tokenSymbol || 'N/A'));
+                        row.append($('<td>').html(`<span class="tx-category-badge ${directionClass}">${escapeHtml(tx.direction || 'N/A')}</span>`));
+                        row.append($('<td>').text(tx.amount ?? 0));
+                        row.append($('<td>').text('—')); // Fiat valuation is intentionally not a source of wallet truth.
+                        row.append($('<td>').text(tx.fromAddress || tx.from || 'N/A'));
+                        row.append($('<td>').text(tx.toAddress || tx.to || 'N/A'));
+                        row.append($('<td>').text(tx.platformWallet || tx.walletAddress || 'N/A'));
+                        row.append($('<td>').text(tx.assignedUser || tx.ownerLabel || 'N/A'));
+                        row.append($('<td>').text(tx.gasFee ?? tx.fee ?? 'N/A'));
+                        row.append($('<td>').text(tx.feeAsset || 'N/A'));
+                        row.append($('<td>').text(tx.blockNumber ?? tx.blockHeight ?? 'N/A'));
+                        row.append($('<td>').text(tx.confirmations ?? 0));
+                        row.append($('<td>').html(`<span class="admin-badge ${statusClass}">${escapeHtml(tx.status || 'N/A')}</span>`));
+                        row.append($('<td>').text(tx.transactionType || tx.type || 'N/A'));
+                        row.append($('<td>').text(tx.method || 'N/A'));
+                        row.append($('<td>').text(tx.memoTag || tx.memo || 'N/A'));
+                        const actions = $('<td>').append($('<button>').addClass('admin-btn btn-outline-primary btn-sm view-tx-detail-wm').attr('data-id', txId).html('<i class="fas fa-eye"></i>'));
+                        row.append(actions);
+                        tableBody.append(row);
+                    });
+                    if (!data.transactions?.length) tableBody.append('<tr><td colspan="22" class="empty-state"><i class="fas fa-exchange-alt"></i><p>No blockchain transactions found</p></td></tr>');
+                    totalPages.walletTx = data.totalPages || data.pagination?.totalPages || 1;
+                    $('#wallet-tx-pagination .page-info').text('Page ' + currentPage.walletTx + ' of ' + totalPages.walletTx);
+                    $('#wallet-tx-prev').prop('disabled', currentPage.walletTx <= 1);
+                    $('#wallet-tx-next').prop('disabled', currentPage.walletTx >= totalPages.walletTx);
                 },
                 error: function(xhr) {
                     hideLoading();
-                    toastr.error(xhr.responseJSON?.message || 'Failed to load transactions');
+                    toastr.error(wmApiError(xhr, 'Failed to load blockchain transactions'));
                 }
             });
         }
@@ -9952,51 +9934,42 @@
         }
 
         function loadTreasurySummary() {
-            showLoading('Loading treasury summary...');
+            showLoading('Loading on-chain treasury state...');
             $.ajax({
-                url: 'https://bithash-backend-hz1a.onrender.com/api/admin/wallet-management/treasury',
+                url: `${WM_API}/treasury`,
                 type: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`,
-                    'X-CSRF-TOKEN': csrfToken
-                },
+                headers: wmHeaders(),
                 success: function(response) {
                     hideLoading();
-                    if (response.status === 'success') {
-                        var data = response.data;
-                        var tableBody = $('#treasury-summary-body');
-                        tableBody.empty();
-
-                        if (data.treasury && data.treasury.length > 0) {
-                            data.treasury.forEach(function(item) {
-                                var row = `
-                                    <tr>
-                                        <td>${item.network || 'N/A'}</td>
-                                        <td>${item.asset || 'N/A'}</td>
-                                        <td>${item.available || 0}</td>
-                                        <td>${item.reserved || 0}</td>
-                                        <td>${item.pending || 0}</td>
-                                        <td>${item.total || 0}</td>
-                                        <td>${item.walletCount || 0}</td>
-                                        <td>${item.lastActivity ? formatActivityTime(item.lastActivity) : 'No indexed activity'}</td>
-                                        <td>${item.lastWithdrawal ? formatActivityTime(item.lastWithdrawal) : 'Never'}</td>
-                                        <td>
-                                            <button class="admin-btn btn-outline-primary btn-sm treasury-transfer" data-network="${item.network}"><i class="fas fa-exchange-alt"></i></button>
-                                        </td>
-                                    </tr>
-                                `;
-                                tableBody.append(row);
-                            });
-                        } else {
-                            tableBody.append('<tr><td colspan="9" class="empty-state"><i class="fas fa-coins"></i><p>No treasury data found</p></td></tr>');
-                        }
-                    } else {
-                        toastr.error(response.message || 'Failed to load treasury summary');
+                    if (response.status !== 'success') {
+                        toastr.error(response.message || 'Failed to load treasury state');
+                        return;
                     }
+                    const data = response.data || {};
+                    const tableBody = $('#treasury-summary-body').empty();
+                    const treasury = data.treasury || data.chainAssets || [];
+                    if (!treasury.length) {
+                        tableBody.append('<tr><td colspan="10" class="empty-state"><i class="fas fa-coins"></i><p>No on-chain treasury state found</p></td></tr>');
+                        return;
+                    }
+                    treasury.forEach(function(item) {
+                        const row = $('<tr>');
+                        row.append($('<td>').text(item.network || item.networkId || 'N/A'));
+                        row.append($('<td>').text(item.asset || item.symbol || 'N/A'));
+                        row.append($('<td>').text(item.available ?? item.spendableBalance ?? item.confirmedBalance ?? item.balance ?? 0));
+                        row.append($('<td>').text(item.reserved ?? '—'));
+                        row.append($('<td>').text(item.pending ?? item.unconfirmedBalance ?? 0));
+                        row.append($('<td>').text(item.total ?? item.balance ?? item.confirmedBalance ?? 0));
+                        row.append($('<td>').text(item.walletCount ?? '—'));
+                        row.append($('<td>').text(item.lastActivity ? formatActivityTime(item.lastActivity) : 'Chain indexed'));
+                        row.append($('<td>').text(item.lastWithdrawal ? formatActivityTime(item.lastWithdrawal) : 'Never'));
+                        row.append($('<td>').append($('<button>').addClass('admin-btn btn-outline-primary btn-sm treasury-transfer').attr('data-network', item.network || item.networkId || '').html('<i class="fas fa-exchange-alt"></i>')));
+                        tableBody.append(row);
+                    });
                 },
                 error: function(xhr) {
                     hideLoading();
-                    toastr.error(xhr.responseJSON?.message || 'Failed to load treasury summary');
+                    toastr.error(wmApiError(xhr, 'Failed to load on-chain treasury state'));
                 }
             });
         }
