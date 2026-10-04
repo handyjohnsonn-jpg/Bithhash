@@ -4136,12 +4136,12 @@
                         <div class="admin-stat-card">
                             <h3>Treasury Wallets</h3>
                             <div class="stat-value" id="wm-total-addresses">0</div>
-                            <div class="stat-change"><i class="fas fa-wallet"></i><span>Explicitly configured</span></div>
+                            <div class="stat-change"><i class="fas fa-wallet"></i><span>Database role = treasury</span></div>
                         </div>
                         <div class="admin-stat-card">
                             <h3>Funded Treasury Wallets</h3>
                             <div class="stat-value" id="wm-active-addresses">0</div>
-                            <div class="stat-change"><i class="fas fa-check-circle"></i><span>On-chain balance above zero</span></div>
+                            <div class="stat-change"><i class="fas fa-check-circle"></i><span>Live chain balance above zero</span></div>
                         </div>
                         <div class="admin-stat-card">
                             <h3>Indexed Chain Events</h3>
@@ -4298,9 +4298,9 @@
                 <div class="admin-tab-content" id="wallet-addresses-tab">
                     <div class="admin-card">
                         <div class="admin-card-header">
-                            <h3>Wallet Addresses</h3>
+                            <h3>User Deposit Addresses</h3>
                             <div class="admin-card-actions">
-                                <input type="text" class="admin-form-control" style="width:180px;display:inline-block;padding:4px 10px;font-size:12px;" id="wallet-search" placeholder="Search wallets...">
+                                <input type="text" class="admin-form-control" style="width:180px;display:inline-block;padding:4px 10px;font-size:12px;" id="wallet-search" placeholder="Search user addresses...">
                                 <button id="refresh-wallet-addresses" class="admin-btn btn-primary btn-sm"><i class="fas fa-sync-alt"></i> Refresh</button>
                             </div>
                         </div>
@@ -4314,14 +4314,14 @@
                                             <th>Network</th>
                                             <th>Coin</th>
                                             <th>Ownership</th>
-                                            <th>Treasury ID</th>
+                                            <th>User ID / Relationship</th>
                                             <th>Signing</th>
                                             <th>Label</th>
                                             <th>Configured</th>
                                             <th>Balance</th>
                                             <th>Incoming Chain Events</th>
                                             <th>Last Incoming</th>
-                                            <th>Last Activity</th>
+                                            <th>Last Outgoing</th>
                                             <th>Status</th>
                                             <th>Actions</th>
                                         </tr>
@@ -4453,6 +4453,31 @@
                                     <tbody id="treasury-summary-body">
                                     </tbody>
                                 </table>
+                            </div>
+                            <div class="wm-chain-truth-note" style="margin-top:14px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);color:var(--text-secondary);font-size:12px;">
+                                <strong style="color:var(--text-primary);">Treasury wallets:</strong> these are platform-controlled wallets registered in the database with <code>role=treasury</code>. Ownership/configuration comes from the database; every displayed balance, fee, transaction status, confirmation count and activity value is fetched from the configured blockchain/RPC layer. User deposit addresses are kept separate and are never treated as treasury sources.
+                            </div>
+                            <div class="admin-card" style="margin-top:16px;">
+                                <div class="admin-card-header">
+                                    <h3>Treasury Wallets</h3>
+                                    <div class="admin-card-actions">
+                                        <span class="wm-muted">Database relationship + live chain state</span>
+                                        <button id="refresh-treasury-wallets" class="admin-btn btn-outline-primary btn-sm"><i class="fas fa-sync-alt"></i> Refresh Wallets</button>
+                                    </div>
+                                </div>
+                                <div class="admin-card-body">
+                                    <div class="table-container">
+                                        <table class="data-table" id="treasury-wallets-table">
+                                            <thead><tr><th>Treasury ID</th><th>Wallet Address</th><th>Network</th><th>Asset</th><th>Role</th><th>Signing</th><th>Live Balance</th><th>Pending</th><th>Last Chain Activity</th><th>Status</th><th>Actions</th></tr></thead>
+                                            <tbody id="treasury-wallets-body"></tbody>
+                                        </table>
+                                    </div>
+                                    <div class="pagination" id="treasury-wallets-pagination">
+                                        <button id="treasury-wallets-prev" disabled>Previous</button>
+                                        <span class="page-info">Page 1 of 1</span>
+                                        <button id="treasury-wallets-next" disabled>Next</button>
+                                    </div>
+                                </div>
                             </div>
                             <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
                                 <button id="treasury-transfer-btn" class="admin-btn btn-primary"><i class="fas fa-exchange-alt"></i> Transfer</button>
@@ -5949,7 +5974,7 @@
             'downline': ['Downline Management', 'Manage user relationships and commission structures.'],
             'restrictions': ['Account Restrictions', 'Set withdrawal and investment limits based on KYC and transaction history.'],
             'statements': ['Financial Statements', 'Generate and send automatic financial statements to users.'],
-            'wallet': ['Wallet Management', 'Monitor platform wallet addresses, balances, and execute transfers.'],
+            'wallet': ['Wallet Management', 'Separate user deposit addresses from platform treasury wallets; database stores relationships while blockchain/RPC provides balances and transaction truth.'],
             'promo-codes': ['Promo Codes', 'Create, manage and monitor promotional rewards.'],
             'settings': ['Settings', 'Configure platform settings and preferences.']
         };
@@ -6518,6 +6543,23 @@
         // TREASURY MODALS
         // ============================================================
         function initTreasuryModals() {
+            $('#refresh-treasury-wallets').on('click', function() {
+                currentTreasuryWalletPage = 1;
+                loadTreasuryWallets();
+            });
+            $('#treasury-wallets-prev').on('click', function() {
+                if (currentTreasuryWalletPage > 1) {
+                    currentTreasuryWalletPage--;
+                    loadTreasuryWallets();
+                }
+            });
+            $('#treasury-wallets-next').on('click', function() {
+                if (currentTreasuryWalletPage < treasuryWalletTotalPages) {
+                    currentTreasuryWalletPage++;
+                    loadTreasuryWallets();
+                }
+            });
+
             $('#treasury-transfer-btn').on('click', function() {
                 loadTreasuryTransferData();
                 $('#treasury-transfer-modal').addClass('show');
@@ -9291,7 +9333,10 @@
             if ($('#wallet-transactions-tab').hasClass('active')) loadWalletTransactions();
             if ($('#wallet-addresses-tab').hasClass('active')) loadWalletAddresses();
             if ($('#wallet-alerts-tab').hasClass('active')) loadWalletAlerts();
-            if ($('#wallet-treasury-tab').hasClass('active')) loadTreasurySummary();
+            if ($('#wallet-treasury-tab').hasClass('active')) {
+                loadTreasurySummary();
+                loadTreasuryWallets();
+            }
             $('#wm-last-refresh').text(`Updated ${new Date().toLocaleTimeString()}`);
         }
 
@@ -9331,8 +9376,9 @@
              - signing only; private keys/seeds NEVER enter this page
 
            Expected backend endpoints:
-             GET  /wallets
-             GET  /wallets/:walletId/state
+             GET  /wallets?role=deposit        (user deposit address registry + relationship)
+             GET  /wallets?role=treasury      (platform treasury wallet registry)
+             GET  /wallets/:walletId/state    (live chain/RPC state only)
              GET  /networks
              GET  /assets?network=...
              GET  /transactions
@@ -9353,6 +9399,8 @@
         const wmOperationCache = new Map();
         let wmSelectedTransferWallet = null;
         let wmSelectedWithdrawWallet = null;
+        let currentTreasuryWalletPage = 1;
+        let treasuryWalletTotalPages = 1;
 
         function wmHeaders(extra) {
             return Object.assign({
@@ -9576,6 +9624,7 @@
                     loadWalletAlerts();
                 } else if (tab === 'treasury') {
                     loadTreasurySummary();
+                    loadTreasuryWallets();
                 } else if (tab === 'reports') {}
             });
         }
@@ -9595,8 +9644,8 @@
                     if (response.status === 'success') {
                         var data = response.data;
 
-                        $('#wm-total-addresses').text(data.totalWalletAddresses || 0);
-                        $('#wm-active-addresses').text(data.activeWalletAddresses || 0);
+                        $('#wm-total-addresses').text(data.treasuryWalletCount ?? data.totalTreasuryWallets ?? data.totalWalletAddresses ?? 0);
+                        $('#wm-active-addresses').text(data.fundedTreasuryWalletCount ?? data.activeTreasuryWallets ?? data.activeWalletAddresses ?? 0);
                         $('#wm-total-chain-events').text(data.totalChainTransactions || 0);
                         $('#wm-deposits-today').text('$' + (data.totalDepositsToday || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}));
                         $('#wm-withdrawals-today').text('$' + (data.totalWithdrawalsToday || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}));
@@ -9716,7 +9765,7 @@
             showLoading('Loading wallet addresses...');
             var search = $('#wallet-search').val() || '';
             var limit = parseInt($('#wallet-addr-limit').val()) || 50;
-            var url = `${WM_API}/wallets?page=${currentPage.walletAddresses}&limit=${limit}`;
+            var url = `${WM_API}/wallets?role=deposit&page=${currentPage.walletAddresses}&limit=${limit}`;
             if (search) url += '&search=' + encodeURIComponent(search);
 
             $.ajax({
@@ -9739,14 +9788,15 @@
                             const walletId = wmWalletId(wallet);
                             const address = wmWalletAddress(wallet);
                             const owner = wallet.ownerLabel || wallet.owner?.label || wallet.userLabel || wallet.user?.email || 'Unassigned';
+                            const ownerUserId = wallet.userId || wallet.owner?.id || wallet.user?._id || wallet.ownerId || 'Unassigned';
                             const row = $('<tr>').attr('data-wallet-id', walletId || '');
                             row.append($('<td>').html(`<input type="checkbox" class="wallet-checkbox" value="${escapeHtml(walletId || '')}">`));
                             row.append($('<td>').append($('<span>').text(address || 'N/A')).append(' ').append($('<button>').addClass('copy-btn').attr('data-copy', address || '').text('Copy')));
                             row.append($('<td>').text(wallet.network || wallet.networkId || 'N/A'));
                             row.append($('<td>').text(wallet.coin || wallet.asset || wallet.assetSymbol || 'N/A'));
-                            row.append($('<td>').text(owner));
-                            row.append($('<td>').text(walletId || 'N/A'));
-                            row.append($('<td>').text(wallet.signingEnabled === false || wallet.watchOnly ? 'View only' : 'Signer configured'));
+                            row.append($('<td>').html(`${escapeHtml(owner)}<br><small style="color:var(--text-muted)">User deposit address</small>`));
+                            row.append($('<td>').text(ownerUserId));
+                            row.append($('<td>').text(wallet.signingEnabled === false || wallet.watchOnly ? 'View only' : 'Not used for deposit ownership'));
                             row.append($('<td>').text(wallet.label || 'N/A'));
                             row.append($('<td>').text(wallet.generatedDate ? formatActivityTime(wallet.generatedDate) : (wallet.createdAt ? formatActivityTime(wallet.createdAt) : 'Configured')));
                             row.append($('<td>').addClass('wm-chain-balance').text('Loading…'));
@@ -9929,6 +9979,80 @@
                 error: function(xhr) {
                     hideLoading();
                     toastr.error(xhr.responseJSON?.message || 'Failed to load alerts');
+                }
+            });
+        }
+
+        function loadTreasuryWallets() {
+            const tableBody = $('#treasury-wallets-body').empty();
+            tableBody.append('<tr><td colspan="11" class="empty-state"><i class="fas fa-wallet"></i><p>Loading treasury wallets...</p></td></tr>');
+
+            const url = `${WM_API}/wallets?role=treasury&page=${currentTreasuryWalletPage}&limit=50`;
+            $.ajax({
+                url,
+                type: 'GET',
+                headers: wmHeaders(),
+                success: function(response) {
+                    if (response.status !== 'success') {
+                        tableBody.empty().append('<tr><td colspan="11" class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>No treasury wallets returned</p></td></tr>');
+                        toastr.error(response.message || 'Failed to load treasury wallets');
+                        return;
+                    }
+
+                    const data = response.data || {};
+                    const wallets = data.wallets || [];
+                    tableBody.empty();
+
+                    if (!wallets.length) {
+                        tableBody.append('<tr><td colspan="11" class="empty-state"><i class="fas fa-wallet"></i><p>No treasury wallets configured</p></td></tr>');
+                    } else {
+                        wallets.forEach(function(wallet) {
+                            const walletId = wmWalletId(wallet);
+                            const address = wmWalletAddress(wallet);
+                            const row = $('<tr>').attr('data-wallet-id', walletId || '');
+                            row.append($('<td>').text(walletId || 'N/A'));
+                            row.append($('<td>').append($('<span>').text(address || 'N/A')).append(' ').append($('<button>').addClass('copy-btn').attr('data-copy', address || '').text('Copy')));
+                            row.append($('<td>').text(wallet.network || wallet.networkId || 'N/A'));
+                            row.append($('<td>').text(wallet.asset || wallet.coin || wallet.assetSymbol || 'N/A'));
+                            row.append($('<td>').text(wallet.role || 'treasury'));
+                            row.append($('<td>').text(wallet.signingEnabled === false || wallet.watchOnly ? 'View only' : 'Signer configured'));
+                            row.append($('<td>').addClass('treasury-live-balance').text('Loading…'));
+                            row.append($('<td>').addClass('treasury-pending-balance').text('—'));
+                            row.append($('<td>').addClass('treasury-last-activity').text('Chain query'));
+                            row.append($('<td>').html(`<span class="admin-badge ${wallet.status === 'active' ? 'badge-success' : 'badge-warning'}">${escapeHtml(wallet.status || 'Unknown')}</span>`));
+                            const actions = $('<td>');
+                            actions.append($('<button>').addClass('admin-btn btn-outline-primary btn-sm view-wallet').attr('data-id', walletId || '').html('<i class="fas fa-eye"></i>'));
+                            actions.append(' ');
+                            actions.append($('<button>').addClass('admin-btn btn-outline-primary btn-sm copy-address').attr('data-address', address || '').html('<i class="fas fa-copy"></i>'));
+                            row.append(actions);
+                            tableBody.append(row);
+
+                            if (walletId) {
+                                wmFetchWalletState(walletId, true).then(function(state) {
+                                    const chain = state?.chainState || state?.chain || state || {};
+                                    row.find('.treasury-live-balance').text(wmFormatAmount(chain.spendableBalance ?? chain.confirmedBalance ?? chain.balance ?? 0));
+                                    row.find('.treasury-pending-balance').text(wmFormatAmount(chain.unconfirmedBalance ?? chain.pendingBalance ?? 0));
+                                    row.find('.treasury-last-activity').text(chain.lastActivityAt ? formatActivityTime(chain.lastActivityAt) : (chain.lastIncomingAt || chain.lastOutgoingAt ? formatActivityTime(chain.lastIncomingAt || chain.lastOutgoingAt) : 'Never'));
+                                }).catch(function() {
+                                    row.find('.treasury-live-balance').text('Unavailable');
+                                    row.find('.treasury-pending-balance').text('Unavailable');
+                                    row.find('.treasury-last-activity').text('Unavailable');
+                                });
+                            } else {
+                                row.find('.treasury-live-balance').text('Unavailable');
+                            }
+                        });
+                    }
+
+                    currentTreasuryWalletPage = data.page || data.pagination?.page || currentTreasuryWalletPage;
+                    treasuryWalletTotalPages = data.totalPages || data.pagination?.totalPages || 1;
+                    $('#treasury-wallets-pagination .page-info').text(`Page ${currentTreasuryWalletPage} of ${treasuryWalletTotalPages}`);
+                    $('#treasury-wallets-prev').prop('disabled', currentTreasuryWalletPage <= 1);
+                    $('#treasury-wallets-next').prop('disabled', currentTreasuryWalletPage >= treasuryWalletTotalPages);
+                },
+                error: function(xhr) {
+                    tableBody.empty().append('<tr><td colspan="11" class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Failed to load treasury wallets</p></td></tr>');
+                    toastr.error(wmApiError(xhr, 'Failed to load treasury wallets'));
                 }
             });
         }
