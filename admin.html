@@ -6352,8 +6352,7 @@
 
     <!-- Toastr -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
-
-   <script>
+<script>
     // ============================================================
     // GLOBAL CONFIGURATION
     // ============================================================
@@ -6365,8 +6364,6 @@
     // ============================================================
     let adminToken = localStorage.getItem('adminToken');
     let csrfToken = localStorage.getItem('csrfToken');
-    let walletManagementSocket = null;
-    let walletManagementRefreshTimer = null;
     let currentAdmin = null;
     let revenueChart = null;
     let userDistributionChart = null;
@@ -6380,8 +6377,8 @@
         cards: 1, allTransactions: 1, depositTransactions: 1, withdrawalTransactions: 1,
         transferTransactions: 1, activeInvestments: 1, completedInvestments: 1,
         investmentPlans: 1, activity: 1, downline: 1, commissionHistory: 1,
-        kyc: 1, notifications: 1, statements: 1, emailTemplates: 1, emailHistory: 1,
-        transferHistory: 1, walletAddresses: 1, walletTx: 1, walletAlerts: 1,
+        kyc: 1, notifications: 1, statements: 1,
+        walletAddresses: 1, walletTx: 1, walletAlerts: 1,
         walletActivity: 1, treasuryHistory: 1, promos: 1, activities: 1, sweepAddresses: 1
     };
 
@@ -6391,8 +6388,8 @@
         cards: 1, allTransactions: 1, depositTransactions: 1, withdrawalTransactions: 1,
         transferTransactions: 1, activeInvestments: 1, completedInvestments: 1,
         investmentPlans: 1, activity: 1, downline: 1, commissionHistory: 1,
-        kyc: 1, notifications: 1, statements: 1, emailTemplates: 1, emailHistory: 1,
-        transferHistory: 1, walletAddresses: 1, walletTx: 1, walletAlerts: 1,
+        kyc: 1, notifications: 1, statements: 1,
+        walletAddresses: 1, walletTx: 1, walletAlerts: 1,
         walletActivity: 1, treasuryHistory: 1, promos: 1, activities: 1, sweepAddresses: 1
     };
 
@@ -6403,11 +6400,6 @@
     let notificationPollingInterval = null;
     let unreadNotificationsCount = 0;
     let currentNotificationFilter = 'all';
-    let transferHistoryData = [];
-    let walletSummaryData = {};
-    let transferHistoryPage = 1;
-    let transferHistoryTotalPages = 1;
-    let walletRefreshTimer = null;
     let currentTxFilters = { category: 'all', status: 'all', age: 'all' };
     let allTxData = [];
     let allActivitiesData = [];
@@ -6416,6 +6408,7 @@
     let selectedUsers = [];
     let promoSearchTimeout = null;
     let allPlansData = [];
+    let globalCountdownInterval = null;
 
     // Wallet Management state
     let wmSocket = null;
@@ -6423,20 +6416,16 @@
     let wmSelectedTransferWallet = null;
     let wmSelectedWithdrawWallet = null;
     let wmSweepSelectedAddress = null;
-    let wmTreasuryAddresses = {};
     let wmAssetMetadata = {};
     let wmAllSweepAddresses = [];
     let wmSelectedSweepIds = [];
     let wmTreasuryData = { wallets: [], summary: [] };
-    let wmWalletSummaryData = {};
     let wmAllAddressesData = [];
     let wmAllTxData = [];
     let wmAllAlertsData = [];
-    let wmUserAddresses = [];
     let wmChainStateCache = new Map();
-    let wmTreasuryLiveCache = new Map();
     const WM_CHAIN_STATE_TTL = 15000;
-    const WM_TREASURY_CACHE_TTL = 30000;
+    // Treasury rows come fully-hydrated from /treasury; no extra per-row calls.
 
     const sectionTitles = {
         'dashboard': ['Dashboard', "Welcome back! Here's what's happening with your platform today."],
@@ -6606,9 +6595,16 @@
         return wallet?.chainState || wallet?.chain || wallet || {};
     }
 
-    // Only for USER deposit addresses (real Mongo ObjectIds)
+    // Synthetic treasury IDs look like "treasury:BTC:0" — they are NOT Mongo ObjectIds.
+    function wmIsSyntheticWalletId(id) {
+        return typeof id === 'string' && id.startsWith('treasury:');
+    }
+
+    // Live state is only fetched for real user deposit addresses (Mongo ObjectIds).
     function wmFetchWalletState(walletId, force) {
-        if (!walletId) return $.Deferred().reject().promise();
+        if (!walletId || wmIsSyntheticWalletId(walletId)) {
+            return $.Deferred().reject({ responseJSON: { message: 'Live state not applicable to this wallet type' } }).promise();
+        }
         const cached = wmChainStateCache.get(walletId);
         if (!force && cached && Date.now() - cached.at < WM_CHAIN_STATE_TTL) {
             return $.Deferred().resolve(cached.data).promise();
@@ -6736,13 +6732,12 @@
         wmSocket.on('wallet_management_transaction', function(payload) {
             const tx = payload?.transaction || payload || {};
             const walletId = tx.walletId || tx.sourceWalletId || tx.destinationWalletId;
-            if (walletId) {
+            if (walletId && !wmIsSyntheticWalletId(walletId)) {
                 wmChainStateCache.delete(walletId);
-                wmTreasuryLiveCache.delete(walletId);
             }
             wmSetRealtimeStatus('healthy', `Blockchain activity received${tx.txHash ? `: ${tx.txHash}` : ''}`);
             clearTimeout(wmRefreshTimer);
-            wmRefreshTimer = setTimeout(wmRefreshView, 250);
+            wmRefreshTimer = setTimeout(wmRefreshView, 400);
         });
         wmSocket.on('wallet_management_sync_status', function(payload) {
             wmSetRealtimeStatus(payload?.status || 'degraded', payload?.message || 'Blockchain indexer status updated');
@@ -6829,7 +6824,7 @@
 
         $('#admin-login-form').on('submit', function(e) { e.preventDefault(); loginAdmin(); });
         $('#forgot-password-link').on('click', function(e) { e.preventDefault(); $('#forgot-password-modal').addClass('show'); });
-        $('.close').on('click', function() { $(this).closest('.admin-modal').removeClass('show'); });
+        $(document).on('click', '.admin-modal .close', function() { $(this).closest('.admin-modal').removeClass('show'); });
         $('#logout-btn').on('click', logoutAdmin);
         $('.admin-sidebar-toggle').on('click', function() { $('.admin-sidebar').toggleClass('show'); });
 
@@ -6983,7 +6978,7 @@
                 if (activityPollingInterval) { clearInterval(activityPollingInterval); activityPollingInterval = null; }
                 if (kycPollingInterval) { clearInterval(kycPollingInterval); kycPollingInterval = null; }
                 if (notificationPollingInterval) { clearInterval(notificationPollingInterval); notificationPollingInterval = null; }
-                if (walletRefreshTimer) { clearInterval(walletRefreshTimer); walletRefreshTimer = null; }
+                if (globalCountdownInterval) { clearInterval(globalCountdownInterval); globalCountdownInterval = null; }
                 $('#admin-login-section').show();
                 $('#admin-dashboard-section').hide();
                 $('#admin-login-form')[0].reset();
@@ -8584,11 +8579,11 @@
     // ============================================================
     // INVESTMENTS
     // ============================================================
-    let globalCountdownInterval = null;
     function startGlobalCountdownTimer() {
         if (globalCountdownInterval) clearInterval(globalCountdownInterval);
         globalCountdownInterval = setInterval(updateAllCountdowns, 1000);
     }
+
     function updateAllCountdowns() {
         $('.investment-countdown').each(function() {
             const $el = $(this);
@@ -9612,7 +9607,7 @@
     }
 
     function resetPromoForm() {
-        $('#promo-form')[0]?.reset();
+        if ($('#promo-form')[0]) $('#promo-form')[0].reset();
         selectedUsers = [];
         renderSelectedUserChips();
         generatePromoCode();
@@ -9833,6 +9828,11 @@
                 $('#wm-op-attention').text(data.attentionRequired || '—');
                 $('#wm-op-failed').text(data.failedTransactions || '—');
                 $('#wm-op-network-alerts').text(data.networkAlerts || '—');
+
+                // Update the sidebar badge for wallet tx count
+                const totalPending = (data.pendingTransactions || 0) + (data.pendingIncoming || 0) + (data.pendingOutgoing || 0);
+                if (totalPending > 0) $('#wallet-tx-badge').text(totalPending); else $('#wallet-tx-badge').text('0');
+
                 wmSetRealtimeStatus(data.lastSyncStatus || 'degraded', data.syncStates?.length
                     ? `${data.syncStates.length} wallet connection(s)`
                     : 'No recent activity');
@@ -9865,36 +9865,44 @@
 
     function wmRenderCharts(data) {
         ['wm-inout-chart','wm-deposits-hour-chart','wm-deposits-day-chart','wm-network-dist-chart','wm-asset-dist-chart','wm-largest-deposits-chart'].forEach(function(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
             const existing = Chart.getChart(id);
             if (existing) existing.destroy();
         });
 
-        new Chart(document.getElementById('wm-inout-chart').getContext('2d'), {
+        const render = (id, config) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            new Chart(el.getContext('2d'), config);
+        };
+
+        render('wm-inout-chart', {
             type: 'bar',
             data: { labels: ['Incoming', 'Outgoing'], datasets: [{ label: 'Volume (USD)', data: [data.incomingVolume || 0, data.outgoingVolume || 0], backgroundColor: ['#10B981', '#EF4444'] }] },
             options: { responsive: true, plugins: { legend: { display: false } } }
         });
-        new Chart(document.getElementById('wm-deposits-hour-chart').getContext('2d'), {
+        render('wm-deposits-hour-chart', {
             type: 'line',
             data: { labels: data.depositsPerHour?.labels || [], datasets: [{ label: 'Deposits (USD)', data: data.depositsPerHour?.values || [], borderColor: '#10B981', fill: false, tension: 0.4 }] },
             options: { responsive: true, plugins: { legend: { display: false } } }
         });
-        new Chart(document.getElementById('wm-deposits-day-chart').getContext('2d'), {
+        render('wm-deposits-day-chart', {
             type: 'bar',
             data: { labels: data.depositsPerDay?.labels || [], datasets: [{ label: 'Deposits (USD)', data: data.depositsPerDay?.values || [], backgroundColor: '#3B82F6' }] },
             options: { responsive: true, plugins: { legend: { display: false } } }
         });
-        new Chart(document.getElementById('wm-network-dist-chart').getContext('2d'), {
+        render('wm-network-dist-chart', {
             type: 'doughnut',
             data: { labels: data.networkDistribution?.labels || [], datasets: [{ data: data.networkDistribution?.values || [], backgroundColor: ['#10B981','#3B82F6','#8B5CF6','#F59E0B','#EF4444','#EC4899'] }] },
             options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
         });
-        new Chart(document.getElementById('wm-asset-dist-chart').getContext('2d'), {
+        render('wm-asset-dist-chart', {
             type: 'doughnut',
             data: { labels: data.assetDistribution?.labels || [], datasets: [{ data: data.assetDistribution?.values || [], backgroundColor: ['#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#FFEAA7','#DDA0DD'] }] },
             options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
         });
-        new Chart(document.getElementById('wm-largest-deposits-chart').getContext('2d'), {
+        render('wm-largest-deposits-chart', {
             type: 'bar',
             data: { labels: data.largestDeposits?.labels || [], datasets: [{ label: 'Amount (USD)', data: data.largestDeposits?.values || [], backgroundColor: '#10B981' }] },
             options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } } }
@@ -9999,7 +10007,7 @@
                         row.append(actions);
                         tableBody.append(row);
 
-                        if (walletId) {
+                        if (walletId && !wmIsSyntheticWalletId(walletId)) {
                             wmFetchWalletState(walletId, false).then(function(state) {
                                 const chain = wmChainState(state);
                                 row.find('.wm-chain-balance').removeClass('loading').text(wmFormatAmount(chain.spendableBalance ?? chain.confirmedBalance ?? chain.balance ?? 0));
@@ -10059,12 +10067,12 @@
 
     // ============================================================
     // WALLET MANAGEMENT — TAB 3: TREASURY WALLETS
-    // ============================================================
-    // NOTE: The /treasury endpoint already returns spendableBalance, usdValue,
-    //       unconfirmedBalance, and lastActivityAt. We render those directly.
-    //       We DO NOT call wmFetchWalletState() for treasury rows because
-    //       treasury IDs are synthetic ("treasury:BTC:0") and not Mongo
-    //       ObjectIds; the /wallets/:id/state endpoint would return 400.
+    // ------------------------------------------------------------
+    // FIX: The /treasury endpoint now returns each asset already
+    //      hydrated with spendableBalance, usdValue, unconfirmedBalance,
+    //      and lastActivityAt. We DO NOT make extra per-row calls, and
+    //      we DO NOT call wmFetchWalletState for treasury wallets because
+    //      their IDs are synthetic ("treasury:BTC:0").
     // ============================================================
     function wmLoadTreasury() {
         showLoading('Loading treasury wallets...');
@@ -10081,7 +10089,10 @@
             url, type: 'GET', headers: wmHeaders(),
             success: function(response) {
                 hideLoading();
-                if (response.status !== 'success') { toastr.error(response.message || 'Failed to load treasury wallets'); return; }
+                if (response.status !== 'success') {
+                    toastr.error(response.message || 'Failed to load treasury wallets');
+                    return;
+                }
                 const data = response.data || {};
                 const wallets = data.wallets || data.treasury || [];
                 wmTreasuryData.wallets = wallets;
@@ -10101,7 +10112,7 @@
                         const statusText = isReady ? 'Ready' : (isMissing ? 'Missing' : 'Pending');
                         const statusClass = isReady ? 'wm-treasury-status-ready' : (isMissing ? 'wm-treasury-status-missing' : 'wm-treasury-status-pending');
 
-                        // ---- LIVE ON-CHAIN DATA — already provided by /treasury ----
+                        // Hydrated by backend — no extra per-row calls.
                         const spendable = wallet.spendableBalance ?? wallet.confirmedBalance ?? wallet.balance ?? '0';
                         const unconfirmed = wallet.unconfirmedBalance ?? '0';
                         const usdValue = wallet.usdValue ?? 0;
@@ -10158,7 +10169,7 @@
                 $('.transfer-from-treasury').off('click').on('click', function(e) {
                     e.preventDefault();
                     const walletId = $(this).data('wallet-id');
-                    const asset = $(this).data('asset');
+                    const assetSymbol = $(this).data('asset');
                     const wallet = wmTreasuryData.wallets.find(w => wmWalletId(w) === walletId);
                     if (wallet) wmOpenTransferModal(wallet);
                 });
@@ -10168,7 +10179,18 @@
                     wmOpenGenerateTreasuryModal([$(this).data('asset')]);
                 });
             },
-            error: function(xhr) { hideLoading(); toastr.error(wmApiError(xhr, 'Failed to load treasury wallets')); }
+            error: function(xhr) {
+                hideLoading();
+                const msg = wmApiError(xhr, 'Failed to load treasury wallets');
+                if (xhr.status === 503) {
+                    // Backend treasury subsystem disabled — show a clear message
+                    wmSetRealtimeStatus('degraded', 'Treasury subsystem disabled on backend');
+                    toastr.warning(msg + ' (Treasury subsystem is disabled on the backend.)');
+                } else {
+                    toastr.error(msg);
+                }
+                $('#treasury-wallets-body').html(`<tr><td colspan="9" class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>${escapeHtml(msg)}</p></td></tr>`);
+            }
         });
     }
 
@@ -10254,7 +10276,6 @@
                 $('.sweep-single-row').off('click').on('click', function(e) {
                     e.preventDefault();
                     const walletId = $(this).data('wallet-id');
-                    const asset = $(this).data('asset');
                     const addr = wmAllSweepAddresses.find(a => wmWalletId(a) === walletId);
                     if (addr) wmOpenSweepModal(addr);
                 });
@@ -10370,7 +10391,7 @@
             }
         });
 
-        if (walletId) {
+        if (walletId && !wmIsSyntheticWalletId(walletId)) {
             wmFetchWalletState(walletId, true).then(function(state) {
                 const chain = wmChainState(state);
                 const balance = chain.spendableBalance ?? chain.confirmedBalance ?? chain.balance ?? 0;
@@ -10383,6 +10404,10 @@
                 $('#sweep-source-balance').text('Unavailable');
                 toastr.error(wmApiError(xhr, 'Failed to fetch live balance'));
             });
+        } else if (wallet.balance != null) {
+            $('#sweep-source-balance').text(wmFormatAmount(wallet.balance));
+            wmSweepSelectedAddress.balance = parseFloat(wallet.balance) || 0;
+            wmValidateSweepForm();
         }
     }
 
@@ -10428,7 +10453,7 @@
 
     function wmResetSweepForm() {
         wmSweepSelectedAddress = null;
-        $('#sweep-form')[0]?.reset();
+        if ($('#sweep-form')[0]) $('#sweep-form')[0].reset();
         $('#sweep-source-address').text('—');
         $('#sweep-asset-logo').attr('src', '');
         $('#sweep-asset-symbol').text('—');
@@ -10517,7 +10542,16 @@
 
         $('#treasury-transfer-modal').addClass('show');
 
-        if (walletId) {
+        // Treasury rows already carry their spendableBalance from /treasury,
+        // so use it directly. No extra per-row state call.
+        const liveBalance = wallet.spendableBalance ?? wallet.confirmedBalance ?? wallet.balance ?? null;
+        if (liveBalance !== null) {
+            $('#transfer-balance-display').text(wmFormatAmount(liveBalance));
+            const usd = wallet.usdValue ?? 0;
+            $('#transfer-balance-usd').text(usd ? '$' + parseFloat(usd).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '');
+            wmSelectedTransferWallet.balance = parseFloat(liveBalance) || 0;
+            wmValidateTransferForm();
+        } else if (walletId && !wmIsSyntheticWalletId(walletId)) {
             wmFetchWalletState(walletId, true).then(function(state) {
                 const chain = wmChainState(state);
                 const balance = chain.spendableBalance ?? chain.confirmedBalance ?? chain.balance ?? 0;
@@ -10559,7 +10593,7 @@
         $('#transfer-source-wallet').text(wallet.address || '—');
         $('#copy-source-wallet').data('copy', wallet.address || '').toggle(!!wallet.address);
         $('#transfer-balance-display').text('Loading…');
-        if (wallet.walletId) {
+        if (wallet.walletId && !wmIsSyntheticWalletId(wallet.walletId)) {
             wmFetchWalletState(wallet.walletId, true).then(function(state) {
                 const chain = wmChainState(state);
                 const balance = chain.spendableBalance ?? chain.confirmedBalance ?? chain.balance ?? 0;
@@ -10568,6 +10602,13 @@
                 wallet.balance = parseFloat(balance) || 0;
                 wmValidateTransferForm();
             }).catch(function() { $('#transfer-balance-display').text('Unavailable'); });
+        } else {
+            const liveBalance = wallet.spendableBalance ?? wallet.balance ?? null;
+            if (liveBalance !== null) {
+                $('#transfer-balance-display').text(wmFormatAmount(liveBalance));
+                wallet.balance = parseFloat(liveBalance) || 0;
+                wmValidateTransferForm();
+            }
         }
     }
 
@@ -10621,7 +10662,7 @@
 
     function wmResetTransferForm() {
         wmSelectedTransferWallet = null;
-        $('#treasury-transfer-form')[0]?.reset();
+        if ($('#treasury-transfer-form')[0]) $('#treasury-transfer-form')[0].reset();
         $('#transfer-source-wallet').text('Select an asset to view');
         $('#copy-source-wallet').hide();
         $('#transfer-balance-display').text('0.00000000');
@@ -10724,7 +10765,7 @@
     }
 
     function wmResetGenerateTreasuryForm() {
-        $('#generate-treasury-address-form')[0]?.reset();
+        if ($('#generate-treasury-address-form')[0]) $('#generate-treasury-address-form')[0].reset();
         $('#generate-treasury-status-message').hide().removeClass('success error pending');
         $('#execute-generate-treasury-btn').prop('disabled', true);
     }
@@ -11017,7 +11058,7 @@
     // WALLET MANAGEMENT — EVENT LISTENERS
     // ============================================================
     function initWalletManagementEventListeners() {
-        $('#wallet-tabs .admin-tab').off('click').on('click', function() {
+        $('#wallet-tabs .admin-tab').off('click.wm').on('click.wm', function() {
             const tab = $(this).data('wallet-tab');
             $('#wallet-tabs .admin-tab').removeClass('active');
             $(this).addClass('active');
@@ -11036,7 +11077,7 @@
             if (loaders[tab]) loaders[tab]();
         });
 
-        $('#wm-force-refresh').off('click').on('click', function() {
+        $('#wm-force-refresh').off('click.wm').on('click.wm', function() {
             wmSetRealtimeStatus('syncing', 'Requesting blockchain reconciliation');
             $.ajax({
                 url: `${WM_API}/sync`,
@@ -11046,15 +11087,15 @@
             });
         });
 
-        $('#refresh-wallet-addresses').on('click', wmLoadAddresses);
-        $('#refresh-treasury-wallets').on('click', wmLoadTreasury);
-        $('#refresh-sweep-pending').on('click', wmLoadSweepAddresses);
-        $('#refresh-wallet-tx').on('click', wmLoadTransactions);
-        $('#refresh-wallet-alerts').on('click', wmLoadAlerts);
-        $('#refresh-wm-activity').on('click', function() { wmLoadActivity(1); });
+        $('#refresh-wallet-addresses').off('click.wm').on('click.wm', wmLoadAddresses);
+        $('#refresh-treasury-wallets').off('click.wm').on('click.wm', wmLoadTreasury);
+        $('#refresh-sweep-pending').off('click.wm').on('click.wm', wmLoadSweepAddresses);
+        $('#refresh-wallet-tx').off('click.wm').on('click.wm', wmLoadTransactions);
+        $('#refresh-wallet-alerts').off('click.wm').on('click.wm', wmLoadAlerts);
+        $('#refresh-wm-activity').off('click.wm').on('click.wm', function() { wmLoadActivity(1); });
 
-        $('#apply-wallet-address-filters').on('click', function() { currentPage.walletAddresses = 1; wmLoadAddresses(); });
-        $('#reset-wallet-address-filters').on('click', function() {
+        $('#apply-wallet-address-filters').off('click.wm').on('click.wm', function() { currentPage.walletAddresses = 1; wmLoadAddresses(); });
+        $('#reset-wallet-address-filters').off('click.wm').on('click.wm', function() {
             $('#wallet-address-filter-network').val('all');
             $('#wallet-address-filter-asset').val('all');
             $('#wallet-address-filter-status').val('all');
@@ -11063,16 +11104,16 @@
             wmLoadAddresses();
         });
 
-        $('#apply-treasury-filters').on('click', wmLoadTreasury);
-        $('#reset-treasury-filters').on('click', function() {
+        $('#apply-treasury-filters').off('click.wm').on('click.wm', wmLoadTreasury);
+        $('#reset-treasury-filters').off('click.wm').on('click.wm', function() {
             $('#treasury-filter-network').val('all');
             $('#treasury-filter-asset').val('all');
             $('#treasury-filter-status').val('all');
             wmLoadTreasury();
         });
 
-        $('#apply-sweep-filters').on('click', function() { currentPage.sweepAddresses = 1; wmLoadSweepAddresses(); });
-        $('#reset-sweep-filters').on('click', function() {
+        $('#apply-sweep-filters').off('click.wm').on('click.wm', function() { currentPage.sweepAddresses = 1; wmLoadSweepAddresses(); });
+        $('#reset-sweep-filters').off('click.wm').on('click.wm', function() {
             $('#sweep-filter-network').val('all');
             $('#sweep-filter-asset').val('all');
             $('#sweep-filter-min-balance').val('0');
@@ -11080,8 +11121,8 @@
             wmLoadSweepAddresses();
         });
 
-        $('#apply-tx-filters-wm').on('click', function() { currentPage.walletTx = 1; wmLoadTransactions(); });
-        $('#reset-tx-filters-wm').on('click', function() {
+        $('#apply-tx-filters-wm').off('click.wm').on('click.wm', function() { currentPage.walletTx = 1; wmLoadTransactions(); });
+        $('#reset-tx-filters-wm').off('click.wm').on('click.wm', function() {
             $('#tx-filter-network').val('all');
             $('#tx-filter-asset').val('all');
             $('#tx-filter-direction').val('all');
@@ -11092,86 +11133,86 @@
             wmLoadTransactions();
         });
 
-        $('#wallet-addr-prev').on('click', function() { if (currentPage.walletAddresses > 1) { currentPage.walletAddresses--; wmLoadAddresses(); } });
-        $('#wallet-addr-next').on('click', function() { if (currentPage.walletAddresses < totalPages.walletAddresses) { currentPage.walletAddresses++; wmLoadAddresses(); } });
-        $('#wallet-addr-limit').on('change', function() { currentPage.walletAddresses = 1; wmLoadAddresses(); });
+        $('#wallet-addr-prev').off('click.wm').on('click.wm', function() { if (currentPage.walletAddresses > 1) { currentPage.walletAddresses--; wmLoadAddresses(); } });
+        $('#wallet-addr-next').off('click.wm').on('click.wm', function() { if (currentPage.walletAddresses < totalPages.walletAddresses) { currentPage.walletAddresses++; wmLoadAddresses(); } });
+        $('#wallet-addr-limit').off('change.wm').on('change.wm', function() { currentPage.walletAddresses = 1; wmLoadAddresses(); });
 
-        $('#treasury-wallets-prev').on('click', function() { if (currentPage.treasuryHistory > 1) { currentPage.treasuryHistory--; wmLoadTreasury(); } });
-        $('#treasury-wallets-next').on('click', function() { if (currentPage.treasuryHistory < totalPages.treasuryHistory) { currentPage.treasuryHistory++; wmLoadTreasury(); } });
+        $('#treasury-wallets-prev').off('click.wm').on('click.wm', function() { if (currentPage.treasuryHistory > 1) { currentPage.treasuryHistory--; wmLoadTreasury(); } });
+        $('#treasury-wallets-next').off('click.wm').on('click.wm', function() { if (currentPage.treasuryHistory < totalPages.treasuryHistory) { currentPage.treasuryHistory++; wmLoadTreasury(); } });
 
-        $('#sweep-addr-prev').on('click', function() { if (currentPage.sweepAddresses > 1) { currentPage.sweepAddresses--; wmLoadSweepAddresses(); } });
-        $('#sweep-addr-next').on('click', function() { if (currentPage.sweepAddresses < totalPages.sweepAddresses) { currentPage.sweepAddresses++; wmLoadSweepAddresses(); } });
+        $('#sweep-addr-prev').off('click.wm').on('click.wm', function() { if (currentPage.sweepAddresses > 1) { currentPage.sweepAddresses--; wmLoadSweepAddresses(); } });
+        $('#sweep-addr-next').off('click.wm').on('click.wm', function() { if (currentPage.sweepAddresses < totalPages.sweepAddresses) { currentPage.sweepAddresses++; wmLoadSweepAddresses(); } });
 
-        $('#wallet-tx-prev').on('click', function() { if (currentPage.walletTx > 1) { currentPage.walletTx--; wmLoadTransactions(); } });
-        $('#wallet-tx-next').on('click', function() { if (currentPage.walletTx < totalPages.walletTx) { currentPage.walletTx++; wmLoadTransactions(); } });
-        $('#wallet-tx-limit').on('change', function() { currentPage.walletTx = 1; wmLoadTransactions(); });
+        $('#wallet-tx-prev').off('click.wm').on('click.wm', function() { if (currentPage.walletTx > 1) { currentPage.walletTx--; wmLoadTransactions(); } });
+        $('#wallet-tx-next').off('click.wm').on('click.wm', function() { if (currentPage.walletTx < totalPages.walletTx) { currentPage.walletTx++; wmLoadTransactions(); } });
+        $('#wallet-tx-limit').off('change.wm').on('change.wm', function() { currentPage.walletTx = 1; wmLoadTransactions(); });
 
-        $('#wm-activity-prev').on('click', function() { if (currentPage.walletActivity > 1) { currentPage.walletActivity--; wmLoadActivity(currentPage.walletActivity); } });
-        $('#wm-activity-next').on('click', function() { if (currentPage.walletActivity < totalPages.walletActivity) { currentPage.walletActivity++; wmLoadActivity(currentPage.walletActivity); } });
+        $('#wm-activity-prev').off('click.wm').on('click.wm', function() { if (currentPage.walletActivity > 1) { currentPage.walletActivity--; wmLoadActivity(currentPage.walletActivity); } });
+        $('#wm-activity-next').off('click.wm').on('click.wm', function() { if (currentPage.walletActivity < totalPages.walletActivity) { currentPage.walletActivity++; wmLoadActivity(currentPage.walletActivity); } });
 
-        $('#wallet-alerts-prev').on('click', function() { if (currentPage.walletAlerts > 1) { currentPage.walletAlerts--; wmLoadAlerts(); } });
-        $('#wallet-alerts-next').on('click', function() { if (currentPage.walletAlerts < totalPages.walletAlerts) { currentPage.walletAlerts++; wmLoadAlerts(); } });
+        $('#wallet-alerts-prev').off('click.wm').on('click.wm', function() { if (currentPage.walletAlerts > 1) { currentPage.walletAlerts--; wmLoadAlerts(); } });
+        $('#wallet-alerts-next').off('click.wm').on('click.wm', function() { if (currentPage.walletAlerts < totalPages.walletAlerts) { currentPage.walletAlerts++; wmLoadAlerts(); } });
 
-        $('#sweep-all-btn').on('click', wmSweepAll);
-        $('#sweep-selected-btn').on('click', wmSweepSelected);
+        $('#sweep-all-btn').off('click.wm').on('click.wm', wmSweepAll);
+        $('#sweep-selected-btn').off('click.wm').on('click.wm', wmSweepSelected);
 
-        $('#select-all-sweep-addresses').on('change', function() {
+        $('#select-all-sweep-addresses').off('change.wm').on('change.wm', function() {
             $('.sweep-address-checkbox').prop('checked', $(this).is(':checked')).trigger('change');
         });
-        $(document).on('change', '.sweep-address-checkbox', wmUpdateSweepSelected);
+        $(document).off('change.wm', '.sweep-address-checkbox').on('change.wm', '.sweep-address-checkbox', wmUpdateSweepSelected);
 
-        $('#close-sweep-modal, #cancel-sweep-btn').on('click', function() {
+        $('#close-sweep-modal, #cancel-sweep-btn').off('click.wm').on('click.wm', function() {
             $('#sweep-modal').removeClass('show');
             wmResetSweepForm();
         });
-        $('#copy-sweep-source').on('click', function() {
+        $('#copy-sweep-source').off('click.wm').on('click.wm', function() {
             const text = $('#sweep-source-address').text();
             if (text && text !== '—') navigator.clipboard.writeText(text).then(function() { toastr.success('Copied'); });
         });
-        $('#copy-sweep-treasury').on('click', function() {
+        $('#copy-sweep-treasury').off('click.wm').on('click.wm', function() {
             const text = $('#sweep-treasury-address').text();
             if (text && text !== '—') navigator.clipboard.writeText(text).then(function() { toastr.success('Copied'); });
         });
-        $('#sweep-confirm-check').on('change', wmValidateSweepForm);
-        $('#execute-sweep-btn').on('click', wmExecuteSweep);
+        $('#sweep-confirm-check').off('change.wm').on('change.wm', wmValidateSweepForm);
+        $('#execute-sweep-btn').off('click.wm').on('click.wm', wmExecuteSweep);
 
-        $('#close-transfer-modal, #cancel-transfer-btn').on('click', function() {
+        $('#close-transfer-modal, #cancel-transfer-btn').off('click.wm').on('click.wm', function() {
             $('#treasury-transfer-modal').removeClass('show');
             wmResetTransferForm();
         });
-        $('#transfer-source-network').on('change', function() { wmLoadTransferAssets($(this).val()); });
-        $('#transfer-source-asset').on('change', function() { wmLoadTransferWalletInfo($(this).val()); });
-        $('#transfer-amount-input').on('input', function() { wmValidateTransferForm(); wmUpdateTransferAmounts(); });
-        $('#treasury-transfer-modal .amount-percent-buttons button').on('click', function() {
+        $('#transfer-source-network').off('change.wm').on('change.wm', function() { wmLoadTransferAssets($(this).val()); });
+        $('#transfer-source-asset').off('change.wm').on('change.wm', function() { wmLoadTransferWalletInfo($(this).val()); });
+        $('#transfer-amount-input').off('input.wm').on('input.wm', function() { wmValidateTransferForm(); wmUpdateTransferAmounts(); });
+        $('#treasury-transfer-modal .amount-percent-buttons button').off('click.wm').on('click.wm', function() {
             const percent = parseInt($(this).data('percent'));
             const balance = parseFloat($('#transfer-balance-display').text()) || 0;
             $('#transfer-amount-input').val((balance * percent / 100).toFixed(8));
             wmUpdateTransferAmounts();
             wmValidateTransferForm();
         });
-        $('#transfer-destination-input').on('input', wmValidateTransferForm);
-        $('#transfer-confirm-check').on('change', wmValidateTransferForm);
-        $('#copy-source-wallet').on('click', function() {
+        $('#transfer-destination-input').off('input.wm').on('input.wm', wmValidateTransferForm);
+        $('#transfer-confirm-check').off('change.wm').on('change.wm', wmValidateTransferForm);
+        $('#copy-source-wallet').off('click.wm').on('click.wm', function() {
             const text = $('#transfer-source-wallet').text();
             if (text && text !== 'Select an asset to view') navigator.clipboard.writeText(text).then(function() { toastr.success('Copied'); });
         });
-        $('#execute-transfer-btn').on('click', wmExecuteTransfer);
+        $('#execute-transfer-btn').off('click.wm').on('click.wm', wmExecuteTransfer);
 
-        $('#generate-treasury-addresses-btn').on('click', function() { wmOpenGenerateTreasuryModal(); });
-        $('#close-generate-treasury-modal, #cancel-generate-treasury-btn').on('click', function() {
+        $('#generate-treasury-addresses-btn').off('click.wm').on('click.wm', function() { wmOpenGenerateTreasuryModal(); });
+        $('#close-generate-treasury-modal, #cancel-generate-treasury-btn').off('click.wm').on('click.wm', function() {
             $('#generate-treasury-address-modal').removeClass('show');
             wmResetGenerateTreasuryForm();
         });
-        $('#generate-treasury-confirm-check').on('change', wmValidateGenerateTreasuryForm);
-        $('#execute-generate-treasury-btn').on('click', wmExecuteGenerateTreasuryAddresses);
+        $('#generate-treasury-confirm-check').off('change.wm').on('change.wm', wmValidateGenerateTreasuryForm);
+        $('#execute-generate-treasury-btn').off('click.wm').on('click.wm', wmExecuteGenerateTreasuryAddresses);
 
-        $('#generate-report').on('click', wmGenerateReport);
-        $('#download-report').on('click', wmDownloadReport);
+        $('#generate-report').off('click.wm').on('click.wm', wmGenerateReport);
+        $('#download-report').off('click.wm').on('click.wm', wmDownloadReport);
 
-        $('#export-alerts').on('click', wmExportAlerts);
+        $('#export-alerts').off('click.wm').on('click.wm', wmExportAlerts);
 
         // Copy button delegation (used by wallet tables)
-        $(document).on('click', '.copy-btn', function() {
+        $(document).off('click.wm', '.copy-btn').on('click.wm', '.copy-btn', function() {
             const text = $(this).data('copy');
             if (text) navigator.clipboard.writeText(text).then(function() { toastr.success('Copied'); });
         });
