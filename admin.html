@@ -8088,12 +8088,12 @@
     }
 
     // ============================================================
-    // DEPOSITS / WITHDRAWALS
+    // DEPOSITS
     // ============================================================
     function loadPendingDeposits() {
         showLoading('Loading pending deposits...');
         $.ajax({
-            url: `${API_BASE}/api/admin/deposits/pending?page=${currentPage.pendingDeposits}&limit=10`,
+            url: `${API_BASE}/api/admin/deposits/pending?page=${currentPage.pendingDeposits}&limit=10&notify=false`,
             type: 'GET', headers: wmHeaders(),
             success: function(response) {
                 hideLoading();
@@ -8101,21 +8101,27 @@
                 const deposits = response.data.deposits || [];
                 const tableBody = $('#pending-deposits-table tbody').empty();
                 deposits.forEach(function(deposit) {
+                    const asset = deposit.asset || {};
+                    const onChain = deposit.onChain || {};
+                    const logoUrl = deposit.assetLogoUrl || asset.logoUrl || '';
                     tableBody.append(`
                         <tr>
                             <td>${String(deposit._id).substring(0, 8)}...</td>
                             <td>${escapeHtml(deposit.user.firstName)} ${escapeHtml(deposit.user.lastName)}</td>
-                            <td>$${parseFloat(deposit.amount).toFixed(2)}</td>
+                            <td>${deposit.assetAmountFormatted || deposit.assetAmount} ${escapeHtml(deposit.assetSymbol)} <br><small style="color:var(--text-muted);">$${deposit.amountFormatted || deposit.amount}</small></td>
                             <td>${escapeHtml(deposit.method)}</td>
                             <td>${formatActivityTime(deposit.createdAt)}</td>
-                            <td>${deposit.proof ? '<a href="' + escapeHtml(deposit.proof) + '" target="_blank" class="admin-btn btn-outline-primary btn-sm">View Proof</a>' : 'N/A'}</td>
-                            <td><button class="admin-btn btn-primary btn-sm approve-deposit" data-id="${deposit._id}">Approve</button></td>
+                            <td>${deposit.txHash ? '<a href="' + escapeHtml(deposit.explorerUrl || '#') + '" target="_blank" class="admin-btn btn-outline-primary btn-sm">View Proof</a>' : 'N/A'}</td>
+                            <td>
+                                <button class="admin-btn btn-primary btn-sm approve-deposit" data-id="${deposit._id}">Approve</button>
+                                <button class="admin-btn btn-danger btn-sm reject-deposit" data-id="${deposit._id}">Reject</button>
+                            </td>
                         </tr>
                     `);
                 });
-                totalPages.pendingDeposits = response.data.totalPages;
+                totalPages.pendingDeposits = response.data.pagination.totalPages;
                 updatePaginationUI('pending-deposits');
-                $('#pending-deposits-badge').text(response.data.totalCount);
+                $('#pending-deposits-badge').text(response.data.pagination.totalItems);
             },
             error: function() { hideLoading(); toastr.error('Failed to load pending deposits'); }
         });
@@ -8132,18 +8138,19 @@
                 const deposits = response.data.deposits || [];
                 const tableBody = $('#approved-deposits-table tbody').empty();
                 deposits.forEach(function(deposit) {
+                    const asset = deposit.asset || {};
                     tableBody.append(`
                         <tr>
                             <td>${String(deposit._id).substring(0, 8)}...</td>
                             <td>${escapeHtml(deposit.user.firstName)} ${escapeHtml(deposit.user.lastName)}</td>
-                            <td>$${parseFloat(deposit.amount).toFixed(2)}</td>
+                            <td>${deposit.assetAmountFormatted || deposit.assetAmount} ${escapeHtml(deposit.assetSymbol)} <br><small style="color:var(--text-muted);">$${deposit.amountFormatted || deposit.amount}</small></td>
                             <td>${escapeHtml(deposit.method)}</td>
                             <td>${formatActivityTime(deposit.createdAt)}</td>
-                            <td>${deposit.approvedBy ? escapeHtml(deposit.approvedBy.name) : 'System'}</td>
+                            <td>${escapeHtml(deposit.approvedBy || 'System')}</td>
                         </tr>
                     `);
                 });
-                totalPages.approvedDeposits = response.data.totalPages;
+                totalPages.approvedDeposits = response.data.pagination.totalPages;
                 updatePaginationUI('approved-deposits');
             },
             error: function() { hideLoading(); toastr.error('Failed to load approved deposits'); }
@@ -8161,110 +8168,22 @@
                 const deposits = response.data.deposits || [];
                 const tableBody = $('#rejected-deposits-table tbody').empty();
                 deposits.forEach(function(deposit) {
+                    const asset = deposit.asset || {};
                     tableBody.append(`
                         <tr>
                             <td>${String(deposit._id).substring(0, 8)}...</td>
                             <td>${escapeHtml(deposit.user.firstName)} ${escapeHtml(deposit.user.lastName)}</td>
-                            <td>$${parseFloat(deposit.amount).toFixed(2)}</td>
+                            <td>${deposit.assetAmountFormatted || deposit.assetAmount} ${escapeHtml(deposit.assetSymbol)} <br><small style="color:var(--text-muted);">$${deposit.amountFormatted || deposit.amount}</small></td>
                             <td>${escapeHtml(deposit.method)}</td>
                             <td>${formatActivityTime(deposit.createdAt)}</td>
                             <td>${escapeHtml(deposit.rejectionReason || 'N/A')}</td>
                         </tr>
                     `);
                 });
-                totalPages.rejectedDeposits = response.data.totalPages;
+                totalPages.rejectedDeposits = response.data.pagination.totalPages;
                 updatePaginationUI('rejected-deposits');
             },
             error: function() { hideLoading(); toastr.error('Failed to load rejected deposits'); }
-        });
-    }
-
-    function loadPendingWithdrawals() {
-        showLoading('Loading pending withdrawals...');
-        $.ajax({
-            url: `${API_BASE}/api/admin/withdrawals/pending?page=${currentPage.pendingWithdrawals}&limit=10`,
-            type: 'GET', headers: wmHeaders(),
-            success: function(response) {
-                hideLoading();
-                if (response.status !== 'success') return;
-                const withdrawals = response.data.withdrawals || [];
-                const tableBody = $('#pending-withdrawals-table tbody').empty();
-                withdrawals.forEach(function(w) {
-                    tableBody.append(`
-                        <tr>
-                            <td>${String(w._id).substring(0, 8)}...</td>
-                            <td>${escapeHtml(w.user.firstName)} ${escapeHtml(w.user.lastName)}</td>
-                            <td>$${parseFloat(w.amount).toFixed(2)}</td>
-                            <td>${escapeHtml(w.method)}</td>
-                            <td>${formatActivityTime(w.createdAt)}</td>
-                            <td>${escapeHtml(w.walletAddress || 'N/A')}</td>
-                            <td><button class="admin-btn btn-primary btn-sm approve-withdrawal" data-id="${w._id}">Approve</button></td>
-                        </tr>
-                    `);
-                });
-                totalPages.pendingWithdrawals = response.data.totalPages;
-                updatePaginationUI('pending-withdrawals');
-                $('#pending-withdrawals-badge').text(response.data.totalCount);
-            },
-            error: function() { hideLoading(); toastr.error('Failed to load pending withdrawals'); }
-        });
-    }
-
-    function loadApprovedWithdrawals() {
-        showLoading('Loading approved withdrawals...');
-        $.ajax({
-            url: `${API_BASE}/api/admin/withdrawals/approved?page=${currentPage.approvedWithdrawals}&limit=10`,
-            type: 'GET', headers: wmHeaders(),
-            success: function(response) {
-                hideLoading();
-                if (response.status !== 'success') return;
-                const withdrawals = response.data.withdrawals || [];
-                const tableBody = $('#approved-withdrawals-table tbody').empty();
-                withdrawals.forEach(function(w) {
-                    tableBody.append(`
-                        <tr>
-                            <td>${String(w._id).substring(0, 8)}...</td>
-                            <td>${escapeHtml(w.user.firstName)} ${escapeHtml(w.user.lastName)}</td>
-                            <td>$${parseFloat(w.amount).toFixed(2)}</td>
-                            <td>${escapeHtml(w.method)}</td>
-                            <td>${formatActivityTime(w.createdAt)}</td>
-                            <td>${w.approvedBy ? escapeHtml(w.approvedBy.name) : 'System'}</td>
-                        </tr>
-                    `);
-                });
-                totalPages.approvedWithdrawals = response.data.totalPages;
-                updatePaginationUI('approved-withdrawals');
-            },
-            error: function() { hideLoading(); toastr.error('Failed to load approved withdrawals'); }
-        });
-    }
-
-    function loadRejectedWithdrawals() {
-        showLoading('Loading rejected withdrawals...');
-        $.ajax({
-            url: `${API_BASE}/api/admin/withdrawals/rejected?page=${currentPage.rejectedWithdrawals}&limit=10`,
-            type: 'GET', headers: wmHeaders(),
-            success: function(response) {
-                hideLoading();
-                if (response.status !== 'success') return;
-                const withdrawals = response.data.withdrawals || [];
-                const tableBody = $('#rejected-withdrawals-table tbody').empty();
-                withdrawals.forEach(function(w) {
-                    tableBody.append(`
-                        <tr>
-                            <td>${String(w._id).substring(0, 8)}...</td>
-                            <td>${escapeHtml(w.user.firstName)} ${escapeHtml(w.user.lastName)}</td>
-                            <td>$${parseFloat(w.amount).toFixed(2)}</td>
-                            <td>${escapeHtml(w.method)}</td>
-                            <td>${formatActivityTime(w.createdAt)}</td>
-                            <td>${escapeHtml(w.rejectionReason || 'N/A')}</td>
-                        </tr>
-                    `);
-                });
-                totalPages.rejectedWithdrawals = response.data.totalPages;
-                updatePaginationUI('rejected-withdrawals');
-            },
-            error: function() { hideLoading(); toastr.error('Failed to load rejected withdrawals'); }
         });
     }
 
@@ -8282,10 +8201,11 @@
                 $('#approve-deposit-amount').val('$' + deposit.amount.toFixed(2));
                 $('#approve-deposit-method').val(deposit.method);
                 const proof = $('#approve-deposit-proof').empty();
-                if (deposit.proof) {
-                    if (deposit.method === 'BTC' || deposit.method === 'ETH') proof.append('<p style="color:var(--text-secondary);">Transaction Hash: ' + escapeHtml(deposit.proof) + '</p>');
-                    else proof.append('<img src="' + escapeHtml(deposit.proof) + '" style="max-width:100%;border-radius:var(--radius);">');
-                } else proof.append('<p style="color:var(--text-muted);">No proof provided</p>');
+                if (deposit.txHash) {
+                    proof.append(`<p style="color:var(--text-secondary);">Transaction Hash: <a href="${deposit.explorerUrl}" target="_blank" style="color:var(--accent);">${escapeHtml(deposit.txHash)}</a></p>`);
+                } else {
+                    proof.append('<p style="color:var(--text-muted);">No proof provided</p>');
+                }
                 $('#approve-deposit-modal').addClass('show');
             },
             error: function(xhr) { hideLoading(); toastr.error(xhr.responseJSON?.message || 'Failed to load deposit details'); }
@@ -8335,6 +8255,101 @@
                 } else toastr.error(response.message || 'Failed to reject deposit');
             },
             error: function(xhr) { hideLoading(); toastr.error(xhr.responseJSON?.message || 'Failed to reject deposit'); }
+        });
+    }
+
+    // ============================================================
+    // WITHDRAWALS
+    // ============================================================
+    function loadPendingWithdrawals() {
+        showLoading('Loading pending withdrawals...');
+        $.ajax({
+            url: `${API_BASE}/api/admin/withdrawals/pending?page=${currentPage.pendingWithdrawals}&limit=10`,
+            type: 'GET', headers: wmHeaders(),
+            success: function(response) {
+                hideLoading();
+                if (response.status !== 'success') return;
+                const withdrawals = response.data.withdrawals || [];
+                const tableBody = $('#pending-withdrawals-table tbody').empty();
+                withdrawals.forEach(function(w) {
+                    tableBody.append(`
+                        <tr>
+                            <td>${String(w._id).substring(0, 8)}...</td>
+                            <td>${escapeHtml(w.user.firstName)} ${escapeHtml(w.user.lastName)}</td>
+                            <td>${escapeHtml(w.assetAmount || w.amount)} ${escapeHtml(w.asset || w.method)} <br><small style="color:var(--text-muted);">$${w.amount}</small></td>
+                            <td>${escapeHtml(w.method)}</td>
+                            <td>${formatActivityTime(w.createdAt)}</td>
+                            <td>${escapeHtml(w.walletAddress || 'N/A')}</td>
+                            <td>
+                                <button class="admin-btn btn-primary btn-sm approve-withdrawal" data-id="${w._id}">Approve</button>
+                                <button class="admin-btn btn-danger btn-sm reject-withdrawal" data-id="${w._id}">Reject</button>
+                            </td>
+                        </tr>
+                    `);
+                });
+                totalPages.pendingWithdrawals = response.data.pagination.totalPages;
+                updatePaginationUI('pending-withdrawals');
+                $('#pending-withdrawals-badge').text(response.data.pagination.totalItems);
+            },
+            error: function() { hideLoading(); toastr.error('Failed to load pending withdrawals'); }
+        });
+    }
+
+    function loadApprovedWithdrawals() {
+        showLoading('Loading approved withdrawals...');
+        $.ajax({
+            url: `${API_BASE}/api/admin/withdrawals/approved?page=${currentPage.approvedWithdrawals}&limit=10`,
+            type: 'GET', headers: wmHeaders(),
+            success: function(response) {
+                hideLoading();
+                if (response.status !== 'success') return;
+                const withdrawals = response.data.withdrawals || [];
+                const tableBody = $('#approved-withdrawals-table tbody').empty();
+                withdrawals.forEach(function(w) {
+                    tableBody.append(`
+                        <tr>
+                            <td>${String(w._id).substring(0, 8)}...</td>
+                            <td>${escapeHtml(w.user.firstName)} ${escapeHtml(w.user.lastName)}</td>
+                            <td>${escapeHtml(w.assetAmount || w.amount)} ${escapeHtml(w.asset || w.method)} <br><small style="color:var(--text-muted);">$${w.amount}</small></td>
+                            <td>${escapeHtml(w.method)}</td>
+                            <td>${formatActivityTime(w.createdAt)}</td>
+                            <td>${escapeHtml(w.approvedBy || 'System')}</td>
+                        </tr>
+                    `);
+                });
+                totalPages.approvedWithdrawals = response.data.pagination.totalPages;
+                updatePaginationUI('approved-withdrawals');
+            },
+            error: function() { hideLoading(); toastr.error('Failed to load approved withdrawals'); }
+        });
+    }
+
+    function loadRejectedWithdrawals() {
+        showLoading('Loading rejected withdrawals...');
+        $.ajax({
+            url: `${API_BASE}/api/admin/withdrawals/rejected?page=${currentPage.rejectedWithdrawals}&limit=10`,
+            type: 'GET', headers: wmHeaders(),
+            success: function(response) {
+                hideLoading();
+                if (response.status !== 'success') return;
+                const withdrawals = response.data.withdrawals || [];
+                const tableBody = $('#rejected-withdrawals-table tbody').empty();
+                withdrawals.forEach(function(w) {
+                    tableBody.append(`
+                        <tr>
+                            <td>${String(w._id).substring(0, 8)}...</td>
+                            <td>${escapeHtml(w.user.firstName)} ${escapeHtml(w.user.lastName)}</td>
+                            <td>${escapeHtml(w.assetAmount || w.amount)} ${escapeHtml(w.asset || w.method)} <br><small style="color:var(--text-muted);">$${w.amount}</small></td>
+                            <td>${escapeHtml(w.method)}</td>
+                            <td>${formatActivityTime(w.createdAt)}</td>
+                            <td>${escapeHtml(w.rejectionReason || 'N/A')}</td>
+                        </tr>
+                    `);
+                });
+                totalPages.rejectedWithdrawals = response.data.pagination.totalPages;
+                updatePaginationUI('rejected-withdrawals');
+            },
+            error: function() { hideLoading(); toastr.error('Failed to load rejected withdrawals'); }
         });
     }
 
@@ -8431,7 +8446,7 @@
                         </tr>
                     `);
                 });
-                totalPages.cards = response.data.totalPages;
+                totalPages.cards = response.data.pagination.totalPages;
                 updatePaginationUI('cards');
             },
             error: function() { hideLoading(); toastr.error('Failed to load cards'); }
@@ -8479,7 +8494,7 @@
                         </tr>
                     `);
                 });
-                totalPages.allTransactions = response.data.totalPages;
+                totalPages.allTransactions = response.data.pagination.totalPages;
                 updatePaginationUI('all-transactions');
             },
             error: function() { hideLoading(); toastr.error('Failed to load transactions'); }
@@ -8509,7 +8524,7 @@
                         </tr>
                     `);
                 });
-                totalPages.depositTransactions = response.data.totalPages;
+                totalPages.depositTransactions = response.data.pagination.totalPages;
                 updatePaginationUI('deposit-transactions');
             },
             error: function() { hideLoading(); toastr.error('Failed to load deposit transactions'); }
@@ -8539,7 +8554,7 @@
                         </tr>
                     `);
                 });
-                totalPages.withdrawalTransactions = response.data.totalPages;
+                totalPages.withdrawalTransactions = response.data.pagination.totalPages;
                 updatePaginationUI('withdrawal-transactions');
             },
             error: function() { hideLoading(); toastr.error('Failed to load withdrawal transactions'); }
@@ -8569,7 +8584,7 @@
                         </tr>
                     `);
                 });
-                totalPages.transferTransactions = response.data.totalPages;
+                totalPages.transferTransactions = response.data.pagination.totalPages;
                 updatePaginationUI('transfer-transactions');
             },
             error: function() { hideLoading(); toastr.error('Failed to load transfer transactions'); }
@@ -9416,6 +9431,10 @@
             $('#reject-deposit-modal').addClass('show');
             $('#reject-deposit-id').val($('#approve-deposit-id').val());
         });
+        $(document).on('click', '.reject-deposit', function() {
+            $('#reject-deposit-id').val($(this).data('id'));
+            $('#reject-deposit-modal').addClass('show');
+        });
         $('#confirm-reject-deposit-btn').on('click', rejectDeposit);
         $(document).on('click', '.approve-withdrawal', function() { loadWithdrawalData($(this).data('id')); });
         $('#confirm-approve-withdrawal-btn').on('click', approveWithdrawal);
@@ -9423,6 +9442,10 @@
             $('#approve-withdrawal-modal').removeClass('show');
             $('#reject-withdrawal-modal').addClass('show');
             $('#reject-withdrawal-id').val($('#approve-withdrawal-id').val());
+        });
+        $(document).on('click', '.reject-withdrawal', function() {
+            $('#reject-withdrawal-id').val($(this).data('id'));
+            $('#reject-withdrawal-modal').addClass('show');
         });
         $('#confirm-reject-withdrawal-btn').on('click', rejectWithdrawal);
         $('#add-plan-btn').on('click', function() { $('#add-plan-modal').addClass('show'); });
