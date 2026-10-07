@@ -5087,7 +5087,11 @@
           tempToken: tempToken,
           walletAddress: connectionManager.address,
           walletType: connectionManager.walletType || 'metamask',
-          chainId: connectionManager.chainId || 1
+          chainId: connectionManager.chainId || 1,
+          referralCode:
+            window.__referralCode ||
+            sessionStorage.getItem('pendingReferralCode') ||
+            undefined
         };
 
         let isValid = true;
@@ -6079,9 +6083,14 @@
             credential: response.credential,
             accountType: accountType,
             isSignup: isSignup,
-            timezoneOffset: timezoneOffset
+            timezoneOffset: timezoneOffset,
+            referralCode:
+              window.__referralCode ||
+              sessionStorage.getItem('pendingReferralCode') ||
+              undefined
           })
         })
+		
         .then(async response => {
           const data = await response.json();
 
