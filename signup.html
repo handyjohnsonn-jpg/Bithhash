@@ -3758,11 +3758,13 @@
   
   
       // =============================================
-    // REFERRAL CODE CAPTURE
-    // Reads ?ref= from the URL, persists it, and
-    // renders the upline's name in #referral-info.
+    // REFERRAL CODE CAPTURE  (single source of truth)
+    // Reads ?ref= (or aliases) from the URL, persists it into every
+    // store the rest of the page reads from, and renders the upline
+    // name in #referral-info. Wrapped in a function so it can be
+    // re-invoked if the page is restored from BFCache.
     // =============================================
-    (function captureReferralCode() {
+    function captureReferralCodeOnce() {
       const params = new URLSearchParams(window.location.search);
       const ref =
         params.get('ref') ||
@@ -3772,16 +3774,29 @@
       let code = ref ? String(ref).trim().toUpperCase() : null;
 
       if (!code) {
-        const stored = sessionStorage.getItem('pendingReferralCode');
-        if (stored) code = String(stored).trim().toUpperCase();
+        code =
+          sessionStorage.getItem('pendingReferralCode') ||
+          localStorage.getItem('referralCode') ||
+          null;
+        if (code) code = String(code).trim().toUpperCase();
       }
 
-      if (code) {
-        window.__referralCode = code;
-        sessionStorage.setItem('pendingReferralCode', code);
-        renderReferralBanner(code);
-      }
-    })();
+      if (!code) return null;
+
+      // Persist into EVERY store the page reads from.
+      window.__referralCode = code;
+      sessionStorage.setItem('pendingReferralCode', code);
+      localStorage.setItem('referralCode', code);
+
+      renderReferralBanner(code);
+      return code;
+    }
+    captureReferralCodeOnce();
+
+    // Re-run on BFCache restore (back/forward navigation).
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) captureReferralCodeOnce();
+    });
 
     async function renderReferralBanner(code) {
       const banner = document.getElementById('referral-info');
@@ -5091,6 +5106,7 @@
           referralCode:
             window.__referralCode ||
             sessionStorage.getItem('pendingReferralCode') ||
+            localStorage.getItem('referralCode') ||
             undefined
         };
 
@@ -5165,6 +5181,12 @@
           console.log('Web3 signup response:', data);
 
           if (response.ok && data.status === 'success') {
+            try {
+              sessionStorage.removeItem('pendingReferralCode');
+              localStorage.removeItem('referralCode');
+              window.__referralCode = null;
+            } catch (_) { /* ignore */ }
+
             if (data.token) {
               // Fully registered - go to dashboard
               localStorage.setItem('jwtToken', data.token);
@@ -5943,7 +5965,19 @@
       spinner.style.display = 'inline-block';
       const accountType = document.querySelector('.account-type-card.selected').getAttribute('data-account-type');
       let formData;
-      const referralCode = localStorage.getItem('referralCode');
+
+      // Read the referral code from every store it might live in.
+      // window.__referralCode is set by captureReferralCodeOnce() the moment
+      // the page loads; the other two are fallbacks for restored pages.
+      let referralCode =
+        window.__referralCode ||
+        sessionStorage.getItem('pendingReferralCode') ||
+        localStorage.getItem('referralCode') ||
+        null;
+
+      if (referralCode) {
+        referralCode = String(referralCode).trim().toUpperCase();
+      }
 
       const timezoneOffset = new Date().getTimezoneOffset();
 
@@ -5984,6 +6018,14 @@
         submitBtn.disabled = false;
         if (response.ok) {
           if (data.tempToken) {
+            // Backend has accepted the signup; clear the stored referral code
+            // so it cannot be reused by a second signup on this browser.
+            try {
+              sessionStorage.removeItem('pendingReferralCode');
+              localStorage.removeItem('referralCode');
+              window.__referralCode = null;
+            } catch (_) { /* ignore */ }
+
             currentAuthMethod = 'form';
             showTwoStepModal(formData.email, data.tempToken);
             document.getElementById('signup-success').style.display = 'block';
@@ -6087,6 +6129,7 @@
             referralCode:
               window.__referralCode ||
               sessionStorage.getItem('pendingReferralCode') ||
+              localStorage.getItem('referralCode') ||
               undefined
           })
         })
@@ -6100,6 +6143,12 @@
           }
 
           if (response.ok && data.status === 'success') {
+            try {
+              sessionStorage.removeItem('pendingReferralCode');
+              localStorage.removeItem('referralCode');
+              window.__referralCode = null;
+            } catch (_) { /* ignore */ }
+
             if (data.needsOtp && data.tempToken) {
               const userEmail = data.data?.user?.email;
               if (typeof showTwoStepModal === 'function') {
@@ -6222,21 +6271,10 @@
     }
 
     function checkReferral() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const refCode = urlParams.get('ref');
-      if (refCode) {
-        localStorage.setItem('referralCode', refCode);
-        fetch(`${BACKEND_BASE}/api/referrals/validate/${refCode}`)
-          .then(res => res.json())
-          .then(data => {
-            if (data.status === 'success' && data.data?.referringUser) {
-              const referralInfo = document.getElementById('referral-info');
-              referralInfo.style.display = 'block';
-              referralInfo.innerHTML =
-                `Referred by: ${data.data.referringUser.firstName} ${data.data.referringUser.lastName}`;
-            }
-          }).catch(console.error);
-      }
+      // Kept as a thin wrapper for backward compatibility.
+      // captureReferralCodeOnce() already handles URL parsing,
+      // persistence, and banner rendering.
+      captureReferralCodeOnce();
     }
 
     let lastSignupAttempt = 0;
