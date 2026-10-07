@@ -3755,14 +3755,57 @@
   </script>
 
   <script>
-    // ============================================================
-    // WEB3 AUTHENTICATION FLOW - CORRECTED
-    // FLOW: Connect Wallet → Sign Message → Fill Profile → Create Account → OTP → Login
-    // ============================================================
+  
+  
+      // =============================================
+    // REFERRAL CODE CAPTURE
+    // Reads ?ref= from the URL, persists it, and
+    // renders the upline's name in #referral-info.
+    // =============================================
+    (function captureReferralCode() {
+      const params = new URLSearchParams(window.location.search);
+      const ref =
+        params.get('ref') ||
+        params.get('referralCode') ||
+        params.get('referral');
 
-    // =============================================
-    // GLOBAL CONFIGURATION
-    // =============================================
+      let code = ref ? String(ref).trim().toUpperCase() : null;
+
+      if (!code) {
+        const stored = sessionStorage.getItem('pendingReferralCode');
+        if (stored) code = String(stored).trim().toUpperCase();
+      }
+
+      if (code) {
+        window.__referralCode = code;
+        sessionStorage.setItem('pendingReferralCode', code);
+        renderReferralBanner(code);
+      }
+    })();
+
+    async function renderReferralBanner(code) {
+      const banner = document.getElementById('referral-info');
+      if (!banner) return;
+      try {
+        const res = await fetch(
+          `https://bithash-backend-hz1a.onrender.com/api/referrals/lookup/${encodeURIComponent(code)}`
+        );
+        const data = await res.json();
+        if (data.status === 'success' && data.data) {
+          banner.innerHTML =
+            `<i class="fas fa-user-check"></i> You were referred by ` +
+            `<strong>${data.data.displayName}</strong>`;
+          banner.style.display = 'block';
+        } else {
+          banner.style.display = 'none';
+        }
+      } catch (err) {
+        console.warn('Referral lookup failed:', err);
+        banner.style.display = 'none';
+      }
+    }
+  
+  
     const WALLETCONNECT_PROJECT_ID = '3f054c15e97b05dda5a4dcfd652bc753';
     const WALLETCONNECT_RELAY_URL = 'wss://relay.walletconnect.com';
     const BACKEND_BASE = 'https://bithash-backend-hz1a.onrender.com';
@@ -4096,6 +4139,18 @@
 
       return data.data;
     }
+
+
+
+
+        referralCode:
+          window.__referralCode ||
+          sessionStorage.getItem('pendingReferralCode') ||
+          undefined,
+
+
+
+
 
     // =============================================
     // SHOW WALLET CONNECTED STATE
