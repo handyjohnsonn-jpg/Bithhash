@@ -13726,13 +13726,23 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 const fullName = member.fullName || 'User';
                 const email = member.email || 'user@example.com';
                 const initials = fullName.substring(0, 2).toUpperCase();
-                const status = member.status || (member.totalInvested > 0 ? 'active' : 'pending');
-                const statusClass = status === 'active' ? 'active' : 'pending';
-                const statusText = status === 'active' ? 'Active' : 'Pending';
-                const level = member.level || 1;
-                const levelText = level === 1 ? 'Direct' : level === 2 ? 'Level 2' : `Level ${level}`;
-                const earnings = member.totalEarned || 0;
-                const totalInvested = member.totalInvested || member.investmentRounds || 0;
+
+                // Backend returns `status` as 'active' | 'inactive' | 'completed'
+                const rawStatus = (member.status || 'active').toLowerCase();
+                const isActiveMember = member.isActive === true || rawStatus === 'active';
+                const statusClass = isActiveMember ? 'active' : 'pending';
+                const statusText = isActiveMember ? 'Active' : 'Pending';
+
+                // Backend does not return a numeric `level`; every entry from
+                // /api/referrals/downline is a direct referral (level 1).
+                const levelText = 'Direct';
+
+                // Backend returns `totalInvested` (USD) and `investmentRounds`.
+                const totalInvested = Number(member.totalInvested) || 0;
+
+                // Backend returns `totalEarned` (commission earned from this downline)
+                const earnings = Number(member.totalEarned) || 0;
+
                 newRowsHtml += `
                     <tr>
                         <td><div class="downline-user-info"><div class="downline-avatar">${initials}</div><div><div class="downline-username">${fullName}</div><div class="downline-email">${email}</div></div></div></td>
