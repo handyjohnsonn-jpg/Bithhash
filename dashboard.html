@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <title>BitHash | Dashboard</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -8752,18 +8752,6 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             box-shadow: 0 8px 22px rgba(0,0,0,.16);
         }
 
-        .social-icon svg {
-            width: 17px;
-            height: 17px;
-            fill: currentColor;
-            display: block;
-        }
-
-        .social-icon.x-brand:hover { color: #1DA1F2; }
-        .social-icon.linkedin:hover { color: #0077B5; }
-        .social-icon.facebook:hover { color: #1877F2; }
-        .social-icon.instagram:hover { color: #E1306C; }
-
         .footer-contact {
             min-width: 0;
             padding-left: clamp(0px, 2vw, 22px);
@@ -9039,7 +9027,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 height: 58px;
                 padding: 0 8px env(safe-area-inset-bottom, 0);
                 display: grid;
-                grid-template-columns: repeat(4, 1fr);
+                grid-template-columns: repeat(3, 1fr);
                 align-items: stretch;
                 background: rgba(8, 11, 15, 0.94);
                 backdrop-filter: blur(18px) saturate(140%);
@@ -9732,6 +9720,103 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     }
 </style>
 
+
+<style id="bithash-dashboard-conversion-refresh">
+/* BitHash dashboard refresh: visual hierarchy and onboarding; existing data logic is untouched. */
+:root {
+  --bh-panel: #0d1219;
+  --bh-panel-raised: #111821;
+  --bh-line: rgba(255,255,255,.09);
+  --bh-gold-soft: rgba(247,166,0,.10);
+}
+.main-content { min-width: 0; }
+.dashboard-section { max-width: 1600px; margin-inline: auto; }
+.dashboard-header { align-items: center; gap: 16px; margin-bottom: 20px; }
+.dashboard-title { min-width: 0; }
+.balance-grid { gap: 14px; }
+.balance-card, .chart-section, .assets-with-balance-section,
+.web3-wallet-section, .web3-deposit-section, .premium-dashboard-panel,
+#investments-section, #transactions-section {
+  background: var(--bh-panel) !important;
+  border: 1px solid var(--bh-line) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,.12);
+}
+.balance-card { padding: 20px; transition: border-color .18s ease, transform .18s ease; }
+.balance-card:hover { border-color: rgba(247,166,0,.28) !important; transform: translateY(-1px); }
+.balance-title { color: var(--text-secondary); font-size: .82rem; font-weight: 600; }
+.balance-main-amount { font-size: clamp(1.45rem, 2vw, 2rem); letter-spacing: -.035em; overflow-wrap: anywhere; }
+.section-header { gap: 12px; }
+.section-title { letter-spacing: -.02em; }
+.chart-section { padding: 20px; margin-block: 18px; }
+.chart-container-wrap { max-width: 100%; }
+.chart-periods { flex-wrap: wrap; }
+.chart-periods .period-btn { min-height: 34px; }
+.investments-table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.investments-table, .transactions-table { min-width: 620px; }
+.bh-welcome-panel {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0,1fr) auto;
+  gap: 22px 28px; padding: clamp(20px,3vw,30px); margin: 0 0 18px;
+  background: radial-gradient(ellipse at 92% 0%, rgba(247,166,0,.11), transparent 45%), var(--bh-panel);
+  border: 1px solid rgba(247,166,0,.22); border-radius: 18px;
+}
+.bh-welcome-copy { min-width: 0; }
+.bh-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-size: .68rem; font-weight: 800; letter-spacing: .13em; }
+.bh-welcome-copy h2 { margin: 9px 0 8px; color: var(--text-primary); font-size: clamp(1.35rem,2.2vw,1.9rem); line-height: 1.2; letter-spacing: -.035em; }
+.bh-welcome-copy p { max-width: 720px; margin: 0; color: var(--text-secondary); font-size: .9rem; line-height: 1.7; }
+.bh-welcome-actions { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 220px; }
+.bh-primary-action, .bh-secondary-action { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 11px 15px; border-radius: 10px; font-size: .82rem; font-weight: 750; text-decoration: none; transition: background .18s,border-color .18s,transform .18s; }
+.bh-primary-action { color: #111 !important; background: var(--accent); border: 1px solid var(--accent); }
+.bh-primary-action:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.bh-secondary-action { color: var(--text-primary) !important; background: rgba(255,255,255,.025); border: 1px solid var(--bh-line); }
+.bh-secondary-action:hover { border-color: rgba(247,166,0,.35); background: var(--bh-gold-soft); }
+.bh-onboarding-steps { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding-top: 18px; border-top: 1px solid var(--bh-line); }
+.bh-onboarding-step { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; }
+.bh-step-number { display: grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px; border-radius: 9px; background: var(--bh-gold-soft); border: 1px solid rgba(247,166,0,.2); color: var(--accent); font-size: .72rem; font-weight: 800; }
+.bh-onboarding-step strong { display: block; margin-bottom: 3px; color: var(--text-primary); font-size: .8rem; }
+.bh-onboarding-step small { display: block; color: var(--text-muted); font-size: .72rem; line-height: 1.5; }
+.bh-step-connector { flex: 0 0 20px; height: 1px; background: var(--bh-line); }
+.mobile-bottom-nav { z-index: 1200; }
+@media (min-width: 769px) {
+  .bh-welcome-panel { align-items: center; }
+}
+@media (max-width: 900px) {
+  .bh-welcome-panel { grid-template-columns: 1fr; }
+  .bh-welcome-actions { min-width: 0; flex-direction: row; flex-wrap: wrap; }
+  .bh-welcome-actions > a { flex: 1 1 210px; }
+}
+@media (max-width: 768px) {
+  .dashboard-header { align-items: stretch; }
+  .dashboard-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dashboard-actions > .btn-deposit, .dashboard-actions > .btn-withdraw { flex: 1 1 120px; min-height: 42px; justify-content: center; }
+  .dashboard-actions .promo-entry { flex: 1 1 100%; }
+  .bh-welcome-panel { padding: 18px 15px; gap: 18px; margin-bottom: 14px; border-radius: 15px; }
+  .bh-welcome-copy p { font-size: .84rem; }
+  .bh-welcome-actions { display: grid; grid-template-columns: 1fr; }
+  .bh-welcome-actions > a { width: 100%; }
+  .bh-onboarding-steps { display: grid; grid-template-columns: 1fr; gap: 13px; }
+  .bh-step-connector { display: none; }
+  .bh-onboarding-step small { font-size: .75rem; }
+  .balance-grid { gap: 9px; }
+  .balance-card { padding: 14px 12px; border-radius: 13px !important; }
+  .chart-section { padding: 15px 12px; margin-block: 12px; }
+  .chart-header { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .chart-periods { width: 100%; justify-content: space-between; gap: 5px; }
+  .chart-periods .period-btn { flex: 1; padding-inline: 7px; }
+  .section-header { align-items: flex-start; }
+  .mobile-bottom-nav { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 380px) {
+  .bh-welcome-copy h2 { font-size: 1.28rem; }
+  .bh-primary-action, .bh-secondary-action { font-size: .78rem; padding-inline: 10px; }
+  .balance-main-amount { font-size: 1.35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .balance-card, .bh-primary-action, .bh-secondary-action { transition: none; }
+}
+</style>
+
 </head>
 <body>
     
@@ -9811,16 +9896,10 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-nav">
                 <div class="nav-section">
-                    <div class="section-label">Mining</div>
+                    <div class="section-label">Overview</div>
                     <a href="dashboard.html" class="nav-item active">
-                        <i class="fas fa-th-large"></i> Mining Overview
+                        <i class="fas fa-th-large"></i> Dashboard
                     </a>
-                    <a href="#" class="nav-item" onclick="document.getElementById('investments-section').scrollIntoView({behavior:'smooth'})">
-                        <i class="fas fa-arrow-trend-up"></i> Mining Contracts
-                    </a>
-                </div>
-                <div class="nav-section">
-                    <div class="section-label">Wallet</div>
                     <a href="#" class="nav-item" onclick="document.getElementById('assets-section').scrollIntoView({behavior:'smooth'})">
                         <i class="fas fa-coins"></i> Assets
                     </a>
@@ -9830,26 +9909,26 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 </div>
                 <div class="nav-section">
                     <div class="section-label">Activity</div>
+                    <a href="#" class="nav-item" onclick="document.getElementById('investments-section').scrollIntoView({behavior:'smooth'})">
+                        <i class="fas fa-arrow-trend-up"></i> Investments
+                    </a>
                     <a href="#" class="nav-item" onclick="document.getElementById('transactions-section').scrollIntoView({behavior:'smooth'})">
-                        <i class="fas fa-exchange-alt"></i> Transaction History
+                        <i class="fas fa-exchange-alt"></i> Transactions
                     </a>
                 </div>
                 <div class="nav-section">
-                    <div class="section-label">Referrals</div>
-                    <a href="referral.html" class="nav-item">
+                    <div class="section-label">Network</div>
+                    <a href="#" class="nav-item" onclick="document.getElementById('referral-section').scrollIntoView({behavior:'smooth'})">
                         <i class="fas fa-users"></i> Referral Program
                     </a>
                     <a href="#" class="nav-item" onclick="document.getElementById('downline-section').scrollIntoView({behavior:'smooth'})">
-                        <i class="fas fa-sitemap"></i> Referral Network
+                        <i class="fas fa-sitemap"></i> Downline
                     </a>
                 </div>
                 <div class="nav-section">
                     <div class="section-label">Services</div>
-                    <a href="financing.html" class="nav-item">
-                        <i class="fas fa-hand-holding-usd"></i> Mining Financing
-                    </a>
-                    <a href="transparency.html" class="nav-item">
-                        <i class="fas fa-shield-alt"></i> Transparency Centre
+                    <a href="#" class="nav-item" onclick="document.getElementById('loan-section').scrollIntoView({behavior:'smooth'})">
+                        <i class="fas fa-hand-holding-usd"></i> Financing
                     </a>
                     <a href="accountsetting.html" class="nav-item">
                         <i class="fas fa-cog"></i> Settings
@@ -9872,15 +9951,13 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 
                 <div class="dashboard-header">
                     <div class="dashboard-title">
-                        <h1>Mining Overview</h1>
-                        <p>Your mining activity and account summary</p>
                     </div>
                     <div class="dashboard-actions">
                         <button class="btn-deposit" onclick="window.location.href='deposit.html'">
-                            <i class="fas fa-plus-circle"></i> Add Funds
+                            <i class="fas fa-plus-circle"></i> Deposit
                         </button>
                         <button class="btn-withdraw" onclick="window.location.href='withdrawal.html'">
-                            <i class="fas fa-arrow-up"></i> Withdraw Funds
+                            <i class="fas fa-arrow-up"></i> Withdraw
                         </button>
                         
                         <div class="promo-entry">
@@ -9892,6 +9969,34 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 </div>
 
 
+                <section class="bh-welcome-panel" aria-labelledby="bh-welcome-title">
+                    <div class="bh-welcome-copy">
+                        <span class="bh-eyebrow"><i class="fas fa-microchip" aria-hidden="true"></i> BITCOIN MINING WORKSPACE</span>
+                        <h2 id="bh-welcome-title">Your mining journey starts here.</h2>
+                        <p>Review your balance, understand the contract terms, and track activity from one place. Check fees and contract details before committing funds.</p>
+                    </div>
+                    <div class="bh-welcome-actions">
+                        <a class="bh-primary-action" href="index.html#plans"><i class="fas fa-cubes" aria-hidden="true"></i> Explore mining contracts</a>
+                        <a class="bh-secondary-action" href="index.html#mining-calculator"><i class="fas fa-calculator" aria-hidden="true"></i> Estimate mining costs</a>
+                    </div>
+                    <div class="bh-onboarding-steps" aria-label="Getting started">
+                        <div class="bh-onboarding-step">
+                            <span class="bh-step-number">01</span>
+                            <span><strong>Review</strong><small>Compare hashrate, duration and fees.</small></span>
+                        </div>
+                        <div class="bh-step-connector" aria-hidden="true"></div>
+                        <div class="bh-onboarding-step">
+                            <span class="bh-step-number">02</span>
+                            <span><strong>Fund carefully</strong><small>Use the official deposit flow and verify the asset/network.</small></span>
+                        </div>
+                        <div class="bh-step-connector" aria-hidden="true"></div>
+                        <div class="bh-onboarding-step">
+                            <span class="bh-step-number">03</span>
+                            <span><strong>Track activity</strong><small>Check contract status and recorded transactions.</small></span>
+                        </div>
+                    </div>
+                </section>
+
                 <div class="global-asset-selector" id="global-asset-selector" style="display:none !important;">
                     <img src="https://assets.coingecko.com/coins/images/1/large/bitcoin.png" alt="BTC" id="global-asset-logo">
                     <span id="global-asset-symbol">BTC</span>
@@ -9902,7 +10007,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 <div class="balance-grid" id="balance-grid">
                     <div class="balance-card">
                         <div class="balance-header">
-                            <div class="balance-title">Available Balance</div>
+                            <div class="balance-title">Main Balance</div>
                             <div class="balance-icon main"><i class="fas fa-wallet"></i></div>
                         </div>
                         <div class="balance-main-amount" id="main-balance">$0</div>
@@ -9914,7 +10019,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
                     <div class="balance-card">
                         <div class="balance-header">
-                            <div class="balance-title">Active Contract Hashrate</div>
+                            <div class="balance-title">Active Cloud Mining</div>
                             <div class="balance-icon active"><i class="fas fa-cloud"></i></div>
                         </div>
                         <div class="balance-main-amount" id="active-balance">$0.00</div>
@@ -9922,7 +10027,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
                     <div class="balance-card">
                         <div class="balance-header">
-                            <div class="balance-title">Withdrawable Balance</div>
+                            <div class="balance-title">Matured Returns</div>
                             <div class="balance-icon matured"><i class="fas fa-coins"></i></div>
                         </div>
                         <div class="balance-main-amount" id="matured-balance">$0</div>
@@ -9949,7 +10054,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                         <div class="mobile-balance-divider"></div>
                         <div class="mobile-balance-breakdown">
                             <div class="mobile-balance-item">
-                                <div class="mobile-balance-item-label">Available</div>
+                                <div class="mobile-balance-item-label">Main</div>
                                 <div class="mobile-balance-item-amount" id="mobile-main-amount">$0</div>
                                 <div class="mobile-balance-item-change" id="mobile-main-pnl">+0.00%</div>
                             </div>
@@ -9958,7 +10063,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                                 <div class="mobile-balance-item-amount" id="mobile-active-amount">$0</div>
                             </div>
                             <div class="mobile-balance-item">
-                                <div class="mobile-balance-item-label">Withdrawable</div>
+                                <div class="mobile-balance-item-label">Matured</div>
                                 <div class="mobile-balance-item-amount" id="mobile-matured-amount">$0</div>
                                 <div class="mobile-balance-item-change" id="mobile-matured-pnl">+0.00%</div>
                             </div>
@@ -10280,7 +10385,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                         <div class="section-heading-group">
                             <span class="section-icon-badge"><i class="fas fa-hand-holding-dollar"></i></span>
                             <div>
-                                <div class="section-title">Mining Financing Eligibility</div>
+                                <div class="section-title">Financing Eligibility</div>
                                 <div class="premium-section-kicker">Financing availability based on qualifying account activity</div>
                             </div>
                         </div>
@@ -12461,7 +12566,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                         <div class="empty-description">No one likes an empty wallet. Easily add funds to start Mining</div>
                         <button class="asset-deposit-cta" type="button" onclick="window.location.href='deposit.html'">
                             <span class="asset-deposit-cta-icon"><i class="fas fa-plus-circle"></i></span>
-                            <span class="asset-deposit-cta-content"><span class="asset-deposit-cta-label">Add Funds</span><span class="asset-deposit-cta-hint">Fund your first Mining Contract</span></span>
+                            <span class="asset-deposit-cta-content"><span class="asset-deposit-cta-label">Deposit Now</span><span class="asset-deposit-cta-hint">Fund your first Mining Contract</span></span>
                             <i class="fas fa-arrow-right asset-deposit-cta-arrow"></i>
                         </button>
                     </div>`;
@@ -13023,7 +13128,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 <div class="mining-empty-copy"><strong>No active mining contracts</strong><span>Start a contract to track live ROI, profit and maturity here.</span></div>
                 <button class="start-mining-cta premium-primary-cta" type="button" onclick="window.location.href='index.html#plans'">
                     <span class="premium-cta-icon"><i class="fas fa-bolt"></i></span>
-                    <span class="premium-cta-copy"><strong>Explore Mining Contracts</strong><small>Compare available contracts</small></span>
+                    <span class="premium-cta-copy"><strong>Start Mining</strong><small>Explore available contracts</small></span>
                     <i class="fas fa-arrow-right premium-cta-arrow"></i>
                 </button>
             </div>`;
@@ -13948,8 +14053,8 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             pageItems.forEach(fiat => {
                 const selectedClass = fiat.code === userPreferences.fiatCurrency ? 'selected' : '';
                 newHtml += `
-                    <div class="currency-selector-item ${selectedClass}" onclick="selectFiatCurrencyAndSave({code:'${fiat.code}',name:'${fiat.name}',flag:'${fiat.flag}',exchangeRate:${fiat.exchangeRate}})
-                                            <img src="${fiat.flag}" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;">
+                    <div class="currency-selector-item ${selectedClass}" onclick="selectFiatCurrencyAndSave({code:'${fiat.code}',name:'${fiat.name}',flag:'${fiat.flag}',exchangeRate:${fiat.exchangeRate}})">
+                        <img src="${fiat.flag}" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;">
                         <div class="currency-selector-item-info">
                             <div class="currency-selector-item-name">${fiat.name}</div>
                             <div class="currency-selector-item-symbol">${fiat.code}</div>
@@ -16434,17 +16539,14 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
 
     <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-        <a class="mobile-bottom-nav-item" href="dashboard.html" aria-label="Mining Overview" data-analytics-event="mobile_nav_mining_overview">
-            <i class="fas fa-th-large" aria-hidden="true"></i><span>Home</span>
+        <a class="mobile-bottom-nav-item" href="https://www.bithashcapital.live/" aria-label="Home">
+            <i class="fas fa-home" aria-hidden="true"></i><span>Home</span>
         </a>
-        <a class="mobile-bottom-nav-item" href="#investments-section" onclick="event.preventDefault(); document.getElementById('investments-section').scrollIntoView({behavior:'smooth'});" aria-label="Mining Contracts" data-analytics-event="mobile_nav_mining_contracts">
-            <i class="fas fa-arrow-trend-up" aria-hidden="true"></i><span>Mining</span>
+        <a class="mobile-bottom-nav-item" href="https://www.bithashcapital.live/#plans" aria-label="Mine">
+            <i class="fas fa-hard-hat" aria-hidden="true"></i><span>Mine</span>
         </a>
-        <a class="mobile-bottom-nav-item" href="#assets-section" onclick="event.preventDefault(); document.getElementById('assets-section').scrollIntoView({behavior:'smooth'});" aria-label="Wallet" data-analytics-event="mobile_nav_wallet">
-            <i class="fas fa-wallet" aria-hidden="true"></i><span>Wallet</span>
-        </a>
-        <a class="mobile-bottom-nav-item" href="#transactions-section" onclick="event.preventDefault(); document.getElementById('transactions-section').scrollIntoView({behavior:'smooth'});" aria-label="Activity" data-analytics-event="mobile_nav_activity">
-            <i class="fas fa-exchange-alt" aria-hidden="true"></i><span>Activity</span>
+        <a class="mobile-bottom-nav-item" href="https://www.bithashcapital.live/accountsetting" aria-label="Settings">
+            <i class="fas fa-cog" aria-hidden="true"></i><span>Setting</span>
         </a>
     </nav>
     <script src="pwa.js"></script>
