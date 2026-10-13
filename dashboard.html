@@ -1426,10 +1426,11 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             background: var(--bg-base);
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 18px 20px;
+            padding: 16px 14px;
             position: relative;
             overflow: hidden;
             transition: border-color .2s ease, transform .15s ease;
+            min-width: 0;
         }
 
         .mining-overview-card:hover {
@@ -1457,26 +1458,32 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             margin-bottom: 6px;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .mining-overview-label i {
-            font-size: 0.7rem;
-            color: var(--accent);
+            display: none;
         }
 
         .mining-overview-value {
-            font-size: 1.5rem;
+            font-size: 1.3rem;
             font-weight: 750;
             color: var(--text-primary);
             font-family: 'Manrope', sans-serif;
             letter-spacing: -0.03em;
             line-height: 1.2;
             font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 0;
         }
 
         .mining-overview-value .unit {
-            font-size: 0.8rem;
+            font-size: 0.7rem;
             font-weight: 500;
             color: var(--text-muted);
             margin-left: 2px;
@@ -1492,10 +1499,13 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         }
 
         .mining-overview-sub {
-            font-size: 0.7rem;
+            font-size: 0.65rem;
             color: var(--text-muted);
             margin-top: 4px;
             font-weight: 400;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         /* Next Payment Card */
@@ -3045,15 +3055,37 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
             .mining-overview-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 10px;
+                gap: 8px;
             }
 
             .mining-overview-card {
-                padding: 14px 16px;
+                padding: 10px 10px;
+                border-radius: 12px;
+            }
+
+            .mining-overview-label {
+                font-size: 0.55rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
 
             .mining-overview-value {
-                font-size: 1.2rem;
+                font-size: 1rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .mining-overview-value .unit {
+                font-size: 0.6rem;
+            }
+
+            .mining-overview-sub {
+                font-size: 0.55rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
 
             .mining-contracts-grid {
@@ -3265,28 +3297,37 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
             .mining-overview-grid {
                 grid-template-columns: 1fr 1fr;
-                gap: 8px;
+                gap: 6px;
             }
 
             .mining-overview-card {
-                padding: 12px 14px;
-                border-radius: 14px;
+                padding: 8px 8px;
+                border-radius: 10px;
             }
 
             .mining-overview-label {
-                font-size: 0.58rem;
+                font-size: 0.5rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
 
             .mining-overview-value {
-                font-size: 1rem;
+                font-size: 0.9rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
 
             .mining-overview-value .unit {
-                font-size: 0.65rem;
+                font-size: 0.55rem;
             }
 
             .mining-overview-sub {
-                font-size: 0.6rem;
+                font-size: 0.5rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
 
             .mining-next-payment {
@@ -3743,20 +3784,20 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
         /* Overview BTC display */
         .mining-overview-value .btc-amount-display {
-            font-size: 1.5rem;
+            font-size: 1.3rem;
         }
 
         .mining-overview-value .btc-amount-display .btc-logo {
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
         }
 
         .mining-overview-value .btc-amount-display .btc-quantity {
-            font-size: 1.5rem;
+            font-size: 1.3rem;
         }
 
         .mining-overview-value .btc-amount-display .btc-fiat {
-            font-size: 0.78rem;
+            font-size: 0.72rem;
         }
 
         /* Contract card BTC display */
@@ -5284,8 +5325,29 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 miningChart = null;
             }
 
-            const labels = performanceData.map(d => d.label || d.date);
-            const values = performanceData.map(d => d.value || 0);
+            // FIX: Ensure performanceData is an array
+            let dataArray = [];
+            if (Array.isArray(performanceData)) {
+                dataArray = performanceData;
+            } else if (performanceData && typeof performanceData === 'object') {
+                // Handle case where backend returns { history: [...] } or similar
+                if (Array.isArray(performanceData.history)) {
+                    dataArray = performanceData.history;
+                } else if (Array.isArray(performanceData.data)) {
+                    dataArray = performanceData.data;
+                } else if (Array.isArray(performanceData.performance)) {
+                    dataArray = performanceData.performance;
+                } else {
+                    // If it's an object but not an array, try to extract values
+                    const keys = Object.keys(performanceData).filter(k => k !== 'summary');
+                    if (keys.length > 0 && typeof performanceData[keys[0]] === 'number') {
+                        dataArray = keys.map(k => ({ label: k, value: performanceData[k] }));
+                    }
+                }
+            }
+
+            const labels = dataArray.map(d => d.label || d.date || '');
+            const values = dataArray.map(d => d.value || d.amount || d.reward || 0);
 
             const ctx = canvas.getContext('2d');
             miningChart = new Chart(ctx, {
