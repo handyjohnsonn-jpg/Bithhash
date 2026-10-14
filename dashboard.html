@@ -4213,6 +4213,135 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             }
         }
 
+
+        /* Responsive mining-history layout and stable full-width performance chart */
+        .mining-history-section,
+        .mining-history-container {
+            min-width: 0;
+            max-width: 100%;
+        }
+        .mining-history-container {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .mining-history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .mining-performance-section {
+            width: 100%;
+            min-width: 0;
+        }
+        .mining-chart-wrap {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            height: clamp(240px, 32vw, 360px);
+        }
+        .mining-chart-wrap canvas {
+            display: block;
+            max-width: 100%;
+        }
+        @media (max-width: 760px) {
+            .mining-history-section,
+            .mining-history-section .mining-history-container {
+                width: 100%;
+                max-width: 100%;
+                min-width: 0;
+            }
+            .mining-history-container {
+                overflow: visible;
+            }
+            .mining-history-table {
+                display: block;
+                table-layout: auto;
+                min-width: 0 !important;
+                width: 100% !important;
+                max-width: 100%;
+            }
+            .mining-history-table thead {
+                display: none;
+            }
+            .mining-history-table tbody {
+                display: block;
+                width: 100%;
+                min-width: 0;
+            }
+            .mining-history-table tbody tr:not(.transactions-empty-row) {
+                display: block;
+                width: auto;
+                min-width: 0;
+                margin: 0 0 10px;
+                padding: 10px 12px;
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                background: var(--bg-hover);
+                overflow: hidden;
+            }
+            .mining-history-table tbody tr:not(.transactions-empty-row) td {
+                display: block;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                box-sizing: border-box;
+                padding: 6px 0 !important;
+                border: 0 !important;
+                white-space: normal;
+                overflow-wrap: anywhere;
+                word-break: normal;
+            }
+            .mining-history-table .mining-history-date,
+            .mining-history-table .mining-history-amount {
+                min-width: 0;
+                max-width: 100%;
+                white-space: normal;
+                flex-wrap: wrap;
+                overflow-wrap: anywhere;
+            }
+            .mining-history-table .mining-history-event,
+            .mining-history-table .mining-history-contract,
+            .mining-history-table .mining-history-details {
+                min-width: 0;
+                max-width: 100%;
+                white-space: normal;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+            .mining-history-table tbody tr.transactions-empty-row {
+                display: table-row;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                border: 0;
+                background: transparent;
+            }
+            .mining-history-table .transactions-empty-row td {
+                display: table-cell;
+                width: 100% !important;
+            }
+            .mining-performance-section {
+                padding: 16px 12px 12px;
+            }
+            .mining-chart-wrap {
+                width: 100%;
+                height: 260px;
+            }
+        }
+        @media (max-width: 380px) {
+            .mining-history-table tbody tr:not(.transactions-empty-row) {
+                padding: 9px 10px;
+                margin-bottom: 8px;
+            }
+            .mining-performance-section {
+                padding-left: 9px;
+                padding-right: 9px;
+            }
+            .mining-chart-wrap {
+                height: 230px;
+            }
+        }
+
 </style>
 </head>
 <body>
@@ -5715,17 +5844,20 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 chartData = buildPerformanceFromLocalData();
             }
 
-            if (miningChart) {
-                miningChart.destroy();
-                miningChart = null;
-            }
-
             const labels = chartData.map(d => d.label || d.date || '');
             const values = chartData.map(d => Number(d.value) || 0);
 
-            // FIX 2: pick a sensible y-axis max so the curve is clearly visible
+            // Update the existing chart in place. Destroying/recreating Chart.js
+            // on every refresh clears the canvas and causes visible flicker.
             const maxValue = Math.max(...values, 0);
             const suggestedMax = maxValue > 0 ? maxValue * 1.15 : undefined;
+            if (miningChart) {
+                miningChart.data.labels = labels;
+                miningChart.data.datasets[0].data = values;
+                miningChart.options.scales.y.suggestedMax = suggestedMax;
+                miningChart.update('none');
+                return;
+            }
 
             const ctx = canvas.getContext('2d');
             miningChart = new Chart(ctx, {
