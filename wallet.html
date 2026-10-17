@@ -2085,6 +2085,52 @@
             height: 100% !important;
         }
 
+        /* Empty state for chart */
+        .chart-empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 300px;
+            text-align: center;
+            padding: 20px;
+            border: 1px dashed var(--border-strong);
+            border-radius: var(--border-radius);
+            background: var(--bg-hover);
+        }
+
+        .chart-empty-state .empty-chart-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 14px;
+            color: var(--text-muted);
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            font-size: 1.2rem;
+        }
+
+        .chart-empty-state .empty-chart-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            letter-spacing: -0.01em;
+        }
+
+        .chart-empty-state .empty-chart-description {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            max-width: 320px;
+            line-height: 1.5;
+        }
+
+        .chart-empty-state.hidden {
+            display: none;
+        }
+
         .global-asset-selector {
             display: none !important;
         }
@@ -5844,6 +5890,10 @@
                 font-size: 0.6rem;
             }
 
+            .chart-empty-state {
+                height: 280px;
+            }
+
             .web3-wallet-section {
                 padding: 14px 14px;
                 margin-bottom: 20px;
@@ -6525,6 +6575,10 @@
             .chart-section .chart-header .chart-periods .period-btn {
                 padding: 2px 6px;
                 font-size: 0.55rem;
+            }
+
+            .chart-empty-state {
+                height: 240px;
             }
 
             .global-asset-selector {
@@ -8053,6 +8107,7 @@
             .chart-section .chart-header .chart-periods { width:100%; display:grid; grid-template-columns:repeat(5,1fr); gap:2px; }
             .chart-section .chart-header .chart-periods .period-btn { min-width:0; padding:7px 4px; }
             .chart-container-wrap { height:260px !important; }
+            .chart-empty-state { height:260px; }
             .mining-contracts-grid { grid-template-columns:1fr; gap:12px; }
             .mining-pagination { margin-top:12px; }
             .footer-social { gap:7px; }
@@ -8064,6 +8119,7 @@
             .asset-balance-name { font-size:.88rem; }
             .asset-balance-amount { font-size:.86rem; }
             .chart-container-wrap { height:235px !important; }
+            .chart-empty-state { height:235px; }
         }
 
         @media (min-width: 1200px) {
@@ -8188,37 +8244,6 @@
             .mobile-bottom-nav-item i { font-size: 0.96rem; }
             body { padding-bottom: 56px; }
         }
-
-        /* Transaction analytics empty state */
-        .transaction-analytics-empty {
-            min-height: 260px;
-            width: 100%;
-            box-sizing: border-box;
-            padding: 28px 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 9px;
-            text-align: center;
-            border: 1px dashed rgba(255,255,255,.10);
-            border-radius: 14px;
-            background: rgba(255,255,255,.012);
-        }
-        .transaction-analytics-empty[hidden] { display: none !important; }
-        .transaction-analytics-empty-icon {
-            width: 44px; height: 44px; border-radius: 13px;
-            display: flex; align-items: center; justify-content: center;
-            color: #F5A900; background: rgba(245,169,0,.10);
-            border: 1px solid rgba(245,169,0,.18); font-size: 17px;
-            margin-bottom: 3px;
-        }
-        .transaction-analytics-empty strong { color: #E8EAED; font-size: .88rem; font-weight: 700; }
-        .transaction-analytics-empty > span:last-child { max-width: 340px; color: #7D8794; font-size: .76rem; line-height: 1.6; }
-        .chart-container-wrap.analytics-empty { height: auto !important; min-height: 260px; }
-        .chart-container-wrap.analytics-empty canvas { display: none !important; }
-        .chart-container-wrap.analytics-empty .transaction-analytics-empty { display: flex; }
-
     </style>
 </head>
 <body>
@@ -8454,12 +8479,12 @@
                             <button class="period-btn" data-period="all">ALL</button>
                         </div>
                     </div>
-                    <div class="chart-container-wrap" id="transaction-chart-wrap" style="height: 300px; position: relative;">
+                    <div class="chart-container-wrap" style="height: 300px;">
                         <canvas id="transactionChart"></canvas>
-                        <div id="transaction-analytics-empty" class="transaction-analytics-empty" hidden>
-                            <span class="transaction-analytics-empty-icon"><i class="fas fa-chart-line"></i></span>
-                            <strong>No transaction analytics yet</strong>
-                            <span>Your transaction activity will be charted here once you make a deposit, withdrawal, buy, or sell.</span>
+                        <div class="chart-empty-state hidden" id="chart-empty-state">
+                            <span class="empty-chart-icon"><i class="fas fa-chart-line"></i></span>
+                            <span class="empty-chart-title">No transaction data</span>
+                            <span class="empty-chart-description">Your transaction activity will appear here once you make your first deposit, withdrawal, or trade.</span>
                         </div>
                     </div>
                 </div>
@@ -11970,17 +11995,7 @@
         }
 
         function updateTransactionChart() {
-            const chartWrap = document.getElementById('transaction-chart-wrap');
-            const chartCanvas = document.getElementById('transactionChart');
-            const emptyState = document.getElementById('transaction-analytics-empty');
-            const hasTransactions = Array.isArray(allTransactions) && allTransactions.length > 0;
-            if (chartWrap) chartWrap.classList.toggle('analytics-empty', !hasTransactions);
-            if (chartCanvas) chartCanvas.style.display = hasTransactions ? '' : 'none';
-            if (emptyState) {
-                emptyState.hidden = hasTransactions;
-                emptyState.setAttribute('aria-hidden', hasTransactions ? 'true' : 'false');
-            }
-            if (!transactionChart || !hasTransactions) return;
+            if (!transactionChart) return;
             const period = currentChartPeriod;
             const now = new Date();
             const cutoff = new Date(now);
@@ -11991,6 +12006,23 @@
                 const d = new Date(tx.date || tx.createdAt || tx.timestamp || 0);
                 return !Number.isNaN(d.getTime()) && d >= cutoff && allowedTypes.includes(String(tx.type || '').toLowerCase());
             });
+            
+            const chartEmptyState = document.getElementById('chart-empty-state');
+            const chartCanvas = document.getElementById('transactionChart');
+            
+            if (filtered.length === 0) {
+                if (chartEmptyState) chartEmptyState.classList.remove('hidden');
+                if (chartCanvas) chartCanvas.style.display = 'none';
+                // Clear the chart data
+                transactionChart.data.labels = [];
+                transactionChart.data.datasets.forEach(ds => ds.data = []);
+                transactionChart.update('none');
+                return;
+            }
+            
+            if (chartEmptyState) chartEmptyState.classList.add('hidden');
+            if (chartCanvas) chartCanvas.style.display = 'block';
+            
             const buckets = new Map();
             filtered.forEach(tx => {
                 const d = new Date(tx.date || tx.createdAt || tx.timestamp);
@@ -12001,19 +12033,6 @@
                 bucket[type] += Math.abs(parseFloat(tx.amount) || 0);
             });
             const sorted = [...buckets.values()].sort((a,b) => a.date - b.date);
-            if (chartWrap) chartWrap.classList.toggle('analytics-empty', sorted.length === 0);
-            if (chartCanvas) chartCanvas.style.display = sorted.length ? '' : 'none';
-            if (emptyState) {
-                emptyState.hidden = sorted.length > 0;
-                emptyState.setAttribute('aria-hidden', sorted.length > 0 ? 'true' : 'false');
-                const title = emptyState.querySelector('strong');
-                const description = emptyState.querySelector('span:last-child');
-                if (title) title.textContent = hasTransactions ? 'No activity in this period' : 'No transaction analytics yet';
-                if (description) description.textContent = hasTransactions
-                    ? 'There are no recorded transactions for the selected time range. Choose a longer period to view your activity.'
-                    : 'Your transaction activity will be charted here once you make a deposit, withdrawal, buy, or sell.';
-            }
-            if (!sorted.length) return;
             transactionChart.data.labels = sorted.map(b => b.date.toLocaleDateString('en-US', { month:'short', day:'numeric' }));
             const makeDataset = (index, key) => ({ ...transactionChart.data.datasets[index], data: sorted.map(b => b[key] || 0) });
             transactionChart.data.datasets = [makeDataset(0,'deposit'),makeDataset(1,'withdrawal'),makeDataset(2,'buy'),makeDataset(3,'sell'),makeDataset(4,'investment')];
