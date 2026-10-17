@@ -10916,20 +10916,28 @@
                     const responseData = await response.json();
                     const user = responseData.data?.user;
                     if (user) {
-                        document.getElementById('username').textContent = user.firstName || user.email?.split('@')[0] || 'Miner';
+                        const usernameEl = document.getElementById('username');
+                        if (usernameEl) {
+                            usernameEl.textContent = user.firstName || user.email?.split('@')[0] || 'Miner';
+                        }
                         const referralLinkElement = document.getElementById('referral-link-text');
-                        if (user.referralCode) {
-                            const baseUrl = window.location.origin;
-                            referralLinkElement.textContent = `${baseUrl}/signup?ref=${user.referralCode}`;
-                        } else if (user.referralLink) {
-                            referralLinkElement.textContent = user.referralLink;
-                        } else {
-                            referralLinkElement.textContent = 'Not available';
+                        if (referralLinkElement) {
+                            if (user.referralCode) {
+                                const baseUrl = window.location.origin;
+                                referralLinkElement.textContent = `${baseUrl}/signup?ref=${user.referralCode}`;
+                            } else if (user.referralLink) {
+                                referralLinkElement.textContent = user.referralLink;
+                            } else {
+                                referralLinkElement.textContent = 'Not available';
+                            }
                         }
                     }
                 }
             } catch (error) {
-                document.getElementById('referral-link-text').textContent = 'Not available';
+                const referralLinkElement = document.getElementById('referral-link-text');
+                if (referralLinkElement) {
+                    referralLinkElement.textContent = 'Not available';
+                }
             }
         }
 
@@ -11380,6 +11388,7 @@
 
         function showCopySuccess() {
             const copyBtn = document.getElementById('copy-btn-redesigned');
+            if (!copyBtn) return;
             const originalHTML = copyBtn.innerHTML;
             copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
             copyBtn.classList.add('copied');
