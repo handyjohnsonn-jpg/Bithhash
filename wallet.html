@@ -8188,6 +8188,37 @@
             .mobile-bottom-nav-item i { font-size: 0.96rem; }
             body { padding-bottom: 56px; }
         }
+
+        /* Transaction analytics empty state */
+        .transaction-analytics-empty {
+            min-height: 260px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            text-align: center;
+            border: 1px dashed rgba(255,255,255,.10);
+            border-radius: 14px;
+            background: rgba(255,255,255,.012);
+        }
+        .transaction-analytics-empty[hidden] { display: none !important; }
+        .transaction-analytics-empty-icon {
+            width: 44px; height: 44px; border-radius: 13px;
+            display: flex; align-items: center; justify-content: center;
+            color: #F5A900; background: rgba(245,169,0,.10);
+            border: 1px solid rgba(245,169,0,.18); font-size: 17px;
+            margin-bottom: 3px;
+        }
+        .transaction-analytics-empty strong { color: #E8EAED; font-size: .88rem; font-weight: 700; }
+        .transaction-analytics-empty > span:last-child { max-width: 340px; color: #7D8794; font-size: .76rem; line-height: 1.6; }
+        .chart-container-wrap.analytics-empty { height: auto !important; min-height: 260px; }
+        .chart-container-wrap.analytics-empty canvas { display: none !important; }
+        .chart-container-wrap.analytics-empty .transaction-analytics-empty { display: flex; }
+
     </style>
 </head>
 <body>
@@ -8423,8 +8454,13 @@
                             <button class="period-btn" data-period="all">ALL</button>
                         </div>
                     </div>
-                    <div class="chart-container-wrap" style="height: 300px;">
+                    <div class="chart-container-wrap" id="transaction-chart-wrap" style="height: 300px; position: relative;">
                         <canvas id="transactionChart"></canvas>
+                        <div id="transaction-analytics-empty" class="transaction-analytics-empty" hidden>
+                            <span class="transaction-analytics-empty-icon"><i class="fas fa-chart-line"></i></span>
+                            <strong>No transaction analytics yet</strong>
+                            <span>Your transaction activity will be charted here once you make a deposit, withdrawal, buy, or sell.</span>
+                        </div>
                     </div>
                 </div>
 
@@ -11934,7 +11970,17 @@
         }
 
         function updateTransactionChart() {
-            if (!transactionChart) return;
+            const chartWrap = document.getElementById('transaction-chart-wrap');
+            const chartCanvas = document.getElementById('transactionChart');
+            const emptyState = document.getElementById('transaction-analytics-empty');
+            const hasTransactions = Array.isArray(allTransactions) && allTransactions.length > 0;
+            if (chartWrap) chartWrap.classList.toggle('analytics-empty', !hasTransactions);
+            if (chartCanvas) chartCanvas.style.display = hasTransactions ? '' : 'none';
+            if (emptyState) {
+                emptyState.hidden = hasTransactions;
+                emptyState.setAttribute('aria-hidden', hasTransactions ? 'true' : 'false');
+            }
+            if (!transactionChart || !hasTransactions) return;
             const period = currentChartPeriod;
             const now = new Date();
             const cutoff = new Date(now);
@@ -11955,6 +12001,19 @@
                 bucket[type] += Math.abs(parseFloat(tx.amount) || 0);
             });
             const sorted = [...buckets.values()].sort((a,b) => a.date - b.date);
+            if (chartWrap) chartWrap.classList.toggle('analytics-empty', sorted.length === 0);
+            if (chartCanvas) chartCanvas.style.display = sorted.length ? '' : 'none';
+            if (emptyState) {
+                emptyState.hidden = sorted.length > 0;
+                emptyState.setAttribute('aria-hidden', sorted.length > 0 ? 'true' : 'false');
+                const title = emptyState.querySelector('strong');
+                const description = emptyState.querySelector('span:last-child');
+                if (title) title.textContent = hasTransactions ? 'No activity in this period' : 'No transaction analytics yet';
+                if (description) description.textContent = hasTransactions
+                    ? 'There are no recorded transactions for the selected time range. Choose a longer period to view your activity.'
+                    : 'Your transaction activity will be charted here once you make a deposit, withdrawal, buy, or sell.';
+            }
+            if (!sorted.length) return;
             transactionChart.data.labels = sorted.map(b => b.date.toLocaleDateString('en-US', { month:'short', day:'numeric' }));
             const makeDataset = (index, key) => ({ ...transactionChart.data.datasets[index], data: sorted.map(b => b[key] || 0) });
             transactionChart.data.datasets = [makeDataset(0,'deposit'),makeDataset(1,'withdrawal'),makeDataset(2,'buy'),makeDataset(3,'sell'),makeDataset(4,'investment')];
