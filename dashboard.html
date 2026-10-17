@@ -107,6 +107,9 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             --notification-warning-text: #FFFFFF;
             --notification-info-bg: #2563EB;
             --notification-info-text: #FFFFFF;
+
+            /* Banner highlight green - matches index.html promo-slide-title .highlight */
+            --banner-highlight-green: #228B22;
         }
 
         [data-theme="light"] {
@@ -1282,72 +1285,26 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         /* MINING DASHBOARD SPECIFIC STYLES */
         /* ============================================= */
 
-        .mining-welcome {
-            margin-bottom: 24px;
-        }
-
-        .mining-welcome h1 {
-            font-size: 1.5rem;
-            color: var(--dark);
-            margin-bottom: 4px;
-            font-weight: 600;
-            font-family: 'Inter', sans-serif;
-        }
-
-        .mining-welcome p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            font-weight: 400;
-        }
-
         /* ============================================= */
-        /* PREMIUM MINING BANNER (matches index.html promo banner dimensions) */
-        /* Dark background only, no icons, no images. */
-        /* "Mining" uses the index.html green Rubik Dirt highlight font. */
+        /* PREMIUM ONBOARDING BANNER - matches index.html promo banner */
         /* ============================================= */
-        .mining-banner-section {
+        .mining-welcome-banner {
             position: relative;
             width: 100%;
             background: var(--bg-base);
-            margin: 0 0 20px;
-            padding: 15px 0;
-            border-bottom: none;
-        }
-
-        .mining-banner-container {
-            position: relative;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 0 50px;
-        }
-
-        .mining-banner-carousel {
-            position: relative;
-            width: 100%;
-            overflow: hidden;
-            border-radius: 12px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
-        }
-
-        .mining-banner-inner {
-            display: flex;
-            transition: transform 0.5s ease-in-out;
-        }
-
-        .mining-banner-slide {
-            flex: 0 0 100%;
-            display: flex;
-            flex-direction: row;
-            background: var(--bg-base);
-            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            padding: 0;
             border-radius: 12px;
             overflow: hidden;
             min-height: 150px;
             max-height: 180px;
-            position: relative;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: row;
         }
 
-        .mining-banner-content {
+        .mining-welcome-banner .banner-content {
             flex: 1;
             padding: 16px 22px;
             display: flex;
@@ -1356,9 +1313,10 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             position: relative;
             z-index: 2;
             background: rgba(0, 0, 0, 0.6);
+            min-width: 0;
         }
 
-        .mining-banner-badge {
+        .mining-welcome-banner .banner-badge {
             display: inline-block;
             background: rgba(247, 166, 0, 0.15);
             color: var(--accent);
@@ -1373,7 +1331,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             width: fit-content;
         }
 
-        .mining-banner-title {
+        .mining-welcome-banner .banner-title {
             font-size: 1.3rem;
             font-weight: 700;
             margin-bottom: 6px;
@@ -1381,10 +1339,10 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             line-height: 1.2;
         }
 
-        .mining-banner-title .highlight {
+        .mining-welcome-banner .banner-title .highlight {
             font-family: "Rubik Dirt", system-ui;
             font-weight: 400;
-            color: #228B22;
+            color: var(--banner-highlight-green);
             font-size: 1.4rem;
             animation: pulse-green 2s infinite;
             display: inline-block;
@@ -1402,7 +1360,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             }
         }
 
-        .mining-banner-subtitle {
+        .mining-welcome-banner .banner-subtitle {
             font-size: 0.9rem;
             color: rgba(255, 255, 255, 0.7);
             line-height: 1.4;
@@ -1410,14 +1368,14 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             max-width: 100%;
         }
 
-        .mining-banner-features {
+        .mining-welcome-banner .banner-features {
             display: flex;
             gap: 16px;
             margin-bottom: 0;
             flex-wrap: wrap;
         }
 
-        .mining-banner-feature {
+        .mining-welcome-banner .banner-feature-item {
             display: flex;
             align-items: center;
             gap: 6px;
@@ -1425,76 +1383,85 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             color: rgba(255, 255, 255, 0.6);
         }
 
-        .mining-banner-cta {
-            margin-top: 6px;
+        .mining-welcome-banner .banner-feature-item i {
+            color: var(--accent);
+            font-size: 0.75rem;
+        }
+
+        .mining-welcome-banner .banner-cta {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 9px 18px;
-            border: 1px solid rgba(247, 166, 0, 0.3);
-            border-radius: 10px;
-            background: linear-gradient(135deg, #F7A600 0%, #E69500 100%);
-            color: #080B0F;
-            cursor: pointer;
-            font-family: 'Inter', sans-serif;
-            font-size: 0.82rem;
+            padding: 10px 20px;
+            background: var(--accent);
+            color: #000000;
             font-weight: 700;
+            font-size: 0.85rem;
+            border-radius: 10px;
             text-decoration: none;
+            margin-top: 4px;
             width: fit-content;
-            transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+            position: relative;
+            overflow: hidden;
         }
 
-        .mining-banner-cta:hover {
+        .mining-welcome-banner .banner-cta:hover {
             transform: translateY(-1px);
-            box-shadow: 0 10px 26px rgba(247, 166, 0, 0.16);
+            box-shadow: 0 12px 30px rgba(247, 166, 0, 0.2);
             filter: brightness(1.04);
         }
 
-        @media (max-width: 992px) {
-            .mining-banner-container {
-                max-width: 100%;
-                padding: 0 45px;
-            }
-            .mining-banner-title {
-                font-size: 1.2rem;
-            }
-            .mining-banner-title .highlight {
-                font-size: 1.3rem;
-            }
-            .mining-banner-subtitle {
-                font-size: 0.85rem;
-            }
+        .mining-welcome-banner .banner-cta::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: left 0.5s ease;
+            pointer-events: none;
+        }
+
+        .mining-welcome-banner .banner-cta:hover::after {
+            left: 100%;
         }
 
         @media (max-width: 768px) {
-            .mining-banner-section {
-                padding: 10px 0;
-            }
-            .mining-banner-container {
-                padding: 0 40px;
-            }
-            .mining-banner-slide {
+            .mining-welcome-banner {
                 min-height: 150px;
                 max-height: 170px;
+                margin-left: -16px;
+                margin-right: -16px;
+                width: calc(100% + 32px);
+                border-radius: 0;
+                border-left: none;
+                border-right: none;
             }
-            .mining-banner-content {
+
+            .mining-welcome-banner .banner-content {
                 padding: 12px 14px;
             }
-            .mining-banner-badge {
+
+            .mining-welcome-banner .banner-badge {
                 font-size: 0.6rem;
                 padding: 2px 8px;
                 margin-bottom: 4px;
             }
-            .mining-banner-title {
+
+            .mining-welcome-banner .banner-title {
                 font-size: 0.95rem;
                 white-space: normal;
                 overflow: visible;
                 word-wrap: break-word;
             }
-            .mining-banner-title .highlight {
+
+            .mining-welcome-banner .banner-title .highlight {
                 font-size: 1rem;
             }
-            .mining-banner-subtitle {
+
+            .mining-welcome-banner .banner-subtitle {
                 font-size: 0.7rem;
                 margin-bottom: 6px;
                 max-width: 100%;
@@ -1502,62 +1469,78 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 white-space: normal;
                 display: block;
             }
-            .mining-banner-features {
+
+            .mining-welcome-banner .banner-features {
                 gap: 8px;
                 flex-wrap: wrap;
                 overflow: visible;
             }
-            .mining-banner-feature {
+
+            .mining-welcome-banner .banner-feature-item {
                 font-size: 0.65rem;
                 white-space: normal;
             }
-            .mining-banner-cta {
-                font-size: 0.72rem;
+
+            .mining-welcome-banner .banner-feature-item i {
+                font-size: 0.65rem;
+            }
+
+            .mining-welcome-banner .banner-cta {
                 padding: 8px 14px;
+                font-size: 0.78rem;
             }
         }
 
         @media (max-width: 480px) {
-            .mining-banner-section {
-                padding: 8px 0;
-            }
-            .mining-banner-container {
-                padding: 0 35px;
-            }
-            .mining-banner-slide {
+            .mining-welcome-banner {
                 min-height: 140px;
                 max-height: 160px;
+                margin-left: -8px;
+                margin-right: -8px;
+                width: calc(100% + 16px);
             }
-            .mining-banner-content {
+
+            .mining-welcome-banner .banner-content {
                 padding: 10px 12px;
             }
-            .mining-banner-badge {
+
+            .mining-welcome-banner .banner-badge {
                 font-size: 0.55rem;
                 padding: 2px 6px;
                 margin-bottom: 3px;
             }
-            .mining-banner-title {
+
+            .mining-welcome-banner .banner-title {
                 font-size: 0.85rem;
                 white-space: normal;
                 overflow: visible;
             }
-            .mining-banner-title .highlight {
+
+            .mining-welcome-banner .banner-title .highlight {
                 font-size: 0.9rem;
             }
-            .mining-banner-subtitle {
+
+            .mining-welcome-banner .banner-subtitle {
                 font-size: 0.65rem;
                 margin-bottom: 4px;
                 overflow: visible;
                 white-space: normal;
                 display: block;
             }
-            .mining-banner-features {
+
+            .mining-welcome-banner .banner-features {
                 gap: 6px;
                 overflow: visible;
             }
-            .mining-banner-feature {
+
+            .mining-welcome-banner .banner-feature-item {
                 font-size: 0.6rem;
             }
+        }
+
+        /* Legacy onboarding card - hidden, replaced by banner */
+        .mining-onboarding-card {
+            display: none !important;
         }
 
         /* Mining Overview Cards */
@@ -1818,34 +1801,6 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         .mining-chart-wrap canvas {
             width: 100% !important;
             height: 100% !important;
-        }
-
-        .mining-chart-empty {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            text-align: center;
-            color: var(--text-muted);
-            padding: 20px;
-        }
-
-        .mining-chart-empty i {
-            font-size: 1.6rem;
-            color: var(--accent);
-            opacity: 0.7;
-        }
-
-        .mining-chart-empty strong {
-            color: var(--text-secondary);
-            font-size: 0.85rem;
-        }
-
-        .mining-chart-empty span {
-            font-size: 0.7rem;
         }
 
         /* Active Contracts Section */
@@ -2286,102 +2241,31 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             max-width: 330px;
         }
 
-        /* ============================================= */
-        /* PREMIUM "START MINING" CTA (redesigned) */
-        /* ============================================= */
+        /* Premium CTA Button */
         .mining-empty-state .start-mining-cta {
-            position: relative;
-            width: min(100%, 340px);
-            margin-top: 8px;
-            min-height: 56px;
-            display: inline-flex;
+            width: min(100%, 320px);
+            margin-top: 4px;
+            min-height: 52px;
+            display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            padding: 12px 14px 12px 20px;
-            border: 1px solid rgba(247, 166, 0, 0.42);
-            border-radius: 14px;
+            gap: 11px;
+            padding: 9px 12px;
+            border: 1px solid rgba(247, 166, 0, 0.28);
+            border-radius: 13px;
             background: linear-gradient(135deg, #F7A600 0%, #E69500 100%);
             color: #080B0F;
             cursor: pointer;
             font-family: 'Inter', sans-serif;
-            font-size: 0.86rem;
-            font-weight: 800;
-            letter-spacing: -0.01em;
-            box-shadow: 0 10px 26px rgba(247, 166, 0, 0.18), inset 0 1px 0 rgba(255,255,255,0.24);
+            box-shadow: 0 8px 24px rgba(247, 166, 0, 0.10);
+            transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
             text-align: left;
             text-decoration: none;
-            overflow: hidden;
-            transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
-        }
-
-        .mining-empty-state .start-mining-cta .cta-label {
-            display: flex;
-            flex-direction: column;
-            gap: 1px;
-            min-width: 0;
-        }
-
-        .mining-empty-state .start-mining-cta .cta-label small {
-            font-size: 0.6rem;
-            font-weight: 600;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            opacity: 0.72;
-        }
-
-        .mining-empty-state .start-mining-cta .cta-label span {
-            font-size: 0.86rem;
-            font-weight: 800;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .mining-empty-state .start-mining-cta .cta-arrow {
-            width: 30px;
-            height: 30px;
-            border-radius: 9px;
-            display: grid;
-            place-items: center;
-            background: rgba(8, 11, 15, 0.16);
-            border: 1px solid rgba(8, 11, 15, 0.18);
-            color: #080B0F;
-            font-size: 0.72rem;
-            flex-shrink: 0;
-            transition: transform .2s ease, background .2s ease;
-        }
-
-        .mining-empty-state .start-mining-cta::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: -120%;
-            width: 80%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
-            transform: skewX(-18deg);
-            transition: left 0.6s ease;
-            pointer-events: none;
         }
 
         .mining-empty-state .start-mining-cta:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 16px 34px rgba(247, 166, 0, 0.26), inset 0 1px 0 rgba(255,255,255,0.3);
-            filter: brightness(1.03);
-        }
-
-        .mining-empty-state .start-mining-cta:hover::after {
-            left: 140%;
-        }
-
-        .mining-empty-state .start-mining-cta:hover .cta-arrow {
-            transform: translateX(3px);
-            background: rgba(8, 11, 15, 0.24);
-        }
-
-        .mining-empty-state .start-mining-cta:active {
-            transform: translateY(0);
+            transform: translateY(-1px);
+            box-shadow: 0 12px 30px rgba(247, 166, 0, 0.16);
+            filter: brightness(1.04);
         }
 
         .mining-pagination {
@@ -2432,298 +2316,6 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             color: var(--text-secondary);
             font-weight: 600;
             font-variant-numeric: tabular-nums;
-        }
-
-        /* ============================================= */
-        /* PREMIUM IN-APP FILTER MODAL (history dropdowns) */
-        /* ============================================= */
-        .bh-filter-modal {
-            position: fixed;
-            inset: 0;
-            z-index: 3000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 0.2s ease, visibility 0.2s ease;
-        }
-
-        .bh-filter-modal.active {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .bh-filter-modal .bh-filter-backdrop {
-            position: absolute;
-            inset: 0;
-            background: rgba(3, 5, 8, 0.66);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-        }
-
-        .bh-filter-sheet {
-            position: relative;
-            width: min(440px, 100%);
-            max-height: min(76vh, 620px);
-            display: flex;
-            flex-direction: column;
-            background: var(--bg-base);
-            border: 1px solid var(--border-strong);
-            border-radius: 18px;
-            box-shadow: 0 26px 70px rgba(0, 0, 0, 0.6);
-            overflow: hidden;
-            transform: translateY(14px) scale(0.98);
-            transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-        }
-
-        .bh-filter-modal.active .bh-filter-sheet {
-            transform: translateY(0) scale(1);
-        }
-
-        .bh-filter-sheet::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--accent), transparent);
-            opacity: 0.6;
-        }
-
-        .bh-filter-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 18px 20px 14px;
-            border-bottom: 1px solid var(--border);
-            flex-shrink: 0;
-        }
-
-        .bh-filter-title {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            min-width: 0;
-        }
-
-        .bh-filter-title strong {
-            font-size: 0.94rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            letter-spacing: -0.01em;
-        }
-
-        .bh-filter-title span {
-            font-size: 0.68rem;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
-        .bh-filter-close {
-            width: 32px;
-            height: 32px;
-            border-radius: 9px;
-            border: 1px solid var(--border);
-            background: transparent;
-            color: var(--text-secondary);
-            display: grid;
-            place-items: center;
-            cursor: pointer;
-            font-size: 0.8rem;
-            flex-shrink: 0;
-            transition: background .18s ease, color .18s ease, border-color .18s ease;
-        }
-
-        .bh-filter-close:hover {
-            background: var(--bg-hover);
-            border-color: rgba(247,166,0,.35);
-            color: var(--text-primary);
-        }
-
-        .bh-filter-options {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            padding: 14px;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .bh-filter-options::-webkit-scrollbar {
-            width: 4px;
-        }
-
-        .bh-filter-options::-webkit-scrollbar-thumb {
-            background: var(--border-strong);
-            border-radius: 4px;
-        }
-
-        .bh-filter-option {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            width: 100%;
-            padding: 12px 14px;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            background: rgba(255,255,255,0.015);
-            color: var(--text-secondary);
-            font-family: 'Inter', sans-serif;
-            font-size: 0.82rem;
-            font-weight: 600;
-            text-align: left;
-            cursor: pointer;
-            transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
-        }
-
-        .bh-filter-option:hover {
-            background: rgba(247,166,0,0.06);
-            border-color: rgba(247,166,0,0.3);
-            color: var(--text-primary);
-            transform: translateY(-1px);
-        }
-
-        .bh-filter-option.active {
-            background: rgba(247,166,0,0.1);
-            border-color: rgba(247,166,0,0.45);
-            color: var(--text-primary);
-        }
-
-        .bh-filter-option .bh-filter-option-icon {
-            width: 30px;
-            height: 30px;
-            border-radius: 9px;
-            display: grid;
-            place-items: center;
-            flex-shrink: 0;
-            background: rgba(255,255,255,0.04);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            font-size: 0.72rem;
-        }
-
-        .bh-filter-option.active .bh-filter-option-icon {
-            background: rgba(247,166,0,0.14);
-            border-color: rgba(247,166,0,0.3);
-            color: var(--accent);
-        }
-
-        .bh-filter-option .bh-filter-option-label {
-            flex: 1;
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .bh-filter-option .bh-filter-check {
-            font-size: 0.68rem;
-            color: var(--accent);
-            opacity: 0;
-            flex-shrink: 0;
-        }
-
-        .bh-filter-option.active .bh-filter-check {
-            opacity: 1;
-        }
-
-        .bh-filter-empty {
-            padding: 26px 16px;
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 0.76rem;
-        }
-
-        @media (max-width: 480px) {
-            .bh-filter-modal {
-                padding: 0;
-                align-items: flex-end;
-            }
-
-            .bh-filter-sheet {
-                width: 100%;
-                max-height: 78vh;
-                border-radius: 18px 18px 0 0;
-                transform: translateY(100%);
-            }
-
-            .bh-filter-modal.active .bh-filter-sheet {
-                transform: translateY(0);
-            }
-
-            .bh-filter-header {
-                padding: 16px 16px 12px;
-            }
-
-            .bh-filter-options {
-                padding: 12px;
-                padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-            }
-        }
-
-        /* Premium filter trigger buttons replacing native selects */
-        .mining-history-filters {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 14px;
-        }
-
-        .bh-filter-trigger {
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-            min-height: 40px;
-            padding: 0 14px;
-            background: var(--bg-base);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            color: var(--text-primary);
-            font-size: 0.75rem;
-            font-family: 'Inter', sans-serif;
-            font-weight: 600;
-            cursor: pointer;
-            outline: none;
-            transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
-            max-width: 100%;
-        }
-
-        .bh-filter-trigger:hover {
-            border-color: var(--border-strong);
-            background: rgba(255,255,255,0.02);
-        }
-
-        .bh-filter-trigger:focus-visible {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(247, 166, 0, 0.08);
-        }
-
-        .bh-filter-trigger .bh-filter-trigger-label {
-            color: var(--text-muted);
-            font-size: 0.62rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .bh-filter-trigger .bh-filter-trigger-value {
-            color: var(--text-primary);
-            font-weight: 600;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            min-width: 0;
-        }
-
-        .bh-filter-trigger i {
-            color: var(--text-muted);
-            font-size: 0.62rem;
-            flex-shrink: 0;
         }
 
         /* Mining History Section */
@@ -3035,7 +2627,268 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             border: 1px solid rgba(247,166,0,.13);
         }
 
-        /* Mining Help Section */
+        /* Premium In-App Filter Modals */
+        .mining-filter-trigger {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 14px;
+            min-height: 42px;
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s, color 0.2s;
+            white-space: nowrap;
+            min-width: 0;
+        }
+
+        .mining-filter-trigger:hover {
+            border-color: rgba(247,166,0,.4);
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .mining-filter-trigger .filter-trigger-text {
+            flex: 1;
+            min-width: 0;
+            text-align: left;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mining-filter-trigger .filter-trigger-chevron {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            flex-shrink: 0;
+        }
+
+        .mining-filter-trigger .filter-trigger-icon {
+            color: var(--accent);
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .mining-history-filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        /* Filter Modal */
+        .mining-filter-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3000;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .mining-filter-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .mining-filter-modal .filter-modal-backdrop {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .mining-filter-modal .filter-modal-content {
+            position: relative;
+            width: min(100%, 480px);
+            max-height: 70vh;
+            background: var(--bg-base);
+            border: 1px solid var(--border-strong);
+            border-radius: 22px 22px 0 0;
+            box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            transform: translateY(30px);
+            transition: transform 0.3s cubic-bezier(0.34, 1.2, 0.64, 1);
+            overflow: hidden;
+        }
+
+        .mining-filter-modal.active .filter-modal-content {
+            transform: translateY(0);
+        }
+
+        .filter-modal-handle {
+            width: 40px;
+            height: 4px;
+            border-radius: 4px;
+            background: var(--border-strong);
+            margin: 10px auto 0;
+            flex-shrink: 0;
+        }
+
+        .filter-modal-header {
+            padding: 16px 20px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .filter-modal-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-modal-title i {
+            color: var(--accent);
+            font-size: 0.85rem;
+        }
+
+        .filter-modal-close {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        }
+
+        .filter-modal-close:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        .filter-modal-options {
+            padding: 8px;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .filter-modal-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 14px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+            width: 100%;
+        }
+
+        .filter-modal-option:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .filter-modal-option.selected {
+            background: rgba(247, 166, 0, 0.08);
+            border-color: rgba(247, 166, 0, 0.22);
+            color: var(--text-primary);
+        }
+
+        .filter-modal-option .option-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .filter-modal-option .option-label i {
+            width: 20px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .filter-modal-option.selected .option-label i {
+            color: var(--accent);
+        }
+
+        .filter-modal-option .option-label span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .filter-modal-option .option-check {
+            color: var(--accent);
+            font-size: 0.75rem;
+            opacity: 0;
+            transition: opacity 0.15s;
+            flex-shrink: 0;
+        }
+
+        .filter-modal-option.selected .option-check {
+            opacity: 1;
+        }
+
+        .filter-modal-footer {
+            padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .filter-modal-apply {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--accent);
+            background: var(--accent);
+            color: #000000;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.18s, transform 0.18s, box-shadow 0.18s;
+        }
+
+        .filter-modal-apply:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 26px rgba(247, 166, 0, 0.2);
+        }
+
+        /* Mobile Help Section */
         .mining-help-section {
             margin-bottom: 28px;
         }
@@ -3808,14 +3661,6 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 height: 14px;
             }
 
-            .mining-welcome h1 {
-                font-size: 1.2rem;
-            }
-
-            .mining-welcome p {
-                font-size: 0.8rem;
-            }
-
             /* FIX 1: smaller overview cards on mobile, prevent overflow */
             .mining-overview-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4052,7 +3897,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         /* Mining Performance Summary */
         .mining-performance-summary {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 12px;
             margin-bottom: 18px;
             padding-bottom: 16px;
@@ -4088,10 +3933,9 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             color: var(--text-primary);
             letter-spacing: -0.02em;
             font-variant-numeric: tabular-nums;
-            overflow-wrap: anywhere;
-            word-break: normal;
-            white-space: normal;
-            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .mining-performance-stat .stat-change {
@@ -4100,9 +3944,9 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             display: inline-flex;
             align-items: center;
             gap: 3px;
-            overflow-wrap: anywhere;
-            white-space: normal;
-            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .mining-performance-stat .stat-change.positive {
@@ -4240,6 +4084,31 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             color: var(--accent);
         }
 
+        /* Premium CTA buttons enhancement */
+        .mining-onboarding-cta,
+        .mining-empty-state .start-mining-cta {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mining-onboarding-cta::after,
+        .mining-empty-state .start-mining-cta::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: left 0.5s ease;
+            pointer-events: none;
+        }
+
+        .mining-onboarding-cta:hover::after,
+        .mining-empty-state .start-mining-cta:hover::after {
+            left: 100%;
+        }
+
         /* Premium section enhancements */
         .mining-overview-card,
         .mining-next-payment,
@@ -4273,6 +4142,22 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         .mining-history-pagination .pagination-btn {
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
+        }
+
+        /* Select dropdown premium - legacy */
+        .mining-history-filters select {
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .mining-history-filters select:hover {
+            border-color: var(--border-strong);
+        }
+
+        .mining-history-filters select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(247, 166, 0, 0.08);
         }
 
         /* Mining History Amount BTC display */
@@ -4426,6 +4311,11 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             font-size: 0.85em;
         }
 
+        /* Zero value display - clean "0" instead of "0.00000000" */
+        .btc-zero-value {
+            color: var(--text-muted);
+        }
+    
         /* Responsive mobile fixes: readable overview values and full-width history. */
         @media (max-width: 600px) {
             .mining-overview-section,
@@ -4546,7 +4436,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 box-sizing: border-box;
             }
 
-            .bh-filter-trigger {
+            .mining-filter-trigger {
                 width: 100%;
                 min-width: 0;
                 max-width: 100%;
@@ -4698,6 +4588,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             }
         }
 
+
         /* Responsive mining-history layout and stable full-width performance chart */
         .mining-history-section,
         .mining-history-container {
@@ -4826,104 +4717,182 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             }
         }
 
-        /* ============================================= */
-        /* PERFORMANCE SUMMARY: 2x2 ON MOBILE, NO WORD BREAKING */
-        /* ============================================= */
+        /* Mobile performance summary: pair cards horizontally */
         @media (max-width: 768px) {
             .mining-performance-summary {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 8px;
-                margin-bottom: 14px;
                 padding-bottom: 12px;
+                margin-bottom: 14px;
             }
 
             .mining-performance-stat {
-                padding: 9px 10px;
+                padding: 8px 10px;
                 gap: 3px;
-                border-radius: 10px;
+                min-width: 0;
             }
 
             .mining-performance-stat .stat-label {
-                font-size: 0.54rem;
+                font-size: 0.52rem;
                 letter-spacing: 0.3px;
-                white-space: normal;
-                overflow: visible;
-                text-overflow: clip;
-                line-height: 1.3;
-                word-break: normal;
-                overflow-wrap: normal;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
 
             .mining-performance-stat .stat-value {
-                font-size: 0.9rem;
-                line-height: 1.25;
-                word-break: normal;
-                overflow-wrap: normal;
-                white-space: normal;
+                font-size: 0.82rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
 
             .mining-performance-stat .stat-change {
-                font-size: 0.62rem;
-                line-height: 1.3;
-                word-break: normal;
-                overflow-wrap: normal;
-                white-space: normal;
-            }
-
-            .mining-performance-stat .stat-value .btc-amount-display,
-            .mining-performance-stat .stat-value .btc-amount-display .btc-quantity,
-            .mining-performance-stat .stat-value .btc-amount-display .btc-fiat {
-                font-size: 0.9rem;
-                white-space: normal;
-                word-break: normal;
-                overflow-wrap: normal;
+                font-size: 0.55rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                display: block;
             }
 
             .mining-performance-stat .stat-value .btc-amount-display {
-                gap: 4px;
+                display: inline-flex;
+                flex-flow: row nowrap;
                 align-items: center;
-                flex-wrap: wrap;
+                gap: 3px;
+                font-size: inherit;
+                white-space: nowrap;
+                overflow: hidden;
+                max-width: 100%;
             }
 
             .mining-performance-stat .stat-value .btc-amount-display .btc-logo {
-                width: 13px;
-                height: 13px;
+                width: 11px;
+                height: 11px;
+                flex-shrink: 0;
+            }
+
+            .mining-performance-stat .stat-value .btc-amount-display .btc-quantity {
+                font-size: inherit;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                min-width: 0;
+            }
+
+            .mining-performance-stat .stat-value .btc-amount-display .btc-fiat {
+                display: none;
             }
         }
 
-        @media (max-width: 380px) {
+        @media (max-width: 480px) {
             .mining-performance-summary {
                 gap: 6px;
+                padding-bottom: 10px;
+                margin-bottom: 12px;
             }
 
             .mining-performance-stat {
-                padding: 8px 8px;
+                padding: 7px 8px;
             }
 
             .mining-performance-stat .stat-label {
-                font-size: 0.5rem;
+                font-size: 0.48rem;
                 letter-spacing: 0.2px;
             }
 
             .mining-performance-stat .stat-value {
-                font-size: 0.8rem;
+                font-size: 0.75rem;
             }
 
             .mining-performance-stat .stat-change {
-                font-size: 0.56rem;
-            }
-
-            .mining-performance-stat .stat-value .btc-amount-display,
-            .mining-performance-stat .stat-value .btc-amount-display .btc-quantity,
-            .mining-performance-stat .stat-value .btc-amount-display .btc-fiat {
-                font-size: 0.8rem;
+                font-size: 0.5rem;
             }
 
             .mining-performance-stat .stat-value .btc-amount-display .btc-logo {
-                width: 12px;
-                height: 12px;
+                width: 10px;
+                height: 10px;
             }
         }
+
+        @media (max-width: 360px) {
+            .mining-performance-stat .stat-label {
+                font-size: 0.44rem;
+            }
+
+            .mining-performance-stat .stat-value {
+                font-size: 0.7rem;
+            }
+
+            .mining-performance-stat .stat-change {
+                font-size: 0.46rem;
+            }
+        }
+
+        /* Premium filter modal responsive adjustments */
+        @media (max-width: 768px) {
+            .mining-filter-modal .filter-modal-content {
+                width: 100%;
+                max-height: 65vh;
+                border-radius: 20px 20px 0 0;
+            }
+
+            .mining-filter-trigger {
+                min-height: 40px;
+                padding: 8px 11px;
+                font-size: 0.72rem;
+            }
+
+            .filter-modal-title {
+                font-size: 0.88rem;
+            }
+
+            .filter-modal-option {
+                padding: 12px 12px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .mining-filter-trigger {
+                min-height: 38px;
+                padding: 7px 10px;
+                font-size: 0.68rem;
+                gap: 7px;
+            }
+
+            .mining-filter-trigger .filter-trigger-icon {
+                font-size: 0.72rem;
+            }
+
+            .mining-filter-trigger .filter-trigger-chevron {
+                font-size: 0.6rem;
+            }
+
+            .filter-modal-header {
+                padding: 14px 16px 10px;
+            }
+
+            .filter-modal-title {
+                font-size: 0.82rem;
+            }
+
+            .filter-modal-option {
+                padding: 11px 10px;
+                font-size: 0.76rem;
+                border-radius: 10px;
+            }
+
+            .filter-modal-footer {
+                padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .filter-modal-apply {
+                min-height: 42px;
+                font-size: 0.8rem;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -4996,6 +4965,27 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     <!-- Sidebar Backdrop -->
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
+    <!-- Filter Modal (in-app, premium) -->
+    <div class="mining-filter-modal" id="mining-filter-modal">
+        <div class="filter-modal-backdrop" id="filter-modal-backdrop"></div>
+        <div class="filter-modal-content">
+            <div class="filter-modal-handle"></div>
+            <div class="filter-modal-header">
+                <div class="filter-modal-title" id="filter-modal-title">
+                    <i class="fas fa-filter"></i>
+                    <span id="filter-modal-title-text">Select Filter</span>
+                </div>
+                <button class="filter-modal-close" id="filter-modal-close" type="button" aria-label="Close filter">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+            <div class="filter-modal-options" id="filter-modal-options"></div>
+            <div class="filter-modal-footer">
+                <button class="filter-modal-apply" id="filter-modal-apply" type="button">Apply Filter</button>
+            </div>
+        </div>
+    </div>
+
     <!-- App Layout -->
     <div class="app-layout">
 
@@ -5041,44 +5031,56 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         <main class="main-content">
             <div class="dashboard-section">
 
-                <!-- Mining Welcome -->
-                <div class="mining-welcome">
-                    <h1>Mining Dashboard</h1>
-                    <p>Monitor your rented hashpower and mining activity.</p>
-                </div>
-
-                <!-- ============================================= -->
-                <!-- PREMIUM MINING BANNER (compact, index.html banner dims) -->
-                <!-- Dark background only, no icons, no images -->
-                <!-- ============================================= -->
-                <section class="mining-banner-section" id="mining-onboarding-banner" style="display: none;">
-                    <div class="mining-banner-container">
-                        <div class="mining-banner-carousel">
-                            <div class="mining-banner-inner">
-                                <div class="mining-banner-slide">
-                                    <div class="mining-banner-content">
-                                        <span class="mining-banner-badge">BitHash Mining</span>
-                                        <div class="mining-banner-title">
-                                            Welcome to BitHash <span class="highlight">Mining</span>
-                                        </div>
-                                        <div class="mining-banner-subtitle">
-                                            Your dashboard is ready. Start your first contract to begin tracking rented hashpower and mining rewards.
-                                        </div>
-                                        <div class="mining-banner-features">
-                                            <span class="mining-banner-feature">Choose a contract</span>
-                                            <span class="mining-banner-feature">Review terms</span>
-                                            <span class="mining-banner-feature">Activate mining</span>
-                                        </div>
-                                        <a href="index.html#plans" class="mining-banner-cta">
-                                            <span>Explore Mining Contracts</span>
-                                            <i class="fas fa-arrow-right"></i>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
+                <!-- Welcome Banner - Premium, matches index.html banner dimensions -->
+                <div class="mining-welcome-banner" id="mining-welcome-banner">
+                    <div class="banner-content">
+                        <span class="banner-badge">DASHBOARD</span>
+                        <div class="banner-title">
+                            Welcome to BitHash <span class="highlight">Mining</span>
+                        </div>
+                        <div class="banner-subtitle">
+                            Monitor your rented hashpower and mining activity.
+                        </div>
+                        <div class="banner-features">
+                            <span class="banner-feature-item"><i class="fas fa-check-circle"></i> Real-time tracking</span>
+                            <span class="banner-feature-item"><i class="fas fa-check-circle"></i> Automated payouts</span>
+                            <span class="banner-feature-item"><i class="fas fa-check-circle"></i> Secure infrastructure</span>
                         </div>
                     </div>
-                </section>
+                </div>
+
+                <!-- Legacy onboarding card - kept for compatibility but hidden -->
+                <div class="mining-onboarding-card" id="mining-onboarding-card" style="display: none;">
+                    <div class="mining-onboarding-header">
+                        <div class="mining-onboarding-icon">
+                            <i class="fas fa-rocket"></i>
+                        </div>
+                        <div>
+                            <div class="mining-onboarding-title">Welcome to BitHash Mining</div>
+                        </div>
+                    </div>
+                    <div class="mining-onboarding-description" id="onboarding-description">
+                        Your mining dashboard is ready. Start your first mining contract to begin tracking your rented hashpower and mining rewards.
+                    </div>
+                    <div class="mining-onboarding-steps">
+                        <div class="mining-onboarding-step">
+                            <span class="step-num">1</span>
+                            <span>Choose a contract</span>
+                        </div>
+                        <div class="mining-onboarding-step">
+                            <span class="step-num">2</span>
+                            <span>Review terms</span>
+                        </div>
+                        <div class="mining-onboarding-step">
+                            <span class="step-num">3</span>
+                            <span>Activate mining</span>
+                        </div>
+                    </div>
+                    <a href="index.html#plans" class="mining-onboarding-cta">
+                        <span>Explore Mining Contracts</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
 
                 <!-- Mining Overview Cards -->
                 <section id="mining-overview" class="mining-overview-section">
@@ -5142,7 +5144,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                     </div>
                 </section>
 
-                <!-- Reward Breakdown (NEW) -->
+                <!-- Reward Breakdown -->
                 <section id="mining-reward-breakdown" class="reward-breakdown" style="display:none;">
                     <div class="reward-breakdown-card pending">
                         <span class="reward-breakdown-label">Pending Rewards</span>
@@ -5174,7 +5176,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                         </div>
                     </div>
 
-                    <!-- Performance Summary (NEW) -->
+                    <!-- Performance Summary -->
                     <div class="mining-performance-summary" id="mining-performance-summary">
                         <div class="mining-performance-stat">
                             <span class="stat-label">BTC Rewards (Period)</span>
@@ -5187,22 +5189,17 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                         </div>
                         <div class="mining-performance-stat">
                             <span class="stat-label">Average Hashrate</span>
-                            <span class="stat-value" id="perf-avg-hashrate">0</span>
+                            <span class="stat-value" id="perf-avg-hashrate">0 TH/s</span>
                             <span class="stat-change neutral" id="perf-hashrate-change">0</span>
                         </div>
                         <div class="mining-performance-stat">
                             <span class="stat-label">Uptime</span>
-                            <span class="stat-value" id="perf-uptime">0</span>
+                            <span class="stat-value" id="perf-uptime">0%</span>
                         </div>
                     </div>
 
-                    <div class="mining-chart-wrap" id="mining-chart-wrap">
+                    <div class="mining-chart-wrap">
                         <canvas id="miningPerformanceChart"></canvas>
-                        <div class="mining-chart-empty" id="mining-chart-empty" style="display:none;">
-                            <i class="fas fa-chart-line"></i>
-                            <strong>No mining performance data yet</strong>
-                            <span>Your real mining rewards will appear here once mining begins.</span>
-                        </div>
                     </div>
                 </section>
 
@@ -5228,22 +5225,16 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                     </div>
 
                     <div class="mining-history-filters">
-                        <button type="button" class="bh-filter-trigger" id="mining-history-filter-type-trigger"
-                                data-filter-key="type" aria-haspopup="dialog" aria-expanded="false">
-                            <span class="bh-filter-trigger-label">Events</span>
-                            <span class="bh-filter-trigger-value" id="mining-history-filter-type-value">All Events</span>
-                            <i class="fas fa-chevron-down"></i>
+                        <button class="mining-filter-trigger" id="filter-type-trigger" type="button" data-filter-type="type">
+                            <i class="fas fa-filter filter-trigger-icon"></i>
+                            <span class="filter-trigger-text" id="filter-type-text">All Events</span>
+                            <i class="fas fa-chevron-down filter-trigger-chevron"></i>
                         </button>
-
-                        <button type="button" class="bh-filter-trigger" id="mining-history-filter-contract-trigger"
-                                data-filter-key="contract" aria-haspopup="dialog" aria-expanded="false">
-                            <span class="bh-filter-trigger-label">Contracts</span>
-                            <span class="bh-filter-trigger-value" id="mining-history-filter-contract-value">All Contracts</span>
-                            <i class="fas fa-chevron-down"></i>
+                        <button class="mining-filter-trigger" id="filter-contract-trigger" type="button" data-filter-type="contract">
+                            <i class="fas fa-microchip filter-trigger-icon"></i>
+                            <span class="filter-trigger-text" id="filter-contract-text">All Contracts</span>
+                            <i class="fas fa-chevron-down filter-trigger-chevron"></i>
                         </button>
-
-                        <input type="hidden" id="mining-history-filter-type" value="">
-                        <input type="hidden" id="mining-history-filter-contract" value="">
                     </div>
 
                     <div class="mining-history-container">
@@ -5403,11 +5394,11 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         let performanceRefreshInterval = null;
         let chartResizeObserver = null;
 
-        // Custom in-app filter modal state
-        let bhFilterState = {
-            type: '',
-            contract: ''
-        };
+        // Filter modal state
+        let currentFilterModalType = null;
+        let currentFilterSelection = null;
+        let currentHistoryFilterType = '';
+        let currentHistoryFilterContract = '';
 
         function getAuthToken() {
             return localStorage.getItem('jwtToken');
@@ -5441,10 +5432,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
         // =============================================
         // BTC DATA MANAGEMENT
-        // Central module for BTC logo and price.
-        // Fetched from backend, used everywhere.
         // =============================================
-
         const BitcoinData = (() => {
             let logoUrl = null;
             let priceUSD = null;
@@ -5467,7 +5455,6 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 if (!token) return;
 
                 try {
-                    // Use the mining calculator endpoint which provides btcPriceUSD and btcLogoUrl
                     const response = await fetch(`${BACKEND_URL}/api/mining/calculator`, {
                         method: 'POST',
                         headers: {
@@ -5495,7 +5482,6 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                         ready = true;
                         fetchAttempts = 0;
 
-                        // Sync to AppState for other consumers
                         AppState.btcLogoUrl = logoUrl;
                         AppState.btcPriceUSD = priceUSD;
                         AppState.btcPriceTimestamp = priceTimestamp;
@@ -5511,44 +5497,23 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                     if (fetchAttempts < MAX_FETCH_ATTEMPTS) {
                         setTimeout(fetchBtcData, FETCH_RETRY_DELAY);
                     } else {
-                        // Leave values as null - components will show unavailable state
                         ready = false;
                         notifyListeners();
                     }
                 }
             }
 
-            function getLogoUrl() {
-                return logoUrl;
-            }
-
-            function getPriceUSD() {
-                return priceUSD;
-            }
-
-            function isReady() {
-                return ready && logoUrl && priceUSD;
-            }
+            function getLogoUrl() { return logoUrl; }
+            function getPriceUSD() { return priceUSD; }
+            function isReady() { return ready && logoUrl && priceUSD; }
 
             function onReady(fn) {
-                if (ready) {
-                    fn();
-                } else {
-                    listeners.push(fn);
-                }
+                if (ready) { fn(); } else { listeners.push(fn); }
             }
 
-            function subscribe(fn) {
-                listeners.push(fn);
-            }
-
-            function unsubscribe(fn) {
-                listeners = listeners.filter(l => l !== fn);
-            }
-
-            function refresh() {
-                return fetchBtcData();
-            }
+            function subscribe(fn) { listeners.push(fn); }
+            function unsubscribe(fn) { listeners = listeners.filter(l => l !== fn); }
+            function refresh() { return fetchBtcData(); }
 
             return Object.freeze({
                 getLogoUrl,
@@ -5564,21 +5529,18 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
         // =============================================
         // BTC DISPLAY HELPERS
-        // Consistent formatting for all BTC amounts.
         // =============================================
-
         function formatBTCAmount(btcValue, options = {}) {
             const {
-                size = 'medium', // 'small', 'medium', 'large'
+                size = 'medium',
                 showFiat = true,
-                colorClass = '', // '', 'positive', 'accent'
-                unavailableText = '0 BTC',
+                colorClass = '',
                 decimals = 8
             } = options;
 
             const btc = Number(btcValue);
-            if (btcValue === null || btcValue === undefined || isNaN(btc)) {
-                return `<span class="btc-unavailable">${unavailableText}</span>`;
+            if (btcValue === null || btcValue === undefined || isNaN(btc) || btc === 0) {
+                return `<span class="btc-zero-value">0</span>`;
             }
 
             const logo = BitcoinData.getLogoUrl();
@@ -5611,13 +5573,12 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             const {
                 showFiat = true,
                 colorClass = '',
-                unavailableText = '0 BTC',
                 decimals = 8
             } = options;
 
             const btc = Number(btcValue);
-            if (btcValue === null || btcValue === undefined || isNaN(btc)) {
-                return `<span class="btc-unavailable">${unavailableText}</span>`;
+            if (btcValue === null || btcValue === undefined || isNaN(btc) || btc === 0) {
+                return `<span class="btc-zero-value">0</span>`;
             }
 
             const logo = BitcoinData.getLogoUrl();
@@ -5644,30 +5605,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             </span>`;
         }
 
-        function formatBTCInText(btcValue, options = {}) {
-            // For use inside existing text nodes where we just need the logo + amount
-            const {
-                decimals = 8,
-                unavailableText = '0 BTC'
-            } = options;
-
-            const btc = Number(btcValue);
-            if (btcValue === null || btcValue === undefined || isNaN(btc)) {
-                return unavailableText;
-            }
-
-            const logo = BitcoinData.getLogoUrl();
-            const btcFormatted = btc.toFixed(decimals);
-
-            if (!logo) {
-                return `${btcFormatted} BTC`;
-            }
-
-            return `<img src="${logo}" class="btc-logo-inline" alt="BTC" style="width:14px;height:14px;border-radius:50%;object-fit:contain;vertical-align:middle;margin-right:4px;">${btcFormatted} BTC`;
-        }
-
         function refreshAllBtcDisplays() {
-            // Re-render all components that display BTC amounts
             if (AppState.miningOverview) renderMiningOverview(AppState.miningOverview);
             if (AppState.nextPayment) renderNextPayment(AppState.nextPayment);
             if (AppState.rewardBreakdown) renderRewardBreakdown(AppState.rewardBreakdown);
@@ -5695,6 +5633,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
         function formatNumberWithCommas(num, decimals = 8) {
             const numericNum = parseFloat(num) || 0;
+            if (numericNum === 0) return '0';
             if (numericNum >= 1e12) return (numericNum / 1e12).toFixed(2) + 'T';
             if (numericNum >= 1e9) return (numericNum / 1e9).toFixed(2) + 'B';
             if (numericNum >= 1e6) return (numericNum / 1e6).toFixed(2) + 'M';
@@ -5710,6 +5649,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
         function formatBTC(value) {
             const n = Number(value) || 0;
+            if (n === 0) return '0';
             return n.toFixed(8);
         }
 
@@ -5728,6 +5668,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
         function formatPercent(value) {
             const n = Number(value) || 0;
+            if (n === 0) return '0%';
             return n.toFixed(2) + '%';
         }
 
@@ -5996,7 +5937,6 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         }
 
         function openFiatSelectorModal() {
-            // Placeholder - will be implemented in wallet.html
             showNotification('info', 'Currency Settings', 'Currency selection is available in Settings.');
         }
 
@@ -6022,7 +5962,6 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                     const overview = data.data || data;
                     AppState.miningOverview = overview;
 
-                    // Update reward breakdown if available
                     if (overview.rewardBreakdown) {
                         AppState.rewardBreakdown = overview.rewardBreakdown;
                         renderRewardBreakdown(overview.rewardBreakdown);
@@ -6078,6 +6017,16 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 }
             } catch (error) {
                 console.error('Failed to derive overview:', error);
+                // No fallback data - show zero values
+                const emptyOverview = {
+                    totalAllocatedHashpower: 0,
+                    totalRewardsBTC: 0,
+                    rewards24hBTC: 0,
+                    activeContractsCount: 0,
+                    nextPayment: null
+                };
+                AppState.miningOverview = emptyOverview;
+                renderMiningOverview(emptyOverview);
             }
         }
 
@@ -6103,61 +6052,52 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         }
 
         function updateOnboardingState(overview) {
-            const onboardingBanner = document.getElementById('mining-onboarding-banner');
-            if (!onboardingBanner) return;
-
-            const hasContracts = (overview?.activeContractsCount || 0) > 0 || allMiningContracts.length > 0;
-            const hasEverHadContract = overview?.hasEverHadContract || false;
-            const hasRewards = (overview?.totalRewardsBTC || 0) > 0;
-
-            AppState.isNewUser = !hasEverHadContract && !hasContracts && !hasRewards;
-
-            if (AppState.isNewUser) {
-                onboardingBanner.style.display = 'block';
-            } else {
-                onboardingBanner.style.display = 'none';
+            // Banner is always visible, no need to toggle
+            const onboardingCard = document.getElementById('mining-onboarding-card');
+            if (onboardingCard) {
+                onboardingCard.style.display = 'none';
             }
         }
 
         function renderMiningOverview(overview) {
             if (!overview) return;
 
-            // Allocated Hashpower (not BTC - no logo)
             const hashpowerEl = document.getElementById('overview-hashpower');
             if (hashpowerEl) {
                 const hashpower = Number(overview.totalAllocatedHashpower) || 0;
-                hashpowerEl.innerHTML = `${formatNumberWithCommas(hashpower, 2)} <span class="unit">TH/s</span>`;
+                hashpowerEl.innerHTML = hashpower === 0
+                    ? `0 <span class="unit">TH/s</span>`
+                    : `${formatNumberWithCommas(hashpower, 2)} <span class="unit">TH/s</span>`;
             }
 
-            // Rewards 24h (BTC amount with logo)
             const rewards24hEl = document.getElementById('overview-rewards-24h');
             if (rewards24hEl) {
                 const rewards24h = Number(overview.rewards24hBTC) || 0;
-                rewards24hEl.innerHTML = formatBTCAmount(rewards24h, {
-                    size: 'large',
-                    colorClass: 'positive',
-                    unavailableText: '0 BTC'
-                });
+                rewards24hEl.innerHTML = rewards24h === 0
+                    ? `<span class="btc-zero-value">0</span> <span class="unit">BTC</span>`
+                    : formatBTCAmount(rewards24h, {
+                        size: 'large',
+                        colorClass: 'positive'
+                    });
             }
 
-            // Active Contracts (not BTC - no logo)
             const contractsEl = document.getElementById('overview-contracts');
             if (contractsEl) {
-                contractsEl.textContent = overview.activeContractsCount || allMiningContracts.length || 0;
+                const count = overview.activeContractsCount || allMiningContracts.length || 0;
+                contractsEl.textContent = count;
             }
 
-            // Total Rewards (BTC amount with logo)
             const totalRewardsEl = document.getElementById('overview-total-rewards');
             if (totalRewardsEl) {
                 const totalRewards = Number(overview.totalRewardsBTC) || 0;
-                totalRewardsEl.innerHTML = formatBTCAmount(totalRewards, {
-                    size: 'large',
-                    colorClass: 'accent',
-                    unavailableText: '0 BTC'
-                });
+                totalRewardsEl.innerHTML = totalRewards === 0
+                    ? `<span class="btc-zero-value">0</span> <span class="unit">BTC</span>`
+                    : formatBTCAmount(totalRewards, {
+                        size: 'large',
+                        colorClass: 'accent'
+                    });
             }
 
-            // Next Payment
             renderNextPayment(overview.nextPayment);
         }
 
@@ -6168,7 +6108,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
             if (!payment) {
                 if (dateEl) dateEl.textContent = '0';
-                if (amountEl) amountEl.innerHTML = '<span class="btc-unavailable">0 BTC</span>';
+                if (amountEl) amountEl.innerHTML = `<span class="btc-zero-value">0</span> <span class="unit">BTC</span>`;
                 if (statusEl) {
                     statusEl.textContent = '0';
                     statusEl.className = 'mining-payment-detail-value pending';
@@ -6181,20 +6121,22 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
             if (dateEl) dateEl.textContent = formatDateTime(payment.date);
             if (amountEl) {
-                amountEl.innerHTML = formatBTCAmount(payment.amount, {
-                    size: 'medium',
-                    colorClass: 'accent',
-                    unavailableText: '0 BTC'
-                });
+                const amount = Number(payment.amount) || 0;
+                amountEl.innerHTML = amount === 0
+                    ? `<span class="btc-zero-value">0</span> <span class="unit">BTC</span>`
+                    : formatBTCAmount(amount, {
+                        size: 'medium',
+                        colorClass: 'accent'
+                    });
             }
             if (statusEl) {
-                statusEl.textContent = payment.status || 'pending';
+                statusEl.textContent = payment.status || 'Pending';
                 statusEl.className = `mining-payment-detail-value ${payment.status === 'paid' ? '' : 'pending'}`;
             }
         }
 
         // =============================================
-        // REWARD BREAKDOWN (NEW)
+        // REWARD BREAKDOWN
         // =============================================
         function renderRewardBreakdown(breakdown) {
             const section = document.getElementById('mining-reward-breakdown');
@@ -6209,7 +6151,6 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             const confirmed = breakdown.confirmedBTC || 0;
             const paid = breakdown.paidBTC || 0;
 
-            // Only show if there are any rewards
             if (pending === 0 && confirmed === 0 && paid === 0) {
                 section.style.display = 'none';
                 return;
@@ -6221,9 +6162,9 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             const confirmedEl = document.getElementById('breakdown-confirmed');
             const paidEl = document.getElementById('breakdown-paid');
 
-            if (pendingEl) pendingEl.innerHTML = formatBTCAmount(pending, { size: 'medium', unavailableText: '0 BTC' });
-            if (confirmedEl) confirmedEl.innerHTML = formatBTCAmount(confirmed, { size: 'medium', unavailableText: '0 BTC' });
-            if (paidEl) paidEl.innerHTML = formatBTCAmount(paid, { size: 'medium', unavailableText: '0 BTC' });
+            if (pendingEl) pendingEl.innerHTML = formatBTCAmount(pending, { size: 'medium' });
+            if (confirmedEl) confirmedEl.innerHTML = formatBTCAmount(confirmed, { size: 'medium' });
+            if (paidEl) paidEl.innerHTML = formatBTCAmount(paid, { size: 'medium' });
         }
 
         // =============================================
@@ -6244,66 +6185,21 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                     AppState.miningPerformance = perfData;
                     renderMiningChart(perfData);
 
-                    // Render performance summary if available
                     if (perfData.summary) {
                         AppState.performanceSummary = perfData.summary;
                         renderPerformanceSummary(perfData.summary);
                     }
                 } else {
-                    // Use only real data derived from history/contracts; no synthetic fallback.
-                    const fallbackData = buildPerformanceFromLocalData();
-                    renderMiningChart(fallbackData);
+                    // No fallback data - render empty chart with zeros
+                    renderEmptyMiningChart();
+                    renderPerformanceSummary(null);
                 }
             } catch (error) {
                 console.error('Failed to load mining performance:', error);
-                // Use only real data derived from history/contracts; no synthetic fallback.
-                const fallbackData = buildPerformanceFromLocalData();
-                renderMiningChart(fallbackData);
+                // No fallback data - render empty chart with zeros
+                renderEmptyMiningChart();
+                renderPerformanceSummary(null);
             }
-        }
-
-        // Real-data-only performance series.
-        // Builds chart series strictly from the user's actual mining history
-        // (reward entries grouped by day). If there is no real data, returns
-        // an empty array so the UI shows a clean empty state instead of
-        // placeholder or synthetic data.
-        function buildPerformanceFromLocalData() {
-            const days = currentChartPeriod === 'all' ? 365 : Number(currentChartPeriod);
-            const now = new Date();
-            const buckets = new Map();
-
-            // Pre-seed every day in the range with 0
-            for (let i = days - 1; i >= 0; i--) {
-                const d = new Date(now);
-                d.setDate(d.getDate() - i);
-                const key = d.toISOString().split('T')[0];
-                buckets.set(key, {
-                    date: key,
-                    label: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-                    value: 0
-                });
-            }
-
-            // Real reward entries from mining history only.
-            if (Array.isArray(allMiningHistory) && allMiningHistory.length > 0) {
-                allMiningHistory.forEach(item => {
-                    const raw = item.timestamp || item.createdAt || item.date;
-                    if (!raw) return;
-                    const d = new Date(raw);
-                    if (isNaN(d.getTime())) return;
-                    const key = d.toISOString().split('T')[0];
-                    if (!buckets.has(key)) return;
-                    const amountBTC = Number(item.amountBTC || item.amount?.btc) || 0;
-                    if (amountBTC <= 0) return;
-                    const bucket = buckets.get(key);
-                    bucket.value += amountBTC;
-                });
-            }
-
-            const hasRealValues = Array.from(buckets.values()).some(b => b.value > 0);
-            if (!hasRealValues) return [];
-
-            return Array.from(buckets.values());
         }
 
         function renderPerformanceSummary(summary) {
@@ -6315,51 +6211,54 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             const uptimeEl = document.getElementById('perf-uptime');
 
             if (!summary) {
-                if (rewardsPeriodEl) rewardsPeriodEl.innerHTML = formatBTCShort(0, { showFiat: false, unavailableText: '0 BTC' });
+                if (rewardsPeriodEl) rewardsPeriodEl.textContent = '0';
                 if (rewardsChangeEl) { rewardsChangeEl.textContent = '0'; rewardsChangeEl.className = 'stat-change neutral'; }
-                if (previousRewardsEl) previousRewardsEl.innerHTML = formatBTCShort(0, { showFiat: false, unavailableText: '0 BTC' });
-                if (avgHashrateEl) avgHashrateEl.textContent = '0.00 TH/s';
+                if (previousRewardsEl) previousRewardsEl.textContent = '0';
+                if (avgHashrateEl) avgHashrateEl.textContent = '0 TH/s';
                 if (hashrateChangeEl) { hashrateChangeEl.textContent = '0'; hashrateChangeEl.className = 'stat-change neutral'; }
                 if (uptimeEl) uptimeEl.textContent = '0%';
                 return;
             }
 
-            // Rewards for selected period
             if (rewardsPeriodEl) {
                 const periodRewards = summary.periodRewardsBTC || 0;
-                rewardsPeriodEl.innerHTML = formatBTCShort(periodRewards, { showFiat: true, unavailableText: '0 BTC' });
+                if (periodRewards === 0) {
+                    rewardsPeriodEl.textContent = '0';
+                } else {
+                    rewardsPeriodEl.innerHTML = formatBTCShort(periodRewards, { showFiat: true });
+                }
             }
 
-            // Percentage change vs previous period
             if (rewardsChangeEl) {
                 const change = summary.rewardsChangePercent;
-                if (change === null || change === undefined) {
+                if (change === null || change === undefined || change === 0) {
                     rewardsChangeEl.textContent = '0';
                     rewardsChangeEl.className = 'stat-change neutral';
                 } else {
                     const isPositive = change >= 0;
                     const sign = isPositive ? '+' : '';
-                    rewardsChangeEl.textContent = `${sign}${change.toFixed(2)}% vs previous period`;
+                    rewardsChangeEl.textContent = `${sign}${change.toFixed(2)}%`;
                     rewardsChangeEl.className = `stat-change ${isPositive ? 'positive' : 'negative'}`;
                 }
             }
 
-            // Previous period rewards
             if (previousRewardsEl) {
                 const prevRewards = summary.previousPeriodRewardsBTC || 0;
-                previousRewardsEl.innerHTML = formatBTCShort(prevRewards, { showFiat: false, unavailableText: '0 BTC' });
+                if (prevRewards === 0) {
+                    previousRewardsEl.textContent = '0';
+                } else {
+                    previousRewardsEl.innerHTML = formatBTCShort(prevRewards, { showFiat: false });
+                }
             }
 
-            // Average hashrate
             if (avgHashrateEl) {
                 const avgHashrate = summary.averageHashrate || 0;
-                avgHashrateEl.textContent = `${formatNumberWithCommas(avgHashrate, 2)} TH/s`;
+                avgHashrateEl.textContent = avgHashrate === 0 ? '0 TH/s' : `${formatNumberWithCommas(avgHashrate, 2)} TH/s`;
             }
 
-            // Hashrate change
             if (hashrateChangeEl) {
                 const hashrateChange = summary.hashrateChangePercent;
-                if (hashrateChange === null || hashrateChange === undefined) {
+                if (hashrateChange === null || hashrateChange === undefined || hashrateChange === 0) {
                     hashrateChangeEl.textContent = '0';
                     hashrateChangeEl.className = 'stat-change neutral';
                 } else {
@@ -6370,10 +6269,9 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 }
             }
 
-            // Uptime
             if (uptimeEl) {
                 const uptime = summary.uptimePercent;
-                if (uptime === null || uptime === undefined) {
+                if (uptime === null || uptime === undefined || uptime === 0) {
                     uptimeEl.textContent = '0%';
                 } else {
                     uptimeEl.textContent = `${uptime.toFixed(2)}%`;
@@ -6381,40 +6279,44 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             }
         }
 
-        function renderMiningChart(performanceData) {
-            const canvas = document.getElementById('miningPerformanceChart');
-            const emptyEl = document.getElementById('mining-chart-empty');
-            if (!canvas) return;
+        function renderEmptyMiningChart() {
+            // Render chart with zero values only - no fake/mock data
+            const days = currentChartPeriod === 'all' ? 365 : Number(currentChartPeriod);
+            const labels = [];
+            const values = [];
+            const now = new Date();
 
-            // Ensure performanceData is an array
+            for (let i = days - 1; i >= 0; i--) {
+                const date = new Date(now);
+                date.setDate(date.getDate() - i);
+                labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                values.push(0);
+            }
+
+            renderChartWithData(labels, values);
+        }
+
+        function renderMiningChart(performanceData) {
             let chartData = Array.isArray(performanceData) ? performanceData : [];
 
-            const allZero = chartData.length === 0 || chartData.every(d => (Number(d.value) || 0) === 0);
-            if (allZero) {
-                chartData = [];
-            }
-
-            // No real data: show clean empty state, never placeholder/fake data.
             if (chartData.length === 0) {
-                if (miningChart) {
-                    miningChart.destroy();
-                    miningChart = null;
-                }
-                canvas.style.display = 'none';
-                if (emptyEl) emptyEl.style.display = 'flex';
+                renderEmptyMiningChart();
                 return;
             }
-
-            canvas.style.display = 'block';
-            if (emptyEl) emptyEl.style.display = 'none';
 
             const labels = chartData.map(d => d.label || d.date || '');
             const values = chartData.map(d => Number(d.value) || 0);
 
-            // Update the existing chart in place. Destroying/recreating Chart.js
-            // on every refresh clears the canvas and causes visible flicker.
+            renderChartWithData(labels, values);
+        }
+
+        function renderChartWithData(labels, values) {
+            const canvas = document.getElementById('miningPerformanceChart');
+            if (!canvas) return;
+
             const maxValue = Math.max(...values, 0);
-            const suggestedMax = maxValue > 0 ? maxValue * 1.15 : undefined;
+            const suggestedMax = maxValue > 0 ? maxValue * 1.15 : 0.000001;
+
             if (miningChart) {
                 miningChart.data.labels = labels;
                 miningChart.data.datasets[0].data = values;
@@ -6461,7 +6363,9 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                             cornerRadius: 8,
                             callbacks: {
                                 label: function(context) {
-                                    return formatBTC(context.parsed.y) + ' BTC';
+                                    const val = Number(context.parsed.y) || 0;
+                                    if (val === 0) return '0 BTC';
+                                    return formatBTC(val) + ' BTC';
                                 }
                             }
                         }
@@ -6503,7 +6407,6 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 }
             });
 
-            // Ensure the canvas redraws on container resize (orientation change etc.)
             const wrap = canvas.parentElement;
             if (wrap && 'ResizeObserver' in window) {
                 if (chartResizeObserver) chartResizeObserver.disconnect();
@@ -6623,11 +6526,8 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                     <span>Start a contract to track live rewards and maturity here.</span>
                 </div>
                 <a href="index.html#plans" class="start-mining-cta">
-                    <span class="cta-label">
-                        <small>Get started</small>
-                        <span>Explore Mining Contracts</span>
-                    </span>
-                    <span class="cta-arrow"><i class="fas fa-arrow-right"></i></span>
+                    <span>Explore Mining Contracts</span>
+                    <i class="fas fa-arrow-right"></i>
                 </a>
             </div>`;
         }
@@ -6712,18 +6612,18 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                         <span class="mining-returns-label">Profit earned this month</span>
                         <div class="mining-returns-values">
                             <strong>+${formatFiat(monthNetUSD)}</strong>
-                            ${formatBTCAmount(monthNetBTC, { size: 'medium', colorClass: 'positive', unavailableText: '0 BTC' })}
+                            ${monthNetBTC === 0 ? '<span class="btc-zero-value">0</span>' : formatBTCAmount(monthNetBTC, { size: 'medium', colorClass: 'positive' })}
                         </div>
                     </div>
 
                     <div class="mining-data-rows">
                         <div class="mining-data-row">
                             <span class="label">Gross invested</span>
-                            <span class="value">${formatFiat(grossUSD)} ${formatBTCAmount(grossBTC, { size: 'small', showFiat: false, unavailableText: '' })}</span>
+                            <span class="value">${formatFiat(grossUSD)} ${grossBTC === 0 ? '<span class="btc-zero-value">0</span>' : formatBTCAmount(grossBTC, { size: 'small', showFiat: false })}</span>
                         </div>
                         <div class="mining-data-row">
                             <span class="label">Net principal</span>
-                            <span class="value">${formatFiat(netUSD)} ${formatBTCAmount(netBTC, { size: 'small', showFiat: false, unavailableText: '' })}</span>
+                            <span class="value">${formatFiat(netUSD)} ${netBTC === 0 ? '<span class="btc-zero-value">0</span>' : formatBTCAmount(netBTC, { size: 'small', showFiat: false })}</span>
                         </div>
                         <div class="mining-data-row">
                             <span class="label">Hashrate</span>
@@ -6731,17 +6631,16 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                         </div>
                     </div>
 
-                    <!-- Contract Performance (NEW) -->
                     <div class="mining-contract-performance">
                         <div class="performance-header">Contract Performance</div>
                         <div class="mining-contract-performance-grid">
                             <div class="mining-contract-performance-item">
                                 <span class="label">Rewards Earned</span>
-                                <span class="value btc">${formatBTCAmount(lifetimeNetBTC, { size: 'small', colorClass: 'positive', unavailableText: '0 BTC' })}</span>
+                                <span class="value btc">${lifetimeNetBTC === 0 ? '<span class="btc-zero-value">0</span>' : formatBTCAmount(lifetimeNetBTC, { size: 'small', colorClass: 'positive' })}</span>
                             </div>
                             <div class="mining-contract-performance-item">
                                 <span class="label">Last Cycle</span>
-                                <span class="value btc">${formatBTCAmount(cycleNetBTC, { size: 'small', colorClass: 'positive', unavailableText: '0 BTC' })}</span>
+                                <span class="value btc">${cycleNetBTC === 0 ? '<span class="btc-zero-value">0</span>' : formatBTCAmount(cycleNetBTC, { size: 'small', colorClass: 'positive' })}</span>
                             </div>
                             <div class="mining-contract-performance-item">
                                 <span class="label">Start Date</span>
@@ -6768,7 +6667,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                             <span class="fee-amount">${formatFiat(feesPaidUSD)}</span>
                         </div>
                         <div>
-                            <span class="fee-sub">${formatBTCAmount(feesPaidBTC, { size: 'small', showFiat: false, unavailableText: '' })}</span>
+                            <span class="fee-sub">${feesPaidBTC === 0 ? '<span class="btc-zero-value">0</span>' : formatBTCAmount(feesPaidBTC, { size: 'small', showFiat: false })}</span>
                         </div>
                     </div>
 
@@ -6826,12 +6725,9 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 const token = getAuthToken();
                 if (!token) return;
 
-                const filterType = bhFilterState.type || '';
-                const filterContract = bhFilterState.contract || '';
-
                 let url = `${BACKEND_URL}/api/mining/history?page=${currentHistoryPage}&limit=${historyPerPage}`;
-                if (filterType) url += `&type=${filterType}`;
-                if (filterContract) url += `&contractId=${filterContract}`;
+                if (currentHistoryFilterType) url += `&type=${currentHistoryFilterType}`;
+                if (currentHistoryFilterContract) url += `&contractId=${currentHistoryFilterContract}`;
 
                 const response = await fetch(url, {
                     headers: { 'Authorization': `Bearer ${token}` }
@@ -6904,13 +6800,13 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 const contractName = item.contractName || item.contract?.name || '0';
                 const details = item.description || item.details || '0';
 
-                // Use formatBTCAmount for the BTC display with logo
-                const btcDisplay = formatBTCAmount(amountBTC, {
-                    size: 'small',
-                    colorClass: isIncoming ? 'positive' : '',
-                    showFiat: true,
-                    unavailableText: '0 BTC'
-                });
+                const btcDisplay = amountBTC === 0
+                    ? '<span class="btc-zero-value">0</span>'
+                    : formatBTCAmount(amountBTC, {
+                        size: 'small',
+                        colorClass: isIncoming ? 'positive' : '',
+                        showFiat: true
+                    });
 
                 rowsHtml += `
                     <tr>
@@ -6993,196 +6889,120 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
             `;
         }
 
-        function populateContractFilter() {
-            // Update the contract filter value display only.
-            const valueEl = document.getElementById('mining-history-filter-contract-value');
-            if (!valueEl) return;
-
-            if (!bhFilterState.contract) {
-                valueEl.textContent = 'All Contracts';
-                return;
-            }
-
-            const match = allMiningContracts.find(contract => (contract.id || contract._id) === bhFilterState.contract);
-            valueEl.textContent = match ? (match.planName || 'Mining Contract') : 'All Contracts';
-        }
-
         // =============================================
-        // PREMIUM IN-APP FILTER MODAL (history dropdowns)
-        // Replaces native browser selects with premium modals.
+        // PREMIUM IN-APP FILTER MODALS
         // =============================================
-        function ensureFilterModalElement() {
-            let modal = document.getElementById('bh-filter-modal');
-            if (modal) return modal;
+        const historyFilterTypeOptions = [
+            { value: '', label: 'All Events', icon: 'fa-list' },
+            { value: 'reward', label: 'Mining Rewards', icon: 'fa-coins' },
+            { value: 'payout', label: 'Payouts', icon: 'fa-money-bill-transfer' },
+            { value: 'adjustment', label: 'Adjustments', icon: 'fa-sliders' },
+            { value: 'contract', label: 'Contract Events', icon: 'fa-file-contract' }
+        ];
 
-            modal = document.createElement('div');
-            modal.id = 'bh-filter-modal';
-            modal.className = 'bh-filter-modal';
-            modal.setAttribute('role', 'dialog');
-            modal.setAttribute('aria-modal', 'true');
-            modal.innerHTML = `
-                <div class="bh-filter-backdrop" data-filter-close="true"></div>
-                <div class="bh-filter-sheet" role="document">
-                    <div class="bh-filter-header">
-                        <div class="bh-filter-title">
-                            <strong id="bh-filter-title-text">Select</strong>
-                            <span id="bh-filter-subtitle-text"></span>
-                        </div>
-                        <button type="button" class="bh-filter-close" id="bh-filter-close-btn" aria-label="Close">
-                            <i class="fas fa-xmark"></i>
-                        </button>
-                    </div>
-                    <div class="bh-filter-options" id="bh-filter-options"></div>
-                </div>
-            `;
-            document.body.appendChild(modal);
+        function openFilterModal(type) {
+            currentFilterModalType = type;
+            currentFilterSelection = type === 'type' ? currentHistoryFilterType : currentHistoryFilterContract;
 
-            modal.querySelector('#bh-filter-close-btn').addEventListener('click', closeFilterModal);
-            modal.querySelectorAll('[data-filter-close="true"]').forEach(el => {
-                el.addEventListener('click', closeFilterModal);
-            });
+            const modal = document.getElementById('mining-filter-modal');
+            const titleEl = document.getElementById('filter-modal-title-text');
+            const optionsEl = document.getElementById('filter-modal-options');
 
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape' && modal.classList.contains('active')) {
-                    closeFilterModal();
-                }
-            });
-
-            return modal;
-        }
-
-        function getFilterConfig(key) {
-            if (key === 'type') {
-                return {
-                    title: 'Filter Events',
-                    subtitle: 'Choose which mining events to display',
-                    currentValue: bhFilterState.type,
-                    options: [
-                        { value: '', label: 'All Events', icon: 'fa-list' },
-                        { value: 'reward', label: 'Mining Rewards', icon: 'fa-coins' },
-                        { value: 'payout', label: 'Payouts', icon: 'fa-money-bill-transfer' },
-                        { value: 'adjustment', label: 'Adjustments', icon: 'fa-sliders' },
-                        { value: 'contract', label: 'Contract Events', icon: 'fa-file-contract' }
-                    ]
-                };
-            }
-
-            const contractOptions = [{ value: '', label: 'All Contracts', icon: 'fa-layer-group' }];
-            allMiningContracts.forEach(contract => {
-                const id = contract.id || contract._id;
-                if (!id) return;
-                contractOptions.push({
-                    value: String(id),
-                    label: contract.planName || 'Mining Contract',
-                    icon: 'fa-microchip'
-                });
-            });
-
-            return {
-                title: 'Filter Contracts',
-                subtitle: 'Choose a specific mining contract',
-                currentValue: bhFilterState.contract,
-                options: contractOptions
-            };
-        }
-
-        function openFilterModal(key) {
-            const modal = ensureFilterModalElement();
-            const config = getFilterConfig(key);
-            const titleEl = modal.querySelector('#bh-filter-title-text');
-            const subtitleEl = modal.querySelector('#bh-filter-subtitle-text');
-            const optionsEl = modal.querySelector('#bh-filter-options');
-
-            titleEl.textContent = config.title;
-            subtitleEl.textContent = config.subtitle;
-
-            if (!config.options.length) {
-                optionsEl.innerHTML = '<div class="bh-filter-empty">No options available</div>';
+            if (type === 'type') {
+                titleEl.textContent = 'Filter by Event Type';
+                optionsEl.innerHTML = historyFilterTypeOptions.map(opt => `
+                    <button class="filter-modal-option${opt.value === currentFilterSelection ? ' selected' : ''}"
+                            type="button"
+                            data-value="${opt.value}">
+                        <span class="option-label">
+                            <i class="fas ${opt.icon}"></i>
+                            <span>${opt.label}</span>
+                        </span>
+                        <i class="fas fa-check option-check"></i>
+                    </button>
+                `).join('');
             } else {
-                optionsEl.innerHTML = config.options.map(opt => {
-                    const active = String(opt.value) === String(config.currentValue || '');
-                    return `
-                        <button type="button" class="bh-filter-option${active ? ' active' : ''}"
-                                data-filter-value="${escapeHtmlAttr(opt.value)}"
-                                data-filter-key="${key}">
-                            <span class="bh-filter-option-icon"><i class="fas ${opt.icon}"></i></span>
-                            <span class="bh-filter-option-label">${escapeHtmlAttr(opt.label)}</span>
-                            <span class="bh-filter-check"><i class="fas fa-check"></i></span>
-                        </button>
-                    `;
-                }).join('');
+                titleEl.textContent = 'Filter by Contract';
+                const contractOptions = [
+                    { value: '', label: 'All Contracts' }
+                ];
+                allMiningContracts.forEach(contract => {
+                    contractOptions.push({
+                        value: contract.id || contract._id,
+                        label: contract.planName || 'Mining Contract'
+                    });
+                });
+                optionsEl.innerHTML = contractOptions.map(opt => `
+                    <button class="filter-modal-option${opt.value === currentFilterSelection ? ' selected' : ''}"
+                            type="button"
+                            data-value="${opt.value}">
+                        <span class="option-label">
+                            <i class="fas fa-microchip"></i>
+                            <span>${opt.label}</span>
+                        </span>
+                        <i class="fas fa-check option-check"></i>
+                    </button>
+                `).join('');
             }
 
-            optionsEl.querySelectorAll('[data-filter-value]').forEach(btn => {
-                btn.addEventListener('click', function () {
-                    const value = this.dataset.filterValue;
-                    selectFilterValue(key, value);
+            optionsEl.querySelectorAll('.filter-modal-option').forEach(optionBtn => {
+                optionBtn.addEventListener('click', function() {
+                    optionsEl.querySelectorAll('.filter-modal-option').forEach(o => o.classList.remove('selected'));
+                    this.classList.add('selected');
+                    currentFilterSelection = this.dataset.value;
                 });
             });
 
             modal.classList.add('active');
             document.documentElement.classList.add('app-scroll-locked');
             document.body.classList.add('app-scroll-locked');
-            modal.dataset.activeKey = key;
-
-            const trigger = document.querySelector(`.bh-filter-trigger[data-filter-key="${key}"]`);
-            if (trigger) trigger.setAttribute('aria-expanded', 'true');
         }
 
         function closeFilterModal() {
-            const modal = document.getElementById('bh-filter-modal');
-            if (!modal) return;
-            modal.classList.remove('active');
+            const modal = document.getElementById('mining-filter-modal');
+            if (modal) modal.classList.remove('active');
             document.documentElement.classList.remove('app-scroll-locked');
             document.body.classList.remove('app-scroll-locked');
-            const key = modal.dataset.activeKey;
-            if (key) {
-                const trigger = document.querySelector(`.bh-filter-trigger[data-filter-key="${key}"]`);
-                if (trigger) trigger.setAttribute('aria-expanded', 'false');
-            }
-            modal.dataset.activeKey = '';
         }
 
-        function selectFilterValue(key, value) {
-            const normalizedValue = value || '';
-
-            if (key === 'type') {
-                bhFilterState.type = normalizedValue;
-                const valueEl = document.getElementById('mining-history-filter-type-value');
-                const hiddenInput = document.getElementById('mining-history-filter-type');
-                const config = getFilterConfig('type');
-                const match = config.options.find(o => String(o.value) === String(normalizedValue));
-                if (valueEl) valueEl.textContent = match ? match.label : 'All Events';
-                if (hiddenInput) hiddenInput.value = normalizedValue;
-            } else if (key === 'contract') {
-                bhFilterState.contract = normalizedValue;
-                const valueEl = document.getElementById('mining-history-filter-contract-value');
-                const hiddenInput = document.getElementById('mining-history-filter-contract');
-                const config = getFilterConfig('contract');
-                const match = config.options.find(o => String(o.value) === String(normalizedValue));
-                if (valueEl) valueEl.textContent = match ? match.label : 'All Contracts';
-                if (hiddenInput) hiddenInput.value = normalizedValue;
+        function applyFilterSelection() {
+            if (currentFilterModalType === 'type') {
+                currentHistoryFilterType = currentFilterSelection || '';
+                const selectedOpt = historyFilterTypeOptions.find(o => o.value === currentHistoryFilterType);
+                document.getElementById('filter-type-text').textContent = selectedOpt ? selectedOpt.label : 'All Events';
+            } else {
+                currentHistoryFilterContract = currentFilterSelection || '';
+                let contractLabel = 'All Contracts';
+                if (currentHistoryFilterContract) {
+                    const found = allMiningContracts.find(c => (c.id || c._id) === currentHistoryFilterContract);
+                    if (found) contractLabel = found.planName || 'Mining Contract';
+                }
+                document.getElementById('filter-contract-text').textContent = contractLabel;
             }
 
-            closeFilterModal();
             currentHistoryPage = 1;
+            closeFilterModal();
             loadMiningHistory();
         }
 
-        function escapeHtmlAttr(value) {
-            return String(value)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
+        function setupFilterModals() {
+            const typeTrigger = document.getElementById('filter-type-trigger');
+            const contractTrigger = document.getElementById('filter-contract-trigger');
+            const modal = document.getElementById('mining-filter-modal');
+            const backdrop = document.getElementById('filter-modal-backdrop');
+            const closeBtn = document.getElementById('filter-modal-close');
+            const applyBtn = document.getElementById('filter-modal-apply');
 
-        function setupHistoryFilterTriggers() {
-            document.querySelectorAll('.bh-filter-trigger').forEach(trigger => {
-                trigger.addEventListener('click', function () {
-                    openFilterModal(this.dataset.filterKey);
-                });
+            if (typeTrigger) typeTrigger.addEventListener('click', () => openFilterModal('type'));
+            if (contractTrigger) contractTrigger.addEventListener('click', () => openFilterModal('contract'));
+            if (backdrop) backdrop.addEventListener('click', closeFilterModal);
+            if (closeBtn) closeBtn.addEventListener('click', closeFilterModal);
+            if (applyBtn) applyBtn.addEventListener('click', applyFilterSelection);
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal && modal.classList.contains('active')) {
+                    closeFilterModal();
+                }
             });
         }
 
@@ -7227,10 +7047,8 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
             socket.on('btc_price_update', (data) => {
                 if (data.btcPriceUSD) {
-                    // Update BitcoinData module
                     AppState.btcPriceUSD = Number(data.btcPriceUSD);
                     AppState.btcPriceTimestamp = Date.now();
-                    // Refresh all BTC displays
                     refreshAllBtcDisplays();
                 }
             });
@@ -7376,38 +7194,31 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                 await loadThemePreference();
                 await loadFiatCurrencies();
 
-                // Fetch BTC data from backend BEFORE rendering anything
                 await BitcoinData.fetch();
 
                 initMobileMenu();
                 initHeaderScrollEffect();
                 setupSidebarNavigation();
                 setupChartPeriodSelector();
-                setupHistoryFilterTriggers();
+                setupFilterModals();
 
-                // Subscribe to BTC data updates to refresh all displays
                 BitcoinData.subscribe(() => {
                     refreshAllBtcDisplays();
                 });
 
-                // Load mining data
                 await loadMiningOverview();
                 await loadActiveContracts();
                 await loadMiningPerformance();
                 await loadMiningHistory();
 
-                populateContractFilter();
-
                 initSocketIO();
                 updateCurrentYear();
 
-                // Refresh data periodically
                 setInterval(async () => {
                     await loadMiningOverview();
                     await loadActiveContracts();
                 }, 30000);
 
-                // Refresh performance data periodically
                 performanceRefreshInterval = setInterval(async () => {
                     await loadMiningPerformance();
                 }, 60000);
@@ -7440,6 +7251,8 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         window.closeThemeMenu = closeThemeMenu;
         window.selectTheme = selectTheme;
         window.openFiatSelectorModal = openFiatSelectorModal;
+        window.openFilterModal = openFilterModal;
+        window.closeFilterModal = closeFilterModal;
     </script>
 </body>
 </html>
