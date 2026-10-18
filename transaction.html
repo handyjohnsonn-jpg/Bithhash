@@ -2002,6 +2002,20 @@
             element.innerHTML = getPrintHTML(currentTransaction);
             document.body.appendChild(element);
             
+            // Generate QR code inside the print element after it's in the DOM
+            const printQrContainer = element.querySelector('#print-qr');
+            if (printQrContainer && typeof QRCode !== 'undefined') {
+                const qrValue = `${window.location.origin}${window.location.pathname}?id=${new URLSearchParams(window.location.search).get('id')}`;
+                new QRCode(printQrContainer, {
+                    text: qrValue,
+                    width: 120,
+                    height: 120,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            }
+            
             const opt = {
                 margin: [0.5, 0.5, 0.5, 0.5],
                 filename: `Transaction_Statement_${currentTransaction.reference || currentTransaction._id}.pdf`,
@@ -2048,8 +2062,6 @@
                 case 'referral': typeLabel = 'Referral Bonus'; break;
                 default: typeLabel = transaction.type || 'Transaction';
             }
-            
-            const qrValue = `${window.location.origin}${window.location.pathname}?id=${new URLSearchParams(window.location.search).get('id')}`;
             
             return `
                 <!DOCTYPE html>
@@ -2294,22 +2306,6 @@
                             <p>This is an official transaction statement. Please retain for your records.</p>
                         </div>
                     </div>
-                    
-                    <script>
-                        setTimeout(function() {
-                            const qrContainer = document.getElementById('print-qr');
-                            if (qrContainer && typeof QRCode !== 'undefined') {
-                                new QRCode(qrContainer, {
-                                    text: '${qrValue}',
-                                    width: 120,
-                                    height: 120,
-                                    colorDark: "#000000",
-                                    colorLight: "#ffffff",
-                                    correctLevel: QRCode.CorrectLevel.H
-                                });
-                            }
-                        }, 100);
-                    <\/script>
                 </body>
                 </html>
             `;
