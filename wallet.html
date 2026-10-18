@@ -10423,14 +10423,18 @@
                             })
                         });
 
-                        if (confirmResponse.ok) {
-                            statusMsg.textContent = 'Deposit confirmed! Funds will be credited once finalized.';
-                            showNotification('success', 'Deposit Confirmed', `Deposit of ${cryptoAmountString} ${asset.toUpperCase()} is being processed.`);
+                        if (confirmResponse.ok || confirmResponse.status === 202) {
+                            statusMsg.textContent = 'Deposit submitted. Awaiting on-chain confirmations — you will be emailed when credited.';
+                            showNotification('success', 'Deposit Received', `Deposit of ${cryptoAmountString} ${asset.toUpperCase()} is being tracked. Check your inbox for the confirmation email.`);
                             await loadBalancesFromRest();
                             await loadAssetBalancesFromRest();
                             await loadTransactions();
+                        } else if (confirmResponse.status === 409) {
+                            statusMsg.style.color = 'var(--warning)';
+                            statusMsg.textContent = 'This transaction was already submitted. Awaiting confirmation.';
+                            showNotification('info', 'Already Submitted', 'This txHash has already been recorded. Waiting for confirmations.');
                         } else {
-                            const err = await confirmResponse.json();
+                            const err = await confirmResponse.json().catch(() => ({}));
                             throw new Error(err.message || 'Failed to confirm deposit.');
                         }
                         hideDepositAddress();
