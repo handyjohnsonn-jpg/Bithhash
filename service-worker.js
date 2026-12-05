@@ -5,8 +5,7 @@ const STATIC_ASSETS = [
   "/manifest.json",
   "/index.html",
   "/pwa-ui.js",
-  "/app-controls.js",
-  "/resources/bithash-logo.png"
+  "/app-controls.js"
 ];
 
 self.addEventListener("install", event => {
@@ -44,7 +43,7 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  if (["/manifest.json", "/pwa-ui.js", "/app-controls.js", "/service-worker.js", "/resources/bithash-logo.png"].includes(url.pathname)) {
+  if (["/manifest.json", "/pwa-ui.js", "/app-controls.js", "/service-worker.js"].includes(url.pathname)) {
     event.respondWith(fetch(request, { cache: "no-store" }).catch(() => caches.match(request)));
   }
 });
