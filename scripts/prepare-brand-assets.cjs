@@ -6,7 +6,7 @@ const zlib = require('zlib');
 
 const ROOT = path.resolve(__dirname, '..');
 const RESOURCE_DIR = path.join(ROOT, 'resources');
-const LOGO_URL = 'https://media.bithashcapital.live/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png';
+const LOGO_URL = 'https://media.bithashcapital.com/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png';
 const OUTPUT = path.join(RESOURCE_DIR, 'bithash-logo.png');
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const MAX_BYTES = 10 * 1024 * 1024;
