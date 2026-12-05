@@ -53,7 +53,7 @@ jobs:
           if (startUrl.origin !== 'https://bithashcapital.live' || startUrl.pathname !== '/' || startUrl.hash) throw new Error(`Unexpected manifest.start_url: ${manifest.start_url}`);
           if (startUrl.search !== '' && startUrl.search !== '?pwa=1') throw new Error(`Unexpected manifest.start_url query: ${startUrl.search}`);
           if (manifest.display !== 'standalone') throw new Error(`Unexpected manifest.display: ${manifest.display}`);
-          if (!Array.isArray(manifest.icons) || manifest.icons.length < 2 || !manifest.icons.every(icon => String(icon.src || '').includes('bithash-logo.png'))) throw new Error('BitHash official logo is missing from one or more manifest icons.');
+          if (!Array.isArray(manifest.icons) || manifest.icons.length < 2 || !manifest.icons.every(icon => String(icon.src || '') === 'https://media.bithashcapital.com/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png')) throw new Error('BitHash official logo is missing from one or more manifest icons.');
           if (manifest.icons.some(icon => String(icon.purpose || '').includes('maskable'))) throw new Error('PWA manifest must not force a maskable/cropped logo.');
           if (!/official.*app|app.*official/i.test(String(manifest.description || ''))) throw new Error('PWA manifest must describe BitHash as an app.');
 
@@ -83,7 +83,7 @@ jobs:
             ['desktop runtime gating is present', /isDesktopRuntime|Electron/i.test(pwa)],
             ['service worker caches PWA shell', /STATIC_CACHE/i.test(sw)],
             ['service worker cache is versioned', /bithash-pwa-v\d+(?:-[a-z0-9-]+)?/i.test(sw)],
-            ['manifest uses official logo', Array.isArray(manifest.icons) && manifest.icons.some(icon => String(icon.src || '').includes('bithash-logo.png'))],
+            ['manifest uses official logo', Array.isArray(manifest.icons) && manifest.icons.some(icon => String(icon.src || '') === 'https://media.bithashcapital.com/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png')],
             ['manifest uses standalone display', /"display"\s*:\s*"standalone"/i.test(JSON.stringify(manifest))],
             ['PWA is positioned as an app', /official.*app|app.*official/i.test(String(manifest.description || '')) && !/app-like/i.test(String(manifest.description || ''))]
           ];
