@@ -90,7 +90,7 @@
     if (!isMobileWebsite() || isStandalone()) return;
     window.addEventListener('appinstalled', () => { window.__bithashInstallPrompt = null; });
   }
-  window.BitHashPWA = Object.freeze({ brand: Object.freeze({ name: '₿itHash Capital', shortName: 'BitHash', logo: '/resources/bithash-logo.png' }), registerServiceWorker, desktopRuntimeMarker: DESKTOP_RUNTIME_MARKER, platform: detectPlatform });
+  window.BitHashPWA = Object.freeze({ brand: Object.freeze({ name: '₿itHash Capital', shortName: 'BitHash', logo: 'https://media.bithashcapital.com/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png' }), registerServiceWorker, desktopRuntimeMarker: DESKTOP_RUNTIME_MARKER, platform: detectPlatform });
   function init() {
     installDesktopClipboardFallback(); bindInstallControls(); applyPlatformGating(); registerServiceWorker(); setupMobileInstallPrompt();
     const observer = new MutationObserver(() => applyPlatformGating()); observer.observe(document.documentElement, { childList: true, subtree: true });
