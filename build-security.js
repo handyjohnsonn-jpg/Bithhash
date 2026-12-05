@@ -9,7 +9,7 @@ const ROOT = __dirname;
 const DIST = path.join(ROOT, 'dist');
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'backup']);
 const SKIP_FILES = new Set(['build-security.js', 'build.js']);
-const BRAND_LOGO = '/resources/bithash-logo.png';
+const BRAND_LOGO = 'https://media.bithashcapital.com/ChatGPT%20Image%20Mar%2029%2C%202026%2C%2004_52_02%20PM.png';
 const BRAND_NAME = '₿itHash Capital';
 
 function walk(dir) {
