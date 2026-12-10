@@ -430,29 +430,13 @@
         }
 
         /* --------------------------------------------- */
-        /* Two-Column Layout — EQUAL HEIGHT */
+        /* Two-Column Layout */
         /* --------------------------------------------- */
         .cloud-grid {
             display: grid;
             grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
             gap: 30px;
-            align-items: stretch;
-        }
-
-        .cloud-grid > div {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .cloud-grid > div > .details-panel,
-        .cloud-grid > div > .features-panel {
-            flex: 0 0 auto;
-        }
-
-        .cloud-grid > div > .investment-panel {
-            flex: 1 1 auto;
-            display: flex;
-            flex-direction: column;
+            align-items: stretch; /* equal height */
         }
 
         @media (max-width: 900px) {
@@ -461,21 +445,12 @@
                 gap: 22px;
                 align-items: start;
             }
-
-            .cloud-grid > div {
-                display: block;
-            }
-
-            .cloud-grid > div > .investment-panel {
-                display: block;
-            }
         }
 
         /* --------------------------------------------- */
         /* Left Column — Plan Details Panel */
         /* --------------------------------------------- */
-        .details-panel,
-        .features-panel {
+        .details-panel {
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
             padding: 22px;
@@ -483,8 +458,7 @@
             margin-bottom: 20px;
         }
 
-        .details-panel h2,
-        .features-panel h2 {
+        .details-panel h2 {
             display: flex;
             align-items: center;
             gap: 9px;
@@ -494,8 +468,7 @@
             margin: 0 0 16px;
             letter-spacing: -.01em;
         }
-        .details-panel h2 i,
-        .features-panel h2 i { color: var(--accent); font-size: .85rem; }
+        .details-panel h2 i { color: var(--accent); font-size: .85rem; }
 
         .details-grid {
             display: grid;
@@ -569,38 +542,37 @@
         .detail-value.highlight-positive { color: var(--positive); }
         .detail-value.highlight-gold { color: var(--accent); }
 
-        /* Features toggle */
+        /* Features panel – collapsible */
         .features-panel {
-            margin-bottom: 0;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            background: var(--bg-base);
+            margin-bottom: 20px;
         }
 
         .features-panel h2 {
-            margin-bottom: 0;
-            cursor: pointer;
-            user-select: none;
-            justify-content: space-between;
-        }
-
-        .features-panel h2 .features-title {
             display: flex;
             align-items: center;
             gap: 9px;
+            font-size: .95rem;
+            font-weight: 650;
+            color: var(--text-primary);
+            margin: 0 0 16px;
+            letter-spacing: -.01em;
+            cursor: pointer;
+            user-select: none;
         }
-
-        .features-panel h2 .features-toggle-icon {
-            color: var(--text-muted);
-            font-size: .75rem;
+        .features-panel h2 i { color: var(--accent); font-size: .85rem; }
+        .features-panel h2 .toggle-icon {
+            margin-left: auto;
             transition: transform .2s ease;
+            font-size: .8rem;
+            color: var(--text-muted);
         }
-
-        .features-panel.collapsed h2 .features-toggle-icon {
+        .features-panel.collapsed h2 .toggle-icon {
             transform: rotate(-90deg);
         }
-
-        .features-panel .features-list {
-            margin-top: 16px;
-        }
-
         .features-panel.collapsed .features-list {
             display: none;
         }
@@ -640,8 +612,6 @@
             background: var(--bg-base);
             position: sticky;
             top: calc(var(--site-header-height) + 20px);
-            display: flex;
-            flex-direction: column;
         }
 
         .investment-panel h2 {
@@ -1124,7 +1094,7 @@
             color: var(--text-muted) !important;
         }
 
-        /* Electricity cost styling */
+        /* Electricity cost styling (kept for any residual use) */
         .electricity-cost-value,
         .electricity-cost-value .btc-amount {
             color: #D9A36A !important;
@@ -1299,7 +1269,7 @@
             justify-content: center;
             gap: 8px;
             font-family: inherit;
-            margin-top: auto;
+            margin-top: 6px;
         }
 
         .purchase-button.state-rent {
@@ -1645,21 +1615,20 @@
                     <p class="plan-description" id="plan-description"></p>
                 </div>
 
-                <!-- Two-column -->
+                <!-- Two-column (equal height) -->
                 <div class="cloud-grid">
-                    <!-- LEFT: Plan details -->
+                    <!-- LEFT: Plan details + collapsible features -->
                     <div>
                         <div class="details-panel">
                             <h2><i class="fas fa-chart-pie"></i> Contract Details</h2>
                             <div class="details-grid" id="details-grid"></div>
                         </div>
 
+                        <!-- Features panel (collapsible) - BELOW projection on mobile due to order, but on desktop stays left column -->
                         <div class="features-panel" id="features-panel">
-                            <h2>
-                                <span class="features-title">
-                                    <i class="fas fa-list-check"></i> Contract Features
-                                </span>
-                                <i class="fas fa-chevron-down features-toggle-icon"></i>
+                            <h2 id="features-toggle-header">
+                                <i class="fas fa-list-check"></i> Contract Features
+                                <i class="fas fa-chevron-down toggle-icon"></i>
                             </h2>
                             <div class="features-list" id="features-list"></div>
                         </div>
@@ -2237,7 +2206,7 @@
     }
 
     // =============================================
-    // RENDER: Features
+    // RENDER: Features (collapsible)
     // =============================================
     function renderFeatures() {
         const container = document.getElementById('features-list');
@@ -2666,6 +2635,13 @@
 
                 <div class="result-section-title">Fees & Operating Costs</div>
                 <div class="result-item">
+                    <div class="result-label">Electricity (Cycle)</div>
+                    <div class="result-value electricity-cost-value">
+                        <img src="${BTC_LOGO}" class="btc-logo" alt="BTC">
+                        <span class="btc-amount">-${formatFiat(p.powerCostUSD)}</span>
+                    </div>
+                </div>
+                <div class="result-item">
                     <div class="result-label">Net Deployed Capital</div>
                     <div class="result-value capital">
                         <span class="btc-amount">${formatFiat(p.netPrincipalUSD)}</span>
@@ -2758,6 +2734,13 @@
                 </div>
 
                 <div class="result-section-title">Fees & Operating Costs</div>
+                <div class="result-item">
+                    <div class="result-label">Electricity (Total)</div>
+                    <div class="result-value electricity-cost-value">
+                        <img src="${BTC_LOGO}" class="btc-logo" alt="BTC">
+                        <span class="btc-amount">-${formatFiat(p.totalPowerCostUSD)}</span>
+                    </div>
+                </div>
                 <div class="result-item">
                     <div class="result-label">Net Deployed Capital</div>
                     <div class="result-value capital">
@@ -2943,6 +2926,19 @@
     }
 
     // =============================================
+    // FEATURES TOGGLE (COLLAPSIBLE)
+    // =============================================
+    function initFeaturesToggle() {
+        const panel = document.getElementById('features-panel');
+        const header = document.getElementById('features-toggle-header');
+        if (!panel || !header) return;
+
+        header.addEventListener('click', () => {
+            panel.classList.toggle('collapsed');
+        });
+    }
+
+    // =============================================
     // EXECUTE PURCHASE
     // =============================================
     async function executePurchase() {
@@ -3058,15 +3054,7 @@
 
         // Wire UI
         initWalletToggle();
-
-        // Features toggle
-        const featuresPanel = document.getElementById('features-panel');
-        const featuresHeader = featuresPanel ? featuresPanel.querySelector('h2') : null;
-        if (featuresHeader) {
-            featuresHeader.addEventListener('click', () => {
-                featuresPanel.classList.toggle('collapsed');
-            });
-        }
+        initFeaturesToggle();
 
         document.getElementById('investment-amount').addEventListener('input', () => {
             validateAmount();
