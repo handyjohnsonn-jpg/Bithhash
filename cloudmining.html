@@ -430,19 +430,44 @@
         }
 
         /* --------------------------------------------- */
-        /* Two-Column Layout */
+        /* Two-Column Layout — EQUAL HEIGHT */
         /* --------------------------------------------- */
         .cloud-grid {
             display: grid;
             grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
             gap: 30px;
-            align-items: start;
+            align-items: stretch;
+        }
+
+        .cloud-grid > div {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cloud-grid > div > .details-panel,
+        .cloud-grid > div > .features-panel {
+            flex: 0 0 auto;
+        }
+
+        .cloud-grid > div > .investment-panel {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
         }
 
         @media (max-width: 900px) {
             .cloud-grid {
                 grid-template-columns: 1fr;
                 gap: 22px;
+                align-items: start;
+            }
+
+            .cloud-grid > div {
+                display: block;
+            }
+
+            .cloud-grid > div > .investment-panel {
+                display: block;
             }
         }
 
@@ -544,6 +569,42 @@
         .detail-value.highlight-positive { color: var(--positive); }
         .detail-value.highlight-gold { color: var(--accent); }
 
+        /* Features toggle */
+        .features-panel {
+            margin-bottom: 0;
+        }
+
+        .features-panel h2 {
+            margin-bottom: 0;
+            cursor: pointer;
+            user-select: none;
+            justify-content: space-between;
+        }
+
+        .features-panel h2 .features-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .features-panel h2 .features-toggle-icon {
+            color: var(--text-muted);
+            font-size: .75rem;
+            transition: transform .2s ease;
+        }
+
+        .features-panel.collapsed h2 .features-toggle-icon {
+            transform: rotate(-90deg);
+        }
+
+        .features-panel .features-list {
+            margin-top: 16px;
+        }
+
+        .features-panel.collapsed .features-list {
+            display: none;
+        }
+
         .features-list {
             display: flex;
             flex-direction: column;
@@ -579,6 +640,8 @@
             background: var(--bg-base);
             position: sticky;
             top: calc(var(--site-header-height) + 20px);
+            display: flex;
+            flex-direction: column;
         }
 
         .investment-panel h2 {
@@ -1236,7 +1299,7 @@
             justify-content: center;
             gap: 8px;
             font-family: inherit;
-            margin-top: 6px;
+            margin-top: auto;
         }
 
         .purchase-button.state-rent {
@@ -1592,7 +1655,12 @@
                         </div>
 
                         <div class="features-panel" id="features-panel">
-                            <h2><i class="fas fa-list-check"></i> Contract Features</h2>
+                            <h2>
+                                <span class="features-title">
+                                    <i class="fas fa-list-check"></i> Contract Features
+                                </span>
+                                <i class="fas fa-chevron-down features-toggle-icon"></i>
+                            </h2>
                             <div class="features-list" id="features-list"></div>
                         </div>
                     </div>
@@ -2598,13 +2666,6 @@
 
                 <div class="result-section-title">Fees & Operating Costs</div>
                 <div class="result-item">
-                    <div class="result-label">Electricity (Cycle)</div>
-                    <div class="result-value electricity-cost-value">
-                        <img src="${BTC_LOGO}" class="btc-logo" alt="BTC">
-                        <span class="btc-amount">-${formatFiat(p.powerCostUSD)}</span>
-                    </div>
-                </div>
-                <div class="result-item">
                     <div class="result-label">Net Deployed Capital</div>
                     <div class="result-value capital">
                         <span class="btc-amount">${formatFiat(p.netPrincipalUSD)}</span>
@@ -2697,13 +2758,6 @@
                 </div>
 
                 <div class="result-section-title">Fees & Operating Costs</div>
-                <div class="result-item">
-                    <div class="result-label">Electricity (Total)</div>
-                    <div class="result-value electricity-cost-value">
-                        <img src="${BTC_LOGO}" class="btc-logo" alt="BTC">
-                        <span class="btc-amount">-${formatFiat(p.totalPowerCostUSD)}</span>
-                    </div>
-                </div>
                 <div class="result-item">
                     <div class="result-label">Net Deployed Capital</div>
                     <div class="result-value capital">
@@ -3004,6 +3058,15 @@
 
         // Wire UI
         initWalletToggle();
+
+        // Features toggle
+        const featuresPanel = document.getElementById('features-panel');
+        const featuresHeader = featuresPanel ? featuresPanel.querySelector('h2') : null;
+        if (featuresHeader) {
+            featuresHeader.addEventListener('click', () => {
+                featuresPanel.classList.toggle('collapsed');
+            });
+        }
 
         document.getElementById('investment-amount').addEventListener('input', () => {
             validateAmount();
