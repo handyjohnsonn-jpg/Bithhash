@@ -436,14 +436,13 @@
             display: grid;
             grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
             gap: 30px;
-            align-items: stretch; /* equal height */
+            align-items: stretch; /* equal height columns */
         }
 
         @media (max-width: 900px) {
             .cloud-grid {
                 grid-template-columns: 1fr;
                 gap: 22px;
-                align-items: start;
             }
         }
 
@@ -542,7 +541,9 @@
         .detail-value.highlight-positive { color: var(--positive); }
         .detail-value.highlight-gold { color: var(--accent); }
 
-        /* Features panel – collapsible */
+        /* --------------------------------------------- */
+        /* Contract Features – collapsible               */
+        /* --------------------------------------------- */
         .features-panel {
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
@@ -560,22 +561,10 @@
             color: var(--text-primary);
             margin: 0 0 16px;
             letter-spacing: -.01em;
-            cursor: pointer;
+            cursor: pointer;          /* clickable toggle */
             user-select: none;
         }
         .features-panel h2 i { color: var(--accent); font-size: .85rem; }
-        .features-panel h2 .toggle-icon {
-            margin-left: auto;
-            transition: transform .2s ease;
-            font-size: .8rem;
-            color: var(--text-muted);
-        }
-        .features-panel.collapsed h2 .toggle-icon {
-            transform: rotate(-90deg);
-        }
-        .features-panel.collapsed .features-list {
-            display: none;
-        }
 
         .features-list {
             display: flex;
@@ -603,7 +592,7 @@
         }
 
         /* --------------------------------------------- */
-        /* Right Column — Investment Panel */
+        /* Right Column — Investment Panel               */
         /* --------------------------------------------- */
         .investment-panel {
             border: 1px solid var(--border);
@@ -612,6 +601,9 @@
             background: var(--bg-base);
             position: sticky;
             top: calc(var(--site-header-height) + 20px);
+            height: 100%;              /* fill the stretched grid cell */
+            display: flex;
+            flex-direction: column;
         }
 
         .investment-panel h2 {
@@ -1094,7 +1086,7 @@
             color: var(--text-muted) !important;
         }
 
-        /* Electricity cost styling (kept for any residual use) */
+        /* Electricity cost styling */
         .electricity-cost-value,
         .electricity-cost-value .btc-amount {
             color: #D9A36A !important;
@@ -1615,21 +1607,17 @@
                     <p class="plan-description" id="plan-description"></p>
                 </div>
 
-                <!-- Two-column (equal height) -->
+                <!-- Two-column -->
                 <div class="cloud-grid">
-                    <!-- LEFT: Plan details + collapsible features -->
+                    <!-- LEFT: Plan details -->
                     <div>
                         <div class="details-panel">
                             <h2><i class="fas fa-chart-pie"></i> Contract Details</h2>
                             <div class="details-grid" id="details-grid"></div>
                         </div>
 
-                        <!-- Features panel (collapsible) - BELOW projection on mobile due to order, but on desktop stays left column -->
                         <div class="features-panel" id="features-panel">
-                            <h2 id="features-toggle-header">
-                                <i class="fas fa-list-check"></i> Contract Features
-                                <i class="fas fa-chevron-down toggle-icon"></i>
-                            </h2>
+                            <h2 id="features-toggle"><i class="fas fa-list-check"></i> Contract Features <i class="fas fa-chevron-down" id="features-chevron" style="margin-left:auto; font-size:0.7rem;"></i></h2>
                             <div class="features-list" id="features-list"></div>
                         </div>
                     </div>
@@ -1686,7 +1674,7 @@
                                 <div class="amount-error" id="amount-error"></div>
                             </div>
 
-                            <!-- Projection -->
+                            <!-- Projection (now full-width section) -->
                             <div class="projection-panel" id="projection-panel"></div>
 
                             <!-- Purchase button -->
@@ -2206,7 +2194,7 @@
     }
 
     // =============================================
-    // RENDER: Features (collapsible)
+    // RENDER: Features
     // =============================================
     function renderFeatures() {
         const container = document.getElementById('features-list');
@@ -2224,6 +2212,21 @@
                 <span>${escapeHtml(f)}</span>
             </div>
         `).join('');
+
+        // Toggle functionality: clicking the h2 hides/shows the list
+        const toggleHeader = document.getElementById('features-toggle');
+        const list = document.getElementById('features-list');
+        const chevron = document.getElementById('features-chevron');
+
+        // Start expanded
+        list.style.display = 'flex';
+        chevron.className = 'fas fa-chevron-up';
+
+        toggleHeader.addEventListener('click', () => {
+            const isHidden = list.style.display === 'none';
+            list.style.display = isHidden ? 'flex' : 'none';
+            chevron.className = isHidden ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+        });
     }
 
     // =============================================
@@ -2635,13 +2638,6 @@
 
                 <div class="result-section-title">Fees & Operating Costs</div>
                 <div class="result-item">
-                    <div class="result-label">Electricity (Cycle)</div>
-                    <div class="result-value electricity-cost-value">
-                        <img src="${BTC_LOGO}" class="btc-logo" alt="BTC">
-                        <span class="btc-amount">-${formatFiat(p.powerCostUSD)}</span>
-                    </div>
-                </div>
-                <div class="result-item">
                     <div class="result-label">Net Deployed Capital</div>
                     <div class="result-value capital">
                         <span class="btc-amount">${formatFiat(p.netPrincipalUSD)}</span>
@@ -2734,13 +2730,6 @@
                 </div>
 
                 <div class="result-section-title">Fees & Operating Costs</div>
-                <div class="result-item">
-                    <div class="result-label">Electricity (Total)</div>
-                    <div class="result-value electricity-cost-value">
-                        <img src="${BTC_LOGO}" class="btc-logo" alt="BTC">
-                        <span class="btc-amount">-${formatFiat(p.totalPowerCostUSD)}</span>
-                    </div>
-                </div>
                 <div class="result-item">
                     <div class="result-label">Net Deployed Capital</div>
                     <div class="result-value capital">
@@ -2926,19 +2915,6 @@
     }
 
     // =============================================
-    // FEATURES TOGGLE (COLLAPSIBLE)
-    // =============================================
-    function initFeaturesToggle() {
-        const panel = document.getElementById('features-panel');
-        const header = document.getElementById('features-toggle-header');
-        if (!panel || !header) return;
-
-        header.addEventListener('click', () => {
-            panel.classList.toggle('collapsed');
-        });
-    }
-
-    // =============================================
     // EXECUTE PURCHASE
     // =============================================
     async function executePurchase() {
@@ -3054,7 +3030,6 @@
 
         // Wire UI
         initWalletToggle();
-        initFeaturesToggle();
 
         document.getElementById('investment-amount').addEventListener('input', () => {
             validateAmount();
