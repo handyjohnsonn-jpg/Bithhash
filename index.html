@@ -7707,6 +7707,113 @@
     }
 </style>
 
+
+<style id="bithash-mining-dashboard-modern">
+/* Scoped redesign: Mining Dashboard only */
+.bh-mining-dashboard {
+    --bh-bg: #050607;
+    --bh-card: #090B0E;
+    --bh-gold: #F5B91B;
+    --bh-blue: #168BFF;
+    --bh-green: #00C875;
+    --bh-muted: #A1A1AA;
+    background: var(--bh-bg) !important;
+    padding: 54px 0 48px !important;
+    position: relative;
+    isolation: isolate;
+}
+.bh-mining-dashboard::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background: radial-gradient(ellipse at 74% 18%, rgba(245,185,27,.055), transparent 42%);
+}
+.bh-dashboard-heading { text-align:center; margin:0 0 26px; }
+.bh-dashboard-eyebrow { color:#9B823E; font-size:10px; font-weight:700; letter-spacing:2px; }
+.bh-dashboard-heading h2 { color:#fff; font:700 36px/1.2 Inter,sans-serif; margin:7px 0 12px; letter-spacing:-1.1px; }
+.bh-heading-rule { display:block; width:54px; height:2px; margin:auto; background:var(--bh-gold); box-shadow:0 0 12px rgba(245,185,27,.25); }
+.bh-dashboard-layout { display:grid !important; grid-template-columns:minmax(290px, .67fr) minmax(0, 1fr) !important; gap:18px !important; align-items:stretch !important; }
+.bh-dashboard-stats { display:grid !important; grid-template-columns:1fr !important; grid-template-rows:repeat(3,minmax(0,1fr)) !important; gap:12px !important; height:410px !important; min-height:410px !important; }
+.bh-dashboard-layout .bh-stat-card, .bh-dashboard-layout .bh-analytics-panel {
+    background:var(--bh-card) !important; border:1px solid rgba(245,185,27,.15) !important;
+    border-radius:16px !important; box-shadow:0 12px 32px rgba(0,0,0,.24) !important;
+}
+.bh-dashboard-layout .bh-stat-card { padding:18px 20px 15px !important; min-height:0 !important; height:100% !important; display:flex; flex-direction:column; justify-content:flex-start; position:relative; }
+.bh-stat-card::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(115deg,rgba(255,255,255,.018),transparent 48%); }
+.bh-stat-top { display:flex; align-items:center; gap:10px; min-width:0; }
+.bh-stat-icon { width:32px; height:32px; flex:0 0 32px; border-radius:9px; display:grid; place-items:center; background:rgba(255,255,255,.035); }
+.bh-stat-icon svg,.bh-chart-icon svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
+.bh-purple { color:#A78BFA; }.bh-gold { color:var(--bh-gold); }.bh-blue { color:var(--bh-blue); }
+.bh-stat-label { color:#9298A2; font-size:11px; font-weight:650; letter-spacing:1px; line-height:1.3; }
+.bh-stat-value { font:700 clamp(25px,2.1vw,34px)/1.2 Inter,sans-serif !important; letter-spacing:-.8px; margin:13px 0 0 !important; color:#F8FAFC !important; text-shadow:none !important; }
+.bh-stat-value .unit { color:var(--bh-gold) !important; font-size:14px !important; font-weight:600 !important; margin-left:3px; }
+.bh-stat-footer { display:flex; align-items:center; gap:8px; margin-top:7px; min-height:20px; }
+.bh-stat-period { color:#666E79; font-size:10px; }
+.bh-stat-card .dash-card-change { font-size:12px !important; margin:0 !important; font-weight:650; }
+.bh-stat-card .dash-card-change.positive { color:var(--bh-green) !important; }
+.bh-stat-card .dash-card-change.negative { color:#EF4444 !important; }
+.bh-stat-card .dash-card-change.negative::before { content:"↓"; margin-right:4px; }
+.bh-stat-card .dash-card-change.positive::before { content:"↑"; margin-right:4px; }
+.bh-contract-status { color:#8C969F; font-size:11px; display:inline-flex; align-items:center; gap:7px; }
+.bh-status-dot { width:6px; height:6px; border-radius:50%; background:var(--bh-green); box-shadow:0 0 8px rgba(0,200,117,.5); }
+.bh-stat-sparkline { width:calc(100% - 40px); height:30px; position:absolute; bottom:10px; left:20px; opacity:.72; overflow:visible; }
+.bh-stat-sparkline path { fill:none; stroke:var(--bh-gold); stroke-width:1.5; vector-effect:non-scaling-stroke; }
+.bh-spark-green path { stroke:var(--bh-green); }
+.bh-analytics-panel { height:410px !important; min-height:410px !important; max-height:410px !important; padding:20px 22px 14px !important; display:flex; flex-direction:column; overflow:hidden !important; position:relative !important; contain:layout paint; }
+.bh-chart-header { display:flex; align-items:center; justify-content:space-between; gap:14px; min-width:0; }
+.bh-chart-title-wrap { display:flex; align-items:center; gap:11px; min-width:0; }
+.bh-chart-icon { color:var(--bh-gold); width:34px; height:34px; display:grid; place-items:center; border:1px solid rgba(245,185,27,.17); background:rgba(245,185,27,.055); border-radius:10px; flex:0 0 34px; }
+.bh-chart-title { color:#F4F4F5; font-size:13px; font-weight:700; letter-spacing:.8px; }
+.bh-chart-subtitle { color:#707783; font-size:10px; margin-top:2px; }
+.bh-range-controls { display:flex; gap:4px; padding:3px; border:1px solid rgba(255,255,255,.07); border-radius:9px; background:#07090B; flex-shrink:0; }
+.bh-range-btn { border:0; background:transparent; color:#A1A1AA; border-radius:6px; padding:7px 9px; font:650 10px Inter,sans-serif; cursor:pointer; transition:background .18s,color .18s; }
+.bh-range-btn:hover { color:#fff; background:rgba(255,255,255,.06); }
+.bh-range-btn.active { color:#17130A; background:var(--bh-gold); }
+.bh-chart-legend { display:flex; flex-wrap:wrap; gap:15px; margin:18px 0 7px 2px; color:#A1A1AA; font-size:10px; }
+.bh-chart-legend span { display:inline-flex; align-items:center; gap:6px; }
+.bh-legend-dot { display:inline-block; width:7px; height:7px; border-radius:50%; }
+.bh-legend-gold { background:var(--bh-gold); }.bh-legend-blue { background:var(--bh-blue); }.bh-legend-green { background:var(--bh-green); }
+.bh-chart-canvas-wrap { flex:1; min-height:0; width:100%; position:relative; }
+.bh-chart-canvas-wrap canvas { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; }
+.bh-chart-canvas-wrap .chart-empty-msg { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; color:#858B95; font-size:12px; }
+.bh-chart-canvas-wrap .chart-empty-msg[hidden] { display:none !important; }
+.bh-chart-footnote { color:#656D78; font-size:9px; margin-top:6px; min-height:13px; }
+@media (max-width:1100px) and (min-width:769px) {
+    .bh-dashboard-layout { grid-template-columns:minmax(250px,.78fr) minmax(0,1.22fr) !important; gap:13px !important; }
+    .bh-dashboard-stats,.bh-analytics-panel { height:390px !important; min-height:390px !important; max-height:390px !important; }
+    .bh-dashboard-layout .bh-stat-card { padding:15px !important; }
+    .bh-analytics-panel { padding:17px !important; }
+    .bh-range-btn { padding:6px 7px; }
+}
+@media (max-width:768px) {
+    .bh-mining-dashboard { padding:40px 0 34px !important; }
+    .bh-dashboard-heading { margin-bottom:20px; }
+    .bh-dashboard-heading h2 { font-size:29px; }
+    .bh-dashboard-layout { grid-template-columns:1fr !important; gap:13px !important; }
+    .bh-dashboard-stats { grid-template-columns:1fr !important; grid-template-rows:repeat(3,minmax(112px,auto)) !important; height:auto !important; min-height:0 !important; }
+    .bh-dashboard-layout .bh-stat-card { min-height:112px !important; height:auto !important; padding:16px 18px !important; }
+    .bh-stat-value { font-size:29px !important; margin-top:8px !important; }
+    .bh-stat-sparkline { width:calc(100% - 36px); left:18px; bottom:7px; height:22px; }
+    .bh-analytics-panel { height:370px !important; min-height:370px !important; max-height:370px !important; padding:16px 14px 12px !important; }
+    .bh-chart-header { align-items:flex-start; flex-direction:column; gap:12px; }
+    .bh-range-controls { width:100%; justify-content:space-between; }
+    .bh-range-btn { flex:1; padding:8px 4px; }
+    .bh-chart-legend { gap:10px; margin-top:13px; font-size:9px; }
+}
+@media (max-width:420px) {
+    .bh-analytics-panel { height:350px !important; min-height:350px !important; max-height:350px !important; padding:14px 11px 10px !important; }
+    .bh-chart-title { font-size:12px; }
+    .bh-chart-legend { gap:8px; }
+    .bh-chart-legend span { font-size:8px; }
+    .bh-dashboard-layout .bh-stat-card { padding:14px !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+    .bh-range-btn { transition:none; }
+}
+</style>
+
 </head>
 <body>
 
@@ -8271,93 +8378,92 @@
         </div>
     </section>
 
-    <!-- Mining Dashboard: premium mining analytics -->
-    <section class="dashboard-preview-section" id="dashboard-preview" data-analytics-section="dashboard-preview">
+    <!-- BitHash Capital — Mining Dashboard -->
+    <section class="dashboard-preview-section bh-mining-dashboard" id="dashboard-preview" data-analytics-section="dashboard-preview">
         <div class="container">
-            <div class="bh-dashboard-heading" data-aos="fade-up">
-                <span class="bh-dashboard-kicker">NETWORK OVERVIEW</span>
+            <div class="bh-dashboard-heading">
+                <span class="bh-dashboard-eyebrow">BITCOIN MINING ANALYTICS</span>
                 <h2>Mining Dashboard</h2>
                 <span class="bh-heading-rule" aria-hidden="true"></span>
             </div>
 
-            <div class="dashboard-preview-layout" id="dashboard-preview-grid">
-                <div class="dashboard-preview-stats" aria-label="Mining statistics">
+            <div class="dashboard-preview-layout bh-dashboard-layout" id="dashboard-preview-grid">
+                <div class="dashboard-preview-stats bh-dashboard-stats">
                     <article class="dashboard-preview-card bh-stat-card bh-stat-hashrate">
                         <div class="bh-stat-top">
-                            <span class="bh-stat-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M2 12h3m14 0h3M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12"/><circle cx="12" cy="12" r="5"/></svg>
+                            <span class="bh-stat-icon bh-purple" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12m0-12.72-2.12 2.12m-8.48 8.48-2.12 2.12"/><circle cx="12" cy="12" r="5"/></svg>
                             </span>
-                            <span class="bh-stat-label">Current Hashrate</span>
+                            <span class="bh-stat-label">CURRENT HASHRATE</span>
                         </div>
-                        <div class="dash-card-value" id="dash-hashrate">-- <span class="unit">PH/s</span></div>
-                        <div class="bh-stat-foot">
-                            <span class="bh-stat-caption">Network processing rate</span>
-                            <span class="dash-card-change positive" id="dash-hashrate-change">—</span>
+                        <div class="dash-card-value bh-stat-value" id="dash-hashrate">-- <span class="unit">PH/s</span></div>
+                        <div class="bh-stat-footer">
+                            <span class="dash-card-change positive" id="dash-hashrate-change">--</span>
+                            <span class="bh-stat-period">vs. previous period</span>
                         </div>
-                        <div class="bh-stat-accent bh-accent-gold" aria-hidden="true"></div>
+                        <svg class="bh-stat-sparkline bh-spark-gold" viewBox="0 0 300 42" preserveAspectRatio="none" aria-hidden="true"><path d="M0 32 C22 28 28 15 50 21 S82 34 105 18 S140 10 160 19 S194 30 215 13 S255 22 275 8 S290 12 300 4"/></svg>
                     </article>
 
                     <article class="dashboard-preview-card bh-stat-card bh-stat-rewards">
                         <div class="bh-stat-top">
-                            <span class="bh-stat-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24"><path d="M12 2v20M17 6.5c0-1.4-1.8-2.5-4.5-2.5S8 5.1 8 6.5 9.8 9 12.5 9s4.5 1.1 4.5 2.5-1.8 2.5-4.5 2.5S8 12.9 8 14.5 9.8 17 12.5 17s4.5-1.1 4.5-2.5"/></svg>
+                            <span class="bh-stat-icon bh-gold" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M12 2v20m5-16H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                             </span>
-                            <span class="bh-stat-label">Mining Rewards <span class="bh-stat-period">(24H)</span></span>
+                            <span class="bh-stat-label">MINING REWARDS (24H)</span>
                         </div>
-                        <div class="dash-card-value" id="dash-rewards">-- <span class="unit">BTC</span></div>
-                        <div class="bh-stat-foot">
-                            <span class="bh-stat-caption">Rewards generated</span>
-                            <span class="dash-card-change positive" id="dash-rewards-change">—</span>
+                        <div class="dash-card-value bh-stat-value" id="dash-rewards">-- <span class="unit">BTC</span></div>
+                        <div class="bh-stat-footer">
+                            <span class="dash-card-change positive" id="dash-rewards-change">--</span>
+                            <span class="bh-stat-period">vs. previous period</span>
                         </div>
-                        <div class="bh-stat-accent bh-accent-gold" aria-hidden="true"></div>
+                        <svg class="bh-stat-sparkline bh-spark-gold" viewBox="0 0 300 42" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28 C20 20 34 31 52 24 S83 8 103 20 S139 32 158 18 S190 13 211 22 S245 31 264 14 S286 17 300 7"/></svg>
                     </article>
 
                     <article class="dashboard-preview-card bh-stat-card bh-stat-contracts">
                         <div class="bh-stat-top">
-                            <span class="bh-stat-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 13h5M10 17h5"/></svg>
+                            <span class="bh-stat-icon bh-blue" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6m-6 4h6"/></svg>
                             </span>
-                            <span class="bh-stat-label">Active Contracts</span>
+                            <span class="bh-stat-label">ACTIVE CONTRACTS</span>
                         </div>
-                        <div class="dash-card-value" id="dash-contracts">--</div>
-                        <div class="bh-stat-foot">
-                            <span class="bh-stat-caption">Currently deployed</span>
-                            <span class="bh-contract-live"><span></span> Tracking</span>
+                        <div class="dash-card-value bh-stat-value" id="dash-contracts">--</div>
+                        <div class="bh-stat-footer">
+                            <span class="bh-contract-status"><span class="bh-status-dot"></span> Active portfolio</span>
                         </div>
-                        <div class="bh-stat-accent bh-accent-green" aria-hidden="true"></div>
+                        <svg class="bh-stat-sparkline bh-spark-green" viewBox="0 0 300 42" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C25 25 36 27 55 18 S86 22 105 16 S140 24 160 13 S195 19 215 11 S254 18 274 8 S290 10 300 5"/></svg>
                     </article>
                 </div>
 
-                <section class="dashboard-preview-chart bh-analytics-panel" aria-label="Mining performance analytics">
+                <div class="dashboard-preview-chart bh-analytics-panel">
                     <div class="bh-chart-header">
                         <div class="bh-chart-title-wrap">
                             <span class="bh-chart-icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/></svg>
                             </span>
                             <div>
-                                <div class="bh-chart-eyebrow">PERFORMANCE ANALYTICS</div>
-                                <h3>Mining Performance <span id="dash-chart-period-label">(7D)</span></h3>
+                                <div class="bh-chart-title">MINING PERFORMANCE</div>
+                                <div class="bh-chart-subtitle">Historical network activity</div>
                             </div>
                         </div>
-                        <div class="bh-chart-ranges" role="group" aria-label="Chart time range">
-                            <button type="button" class="bh-range-btn" data-range="1D" aria-pressed="false">1D</button>
-                            <button type="button" class="bh-range-btn is-active" data-range="7D" aria-pressed="true">7D</button>
-                            <button type="button" class="bh-range-btn" data-range="30D" aria-pressed="false">30D</button>
-                            <button type="button" class="bh-range-btn" data-range="90D" aria-pressed="false">90D</button>
-                            <button type="button" class="bh-range-btn" data-range="1Y" aria-pressed="false">1Y</button>
+                        <div class="bh-range-controls" role="group" aria-label="Chart time range">
+                            <button type="button" class="bh-range-btn" data-range="1">1D</button>
+                            <button type="button" class="bh-range-btn active" data-range="7" aria-pressed="true">7D</button>
+                            <button type="button" class="bh-range-btn" data-range="30">30D</button>
+                            <button type="button" class="bh-range-btn" data-range="90">90D</button>
+                            <button type="button" class="bh-range-btn" data-range="365">1Y</button>
                         </div>
                     </div>
-
-                    <div class="bh-chart-legend" aria-label="Chart legend">
-                        <span data-legend="hashrate"><i class="bh-legend-dot bh-dot-gold"></i>Hashrate <small>(PH/s)</small></span>
-                        <span data-legend="rewards"><i class="bh-legend-dot bh-dot-blue"></i>Mining Rewards <small>(BTC)</small></span>
-                        <span data-legend="contracts"><i class="bh-legend-dot bh-dot-green"></i>Active Contracts</span>
+                    <div class="bh-chart-legend" aria-label="Chart series">
+                        <span><i class="bh-legend-dot bh-legend-gold"></i>Hashrate (PH/s)</span>
+                        <span><i class="bh-legend-dot bh-legend-blue"></i>Mining Rewards (BTC)</span>
+                        <span><i class="bh-legend-dot bh-legend-green"></i>Active Contracts</span>
                     </div>
                     <div class="bh-chart-canvas-wrap">
-                        <canvas id="dash-chart" role="img" aria-label="Mining performance historical chart"></canvas>
+                        <canvas id="dash-chart" role="img" aria-label="Mining performance history chart"></canvas>
+                        <div class="chart-empty-msg" id="bh-chart-empty" hidden>No historical mining data is currently available.</div>
                     </div>
-                    <div class="bh-chart-footnote" id="dash-chart-footnote">Historical series are displayed when supplied by the mining data service.</div>
-                </section>
+                    <div class="bh-chart-footnote" id="bh-chart-footnote">Showing available historical records</div>
+                </div>
             </div>
         </div>
     </section>
@@ -10302,7 +10408,6 @@
         let chartDataCache = null;
 
         async function fetchMiningDashboardData() {
-            bindDashboardRangeControls();
             try {
                 const response = await fetch('https://bithash-backend-j38d.onrender.com/api/mining/dashboard');
                 if (response.ok) {
@@ -10351,253 +10456,228 @@
             }
         }
 
-        let activeDashboardRange = '7D';
+        let bhDashboardRange = 7;
+
+        function bhPick(record, keys) {
+            for (const key of keys) {
+                const value = record && record[key];
+                if (value !== undefined && value !== null && value !== '' && Number.isFinite(Number(value))) {
+                    return Number(value);
+                }
+            }
+            return null;
+        }
+
+        function bhDateValue(record) {
+            const raw = record && (record.date || record.timestamp || record.createdAt || record.time);
+            if (raw === undefined || raw === null) return NaN;
+            const parsed = typeof raw === 'number'
+                ? (raw < 1e12 ? raw * 1000 : raw)
+                : Date.parse(raw);
+            return Number.isFinite(parsed) ? parsed : NaN;
+        }
+
+        function bhFormatDate(raw) {
+            const date = new Date(raw);
+            return Number.isNaN(date.getTime()) ? String(raw || '') :
+                date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        }
+
+        function bhRenderRangeButtons() {
+            document.querySelectorAll('.bh-range-btn').forEach(button => {
+                const active = Number(button.dataset.range) === bhDashboardRange;
+                button.classList.toggle('active', active);
+                button.setAttribute('aria-pressed', String(active));
+            });
+        }
 
         function renderDashboardChart(chartData) {
             const canvas = document.getElementById('dash-chart');
-            if (!canvas) return;
+            const empty = document.getElementById('bh-chart-empty');
+            const footnote = document.getElementById('bh-chart-footnote');
+            if (!canvas || typeof Chart === 'undefined') return;
 
             if (dashChartInstance) {
                 dashChartInstance.destroy();
                 dashChartInstance = null;
             }
 
-            const parent = canvas.parentElement;
-            const emptyMessage = parent.querySelector('.chart-empty-msg');
-            if (emptyMessage) emptyMessage.remove();
+            const records = Array.isArray(chartData) ? chartData.slice() : [];
+            const dated = records.map(record => ({ record, time: bhDateValue(record) }))
+                .filter(item => Number.isFinite(item.time))
+                .sort((a, b) => a.time - b.time);
 
-            const rangeDays = { '1D': 1, '7D': 7, '30D': 30, '90D': 90, '1Y': 365 };
-            const records = Array.isArray(chartData) ? chartData.filter(Boolean) : [];
-            const parseDate = (record) => {
-                const raw = record.date ?? record.timestamp ?? record.time ?? record.createdAt;
-                if (raw === undefined || raw === null) return null;
-                const parsed = typeof raw === 'number'
-                    ? new Date(raw < 10000000000 ? raw * 1000 : raw)
-                    : new Date(raw);
-                return Number.isNaN(parsed.getTime()) ? null : parsed;
-            };
-            const latestDate = records.map(parseDate).filter(Boolean)
-                .sort((a, b) => b - a)[0] || new Date();
-            const cutoff = new Date(latestDate.getTime() - rangeDays[activeDashboardRange] * 86400000);
-            const filtered = records.filter(record => {
-                const date = parseDate(record);
-                // Records without a parseable date cannot be safely assigned to a range.
-                return date && date >= cutoff && date <= new Date(latestDate.getTime() + 86400000);
-            });
+            let visible = dated;
+            if (dated.length && bhDashboardRange) {
+                const latest = dated[dated.length - 1].time;
+                const cutoff = latest - bhDashboardRange * 24 * 60 * 60 * 1000;
+                visible = dated.filter(item => item.time >= cutoff);
+                if (!visible.length) visible = dated.slice(-1);
+            }
 
-            const findNumber = (record, keys) => {
-                for (const key of keys) {
-                    const value = record[key];
-                    if (value !== undefined && value !== null && value !== '' && Number.isFinite(Number(value))) {
-                        return Number(value);
-                    }
-                }
-                return null;
-            };
+            const hasHashrate = visible.some(item => bhPick(item.record, ['hashrate', 'value', 'hashRate', 'phs']) !== null);
+            const hasRewards = visible.some(item => bhPick(item.record, ['rewards', 'reward', 'miningRewards', 'btc']) !== null);
+            const hasContracts = visible.some(item => bhPick(item.record, ['contracts', 'activeContracts', 'contractCount']) !== null);
 
-            const normalized = filtered.map(record => ({
-                date: parseDate(record),
-                hashrate: findNumber(record, ['hashrate', 'hashRate', 'value', 'phs', 'ph_s']),
-                rewards: findNumber(record, ['rewards', 'reward', 'miningRewards', 'btcRewards', 'btc', 'rewardBtc']),
-                contracts: findNumber(record, ['contracts', 'activeContracts', 'contractCount', 'active_contracts'])
-            })).filter(row => row.date);
-
-            const series = [
-                { key: 'hashrate', legend: 'hashrate', label: 'Hashrate', unit: 'PH/s', color: '#F5B91B', axis: 'yHash', type: 'line' },
-                { key: 'rewards', legend: 'rewards', label: 'Mining Rewards', unit: 'BTC', color: '#168BFF', axis: 'yRewards', type: 'line' },
-                { key: 'contracts', legend: 'contracts', label: 'Active Contracts', unit: '', color: '#00C875', axis: 'yContracts', type: 'bar' }
-            ];
-
-            const available = series.filter(item => normalized.some(row => row[item.key] !== null));
-            series.forEach(item => {
-                const legend = document.querySelector('[data-legend="' + item.legend + '"]');
-                if (legend) legend.hidden = !available.some(active => active.key === item.key);
-            });
-
-            const periodLabel = document.getElementById('dash-chart-period-label');
-            if (periodLabel) periodLabel.textContent = '(' + activeDashboardRange + ')';
-
-            const showEmpty = (message) => {
+            if (!visible.length || (!hasHashrate && !hasRewards && !hasContracts)) {
                 canvas.style.display = 'none';
-                const msg = document.createElement('div');
-                msg.className = 'chart-empty-msg';
-                msg.textContent = message;
-                parent.appendChild(msg);
-            };
-
-            if (!normalized.length) {
-                showEmpty(records.length
-                    ? 'No historical records are available for this time range.'
-                    : 'Historical mining data is not available yet.');
-                const footnote = document.getElementById('dash-chart-footnote');
-                if (footnote) footnote.textContent = 'The selected period contains no dated records from the mining data service.';
+                if (empty) {
+                    empty.hidden = false;
+                    empty.textContent = 'No historical mining data is currently available.';
+                }
+                if (footnote) footnote.textContent = 'Waiting for historical records from the mining service';
                 return;
             }
 
-            if (!available.length) {
-                showEmpty('No supported mining metrics are present in the historical records.');
-                return;
-            }
-
+            if (empty) empty.hidden = true;
             canvas.style.display = 'block';
-            const footnote = document.getElementById('dash-chart-footnote');
-            const missing = series.filter(item => !available.some(active => active.key === item.key))
-                .map(item => item.label);
-            if (footnote) {
-                footnote.textContent = missing.length
-                    ? 'Not returned by the current API response: ' + missing.join(', ') + '. Only supplied historical data is plotted.'
-                    : 'All plotted values are sourced from historical mining records.';
-            }
 
-            const labels = normalized.map(row => row.date.toLocaleDateString(undefined, {
-                month: 'short', day: 'numeric'
-            }));
-            const datasets = available.map(item => ({
-                type: item.type,
-                label: item.label + (item.unit ? ' (' + item.unit + ')' : ''),
-                data: normalized.map(row => row[item.key]),
-                yAxisID: item.axis,
-                borderColor: item.color,
-                backgroundColor: item.type === 'bar'
-                    ? 'rgba(0, 200, 117, 0.34)'
-                    : (context) => {
-                        const chart = context.chart;
-                        const area = chart.chartArea;
-                        if (!area) return item.key === 'hashrate'
-                            ? 'rgba(245, 185, 27, 0.10)'
-                            : 'rgba(22, 139, 255, 0.08)';
-                        const gradient = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
-                        gradient.addColorStop(0, item.key === 'hashrate'
-                            ? 'rgba(245, 185, 27, 0.24)'
-                            : 'rgba(22, 139, 255, 0.20)');
-                        gradient.addColorStop(1, item.key === 'hashrate'
-                            ? 'rgba(245, 185, 27, 0.01)'
-                            : 'rgba(22, 139, 255, 0.01)');
-                        return gradient;
-                    },
-                fill: item.type === 'line',
+            const labels = visible.map(item => bhFormatDate(item.record.date || item.record.timestamp || item.record.createdAt || item.record.time));
+            const datasets = [];
+            const ctx = canvas.getContext('2d');
+            const goldFill = ctx.createLinearGradient(0, 0, 0, 320);
+            goldFill.addColorStop(0, 'rgba(245,185,27,0.28)');
+            goldFill.addColorStop(1, 'rgba(245,185,27,0.015)');
+            const blueFill = ctx.createLinearGradient(0, 0, 0, 320);
+            blueFill.addColorStop(0, 'rgba(22,139,255,0.18)');
+            blueFill.addColorStop(1, 'rgba(22,139,255,0.01)');
+
+            if (hasContracts) datasets.push({
+                type: 'bar',
+                label: 'Active Contracts',
+                data: visible.map(item => bhPick(item.record, ['contracts', 'activeContracts', 'contractCount'])),
+                yAxisID: 'yContracts',
+                backgroundColor: 'rgba(0,200,117,0.28)',
+                borderColor: 'rgba(0,200,117,0.75)',
+                borderWidth: 1,
+                borderRadius: 3,
+                order: 3,
+                maxBarThickness: 18
+            });
+            if (hasRewards) datasets.push({
+                type: 'line',
+                label: 'Mining Rewards (BTC)',
+                data: visible.map(item => bhPick(item.record, ['rewards', 'reward', 'miningRewards', 'btc'])),
+                yAxisID: 'yRewards',
+                borderColor: '#168BFF',
+                backgroundColor: blueFill,
+                fill: true,
                 tension: 0.36,
-                borderWidth: item.key === 'hashrate' ? 2.5 : 2,
-                pointRadius: item.key === 'hashrate' ? 2.5 : 2,
+                borderWidth: 2,
+                pointRadius: 2,
                 pointHoverRadius: 5,
-                pointBackgroundColor: item.color,
+                pointBackgroundColor: '#168BFF',
+                spanGaps: true,
+                order: 2
+            });
+            if (hasHashrate) datasets.push({
+                type: 'line',
+                label: 'Hashrate (PH/s)',
+                data: visible.map(item => bhPick(item.record, ['hashrate', 'value', 'hashRate', 'phs'])),
+                yAxisID: 'yHashrate',
+                borderColor: '#F5B91B',
+                backgroundColor: goldFill,
+                fill: true,
+                tension: 0.38,
+                borderWidth: 2.5,
+                pointRadius: 2.5,
+                pointHoverRadius: 6,
+                pointBackgroundColor: '#F5B91B',
                 pointBorderColor: '#090B0E',
                 pointBorderWidth: 1.5,
-                borderRadius: item.type === 'bar' ? 4 : 0,
-                maxBarThickness: 18,
-                order: item.type === 'bar' ? 1 : 2,
-                spanGaps: false
-            }));
+                spanGaps: true,
+                order: 1
+            });
+
+            const scales = {
+                x: {
+                    grid: { color: 'rgba(255,255,255,0.045)', drawBorder: false },
+                    border: { display: false },
+                    ticks: { color: '#858B95', maxTicksLimit: 7, font: { family: 'Inter', size: 10 } }
+                }
+            };
+            if (hasHashrate) scales.yHashrate = {
+                type: 'linear', position: 'left',
+                grid: { color: 'rgba(255,255,255,0.055)', drawBorder: false },
+                border: { display: false },
+                ticks: { color: '#D6A923', maxTicksLimit: 5, font: { size: 10 }, callback: value => formatNumberWithCommas(value) },
+                title: { display: false }
+            };
+            if (hasRewards) scales.yRewards = {
+                type: 'linear', position: 'right',
+                grid: { drawOnChartArea: false },
+                border: { display: false },
+                ticks: { color: '#168BFF', maxTicksLimit: 5, font: { size: 10 }, callback: value => Number(value).toFixed(3) }
+            };
+            if (hasContracts) scales.yContracts = {
+                type: 'linear', position: 'right',
+                display: false,
+                grid: { drawOnChartArea: false },
+                beginAtZero: true
+            };
 
             dashChartInstance = new Chart(canvas, {
-                type: 'line',
                 data: { labels, datasets },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     interaction: { mode: 'index', intersect: false },
-                    animation: { duration: 450, easing: 'easeOutQuart' },
-                    layout: { padding: { top: 8, right: 4, bottom: 0, left: 0 } },
+                    animation: { duration: 450 },
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: '#101318',
+                            backgroundColor: '#101317',
                             borderColor: 'rgba(245,185,27,0.28)',
                             borderWidth: 1,
                             titleColor: '#FFFFFF',
-                            bodyColor: '#D4D4D8',
-                            padding: 12,
+                            bodyColor: '#D1D5DB',
+                            padding: 11,
                             displayColors: true,
-                            usePointStyle: true,
                             callbacks: {
-                                title: (items) => {
-                                    const row = normalized[items[0]?.dataIndex];
-                                    return row?.date ? row.date.toLocaleString() : (items[0]?.label || '');
-                                },
-                                label: (context) => {
-                                    const item = series.find(seriesItem =>
-                                        context.dataset.label.startsWith(seriesItem.label)
-                                    );
+                                title: items => items.length ? labels[items[0].dataIndex] : '',
+                                label: context => {
                                     const value = context.parsed.y;
-                                    if (value === null || value === undefined) return null;
-                                    return ' ' + context.dataset.label + ': ' +
-                                        (item?.key === 'contracts'
-                                            ? formatNumberWithCommas(value)
-                                            : item?.key === 'rewards'
-                                                ? Number(value).toFixed(8) + ' BTC'
-                                                : formatNumberWithCommas(value) + ' PH/s');
+                                    if (value === null || value === undefined) return '';
+                                    if (context.dataset.label.includes('Hashrate')) return ` Hashrate: ${formatNumberWithCommas(value)} PH/s`;
+                                    if (context.dataset.label.includes('Rewards')) return ` Rewards: ${Number(value).toFixed(6)} BTC`;
+                                    return ` Contracts: ${formatNumberWithCommas(value)}`;
                                 }
                             }
                         }
                     },
-                    scales: {
-                        x: {
-                            grid: { color: 'rgba(255,255,255,0.035)', drawTicks: false },
-                            border: { display: false },
-                            ticks: {
-                                color: '#858B95',
-                                maxTicksLimit: 7,
-                                maxRotation: 0,
-                                autoSkip: true,
-                                font: { family: 'Inter', size: 10 }
-                            }
-                        },
-                        yHash: {
-                            type: 'linear',
-                            position: 'left',
-                            display: available.some(item => item.key === 'hashrate'),
-                            grid: { color: 'rgba(255,255,255,0.055)', drawTicks: false },
-                            border: { display: false },
-                            ticks: {
-                                color: '#D7A91B',
-                                maxTicksLimit: 5,
-                                font: { family: 'Inter', size: 10 },
-                                callback: value => formatNumberWithCommas(value)
-                            }
-                        },
-                        yRewards: {
-                            type: 'linear',
-                            position: 'right',
-                            display: available.some(item => item.key === 'rewards'),
-                            grid: { drawOnChartArea: false },
-                            border: { display: false },
-                            ticks: {
-                                color: '#168BFF',
-                                maxTicksLimit: 5,
-                                font: { family: 'Inter', size: 10 },
-                                callback: value => Number(value).toFixed(4)
-                            }
-                        },
-                        yContracts: {
-                            type: 'linear',
-                            position: 'right',
-                            display: false,
-                            min: 0,
-                            grid: { drawOnChartArea: false }
-                        }
-                    }
+                    scales,
+                    elements: { line: { capBezierPoints: true } }
                 }
             });
+
+            const activeNames = [
+                hasHashrate ? 'Hashrate' : null,
+                hasRewards ? 'Mining Rewards' : null,
+                hasContracts ? 'Active Contracts' : null
+            ].filter(Boolean);
+            if (footnote) {
+                footnote.textContent = `${activeNames.join(' · ')} · ${visible.length} historical record${visible.length === 1 ? '' : 's'} shown`;
+            }
         }
 
-        function bindDashboardRangeControls() {
-            const controls = document.querySelectorAll('.bh-range-btn');
-            controls.forEach(button => {
-                if (button.dataset.bound === 'true') return;
-                button.dataset.bound = 'true';
+        function initMiningDashboardRanges() {
+            document.querySelectorAll('.bh-range-btn').forEach(button => {
+                if (button.dataset.bound === '1') return;
+                button.dataset.bound = '1';
                 button.addEventListener('click', () => {
-                    activeDashboardRange = button.dataset.range || '7D';
-                    controls.forEach(control => {
-                        const selected = control === button;
-                        control.classList.toggle('is-active', selected);
-                        control.setAttribute('aria-pressed', selected ? 'true' : 'false');
-                    });
-                    if (chartDataCache) renderDashboardChart(chartDataCache);
-                    else renderDashboardChart([]);
+                    bhDashboardRange = Number(button.dataset.range) || 7;
+                    bhRenderRangeButtons();
+                    renderDashboardChart(chartDataCache || []);
                 });
             });
+            bhRenderRangeButtons();
         }
 
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initMiningDashboardRanges, { once: true });
+        } else {
+            initMiningDashboardRanges();
+        }
 
         // =============================================
         // PLANS DATA LOADING - MIN-MAX RANGE FORMAT
@@ -15148,257 +15228,6 @@ function boot(){syncFixedLayers();bindRentGuard()}if(document.readyState==='load
 .mining-calculator-section .result-item-electricity-rate .result-value,
 .mining-calculator-section .result-item-energy-efficiency .result-value {
     min-width: 0;
-}
-</style>
-
-
-<style id="bithash-mining-dashboard-modern-v1">
-/* Mining Dashboard visual replacement — intentionally scoped to this section. */
-#dashboard-preview.dashboard-preview-section {
-    padding: 58px 0 46px !important;
-    background:
-        radial-gradient(ellipse at 76% 18%, rgba(245,185,27,.055), transparent 42%),
-        #050607 !important;
-}
-#dashboard-preview .container { max-width: 1440px !important; }
-#dashboard-preview .bh-dashboard-heading {
-    display:flex; flex-direction:column; align-items:center;
-    text-align:center; margin:0 0 28px !important;
-}
-#dashboard-preview .bh-dashboard-kicker {
-    color:#A1A1AA; font-size:10px; font-weight:700;
-    letter-spacing:2px; margin-bottom:7px;
-}
-#dashboard-preview .bh-dashboard-heading h2 {
-    color:#fff !important; font-size:36px !important;
-    line-height:1.15; font-weight:750 !important;
-    letter-spacing:-1.1px; margin:0 !important;
-}
-#dashboard-preview .bh-heading-rule {
-    width:48px; height:2px; border-radius:2px;
-    background:#F5B91B; margin-top:14px;
-    box-shadow:0 0 14px rgba(245,185,27,.24);
-}
-#dashboard-preview .dashboard-preview-layout {
-    display:grid !important;
-    grid-template-columns:minmax(0, .68fr) minmax(0, 1fr) !important;
-    gap:18px !important; align-items:stretch !important;
-    width:100% !important; height:auto !important;
-    min-height:0 !important; max-height:none !important;
-    overflow:visible !important;
-}
-#dashboard-preview .dashboard-preview-stats {
-    display:grid !important; grid-template-columns:1fr !important;
-    grid-template-rows:repeat(3,minmax(0,1fr)) !important;
-    gap:12px !important; height:456px !important;
-    min-height:456px !important; max-height:456px !important;
-    width:100% !important; min-width:0 !important;
-}
-#dashboard-preview .dashboard-preview-card.bh-stat-card {
-    position:relative !important; isolation:isolate;
-    display:flex !important; flex-direction:column !important;
-    justify-content:center !important; gap:0 !important;
-    width:100% !important; height:auto !important;
-    min-height:0 !important; padding:20px 22px 18px !important;
-    border:1px solid rgba(245,185,27,.16) !important;
-    border-radius:16px !important;
-    background:#090B0E !important;
-    box-shadow:0 10px 28px rgba(0,0,0,.20) !important;
-    overflow:hidden !important; transform:none !important;
-}
-#dashboard-preview .dashboard-preview-card.bh-stat-card:hover {
-    border-color:rgba(245,185,27,.34) !important;
-    background:#0B0D10 !important; transform:translateY(-2px) !important;
-}
-#dashboard-preview .bh-stat-top {
-    display:flex; align-items:center; gap:11px;
-    min-width:0; margin-bottom:13px;
-}
-#dashboard-preview .bh-stat-icon,
-#dashboard-preview .bh-chart-icon {
-    width:34px; height:34px; display:inline-flex;
-    align-items:center; justify-content:center; flex:0 0 34px;
-    border-radius:10px; background:rgba(245,185,27,.085);
-    border:1px solid rgba(245,185,27,.12);
-}
-#dashboard-preview .bh-stat-icon svg,
-#dashboard-preview .bh-chart-icon svg {
-    width:19px; height:19px; fill:none; stroke:currentColor;
-    stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round;
-}
-#dashboard-preview .bh-stat-hashrate .bh-stat-icon { color:#A78BFA; background:rgba(167,139,250,.09); border-color:rgba(167,139,250,.16); }
-#dashboard-preview .bh-stat-rewards .bh-stat-icon { color:#F5B91B; }
-#dashboard-preview .bh-stat-contracts .bh-stat-icon { color:#168BFF; background:rgba(22,139,255,.09); border-color:rgba(22,139,255,.16); }
-#dashboard-preview .bh-stat-label {
-    color:#A1A1AA !important; font-size:11px !important;
-    font-weight:650 !important; letter-spacing:1.05px;
-    text-transform:uppercase; line-height:1.35;
-}
-#dashboard-preview .bh-stat-period { color:#737984; font-size:10px; }
-#dashboard-preview .dash-card-value {
-    color:#fff !important; font-family:'Inter',sans-serif !important;
-    font-size:clamp(25px,2.1vw,34px) !important;
-    line-height:1.15 !important; letter-spacing:-.8px;
-    font-weight:750 !important; margin:0 !important;
-    text-shadow:none !important; overflow-wrap:anywhere;
-}
-#dashboard-preview .dash-card-value .unit {
-    color:#F5B91B !important; font-size:15px !important;
-    font-weight:650 !important; margin-left:3px;
-}
-#dashboard-preview .bh-stat-foot {
-    display:flex; align-items:center; justify-content:space-between;
-    flex-wrap:wrap; gap:8px; margin-top:13px;
-    position:relative; z-index:2;
-}
-#dashboard-preview .bh-stat-caption { color:#717782; font-size:11px; }
-#dashboard-preview .dash-card-change {
-    display:inline-flex; align-items:center; gap:4px;
-    font-size:12px !important; font-weight:700 !important;
-    margin:0 !important;
-}
-#dashboard-preview .dash-card-change.positive { color:#00C875 !important; }
-#dashboard-preview .dash-card-change.negative { color:#EF4444 !important; }
-#dashboard-preview .dash-card-change.negative::before { content:"↓"; }
-#dashboard-preview .dash-card-change.positive::before { content:"↑"; }
-#dashboard-preview .bh-contract-live {
-    display:inline-flex; align-items:center; gap:6px;
-    color:#A1A1AA; font-size:11px;
-}
-#dashboard-preview .bh-contract-live span {
-    width:6px; height:6px; border-radius:50%;
-    background:#00C875; box-shadow:0 0 8px rgba(0,200,117,.4);
-}
-#dashboard-preview .bh-stat-accent {
-    position:absolute; left:22px; right:22px; bottom:0;
-    height:2px; opacity:.72; z-index:1;
-}
-#dashboard-preview .bh-accent-gold { background:linear-gradient(90deg,transparent,#F5B91B 45%,rgba(245,185,27,.12)); }
-#dashboard-preview .bh-accent-green { background:linear-gradient(90deg,transparent,#00C875 45%,rgba(0,200,117,.12)); }
-
-#dashboard-preview .dashboard-preview-chart.bh-analytics-panel {
-    display:flex !important; flex-direction:column !important;
-    position:relative !important; grid-column:auto !important;
-    width:100% !important; height:456px !important;
-    min-height:456px !important; max-height:456px !important;
-    min-width:0 !important; padding:22px 22px 16px !important;
-    border:1px solid rgba(245,185,27,.17) !important;
-    border-radius:16px !important; background:#090B0E !important;
-    box-shadow:0 10px 28px rgba(0,0,0,.22) !important;
-    overflow:hidden !important; contain:layout paint !important;
-}
-#dashboard-preview .bh-chart-header {
-    display:flex; align-items:center; justify-content:space-between;
-    gap:14px; min-width:0; margin-bottom:17px;
-}
-#dashboard-preview .bh-chart-title-wrap {
-    display:flex; align-items:center; gap:11px; min-width:0;
-}
-#dashboard-preview .bh-chart-icon { color:#F5B91B; }
-#dashboard-preview .bh-chart-eyebrow {
-    color:#858B95; font-size:9px; font-weight:700;
-    letter-spacing:1.35px; margin-bottom:3px;
-}
-#dashboard-preview .bh-chart-title-wrap h3 {
-    color:#fff; font-size:17px; font-weight:700;
-    line-height:1.2; margin:0; letter-spacing:-.25px;
-}
-#dashboard-preview #dash-chart-period-label { color:#A1A1AA; font-size:12px; font-weight:500; }
-#dashboard-preview .bh-chart-ranges {
-    display:flex; align-items:center; gap:4px; flex-shrink:0;
-    padding:4px; border:1px solid rgba(255,255,255,.07);
-    border-radius:9px; background:#07090B;
-}
-#dashboard-preview .bh-range-btn {
-    appearance:none; border:1px solid transparent !important;
-    border-radius:6px !important; padding:7px 9px !important;
-    min-width:34px; background:transparent !important;
-    color:#A1A1AA !important; font:650 10px 'Inter',sans-serif !important;
-    cursor:pointer; transition:background .18s ease,color .18s ease;
-}
-#dashboard-preview .bh-range-btn:hover { color:#fff !important; background:rgba(255,255,255,.06) !important; }
-#dashboard-preview .bh-range-btn.is-active {
-    background:#F5B91B !important; color:#111 !important;
-    border-color:#F5B91B !important;
-}
-#dashboard-preview .bh-chart-legend {
-    display:flex; align-items:center; flex-wrap:wrap; gap:17px;
-    min-height:22px; margin-bottom:7px;
-}
-#dashboard-preview .bh-chart-legend span {
-    display:inline-flex; align-items:center; gap:7px;
-    color:#C2C5CB; font-size:10px; font-weight:550;
-}
-#dashboard-preview .bh-chart-legend span[hidden] { display:none !important; }
-#dashboard-preview .bh-chart-legend small { color:#737984; font-size:9px; }
-#dashboard-preview .bh-legend-dot { width:7px; height:7px; border-radius:50%; display:inline-block; }
-#dashboard-preview .bh-dot-gold { background:#F5B91B; box-shadow:0 0 7px rgba(245,185,27,.35); }
-#dashboard-preview .bh-dot-blue { background:#168BFF; }
-#dashboard-preview .bh-dot-green { background:#00C875; }
-#dashboard-preview .bh-chart-canvas-wrap {
-    position:relative !important; flex:1 1 auto !important;
-    width:100% !important; min-width:0 !important;
-    min-height:0 !important; height:auto !important;
-}
-#dashboard-preview .bh-chart-canvas-wrap canvas#dash-chart {
-    position:relative !important; inset:auto !important;
-    display:block; width:100% !important; height:100% !important;
-    max-width:100% !important; max-height:100% !important;
-}
-#dashboard-preview .bh-chart-canvas-wrap .chart-empty-msg {
-    position:absolute; inset:0; display:flex;
-    align-items:center; justify-content:center;
-    padding:18px; text-align:center; color:#858B95;
-    font-size:12px; line-height:1.5;
-}
-#dashboard-preview .bh-chart-footnote {
-    color:#666D77; font-size:9px; line-height:1.4;
-    padding-top:7px; min-height:19px;
-}
-@media (max-width:1100px) and (min-width:769px) {
-    #dashboard-preview .dashboard-preview-layout {
-        grid-template-columns:minmax(260px,.78fr) minmax(0,1.22fr) !important;
-        gap:13px !important;
-    }
-    #dashboard-preview .dashboard-preview-stats,
-    #dashboard-preview .dashboard-preview-chart.bh-analytics-panel {
-        height:430px !important; min-height:430px !important; max-height:430px !important;
-    }
-    #dashboard-preview .dashboard-preview-card.bh-stat-card { padding:17px !important; }
-    #dashboard-preview .bh-chart-header { align-items:flex-start; flex-direction:column; }
-}
-@media (max-width:768px) {
-    #dashboard-preview.dashboard-preview-section { padding:42px 0 32px !important; }
-    #dashboard-preview .bh-dashboard-heading { margin-bottom:21px !important; }
-    #dashboard-preview .bh-dashboard-heading h2 { font-size:29px !important; }
-    #dashboard-preview .dashboard-preview-layout {
-        grid-template-columns:minmax(0,1fr) !important; gap:13px !important;
-    }
-    #dashboard-preview .dashboard-preview-stats {
-        grid-template-columns:minmax(0,1fr) !important;
-        grid-template-rows:none !important; gap:10px !important;
-        height:auto !important; min-height:0 !important; max-height:none !important;
-    }
-    #dashboard-preview .dashboard-preview-card.bh-stat-card {
-        min-height:132px !important; padding:17px 19px !important;
-    }
-    #dashboard-preview .dashboard-preview-chart.bh-analytics-panel {
-        grid-column:1 / -1 !important; height:390px !important;
-        min-height:390px !important; max-height:390px !important;
-        padding:17px 15px 13px !important;
-    }
-    #dashboard-preview .bh-chart-header { align-items:flex-start; flex-direction:column; gap:12px; }
-    #dashboard-preview .bh-chart-ranges { width:100%; justify-content:space-between; }
-    #dashboard-preview .bh-range-btn { flex:1 1 0; }
-    #dashboard-preview .bh-chart-legend { gap:10px 14px; }
-}
-@media (max-width:420px) {
-    #dashboard-preview .bh-dashboard-heading h2 { font-size:26px !important; }
-    #dashboard-preview .dashboard-preview-chart.bh-analytics-panel {
-        height:365px !important; min-height:365px !important; max-height:365px !important;
-    }
-    #dashboard-preview .bh-chart-legend span { font-size:9px; }
-    #dashboard-preview .bh-chart-legend small { font-size:8px; }
 }
 </style>
 
