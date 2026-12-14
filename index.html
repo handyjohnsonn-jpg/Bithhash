@@ -7755,6 +7755,69 @@
 @media(max-width:380px){.bh-mining-dashboard .container{width:92%!important}.bh-mining-dashboard .dashboard-preview-chart{padding:17px 12px 12px!important}.bh-chart-title-wrap h3{font-size:.96rem}.bh-chart-legend{gap:8px 11px}.bh-chart-legend small{display:none}}
 </style>
 
+
+
+<style id="bithash-mining-dashboard-refinements">
+/* Dashboard-only refinements: no selectors outside #dashboard-preview. */
+#dashboard-preview.bh-mining-dashboard { width:100%; min-height:calc(100vh - var(--measured-header-height, 0px)); }
+#dashboard-preview.bh-mining-dashboard > .container {
+    width:calc(100% - 72px)!important;
+    max-width:1800px!important;
+}
+#dashboard-preview .dashboard-preview-layout { align-items:stretch!important; }
+#dashboard-preview .dashboard-preview-stats,
+#dashboard-preview .dashboard-preview-chart {
+    height:460px!important;
+    min-height:460px!important;
+    max-height:460px!important;
+}
+#dashboard-preview .dashboard-preview-stats {
+    grid-template-rows:repeat(3,minmax(0,1fr))!important;
+    gap:14px!important;
+}
+#dashboard-preview .dashboard-preview-card { min-height:0!important; }
+#dashboard-preview .bh-stat-bottom,
+#dashboard-preview .bh-stat-period,
+#dashboard-preview .bh-contract-status,
+#dashboard-preview .bh-chart-footnote,
+#dashboard-preview .bh-period-controls { display:none!important; }
+#dashboard-preview .bh-stat-rewards .dash-card-label { gap:10px!important; }
+#dashboard-preview .bh-btc-logo {
+    display:inline-block!important;
+    width:20px!important;
+    height:20px!important;
+    min-width:20px!important;
+    object-fit:contain!important;
+    border-radius:50%!important;
+    flex:0 0 20px!important;
+}
+#dashboard-preview .bh-chart-header { align-items:flex-start!important; }
+#dashboard-preview .bh-chart-title-wrap { min-width:0!important; }
+@media (min-width:769px) {
+    #dashboard-preview .dashboard-preview-layout {
+        grid-template-columns:minmax(320px, .78fr) minmax(0, 1.22fr)!important;
+        gap:22px!important;
+    }
+}
+@media (min-width:1500px) {
+    #dashboard-preview.bh-mining-dashboard > .container { width:calc(100% - 96px)!important; }
+    #dashboard-preview .dashboard-preview-layout { grid-template-columns:minmax(360px,.72fr) minmax(0,1.28fr)!important; gap:26px!important; }
+    #dashboard-preview .dashboard-preview-stats,
+    #dashboard-preview .dashboard-preview-chart { height:500px!important; min-height:500px!important; max-height:500px!important; }
+}
+@media (max-width:1100px) and (min-width:769px) {
+    #dashboard-preview.bh-mining-dashboard > .container { width:calc(100% - 40px)!important; }
+    #dashboard-preview .dashboard-preview-stats,
+    #dashboard-preview .dashboard-preview-chart { height:430px!important; min-height:430px!important; max-height:430px!important; }
+}
+@media (max-width:768px) {
+    #dashboard-preview.bh-mining-dashboard { min-height:0; }
+    #dashboard-preview.bh-mining-dashboard > .container { width:92%!important; }
+    #dashboard-preview .dashboard-preview-stats { height:auto!important; min-height:0!important; max-height:none!important; }
+    #dashboard-preview .dashboard-preview-chart { height:390px!important; min-height:390px!important; max-height:390px!important; }
+}
+</style>
+
 </head>
 <body>
 
@@ -8331,19 +8394,19 @@
                     <article class="dashboard-preview-card bh-stat-card bh-stat-hashrate">
                         <div class="bh-stat-top"><span class="dash-card-label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9zM9 1v3m6-3v3M9 20v3m6-3v3M1 9h3m-3 6h3m16-6h3m-3 6h3"/></svg>Current Hashrate</span><span class="bh-stat-index">01</span></div>
                         <div class="dash-card-value" id="dash-hashrate">-- <span class="unit">PH/s</span></div>
-                        <div class="bh-stat-bottom"><div class="dash-card-change positive" id="dash-hashrate-change">--</div><span class="bh-stat-period">vs. previous period</span></div>
+                        
                         <div class="bh-sparkline bh-sparkline-gold" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                     </article>
                     <article class="dashboard-preview-card bh-stat-card bh-stat-rewards">
-                        <div class="bh-stat-top"><span class="dash-card-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 6.5c0-1.7-2.2-2.5-5-2.5S7 5 7 6.7c0 4 10 2 10 6.3 0 1.8-2.2 3-5 3s-5-1.1-5-3"/><circle cx="12" cy="12" r="10"/></svg>Mining Rewards (24H)</span><span class="bh-stat-index">02</span></div>
+                        <div class="bh-stat-top"><span class="dash-card-label"><img id="dash-btc-logo" class="bh-btc-logo" src="https://assets.coingecko.com/coins/images/1/large/bitcoin.png" alt="Bitcoin" loading="lazy">Mining Rewards (24H)</span><span class="bh-stat-index">02</span></div>
                         <div class="dash-card-value" id="dash-rewards">-- <span class="unit">BTC</span></div>
-                        <div class="bh-stat-bottom"><div class="dash-card-change positive" id="dash-rewards-change">--</div><span class="bh-stat-period">vs. previous period</span></div>
+                        
                         <div class="bh-sparkline bh-sparkline-gold" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                     </article>
                     <article class="dashboard-preview-card bh-stat-card bh-stat-contracts">
                         <div class="bh-stat-top"><span class="dash-card-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v5h5M10 13h5m-5 4h5"/></svg>Active Contracts</span><span class="bh-stat-index">03</span></div>
                         <div class="dash-card-value" id="dash-contracts">--</div>
-                        <div class="bh-stat-bottom"><span class="bh-contract-status"><i></i> Network activity</span></div>
+                        
                         <div class="bh-mini-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                         <div class="dashboard-preview-status" aria-hidden="true"></div>
                     </article>
@@ -8351,14 +8414,12 @@
                 <section class="dashboard-preview-chart bh-performance-panel" aria-label="Mining performance analytics">
                     <div class="bh-chart-header">
                         <div class="bh-chart-title-wrap"><span class="bh-chart-kicker">ANALYTICS OVERVIEW</span><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 3 3 6-7"/></svg>Mining Performance <span id="dash-chart-period-label">(7D)</span></h3></div>
-                        <div class="bh-period-controls" role="group" aria-label="Chart time period">
-                            <button type="button" data-period="1d" aria-pressed="false">1D</button><button type="button" data-period="7d" class="active" aria-pressed="true">7D</button><button type="button" data-period="30d" aria-pressed="false">30D</button><button type="button" data-period="90d" aria-pressed="false">90D</button><button type="button" data-period="1y" aria-pressed="false">1Y</button>
-                        </div>
+                        
                     </div>
                     <div class="bh-chart-legend" aria-label="Chart legend"><span><i class="gold"></i>Hashrate <small>(PH/s)</small></span><span><i class="blue"></i>Mining Rewards <small>(BTC)</small></span><span><i class="green"></i>Active Contracts</span></div>
                     <div class="bh-chart-wrap"><canvas id="dash-chart" role="img" aria-label="Mining performance chart showing available hashrate, rewards and active contract history"></canvas></div>
                     <div class="chart-empty-msg" id="dash-chart-empty" role="status" hidden>No historical data is available for this period.</div>
-                    <div class="bh-chart-footnote"><span><i></i> Live mining data</span><span>Values shown in independent scales</span></div>
+                    
                 </section>
             </div>
         </div>
@@ -10288,6 +10349,22 @@
             }
         }
 
+        // Load the official Bitcoin logo URL exposed by CoinGecko's API.
+        async function loadDashboardBitcoinLogo() {
+            const logo = document.getElementById('dash-btc-logo');
+            if (!logo) return;
+            const fallback = 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png';
+            try {
+                const response = await fetch('https://api.coingecko.com/api/v3/coins/bitcoin?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false');
+                if (!response.ok) throw new Error('CoinGecko logo request failed');
+                const coin = await response.json();
+                const imageUrl = coin && coin.image && (coin.image.large || coin.image.small);
+                logo.src = imageUrl || fallback;
+            } catch (error) {
+                logo.src = fallback;
+            }
+        }
+
         // =============================================
         // MINING DASHBOARD — live metrics and period-aware historical chart
         // The dashboard endpoint remains the source of truth. Historical series are
@@ -10295,7 +10372,7 @@
         const CHART_REFRESH_INTERVAL = 24 * 60 * 60 * 1000;
         let dashChartInstance = null;
         let chartDataCache = Object.create(null);
-        let selectedMiningPeriod = '7d';
+        const selectedMiningPeriod = '7d';
         let miningDashboardRequest = 0;
 
         function dashboardNumber(value, digits = 2) {
@@ -10303,13 +10380,6 @@
             return Number.isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: digits }) : '--';
         }
 
-        function setDashboardChange(id, value) {
-            const el = document.getElementById(id);
-            if (!el || value === undefined || value === null || !Number.isFinite(Number(value))) return;
-            const n = Number(value);
-            el.textContent = (n < 0 ? '▼ ' : n > 0 ? '▲ +' : '') + n.toFixed(2) + '%';
-            el.className = 'dash-card-change ' + (n < 0 ? 'negative' : 'positive');
-        }
 
         function normalizeDashboardPoint(point) {
             if (!point || typeof point !== 'object') return null;
@@ -10371,17 +10441,6 @@
             });
         }
 
-        function setMiningPeriod(period) {
-            selectedMiningPeriod = period;
-            document.querySelectorAll('.bh-period-controls [data-period]').forEach(button => {
-                const active = button.dataset.period === period;
-                button.classList.toggle('active', active);
-                button.setAttribute('aria-pressed', active ? 'true' : 'false');
-            });
-            const label = document.getElementById('dash-chart-period-label');
-            if (label) label.textContent = '(' + period.toUpperCase() + ')';
-            fetchMiningDashboardData(true);
-        }
 
         async function fetchMiningDashboardData(forceChartRefresh = false) {
             const requestId = ++miningDashboardRequest;
@@ -10397,8 +10456,6 @@
                 if (hashrateEl && data.hashrate !== undefined && data.hashrate !== null) hashrateEl.innerHTML = dashboardNumber(data.hashrate) + ' <span class="unit">PH/s</span>';
                 if (rewardsEl && data.rewards !== undefined && data.rewards !== null) rewardsEl.innerHTML = dashboardNumber(data.rewards, 4) + ' <span class="unit">BTC</span>';
                 if (contractsEl && data.contracts !== undefined && data.contracts !== null) contractsEl.textContent = dashboardNumber(data.contracts, 0);
-                setDashboardChange('dash-hashrate-change', data.hashrateChange);
-                setDashboardChange('dash-rewards-change', data.rewardsChange);
                 if (Array.isArray(data.chartData)) {
                     chartDataCache[selectedMiningPeriod] = data.chartData;
                     renderDashboardChart(data.chartData);
@@ -10412,11 +10469,6 @@
                 console.warn('Mining dashboard data could not be refreshed:', error);
             }
         }
-
-        document.addEventListener('click', function(event) {
-            const button = event.target.closest('.bh-period-controls [data-period]');
-            if (button && !button.classList.contains('active')) setMiningPeriod(button.dataset.period);
-        });
 
         // =============================================
         // PLANS DATA LOADING - MIN-MAX RANGE FORMAT
@@ -11516,6 +11568,7 @@
 
                 await fetchMiningStripData();
                 await fetchMiningDashboardData();
+                loadDashboardBitcoinLogo();
 
                 setInterval(fetchMiningStripData, 30000);
                 setInterval(fetchMiningDashboardData, 30000);
